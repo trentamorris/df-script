@@ -1,6 +1,6 @@
 /** @internalfile */
-import type { BinaryMeta, ColumnExprInternal } from "./types"
-import type { IExpr, OpFn, AggFn, ColumnData, ColumnDict } from "../types"
+import type { BinaryMeta } from "./types"
+import type { IExpr, OpFn, AggFn, ColumnData, ColumnDict, ColumnExprInternal } from "../types"
 import type { RegisteredDataType } from "../datatypes"
 import { ALL_COLUMNS_MARKER } from "./constants"
 import { ColumnNotFoundError, assertNotNull } from "../exceptions"

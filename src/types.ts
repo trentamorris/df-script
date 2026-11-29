@@ -320,17 +320,12 @@ export interface ExtractRegexEngineOptions {
 }
 
 /**
- * Alias of `FillOptions` for `fillNull()` operations.
- */
-export type FillNullOptions = FillOptions;
-
-/**
  * Strategy for filling missing or targeted values in a column or DataFrame.
  */
 export type FillNullStrategy = "forward" | "backward" | "min" | "max" | "mean" | "zero" | "one";
 
 /**
- * Configuration options for `df.fill()`, `df.fillNull()`, `df.fillNan()`, `expr.fill()`, `expr.fillNull()`, and `expr.fillNan()`.
+ * Configuration options for `df.fill()` and `expr.fill()`.
  */
 export interface FillOptions {
     /**
@@ -919,6 +914,26 @@ export type UtcOffsetType = "base" | "total" | "daylightSavingTime";
  * Union of JavaScript primitive value types.
  */
 export type ValidPrimitiveTypes = string | number | boolean | bigint | symbol | null | undefined;
+
+/**
+ * Internal metadata shape exposed by column expression instances for type inference.
+ */
+export interface ColumnExprInternal {
+    /** Binary operation metadata attached to `_ops` functions. */
+    _binaryMeta?: { _left: unknown; _right: unknown };
+    /** Target column name for single-column expressions. */
+    _colName?: string;
+    /** Target column names for multi-column selectors. */
+    _colNames?: string[];
+    /** Evaluation method on expression-like objects. */
+    _evaluate?: unknown;
+    /** Operation pipeline array. */
+    _ops?: unknown[];
+    /** Regex/glob patterns for multi-column selectors. */
+    _patterns?: unknown[];
+    /** Explicit target DataType override. */
+    _targetType?: unknown;
+}
 
 /**
  * Union of valid scalar cell values supported in DataFrame columns and expressions.

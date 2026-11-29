@@ -121,6 +121,44 @@ export const DOC_EXAMPLES: Record<string, string> = {
         "// +-----------+"
     ].join('\n'),
 
+    // 8b. Array 2-row multi-column nested DataFrame
+    base_array_nested_multi: [
+        "const df = $df.dataFrame({ id: [1, 2], a: [[10, 20], [30]], b: [[\"x\", \"y\"], [\"z\"]] });",
+        "// shape: (2, 3)",
+        "// +----+----------+----------+",
+        "// | id | a        | b        |",
+        "// +----+----------+----------+",
+        "// | 1  | [10, 20] | [\"x\",\"y\"]|",
+        "// | 2  | [30]     | [\"z\"]    |",
+        "// +----+----------+----------+"
+    ].join('\n'),
+
+    // 8c. Numeric 3x2 DataFrame with NaN values
+    base_nan_3x2: [
+        "const df = $df.dataFrame({ a: [1, NaN, 3], b: [NaN, 2, 4] });",
+        "// shape: (3, 2)",
+        "// +-----+-----+",
+        "// | a   | b   |",
+        "// +-----+-----+",
+        "// | 1   | NaN |",
+        "// | NaN | 2   |",
+        "// | 3   | 4   |",
+        "// +-----+-----+"
+    ].join('\n'),
+
+    // 8d. Numeric 3x1 DataFrame with null and NaN values
+    base_null_nan_3x1: [
+        "const df = $df.dataFrame({ a: [1, null, NaN] });",
+        "// shape: (3, 1)",
+        "// +------+",
+        "// | a    |",
+        "// +------+",
+        "// | 1    |",
+        "// | null |",
+        "// | NaN  |",
+        "// +------+"
+    ].join('\n'),
+
     // 8b. Array 2-row nested boolean DataFrame - { a: [[true, true], [true, false]] }
     base_array_nested_bool_2rows: [
         "const df = $df.dataFrame({ a: [[true, true], [true, false]] });",

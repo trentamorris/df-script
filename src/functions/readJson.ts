@@ -12,14 +12,7 @@ import { DataFrameError } from "../exceptions";
  * @returns A new DataFrame instance populated with the parsed records.
  * @example
  * <!-- doc:base_2x2 -->
- * >>> $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]')
- * shape: (2, 2)
- * +---+---+
- * | a | b |
- * +---+---+
- * | 1 | x |
- * | 2 | y |
- * +---+---+
+ * $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
  */
 export function readJson<T extends RowRecord = RowRecord>(
     content: string,

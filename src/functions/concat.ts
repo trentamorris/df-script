@@ -70,42 +70,17 @@ function _blitStackedColumns<U extends RowRecord>(
  * // 1. Vertical Concatenation (default):
  * <!-- doc:base_concat_pair -->
  * $df.concat([df1, df2], { how: "vertical" });
- * // shape: (4, 1)
- * // +------+
- * // | a    |
- * // +------+
- * // | 1    |
- * // | 2    |
- * // | null |
- * // | null |
- * // +------+
  * 
  * @example
  * // 2. Horizontal Concatenation:
  * <!-- doc:base_concat_pair -->
  * const dfB = $df.dataFrame({ b: [10, 20] });
  * $df.concat([df1, dfB], { how: "horizontal" });
- * // shape: (2, 2)
- * // +---+----+
- * // | a | b  |
- * // +---+----+
- * // | 1 | 10 |
- * // | 2 | 20 |
- * // +---+----+
  * 
  * @example
  * // 3. Diagonal Concatenation (mismatched columns):
  * <!-- doc:base_concat_pair -->
  * $df.concat([df1, df2], { how: "diagonal" });
- * // shape: (4, 2)
- * // +------+------+
- * // | a    | b    |
- * // +------+------+
- * // | 1    | null |
- * // | 2    | null |
- * // | null | 10   |
- * // | null | 20   |
- * // +------+------+
  */
 export function concat<U extends RowRecord = RowRecord>(
     rawItems: DataFrame | DataFrame[],

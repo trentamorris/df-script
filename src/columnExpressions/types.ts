@@ -55,23 +55,6 @@ export type BooleanArg = ColumnKeyArg<boolean> | IExpr | null | undefined;
 /**
  * Internal structural shape for inspecting column expression metadata.
  */
-export interface ColumnExprInternal {
-    /** Binary operation metadata attached to `_ops` functions. */
-    _binaryMeta?: BinaryMeta;
-    /** Target column name for single-column expressions. */
-    _colName?: string;
-    /** Target column names for multi-column selectors. */
-    _colNames?: string[];
-    /** Evaluation method on expression-like objects. */
-    _evaluate?: unknown;
-    /** Operation pipeline array. */
-    _ops?: unknown[];
-    /** Regex/glob patterns for multi-column selectors. */
-    _patterns?: unknown[];
-    /** Explicit target DataType override. */
-    _targetType?: unknown;
-}
-
 /**
  * Operand for equality and comparison expressions (eq, ne, eqMissing, neMissing).
  * Accepts another column expression, valid primitive scalar, or an array of scalar values.

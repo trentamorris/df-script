@@ -12,8 +12,6 @@ import "./dtypes.test.ts";
 import "./equals.test.ts";
 import "./explode.test.ts";
 import "./fill.test.ts";
-import "./fillNan.test.ts";
-import "./fillNull.test.ts";
 import "./filter.test.ts";
 import "./groupBy.test.ts";
 import "./groupByDynamic.test.ts";

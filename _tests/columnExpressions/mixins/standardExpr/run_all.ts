@@ -56,8 +56,6 @@ import "./ewmVar.test.ts";
 import "./exp.test.ts";
 import "./expm1.test.ts";
 import "./fill.test.ts";
-import "./fillNan.test.ts";
-import "./fillNull.test.ts";
 import "./filter.test.ts";
 import "./first.test.ts";
 import "./floor.test.ts";

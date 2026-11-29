@@ -325,6 +325,104 @@ if (dfOrig.height !== 2 || dfFilteredOrig.height !== 1) {
     throw new Error("filter mutated original DataFrame");
 }
 
+// 31. No-op filter: zero arguments and empty array
+const dfNoArgs = df.filter();
+if (dfNoArgs.height !== 3 || dfNoArgs.width !== 2) {
+    throw new Error(`31. Zero-arg filter failed: expected (3, 2), got (${dfNoArgs.height}, ${dfNoArgs.width})`);
+}
+const dfEmptyArr = df.filter([]);
+if (dfEmptyArr.height !== 3 || dfEmptyArr.width !== 2) {
+    throw new Error(`31. Empty-array filter failed: expected (3, 2), got (${dfEmptyArr.height}, ${dfEmptyArr.width})`);
+}
+
+// 32. Multiple callback predicates ANDed together
+const dfMultiCallbacks = df.filter(
+    row => row.age >= 25,
+    row => row.name.startsWith("C")
+);
+if (dfMultiCallbacks.height !== 1 || dfMultiCallbacks.toDicts()[0].name !== "Charlie") {
+    throw new Error("32. Multiple callback predicates ANDing failed");
+}
+
+// 33. Short-circuiting: expression failure skips callback, and first callback failure skips second
+let cbCallsAfterExpr = 0;
+df.filter(
+    $df.col("age").ge(30), // only matches Alice (1 row)
+    row => {
+        cbCallsAfterExpr++;
+        return row.name === "Alice";
+    }
+);
+if (cbCallsAfterExpr !== 1) {
+    throw new Error(`33. Expected callback to be invoked once after expr short-circuit, got ${cbCallsAfterExpr}`);
+}
+
+let secondCbCalls = 0;
+df.filter(
+    row => row.age >= 30, // only matches Alice (1 row)
+    row => {
+        secondCbCalls++;
+        return row.name === "Alice";
+    }
+);
+if (secondCbCalls !== 1) {
+    throw new Error(`33. Expected second callback to be invoked once after first callback short-circuit, got ${secondCbCalls}`);
+}
+
+// 34. undefined -> null normalization inside rowObj getter
+const dfUndef = new DataFrame({
+    id: [1, 2],
+    val: [undefined, 42]
+});
+const seenVals: unknown[] = [];
+const dfUndefFiltered = dfUndef.filter(row => {
+    seenVals.push(row.val);
+    return row.val === null;
+});
+if (seenVals[0] !== null || dfUndefFiltered.height !== 1 || dfUndefFiltered.toDicts()[0].id !== 1) {
+    throw new Error(`34. undefined -> null normalization in rowObj failed: seen=${JSON.stringify(seenVals)}`);
+}
+
+// 35. Callback returning non-boolean truthy / falsy values
+const dfTruthyReturn = new DataFrame({
+    id: [1, 2, 3, 4, 5, 6]
+});
+const returnVals: unknown[] = [0, "", NaN, null, 1, "ok"];
+const dfTruthyRes = dfTruthyReturn.filter(row => returnVals[row.id - 1]);
+if (dfTruthyRes.height !== 2 || dfTruthyRes.toDicts()[0].id !== 5 || dfTruthyRes.toDicts()[1].id !== 6) {
+    throw new Error(`35. Non-boolean truthy/falsy callback return failed: ${JSON.stringify(dfTruthyRes.toDicts())}`);
+}
+
+// 36. Non-existent column in expression throws on non-empty DataFrame
+let threwMissingCol = false;
+try {
+    df.filter($df.col("does_not_exist").gt(1));
+} catch {
+    threwMissingCol = true;
+}
+if (!threwMissingCol) {
+    throw new Error("36. Expected error when filtering on a non-existent column");
+}
+
+// 37. Deeply nested predicate arrays (verifies .flat(Infinity))
+const dfDeeplyNested = df.filter([
+    [$df.col("age").ge(25)],
+    [[row => row.name !== "Alice"]]
+]);
+if (dfDeeplyNested.height !== 1 || dfDeeplyNested.toDicts()[0].name !== "Charlie") {
+    throw new Error("37. Deeply nested predicate array failed");
+}
+
+// 38. TypedArray input columns filter correctly (note: filterByMask returns plain Array)
+const dfTypedBacking = new DataFrame({
+    floats: new Float64Array([10.5, 20.5, 30.5]),
+    ints: new Int32Array([1, 2, 3])
+});
+const dfTypedBackingRes = dfTypedBacking.filter($df.col("floats").gt(15));
+if (dfTypedBackingRes.height !== 2 || dfTypedBackingRes.item(0, "floats") !== 20.5 || dfTypedBackingRes.item(1, "ints") !== 3) {
+    throw new Error("38. Expected filtered TypedArray columns to preserve values");
+}
+
 console.log("✓ filter tests passed!");
 
 

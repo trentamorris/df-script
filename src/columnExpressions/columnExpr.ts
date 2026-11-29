@@ -1,4 +1,4 @@
-import type { ColumnExprInternal } from "./types"
+import type { ColumnExprInternal } from "../types"
 import { ExprBase } from "./exprBase"
 import { StandardExpr } from "./mixins/standardExpr"
 import { StringExpr } from "./mixins/stringExpr"
@@ -126,43 +126,43 @@ function _getTargetKeys(
     }
 
     const excluded = isAll && expr._excludedCols ? new Set(expr._excludedCols) : null;
+    const exactSet = exactNames.length > 0 ? new Set(exactNames) : null;
     const targets: string[] = [];
     const allLen = allKeys.length;
 
-    for (let i = 0; i < allLen; i++) {
+    keyLoop: for (let i = 0; i < allLen; i++) {
         const key = allKeys[i];
         if (excludeSet.has(key)) continue;
 
         if (isAll) {
-            if (!excluded || !excluded.has(key)) targets.push(key);
+            if (!excluded?.has(key)) targets.push(key);
             continue;
         }
 
-        if (exactNames.indexOf(key) !== -1) {
+        if (exactSet?.has(key)) {
             targets.push(key);
             continue;
         }
 
-        let matched = false;
         for (let p = 0; p < numPatterns; p++) {
             patterns[p].lastIndex = 0;
             if (patterns[p].test(key)) {
-                matched = true;
-                break;
+                targets.push(key);
+                continue keyLoop;
             }
         }
 
-        if (!matched && numTypes > 0 && schema![key]) {
+        if (numTypes > 0 && schema![key]) {
             const colType = schema![key];
             for (let t = 0; t < numTypes; t++) {
                 if (colType.matches(types[t])) {
-                    matched = true;
-                    break;
+                    targets.push(key);
+                    continue keyLoop;
                 }
             }
         }
 
-        if (matched || (!numPatterns && !numTypes)) {
+        if (!numPatterns && !numTypes) {
             targets.push(key);
         }
     }

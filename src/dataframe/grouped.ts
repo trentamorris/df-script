@@ -1,7 +1,7 @@
 import { DataFrame } from "./dataframe"
-import { inferColumnType, coerceColumn, gatherColumnByIndices } from "./utils"
+import { inferColumnType, coerceColumn, gatherColumnByIndices, resolveExprOutputType } from "./utils"
 import type { GroupMap, GroupedAggDelegatedOps, SelectArg } from "./types"
-import { resolveColumnSelectors, ALL_COLUMNS_MARKER, resolveExprOutputType, ColumnExpr } from "../columnExpressions"
+import { resolveColumnSelectors, ALL_COLUMNS_MARKER, ColumnExpr } from "../columnExpressions"
 import { DataTypeRegistry } from "../datatypes"
 import type { ColumnDict, RowRecord, DataFrameSchema } from "../types"
 
@@ -75,13 +75,18 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
-     * // shape: (2, 2)
-     * // +-------+---------+
-     * // | group | sum_val |
-     * // +-------+---------+
-     * // | A     | 30      |
-     * // | B     | 30      |
-     * // +-------+---------+
+     *
+     * @example
+     * <!-- doc:base_grouped_3x2 -->
+     * df.groupBy("group").agg($df.all().sum());
+     *
+     * @example
+     * <!-- doc:base_grouped_3x2 -->
+     * df.groupBy("group").agg(
+     *   $df.col("val").sum().alias("total"),
+     *   $df.col("val").mean().alias("avg"),
+     *   $df.col("val").count().alias("n")
+     * );
      */
     agg<U extends RowRecord = RowRecord>(...exprs: SelectArg[]): DataFrame<U> {
         const keys = this._keys as unknown as string[];
@@ -128,13 +133,6 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").toDataframe();
-     * // shape: (2, 1)
-     * // +-------+
-     * // | group |
-     * // +-------+
-     * // | A     |
-     * // | B     |
-     * // +-------+
      */
     toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U> {
         const { newColumns, outSchema, groupCount } = this._materializeKeyColumns(this._keys as unknown as string[]);

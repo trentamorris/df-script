@@ -438,6 +438,7 @@ try {
     } catch {
         threwPeriod = true;
     }
+    if (!threwPeriod) throw new Error("period <= 0 must throw InvalidArgumentError");
     // 36. Sparse dataset with huge gap (fast-forwards without loop freeze)
     const sparseDf = new DataFrame([
         { time: 0, val: 1 },
@@ -446,6 +447,9 @@ try {
     const startT = Date.now();
     const sparseGrouped = sparseDf.groupByDynamic("time", { every: 10 }).agg($df.col("val").sum().alias("sum"));
     const elapsed = Date.now() - startT;
+    if (elapsed > 500 || sparseGrouped.height !== 2) {
+        throw new Error(`Sparse fast-forward failed: elapsed=${elapsed}ms, height=${sparseGrouped.height}`);
+    }
     // 37. Sparse gap fast-forward when closed: "right" and next point lands exactly on boundary
     const sparseRightDf = new DataFrame([
         { time: 10, val: 1 },
@@ -1558,8 +1562,8 @@ try {
         $df.col("val").sum().alias("sum")
     );
     const closedRows = resClosedRight.toDicts() as any[];
-    // Window (2023-01-01, 2023-02-01] includes val 2 and 3
-    if (closedRows.length < 1 || closedRows[0].sum !== 5) {
+    // Window (2022-12-01, 2023-01-01] includes val 1, and (2023-01-01, 2023-02-01] includes val 2 and 3
+    if (closedRows.length !== 2 || closedRows[0].sum !== 1 || closedRows[1].sum !== 5) {
         throw new Error(`Calendar closed: 'right' failed: ${JSON.stringify(closedRows)}`);
     }
 
@@ -1745,7 +1749,172 @@ try {
         throw new Error(`Fractional floating point step groupByDynamic failed: expected height 3, got ${resFloat.height}`);
     }
 
-    console.log("✓ All 118 hardened DataFrame groupByDynamic edge cases passed successfully!");
+    // 119. Mixed fixed `every` (numeric/day) + calendar `period` ("1mo") — must not crash on null everyInterval
+    const dfMixedFixedEvery = new DataFrame([
+        { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
+        { dt: new Date("2024-01-15T00:00:00Z"), val: 20 },
+        { dt: new Date("2024-02-01T00:00:00Z"), val: 30 },
+    ]);
+    const resMixedFixedEvery = dfMixedFixedEvery.groupByDynamic("dt", {
+        every: 86_400_000 * 15,
+        period: "1mo",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const mixedFixedRows = resMixedFixedEvery.toDicts();
+    if (resMixedFixedEvery.height === 0 || mixedFixedRows[0].sum !== 30) {
+        throw new Error(`Mixed numeric every + calendar period failed: ${JSON.stringify(mixedFixedRows)}`);
+    }
+
+    // 120. Mixed calendar `every` ("1mo") + fixed `period` ("15d")
+    const resMixedCalEvery = dfMixedFixedEvery.groupByDynamic("dt", {
+        every: "1mo",
+        period: "15d",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const mixedCalRows = resMixedCalEvery.toDicts();
+    if (resMixedCalEvery.height !== 2 || mixedCalRows[0].sum !== 30 || mixedCalRows[1].sum !== 30) {
+        throw new Error(`Mixed calendar every + fixed period failed: ${JSON.stringify(mixedCalRows)}`);
+    }
+
+    // 121. Calendar `closed: "right"` must NOT drop a datapoint on the exact first boundary
+    const dfCalRightExact = new DataFrame([
+        { dt: new Date("2023-01-01T00:00:00Z"), val: 1 },
+        { dt: new Date("2023-01-15T00:00:00Z"), val: 2 },
+        { dt: new Date("2023-02-01T00:00:00Z"), val: 3 },
+    ]);
+    const resCalRightExact = dfCalRightExact.groupByDynamic("dt", {
+        every: "1mo",
+        period: "1mo",
+        closed: "right",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const calRightRows = resCalRightExact.toDicts();
+    if (
+        resCalRightExact.height !== 2 ||
+        calRightRows[0].sum !== 1 ||
+        (calRightRows[0]._lower_boundary as Date).toISOString() !== "2022-12-01T00:00:00.000Z" ||
+        calRightRows[1].sum !== 5
+    ) {
+        throw new Error(`Calendar closed:"right" dropped boundary row: ${JSON.stringify(calRightRows)}`);
+    }
+
+    // 122. Calendar `offset` shifts window anchor properly
+    const dfCalOffset = new DataFrame([
+        { dt: new Date("2024-01-02T00:00:00Z"), val: 10 },
+        { dt: new Date("2024-01-20T00:00:00Z"), val: 20 },
+    ]);
+    const resCalOffset = dfCalOffset.groupByDynamic("dt", {
+        every: "1mo",
+        offset: "1d",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const calOffsetRows = resCalOffset.toDicts();
+    if (
+        resCalOffset.height !== 1 ||
+        (calOffsetRows[0]._lower_boundary as Date).toISOString() !== "2024-01-02T00:00:00.000Z" ||
+        calOffsetRows[0].sum !== 30
+    ) {
+        throw new Error(`Calendar offset failed: ${JSON.stringify(calOffsetRows)}`);
+    }
+
+    // 123. Non-positive calendar durations must throw InvalidArgumentError
+    for (const badOpts of [
+        { every: "0mo" },
+        { every: "-1mo" },
+        { every: "1mo", period: "0mo" },
+        { every: "1mo", period: "-2mo" },
+    ]) {
+        let threw = false;
+        try {
+            dfCalOffset.groupByDynamic("dt", badOpts);
+        } catch {
+            threw = true;
+        }
+        if (!threw) {
+            throw new Error(`Expected InvalidArgumentError for non-positive calendar option: ${JSON.stringify(badOpts)}`);
+        }
+    }
+
+    // 124. Quarter ("1q") alignment when first datapoint is mid-quarter
+    const dfMidQuarter = new DataFrame([
+        { dt: new Date("2023-02-15T00:00:00Z"), val: 10 },
+        { dt: new Date("2023-03-20T00:00:00Z"), val: 20 },
+        { dt: new Date("2023-04-05T00:00:00Z"), val: 30 },
+    ]);
+    const resMidQuarter = dfMidQuarter.groupByDynamic("dt", {
+        every: "1q",
+        period: "1q",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const midQRows = resMidQuarter.toDicts();
+    if (
+        resMidQuarter.height !== 2 ||
+        (midQRows[0]._lower_boundary as Date).toISOString() !== "2023-01-01T00:00:00.000Z" ||
+        midQRows[0].sum !== 30 ||
+        (midQRows[1]._lower_boundary as Date).toISOString() !== "2023-04-01T00:00:00.000Z" ||
+        midQRows[1].sum !== 30
+    ) {
+        throw new Error(`Mid-quarter alignment failed: ${JSON.stringify(midQRows)}`);
+    }
+
+    // 125. Calendar `every` ("1mo") + numeric `period` (ms)
+    const dfCalNumericPeriod = new DataFrame([
+        { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
+        { dt: new Date("2024-01-10T00:00:00Z"), val: 20 },
+        { dt: new Date("2024-01-20T00:00:00Z"), val: 30 },
+        { dt: new Date("2024-02-05T00:00:00Z"), val: 40 },
+    ]);
+    const resCalNumericPeriod = dfCalNumericPeriod.groupByDynamic("dt", {
+        every: "1mo",
+        period: 86_400_000 * 15,
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const calNumPeriodRows = resCalNumericPeriod.toDicts();
+    if (
+        resCalNumericPeriod.height !== 2 ||
+        calNumPeriodRows[0].sum !== 30 ||
+        (calNumPeriodRows[0]._upper_boundary as Date).toISOString() !== "2024-01-16T00:00:00.000Z" ||
+        calNumPeriodRows[1].sum !== 40
+    ) {
+        throw new Error(`Calendar every + numeric period failed: ${JSON.stringify(calNumPeriodRows)}`);
+    }
+
+    // 126. Calendar `every` + positive `offset` where shifted anchor lands AFTER minVal
+    const dfPosOffsetShift = new DataFrame([
+        { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
+        { dt: new Date("2024-01-05T00:00:00Z"), val: 20 },
+    ]);
+    const resPosOffsetShift = dfPosOffsetShift.groupByDynamic("dt", {
+        every: "1mo",
+        offset: "2d",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const posOffsetRows = resPosOffsetShift.toDicts();
+    if (
+        resPosOffsetShift.height !== 2 ||
+        posOffsetRows[0].sum !== 10 ||
+        (posOffsetRows[0]._lower_boundary as Date).toISOString() !== "2023-12-03T00:00:00.000Z" ||
+        posOffsetRows[1].sum !== 20 ||
+        (posOffsetRows[1]._lower_boundary as Date).toISOString() !== "2024-01-03T00:00:00.000Z"
+    ) {
+        throw new Error(`Calendar positive offset > minVal dropped first row: ${JSON.stringify(posOffsetRows)}`);
+    }
+
+    // 127. Calendar `every` + large positive `offset` (> 1 month)
+    const dfLargePosOffset = new DataFrame([
+        { dt: new Date("2024-03-01T00:00:00Z"), val: 100 },
+    ]);
+    const resLargePosOffset = dfLargePosOffset.groupByDynamic("dt", {
+        every: "1mo",
+        offset: "45d",
+        includeBoundaries: true
+    }).agg($df.col("val").sum().alias("sum"));
+    const largePosRows = resLargePosOffset.toDicts();
+    if (resLargePosOffset.height !== 1 || largePosRows[0].sum !== 100) {
+        throw new Error(`Calendar large positive offset failed: ${JSON.stringify(largePosRows)}`);
+    }
+
+    console.log("✓ All 127 hardened DataFrame groupByDynamic edge cases passed successfully!");
 } catch (e: any) {
     console.error(`❌ DataFrame groupByDynamic test failed: ${e.message}`);
     process.exit(1);

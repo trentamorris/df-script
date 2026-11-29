@@ -487,7 +487,7 @@ try {
     });
 
     const nullRes = nullDf.withColumns(
-        $df.col("val").fillNull({ value: $df.col("fallback") }).alias("filled")
+        $df.col("val").fill("null", { value: $df.col("fallback") }).alias("filled")
     );
 
     if (nullRes.schema["filled"].name !== "Int32") {

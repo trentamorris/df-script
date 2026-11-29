@@ -97,14 +97,6 @@ export class WhenThen extends ColumnExpr<unknown> {
  * $df.when($df.col("a").gt(2)).then("High")
  * .otherwise("Low").alias("tier")
  * )
- * // shape: (3, 1)
- * // +------+
- * // | tier |
- * // +------+
- * // | Low  |
- * // | Low  |
- * // | High |
- * // +------+
  *
  * @example
  * // 2. Multi-case conditional chaining:
@@ -114,14 +106,6 @@ export class WhenThen extends ColumnExpr<unknown> {
  * .when($df.col("a").eq(2)).then("Two")
  * .otherwise("Other").alias("label")
  * )
- * // shape: (3, 1)
- * // +-------+
- * // | label |
- * // +-------+
- * // | One   |
- * // | Two   |
- * // | Other |
- * // +-------+
  */
 export function when(predicate: WhenArg): WhenThenChain {
     return new WhenThenChain([predicate]);

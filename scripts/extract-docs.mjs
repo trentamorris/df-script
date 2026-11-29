@@ -29,6 +29,130 @@ try {
 } catch (e) { }
 
 /**
+ * Formats a DataFrame instance as a Polars-style ASCII table string.
+ */
+export function formatDataFrameTable(
+  df,
+  {
+    maxRows = 10,
+    maxCols = 10,
+    maxWidth = 32,
+    showShape = true,
+    justifyContent = "left",
+  } = {}
+) {
+  const totalRows = df.height;
+  const cols = df._columns;
+  const allCols = Object.keys(cols);
+  const totalCols = allCols.length;
+  const lines = [];
+
+  if (showShape) {
+    lines.push(`shape: (${totalRows}, ${totalCols})`);
+  }
+
+  if (totalCols === 0) {
+    return lines.join("\n");
+  }
+
+  const truncateCols = Number.isFinite(maxCols) && totalCols > maxCols;
+  const displayedCols = [];
+  if (truncateCols) {
+    const headCols = Math.ceil(maxCols / 2);
+    const tailCols = Math.floor(maxCols / 2);
+    for (let i = 0; i < headCols; i++) displayedCols.push(allCols[i]);
+    displayedCols.push("...");
+    for (let i = totalCols - tailCols; i < totalCols; i++) displayedCols.push(allCols[i]);
+  } else {
+    for (let i = 0; i < totalCols; i++) displayedCols.push(allCols[i]);
+  }
+
+  const truncateRows = Number.isFinite(maxRows) && totalRows > maxRows;
+  const rowIndices = [];
+  if (truncateRows) {
+    const headRows = Math.ceil(maxRows / 2);
+    const tailRows = Math.floor(maxRows / 2);
+    for (let r = 0; r < headRows; r++) rowIndices.push(r);
+    rowIndices.push(-1);
+    for (let r = totalRows - tailRows; r < totalRows; r++) rowIndices.push(r);
+  } else {
+    for (let r = 0; r < totalRows; r++) rowIndices.push(r);
+  }
+
+  const formatCell = (val) => {
+    let str;
+    if (val === null) str = "null";
+    else if (val === undefined) str = "undefined";
+    else if (val instanceof Date) str = val.toISOString();
+    else if (typeof val === "object") str = JSON.stringify(val);
+    else str = String(val);
+
+    if (Number.isFinite(maxWidth) && maxWidth >= 3 && str.length > maxWidth) {
+      return str.slice(0, maxWidth - 3) + "...";
+    }
+    return str;
+  };
+
+  const padCell = (text, width) => {
+    const diff = width - text.length;
+    if (diff <= 0) return text;
+    if (justifyContent === "right") return " ".repeat(diff) + text;
+    if (justifyContent === "center") {
+      const left = Math.floor(diff / 2);
+      return " ".repeat(left) + text + " ".repeat(diff - left);
+    }
+    return text + " ".repeat(diff);
+  };
+
+  const numDispCols = displayedCols.length;
+  const numDispRows = rowIndices.length;
+  const grid = new Array(numDispRows);
+  const colWidths = new Array(numDispCols);
+
+  for (let c = 0; c < numDispCols; c++) {
+    colWidths[c] = displayedCols[c].length;
+  }
+
+  for (let r = 0; r < numDispRows; r++) {
+    const rowIdx = rowIndices[r];
+    const rowCells = new Array(numDispCols);
+    for (let c = 0; c < numDispCols; c++) {
+      const colName = displayedCols[c];
+      const cell =
+        rowIdx === -1 || (truncateCols && colName === "...")
+          ? "..."
+          : formatCell(cols[colName][rowIdx]);
+      rowCells[c] = cell;
+      if (cell.length > colWidths[c]) {
+        colWidths[c] = cell.length;
+      }
+    }
+    grid[r] = rowCells;
+  }
+
+  let border = "+";
+  let headerRow = "|";
+  for (let c = 0; c < numDispCols; c++) {
+    const w = colWidths[c];
+    border += "-".repeat(w + 2) + "+";
+    headerRow += " " + padCell(displayedCols[c], w) + " |";
+  }
+
+  lines.push(border, headerRow, border);
+  for (let r = 0; r < numDispRows; r++) {
+    let rowStr = "|";
+    const rowCells = grid[r];
+    for (let c = 0; c < numDispCols; c++) {
+      rowStr += " " + padCell(rowCells[c], colWidths[c]) + " |";
+    }
+    lines.push(rowStr);
+  }
+  lines.push(border);
+
+  return lines.join("\n");
+}
+
+/**
  * Strips embedded example tables from source files, keeping only clean <!-- doc:KEY --> tags.
  */
 export function syncJSDocsInFiles(sourceFiles) {
@@ -1992,6 +2116,66 @@ export async function validateExtractedDocExamples(docs) {
     return codeLines.join("\n");
   }
 
+  function _formatVal(val) {
+    if (val && typeof val === "object" && typeof val.height === "number" && val._columns) {
+      return formatDataFrameTable(val)
+        .split("\n")
+        .map((l) => `// ${l}`)
+        .join("\n");
+    }
+    return null;
+  }
+
+  function _runAndFormatExample(rawEx, code) {
+    const sf = ts.createSourceFile("ex.ts", code, ts.ScriptTarget.Latest, true);
+    const stmts = sf.statements;
+    if (stmts.length === 0) return [rawEx];
+
+    if (rawEx.includes("<!-- output -->")) {
+      const cleaned = rawEx
+        .split("\n")
+        .filter((l) => l.trim() !== "<!-- output -->")
+        .join("\n")
+        .trim();
+      return cleaned ? [cleaned] : [];
+    }
+
+    const results = new Array(stmts.length).fill(undefined);
+    const bodyLines = [];
+    for (let i = 0; i < stmts.length; i++) {
+      const stmtText = code.slice(stmts[i].getStart(sf), stmts[i].getEnd());
+      if (ts.isExpressionStatement(stmts[i])) {
+        const exprText = code.slice(stmts[i].expression.getStart(sf), stmts[i].expression.getEnd());
+        bodyLines.push(`__res[${i}] = (${exprText});`);
+      } else {
+        bodyLines.push(stmtText);
+      }
+    }
+
+    const origLog = console.log;
+    console.log = () => { };
+    try {
+      const fn = new Function("$df", "all", "col", "element", "lit", "when", "__res", bodyLines.join("\n"));
+      fn(dfNs, all, col, element, lit, when, results);
+    } finally {
+      console.log = origLog;
+    }
+
+    const outParts = [];
+    const firstLine = rawEx.split("\n")[0]?.trim();
+    if (firstLine && /^\/\/\s*\d+\./.test(firstLine)) {
+      outParts.push(firstLine);
+    }
+
+    for (let i = 0; i < stmts.length; i++) {
+      const stmtText = code.slice(stmts[i].getStart(sf), stmts[i].getEnd());
+      outParts.push(stmtText);
+      const formatted = _formatVal(results[i]);
+      if (formatted) outParts.push(formatted);
+    }
+    return outParts;
+  }
+
   function walk(obj, currentPath) {
     if (!obj || typeof obj !== "object") return;
     if (obj.examples && Array.isArray(obj.examples)) {
@@ -1999,20 +2183,7 @@ export async function validateExtractedDocExamples(docs) {
         total++;
         const code = cleanCodeToRun(ex);
         try {
-          const logs = [];
-          const origLog = console.log;
-          console.log = (...args) => logs.push(args.map(String).join(" "));
-          try {
-            const fn = new Function("$df", "all", "col", "element", "lit", "when", code);
-            fn(dfNs, all, col, element, lit, when);
-          } finally {
-            console.log = origLog;
-          }
-          const expectedShape = ex.match(/shape:\s*\((\d+,\s*\d+)\)/)?.[1];
-          const actualShape = logs.join("\n").match(/shape:\s*\((\d+,\s*\d+)\)/)?.[1];
-          if (expectedShape && actualShape && expectedShape !== actualShape) {
-            shapeWarnings.push(`${currentPath}[${idx}]: expected shape (${expectedShape}), got (${actualShape})`);
-          }
+          obj.examples[idx] = _runAndFormatExample(ex, code);
           passed++;
         } catch (err) {
           errors.push({ path: `${currentPath}[${idx}]`, err: err.message, code });
