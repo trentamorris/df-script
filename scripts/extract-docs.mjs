@@ -2262,7 +2262,7 @@ if (isMain) {
 
   await validateExtractedDocExamples(docs);
 
-  fs.writeFileSync(outPath, JSON.stringify(docs, null, 2), "utf-8");
+  fs.writeFileSync(outPath, JSON.stringify(docs, null, 2).replace(/\\r\\n/g, "\\n") + "\n", "utf-8");
   console.log(`  Written to: ${outPath}`);
 
   const distDir = path.resolve(__dirname, "../dist");
