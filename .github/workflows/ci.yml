@@ -46,8 +46,27 @@ jobs:
       - name: Run build & distribution verification (npm run test:dist)
         run: npm run test:dist -- --node
 
+  docs:
+    name: Docs & LLMs Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build, extract docs, and generate LLMs files
+        run: npm run build
+
       - name: Verify generated docs & LLMs files are up-to-date
-        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x'
         run: git diff --ignore-space-at-eol --exit-code docs.json llms.txt llms-full.txt
 
   bun-test:
