@@ -347,21 +347,9 @@ $df.readCsv<T extends RowRecord = RowRecord>(
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 $df.readCsv("a,b\n1,x\n2,y");
-+---+---+
-| a | b |
-+---+---+
-| 1 | x |
-| 2 | y |
-+---+---+
 
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
-+----+----+
-| a  | b  |
-+----+----+
-| 10 | 20 |
-| 30 | 40 |
-+----+----+
 ```
 
 ---
@@ -398,6 +386,7 @@ $df.readJson<T extends RowRecord = RowRecord>(
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+$df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
 ```
 
 ---
@@ -587,7 +576,6 @@ df.clone(): DataFrame<T>
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 const cloned = df.clone();
-cloned;
 ```
 
 ---
@@ -1693,7 +1681,7 @@ df.width;
 
 ## df.withColumns
 
-Adds new columns or updates existing ones using column expressions. // 1. Append a single calculated column: <!-- doc:base_2x2 --> df.withColumns($df.col("a").mul(10).alias("a_x10")); // shape: (2, 3) // +---+---+-------+ // | a | b | a_x10 | // +---+---+-------+ // | 1 | x | 10    | // | 2 | y | 20    | // +---+---+-------+
+Adds new columns or updates existing ones using column expressions. // 1. Append a single calculated column: <!-- doc:base_2x2 --> df.withColumns($df.col("a").mul(10).alias("a_x10"));
 
 ### Signature
 ```typescript
@@ -8618,7 +8606,7 @@ export interface ColumnExpr<T> extends
 ```typescript
 export interface ColumnExprInternal {
     /** Binary operation metadata attached to `_ops` functions. */
-    _binaryMeta?: BinaryMeta;
+    _binaryMeta?: { _left: unknown; _right: unknown };
     /** Target column name for single-column expressions. */
     _colName?: string;
     /** Target column names for multi-column selectors. */
