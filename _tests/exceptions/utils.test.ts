@@ -18,13 +18,13 @@ const sampleCols = { a: [1, 2], b: ["x", "y"] };
 assertColumnExists("a", sampleCols, "Select column");
 
 try {
-    assertColumnExists("missing", sampleCols, "Select column", " in left table.");
+    assertColumnExists("missing", sampleCols, "Select column");
     throw new Error("Expected ColumnNotFoundError from assertColumnExists");
 } catch (err: any) {
     if (!(err instanceof ColumnNotFoundError)) {
         throw new Error(`Expected ColumnNotFoundError, got ${err}`);
     }
-    if (err.message !== 'Select column "missing" does not exist in left table.') {
+    if (err.message !== 'Select column "missing" does not exist.') {
         throw new Error(`Unexpected assertColumnExists message: ${err.message}`);
     }
 }

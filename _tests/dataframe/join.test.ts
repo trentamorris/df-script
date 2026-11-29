@@ -450,7 +450,7 @@ let caughtMissingRightKeyHet = false;
 try {
     leftHet.join(rightHet, { leftOn: "user_id", rightOn: "nonexistent_right" as any });
 } catch (e: any) {
-    caughtMissingRightKeyHet = e.message.includes("in the right DataFrame");
+    caughtMissingRightKeyHet = e.message.includes('Join key "nonexistent_right"');
 }
 if (!caughtMissingRightKeyHet) throw new Error("Expected missing right key in leftOn/rightOn to throw");
 

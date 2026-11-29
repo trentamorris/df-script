@@ -23,7 +23,7 @@ export function partitionByColumns(
     for (let i = 0; i < pKeysLen; i++) {
         const pKey = partitionKeys[i];
         if (typeof pKey === "string") {
-            assertColumnExists(pKey, columns, "Partition key", " in the DataFrame.");
+            assertColumnExists(pKey, columns, "Partition key");
             evalCols[pKey] = columns[pKey];
             evalKeys[i] = pKey;
         } else {
@@ -117,7 +117,6 @@ export function columnsToRows<T extends RowRecord = RowRecord>(columns: ColumnDi
 export function inferColumnType(col: ColumnData): RegisteredDataType {
     if (col.length === 0) return DataTypeRegistry.Utf8;
     let isBoolean = true;
-    let isInteger = true;
     let fitsInInt32 = true;
     let isNumeric = true;
     let isBigInt = true;
@@ -134,11 +133,10 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
         if (val == null) continue;
         hasNonNull = true;
 
-        if (!(val instanceof Uint8Array)) {
-            isBinary = false;
-        }
+        const isUint8 = val instanceof Uint8Array;
+        if (!isUint8) isBinary = false;
 
-        if (val instanceof Uint8Array || !isArrayOrTypedArray(val)) {
+        if (isUint8 || !isArrayOrTypedArray(val)) {
             isArrayVal = false;
         } else if (isArrayVal) {
             const valArr = val as unknown[];
@@ -147,36 +145,34 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
                 allArrayElements.push(valArr[j]);
             }
         }
-        if (isValidDateObj(val)) hasDateObj = true;
+
+        const isDateObj = isValidDateObj(val);
+        if (isDateObj) hasDateObj = true;
         if (typeof val !== "boolean") isBoolean = false;
         if (typeof val !== "bigint") isBigInt = false;
         if (typeof val !== "number") {
             isNumeric = false;
-            isInteger = false;
-        } else {
-            if (!Number.isInteger(val)) isInteger = false;
-            if (fitsInInt32 && !isValidInt(val, { range: "Int32" })) fitsInInt32 = false;
+        } else if (fitsInInt32 && !isValidInt(val, { range: "Int32" })) {
+            fitsInInt32 = false;
         }
-        if (!isValidDateObj(val) && (typeof val !== "string" || isNaN(Date.parse(val)))) {
+        if (!isDateObj && (typeof val !== "string" || isNaN(Date.parse(val)))) {
             isDate = false;
         }
-        if (!isObj(val) || val instanceof Uint8Array) {
+        if (!isObj(val) || isUint8) {
             isObject = false;
+        }
+
+        if (!isBinary && !isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject) {
+            return DataTypeRegistry.Utf8;
         }
     }
 
     if (!hasNonNull) return DataTypeRegistry.Null;
     if (isBinary) return DataTypeRegistry.Binary;
-    if (isArrayVal) {
-        const innerType = inferColumnType(allArrayElements);
-        return DataTypeRegistry.Array(innerType);
-    }
+    if (isArrayVal) return DataTypeRegistry.Array(inferColumnType(allArrayElements));
     if (isBoolean) return DataTypeRegistry.Boolean;
     if (isBigInt) return DataTypeRegistry.Int64;
-    if (isNumeric && !isInteger) return DataTypeRegistry.Float64;
-    if (isNumeric && isInteger) {
-        return fitsInInt32 ? DataTypeRegistry.Int32 : DataTypeRegistry.Float64;
-    }
+    if (isNumeric) return fitsInInt32 ? DataTypeRegistry.Int32 : DataTypeRegistry.Float64;
     if (isDate && hasDateObj) return DataTypeRegistry.Datetime;
     if (isObject) return DataTypeRegistry.Object;
     return DataTypeRegistry.Utf8;
@@ -349,11 +345,9 @@ export function alignKeyIndices(
     const emptyFastPath = _alignEmptySideIndices(how, leftHeight, rightHeight);
     if (emptyFastPath) return emptyFastPath;
 
-    const numLeftKeys = leftKeys.length;
-    const numRightKeys = rightKeys.length;
-
-    const getRowHashAt = (cols: ColumnDict, keys: string[], numKeys: number, idx: number): string | null => {
+    const getRowHashAt = (cols: ColumnDict, keys: string[], idx: number): string | null => {
         if (!joinNulls) {
+            const numKeys = keys.length;
             for (let i = 0; i < numKeys; i++) {
                 if (cols[keys[i]][idx] == null) return null;
             }
@@ -364,7 +358,7 @@ export function alignKeyIndices(
     // 3. Build hash table for right DataFrame
     const rightHash = new Map<string, number[]>();
     for (let i = 0; i < rightHeight; i++) {
-        const hash = getRowHashAt(rightCols, rightKeys, numRightKeys, i);
+        const hash = getRowHashAt(rightCols, rightKeys, i);
         if (hash === null) continue;
         let list = rightHash.get(hash);
         if (list === undefined) {
@@ -381,7 +375,7 @@ export function alignKeyIndices(
     if (how === "semi" || how === "anti") {
         const isSemi = how === "semi";
         for (let i = 0; i < leftHeight; i++) {
-            const hash = getRowHashAt(leftCols, leftKeys, numLeftKeys, i);
+            const hash = getRowHashAt(leftCols, leftKeys, i);
             const matches = hash === null ? undefined : rightHash.get(hash);
             const hasMatch = matches !== undefined && matches.length > 0;
 
@@ -399,7 +393,7 @@ export function alignKeyIndices(
     const keepUnmatchedLeft = how === "left" || how === "outer";
 
     for (let i = 0; i < leftHeight; i++) {
-        const hash = getRowHashAt(leftCols, leftKeys, numLeftKeys, i);
+        const hash = getRowHashAt(leftCols, leftKeys, i);
         const matches = hash === null ? undefined : rightHash.get(hash);
 
         if (matches === undefined) {
@@ -469,8 +463,8 @@ export function alignAsofIndices(
     const emptyFastPath = _alignEmptySideIndices("left", leftHeight, rightHeight);
     if (emptyFastPath) return emptyFastPath;
 
-    assertColumnExists(leftOnKey, leftCols, "Join on key", " in the left DataFrame.");
-    assertColumnExists(rightOnKey, rightCols, "Join on key", " in the right DataFrame.");
+    assertColumnExists(leftOnKey, leftCols, "Join on key");
+    assertColumnExists(rightOnKey, rightCols, "Join on key");
 
     const strategy = options.strategy ?? "backward";
     const allowExactMatches = options.allowExactMatches ?? true;

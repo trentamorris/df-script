@@ -110,11 +110,9 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         const len = flatArgs.length;
         for (let i = 0; i < len; i++) {
             const arg = flatArgs[i];
-            if (typeof arg === "string") {
-                exprs.push(new ColumnExpr(arg));
-            } else if (isColExpr(arg)) {
+            if (isColExpr(arg)) {
                 exprs.push(arg);
-            } else if (arg instanceof DataType || typeof arg === "function" || isRegExp(arg)) {
+            } else if (typeof arg === "string" || arg instanceof DataType || typeof arg === "function" || isRegExp(arg)) {
                 exprs.push(new ColumnExpr(arg));
             } else if (isObj(arg)) {
                 const keys = Object.keys(arg);
@@ -1042,8 +1040,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
         const numKeys = leftKeysStr.length;
         for (let i = 0; i < numKeys; i++) {
-            assertColumnExists(leftKeysStr[i], this._columns, "Join key", " in the left DataFrame.");
-            assertColumnExists(rightKeysStr[i], other._columns, "Join key", " in the right DataFrame.");
+            assertColumnExists(leftKeysStr[i], this._columns, "Join key");
+            assertColumnExists(rightKeysStr[i], other._columns, "Join key");
         }
 
         const normalizedMaintainOrder: JoinMaintainOrder = typeof maintainOrder === "boolean"
@@ -1135,8 +1133,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
         const numByKeys = leftByKeys.length;
         for (let i = 0; i < numByKeys; i++) {
-            assertColumnExists(leftByKeys[i], this._columns, "Partition key", " in the left DataFrame.");
-            assertColumnExists(rightByKeys[i], other._columns, "Partition key", " in the right DataFrame.");
+            assertColumnExists(leftByKeys[i], this._columns, "Partition key");
+            assertColumnExists(rightByKeys[i], other._columns, "Partition key");
         }
 
         const resolvedOptions: JoinAsofOptions<T, U> = {

@@ -8,11 +8,10 @@ import { isArrayOrTypedArray } from "../utils";
 export function assertColumnExists(
     columnName: string,
     columns: ColumnDict,
-    context: string,
-    suffix: string = ""
+    context: string = "Column"
 ): void {
     if (!(columnName in columns)) {
-        throw new ColumnNotFoundError(columnName, `${context} "${columnName}" does not exist${suffix}`);
+        throw new ColumnNotFoundError(columnName, `${context} "${columnName}" does not exist.`);
     }
 }
 
