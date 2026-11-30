@@ -1546,7 +1546,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * // 1. Sort ascending by column name:
      * <!-- doc:base_numbers_3x2 -->
-     * df.sort("a");
+     * df.sort({ by: "a" });
      *
      * @example
      * // 2. Sort descending using configuration options:

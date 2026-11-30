@@ -1416,7 +1416,7 @@ df.sort(
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
-df.sort("a");
+df.sort({ by: "a" });
 
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.sort({ by: "a", descending: true });
