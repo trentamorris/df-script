@@ -164,18 +164,7 @@ Constructs a Duration expression column from numeric values, string intervals, c
 
 ### Signature
 ```typescript
-$df.duration(
-  options: {
-    days?: IntoExpr | number,
-    hours?: IntoExpr | number,
-    microseconds?: IntoExpr | number,
-    milliseconds?: IntoExpr | number,
-    minutes?: IntoExpr | number,
-    nanoseconds?: IntoExpr | number,
-    seconds?: IntoExpr | number,
-    weeks?: IntoExpr | number
-  } = {}
-): ColumnExpr<number>
+$df.duration(options: DurationOptions | string = {}): ColumnExpr<number>
 ```
 
 ### Parameters
@@ -1145,10 +1134,7 @@ Evaluates one or more boolean expressions across combined rows from both DataFra
 ```typescript
 df.joinWhere<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
   other: DataFrame<U>,
-  ...args: {
-    how?: "inner" | "left" | "right" = "inner",
-    suffixes?: [string, string] = ["", "_right"]
-  }
+  ...args: (IntoExprArg | JoinWhereOptions)[]
 ): DataFrame<R>
 ```
 
@@ -1706,9 +1692,7 @@ Writes DataFrame to CSV format string or file/stream target.
 ### Signature
 ```typescript
 df.writeCsv(
-  file?: {
-    write: (str: string) => void
-  },
+  file?: string | WritableStreamTarget,
   options: {
     dateFormat?: string,
     datetimeFormat?: string,
@@ -1773,9 +1757,7 @@ Writes DataFrame rows to JSON format string or file/stream target.
 ### Signature
 ```typescript
 df.writeJson(
-  file?: {
-    write: (str: string) => void
-  },
+  file?: string | WritableStreamTarget,
   options: {
     format?: "json" | "ndjson" = "json",
     replacerOptions?: {
@@ -4228,9 +4210,7 @@ Window: Computes a rolling window reduction using a ColumnExpression or a custom
 #### Signature
 ```typescript
 $df.col(<column_name>).rolling(
-  optionsOrWindowSize: {
-    windowSize: number
-  },
+  optionsOrWindowSize: number | RollingOptions,
   exprOrFn: IExpr | ((vals: unknown[]) => unknown)
 )
 ```
@@ -4866,6 +4846,7 @@ $df.col(<column_name>).str.contains(pattern: string | RegExp)
 #### Examples
 ```typescript
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
 ```
 
 ---
@@ -5348,8 +5329,8 @@ $df.col(<column_name>).str.jsonDecode(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.trim().str.jsonDecode().alias("parsed"));
+const df = $df.dataFrame({ json: ['{"a":1}', '{"a":2}'] });
+df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
 ```
 
 ---
@@ -6068,8 +6049,8 @@ $df.col(<column_name>).str.toDecimal(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.len().str.toDecimal().alias("num"));
+const df = $df.dataFrame({ s: ["12.345", "67.89"] });
+df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
 ```
 
 ---
@@ -6087,8 +6068,8 @@ $df.col(<column_name>).str.toInteger()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.len().str.toInteger().alias("num"));
+const df = $df.dataFrame({ s: ["42", "-7", "100"] });
+df.withColumns($df.col("s").str.toInteger().alias("num"));
 ```
 
 ---
@@ -6182,7 +6163,7 @@ $df.col(<column_name>).str.toTime()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["08:30:00", "14:45:15"] });
 df.withColumns($df.col("s").str.toTime().alias("time"));
 ```
 
@@ -8092,7 +8073,7 @@ Nested array list datatype wrapping an inner element type.
 
 ### Signature
 ```typescript
-new ArrayType(public readonly innerType: RegisteredDataType & DataType<TInner>)
+new ArrayType(innerType: RegisteredDataType & DataType<TInner>)
 ```
 
 ### Parameters
@@ -8129,8 +8110,8 @@ Date and time type (year, month, day, hour, minute, second, millisecond) with ti
 ### Signature
 ```typescript
 new DatetimeType(
-  public readonly timeUnit: DatetimeTimeUnit = "ms",
-  public readonly timeZone: string | null = null
+  timeUnit: DatetimeTimeUnit = "ms",
+  timeZone: string | null = null
 )
 ```
 
@@ -8143,8 +8124,8 @@ Fixed point decimal type with optional precision and scale arguments.
 ### Signature
 ```typescript
 new DecimalType(
-  public readonly precision?: number,
-  public readonly scale?: number
+  precision?: number,
+  scale?: number
 )
 ```
 
@@ -8193,7 +8174,7 @@ Keyed struct object datatype wrapping sub-field schemas.
 
 ### Signature
 ```typescript
-new StructType(public readonly fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })
+new StructType(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })
 ```
 
 ### Parameters

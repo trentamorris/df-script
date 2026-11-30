@@ -1516,11 +1516,13 @@ export function buildDetailedSignature(formattedSignature, typeTree) {
     const varPrefix = node.variadic ? "..." : "";
     const hasDefault = node.default !== undefined;
     const optMark = node.optional && !hasDefault ? "?" : "";
+    const baseType = node.resolvedType || node.type || "any";
+    const isUnionOrArray = baseType.includes("|") || baseType.endsWith("[]");
     let typePart;
-    if (node.properties && Object.keys(node.properties).length > 0) {
+    if (!isUnionOrArray && node.properties && Object.keys(node.properties).length > 0) {
       typePart = _formatPropertiesBlock(node.properties, "  ");
     } else {
-      typePart = node.resolvedType || node.type || "any";
+      typePart = baseType;
     }
     const defaultPart = hasDefault ? ` = ${node.default}` : "";
     return `  ${varPrefix}${paramKey}${optMark}: ${typePart}${defaultPart}`;
@@ -1730,7 +1732,14 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
     if (isClass) {
       const ctor = node.members.find(m => ts.isConstructorDeclaration(m));
       const ctorParams = ctor
-        ? ctor.parameters.map(p => p.getText(sf).replace(/\s+/g, " ").trim()).join(", ")
+        ? ctor.parameters
+            .map(p =>
+              p.getText(sf)
+                .replace(/\s+/g, " ")
+                .trim()
+                .replace(/^(?:public|private|protected)\s+(?:readonly\s+)?|^readonly\s+/, "")
+            )
+            .join(", ")
         : (symbolCategory === "Exception" ? "message: string" : "");
       parsed.signature = formatSignature(`new ${symbolName}(${ctorParams})`);
     } else {

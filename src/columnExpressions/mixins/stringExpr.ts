@@ -94,7 +94,7 @@ export class StringExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
-     * >>> df.withColumns($df.col("email").str.contains("@example.com").alias("is_example"))
+     * df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
      */
     contains(pattern: RegexPatternArg) {
         return this._derivePattern(pattern, (str) => this._matchPattern(str, pattern));
@@ -338,8 +338,8 @@ export class StringExprNamespace {
      * @param options Configuration options for parsing (`SafeJsonParseOptions`).
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.trim().str.jsonDecode().alias("parsed"));
+     * const df = $df.dataFrame({ json: ['{"a":1}', '{"a":2}'] });
+     * df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
      */
     jsonDecode(options: SafeJsonParseOptions = {}) {
         return this._deriveString((str) => safeJsonParse(str, options));
@@ -718,8 +718,8 @@ export class StringExprNamespace {
      * @param scale Optional scale limit.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.len().str.toDecimal().alias("num"));
+     * const df = $df.dataFrame({ s: ["12.345", "67.89"] });
+     * df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
      */
     toDecimal(precision?: number, scale?: number) {
         return this._deriveString((str) => toValidDecimal(str, { precision, scale }));
@@ -729,8 +729,8 @@ export class StringExprNamespace {
      * Parses string into integer number.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.len().str.toInteger().alias("num"));
+     * const df = $df.dataFrame({ s: ["42", "-7", "100"] });
+     * df.withColumns($df.col("s").str.toInteger().alias("num"));
      */
     toInteger() {
         return this._deriveString(toValidInt);
@@ -784,7 +784,7 @@ export class StringExprNamespace {
      * Parses string into time component representation.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["08:30:00", "14:45:15"] });
      * df.withColumns($df.col("s").str.toTime().alias("time"));
      */
     toTime() {
