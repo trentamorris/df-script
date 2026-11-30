@@ -338,7 +338,7 @@ export class StringExprNamespace {
      * @param options Configuration options for parsing (`SafeJsonParseOptions`).
      * @returns ColumnExpression
      * @example
-     * const df = $df.dataFrame({ json: ['{"a":1}', '{"a":2}'] });
+     * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
      */
     jsonDecode(options: SafeJsonParseOptions = {}) {
@@ -718,7 +718,7 @@ export class StringExprNamespace {
      * @param scale Optional scale limit.
      * @returns ColumnExpression
      * @example
-     * const df = $df.dataFrame({ s: ["12.345", "67.89"] });
+     * <!-- doc:base_numeric_strings_3x1 -->
      * df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
      */
     toDecimal(precision?: number, scale?: number) {
@@ -729,7 +729,7 @@ export class StringExprNamespace {
      * Parses string into integer number.
      * @returns ColumnExpression
      * @example
-     * const df = $df.dataFrame({ s: ["42", "-7", "100"] });
+     * <!-- doc:base_numeric_strings_3x1 -->
      * df.withColumns($df.col("s").str.toInteger().alias("num"));
      */
     toInteger() {
@@ -784,7 +784,7 @@ export class StringExprNamespace {
      * Parses string into time component representation.
      * @returns ColumnExpression
      * @example
-     * const df = $df.dataFrame({ s: ["08:30:00", "14:45:15"] });
+     * <!-- doc:base_time_strings_2x1 -->
      * df.withColumns($df.col("s").str.toTime().alias("time"));
      */
     toTime() {

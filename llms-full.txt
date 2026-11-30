@@ -5329,7 +5329,7 @@ $df.col(<column_name>).str.jsonDecode(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ json: ['{"a":1}', '{"a":2}'] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
 df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
 ```
 
@@ -6049,7 +6049,7 @@ $df.col(<column_name>).str.toDecimal(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["12.345", "67.89"] });
+const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
 df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
 ```
 
@@ -6068,7 +6068,7 @@ $df.col(<column_name>).str.toInteger()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["42", "-7", "100"] });
+const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
 df.withColumns($df.col("s").str.toInteger().alias("num"));
 ```
 

@@ -109,6 +109,31 @@ export const DOC_EXAMPLES: Record<string, string> = {
         "// +----------+"
     ].join('\n'),
 
+    // 7b. Numeric string 3-row list - { s: ["42", "12.345", "-7"] }
+    base_numeric_strings_3x1: [
+        "const df = $df.dataFrame({ s: [\"42\", \"12.345\", \"-7\"] });",
+        "// shape: (3, 1)",
+        "// +----------+",
+        "// | s        |",
+        "// +----------+",
+        "// | \"42\"     |",
+        "// | \"12.345\" |",
+        "// | \"-7\"     |",
+        "// +----------+"
+    ].join('\n'),
+
+    // 7c. Time string 2-row list - { s: ["08:30:00", "14:45:15"] }
+    base_time_strings_2x1: [
+        "const df = $df.dataFrame({ s: [\"08:30:00\", \"14:45:15\"] });",
+        "// shape: (2, 1)",
+        "// +------------+",
+        "// | s          |",
+        "// +------------+",
+        "// | \"08:30:00\" |",
+        "// | \"14:45:15\" |",
+        "// +------------+"
+    ].join('\n'),
+
     // 8. Array 2-row nested numeric DataFrame - { a: [[1, 2, 3], [4, 5]] }
     base_array_nested_2rows: [
         "const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });",
