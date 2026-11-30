@@ -149,7 +149,7 @@ if (emptyNoHeader !== "") {
 // 18. Writing to an actual file path on disk and reading it back (Node CJS-only)
 declare const process: any;
 let nodeReq: any = null;
-try { nodeReq = eval("require"); } catch {}
+try { nodeReq = (0, eval)("require"); } catch {}
 if (typeof process !== "undefined" && process.versions?.node && typeof nodeReq === "function") {
     const fs = nodeReq("fs");
     const os = nodeReq("os");
