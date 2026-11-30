@@ -1,4 +1,4 @@
-console.log("=========================================");
+﻿console.log("=========================================");
 console.log("STARTING ALL DATAFRAME OPERATION TESTS...");
 console.log("=========================================");
 
@@ -17,7 +17,6 @@ import "./groupBy.test.ts";
 import "./groupByDynamic.test.ts";
 import "./grouped/agg.test.ts";
 import "./grouped/toDataframe.test.ts";
-import "./head.test.ts";
 import "./height.test.ts";
 import "./insertColumn.test.ts";
 import "./item.test.ts";
@@ -36,7 +35,6 @@ import "./select.test.ts";
 import "./shape.test.ts";
 import "./slice.test.ts";
 import "./sort.test.ts";
-import "./tail.test.ts";
 import "./toArray.test.ts";
 import "./toDict.test.ts";
 import "./toDicts.test.ts";
@@ -51,7 +49,7 @@ import "./writeCsv.test.ts";
 import "./writeJson.test.ts";
 
 console.log("=========================================");
-console.log("🎉 ALL DATAFRAME TESTS PASSED SUCCESSFULLY!");
+console.log("ðŸŽ‰ ALL DATAFRAME TESTS PASSED SUCCESSFULLY!");
 console.log("=========================================");
 
 

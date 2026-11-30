@@ -536,16 +536,6 @@ export interface NDJSONParseOptions {
 }
 
 /**
- * Minimal Node.js `Buffer` constructor interface for encoding/decoding strings without requiring `@types/node`.
- */
-export interface NodeBufferConstructor {
-    /**
-     * Allocates a new `Buffer` containing the given string encoded with `enc`.
-     */
-    from(s: string, enc: string): Uint8Array & { toString(enc: string): string };
-}
-
-/**
  * Configuration options for `formatNumber()`.
  */
 export interface NumericFormatOptions extends Intl.NumberFormatOptions {

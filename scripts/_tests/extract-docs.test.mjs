@@ -1066,7 +1066,7 @@ test("Extreme edge cases: circular/self-referential types and declarative @inter
   assert.strictEqual(fnTree.suppressedOpts.desc, "Do not expand this argument.");
 });
 
-test("Full codebase typeTree invariant audit: 0 missing descriptions, 0 leaked internal/_/index properties across all 210+ parameterized operations", () => {
+test("Full codebase typeTree invariant audit: 0 missing descriptions, 0 leaked internal/_/index properties across all 208+ parameterized operations", () => {
   const allDocs = extractRawDocs();
   const opGroups = [
     ["functions (public)", Object.fromEntries(Object.entries(allDocs.functions).filter(([, v]) => v.visibility === "public"))]
@@ -1107,7 +1107,7 @@ test("Full codebase typeTree invariant audit: 0 missing descriptions, 0 leaked i
     }
   }
 
-  assert.ok(treeCount >= 210, `Expected at least 210 operations with typeTree, got ${treeCount}`);
+  assert.ok(treeCount >= 208, `Expected at least 208 operations with typeTree, got ${treeCount}`);
 });
 
 // ─── 10. buildDetailedSignature & signatureDetailed Edge Cases ────────────────

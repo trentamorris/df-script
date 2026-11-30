@@ -6,9 +6,10 @@ import { createSafeJsonReplacer } from "./json";
 import { formatNumber, toValidNumber, toValidBigInt } from "./number";
 import { NEWLINE, CARRIAGE_RETURN, UTF8_BOM, NEWLINE_REGEX } from "../constants";
 import { DataType, Utf8, Boolean as BoolType, Int64, Float64, Datetime } from "../datatypes";
-
 import { unboxPrimitiveObj, isValidDateObj } from "./object";
-import { replaceString, stripChars } from "./string";
+
+const _isEmptyCsvVal = (x: unknown) =>
+    x == null || typeof x === "symbol" || typeof x === "function" || (x instanceof Date && !isValidDateObj(x));
 
 function _formatCsvValue(options: FormatCSVValueOptions = {}) {
     const {
@@ -32,7 +33,7 @@ function _formatCsvValue(options: FormatCSVValueOptions = {}) {
     const onBigInt = replacerOptions?.onBigInt;
 
     return (val: unknown): { str: string; isNumeric: boolean } => {
-        if (val == null || typeof val === "symbol" || typeof val === "function" || (val instanceof Date && !isValidDateObj(val))) {
+        if (_isEmptyCsvVal(val)) {
             return { str: nullValue, isNumeric: false };
         }
 
@@ -50,7 +51,7 @@ function _formatCsvValue(options: FormatCSVValueOptions = {}) {
         }
 
         const res = unboxPrimitiveObj(replacer.call(null, "", val));
-        if (res == null || typeof res === "symbol" || typeof res === "function") {
+        if (_isEmptyCsvVal(res)) {
             return { str: nullValue, isNumeric: false };
         }
         return {
@@ -96,7 +97,7 @@ export function stringifyCSV(
             NEWLINE_REGEX.test(strVal);
 
         if (!shouldQuote) return strVal;
-        const escaped = replaceString(strVal, quoteChar, quoteChar + quoteChar, { literal: true, n: Infinity })!;
+        const escaped = strVal.replaceAll(quoteChar, quoteChar + quoteChar);
         return quoteChar + escaped + quoteChar;
     };
 
@@ -119,7 +120,7 @@ export function stringifyCSV(
     if (includeHeader) writeRow((i) => keys[i], true);
     for (let r = 0; r < height; r++) writeRow((i) => columns[keys[i]][r], false);
 
-    return onRow ? (includeBom ? UTF8_BOM : "") : lines.join(lineTerminator);
+    return onRow ? "" : lines.join(lineTerminator);
 }
 
 function _parseBool(v: string): boolean | null {
@@ -138,7 +139,7 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
     const separator = options.separator || ",";
     const quoteChar = options.quoteChar || '"';
 
-    const csvContent = stripChars(content, UTF8_BOM, { mode: "start", returnStringOnNull: true }) ?? "";
+    const csvContent = content ? (content.startsWith(UTF8_BOM) ? content.slice(1) : content) : "";
     const len = csvContent.length;
     if (len === 0) return [];
 
@@ -147,6 +148,14 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
     let currentCell = "";
     let inQuotes = false;
     let hasRowData = false;
+    const flush = () => {
+        if (!hasRowData) return;
+        currentRow.push(currentCell);
+        rows.push(currentRow);
+        currentRow = [];
+        currentCell = "";
+        hasRowData = false;
+    };
 
     for (let i = 0; i < len; i++) {
         const char = csvContent[i];
@@ -185,13 +194,7 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
             if (char === CARRIAGE_RETURN && i + 1 < len && csvContent[i + 1] === NEWLINE) {
                 i++;
             }
-            if (hasRowData || currentRow.length > 0 || currentCell.length > 0) {
-                currentRow.push(currentCell);
-                rows.push(currentRow);
-                currentRow = [];
-                currentCell = "";
-                hasRowData = false;
-            }
+            flush();
             continue;
         }
 
@@ -199,10 +202,7 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
         currentCell += char;
     }
 
-    if (hasRowData || currentRow.length > 0 || currentCell.length > 0) {
-        currentRow.push(currentCell);
-        rows.push(currentRow);
-    }
+    flush();
 
     return rows;
 }
@@ -219,7 +219,7 @@ export function inferAndCoerceCSVColumn(
     let hasValidData = false;
 
     for (let i = 0; i < len; i++) {
-        const trimmed = stripChars(values[i], null, { returnStringOnNull: true }) ?? "";
+        const trimmed = (values[i] ?? "").trim();
         trimmedValues[i] = trimmed;
         if (nullValues.has(trimmed)) continue;
 
@@ -233,18 +233,12 @@ export function inferAndCoerceCSVColumn(
         }
     }
 
-    let matchIdx = -1;
-    if (hasValidData && activeMask !== 0) {
-        for (let bit = 0; bit < 4; bit++) {
-            if (activeMask & (1 << bit)) {
-                matchIdx = bit;
-                break;
-            }
-        }
-    }
+    const match = hasValidData && activeMask
+        ? CSV_CANDIDATES.find((_, bit) => (activeMask & (1 << bit)) !== 0)
+        : undefined;
 
-    const type = matchIdx >= 0 ? CSV_CANDIDATES[matchIdx].type : Utf8;
-    const parseFn = matchIdx >= 0 ? CSV_CANDIDATES[matchIdx].parse : null;
+    const type = match?.type ?? Utf8;
+    const parseFn = match?.parse ?? null;
 
     const out = new Array(len);
     for (let i = 0; i < len; i++) {

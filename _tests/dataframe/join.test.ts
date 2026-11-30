@@ -210,7 +210,7 @@ let caughtEmpty = false;
 try {
     left.join(right, { on: [] });
 } catch (e: any) {
-    caughtEmpty = e.message.includes('join() requires at least one key column');
+    caughtEmpty = e.message.includes('join() requires non-empty join keys');
 }
 if (!caughtEmpty) throw new Error("Expected empty 'on' array to throw InvalidArgumentError");
 
@@ -310,7 +310,7 @@ let caughtMismatchedLen = false;
 try {
     leftHet.join(rightHet, { leftOn: ["user_id"], rightOn: ["id", "score" as any] });
 } catch (e: any) {
-    caughtMismatchedLen = e.message.includes('must match "rightOn" length');
+    caughtMismatchedLen = e.message.includes('lengths must match');
 }
 if (!caughtMismatchedLen) throw new Error("Expected mismatched leftOn/rightOn length to throw InvalidArgumentError");
 let caughtBothOnAndLeftOn = false;
@@ -434,7 +434,7 @@ let caughtEmptyLeftOn = false;
 try {
     leftHet.join(rightHet, { leftOn: [], rightOn: [] });
 } catch (e: any) {
-    caughtEmptyLeftOn = e.message.includes("requires non-empty key arrays");
+    caughtEmptyLeftOn = e.message.includes("requires non-empty join keys");
 }
 if (!caughtEmptyLeftOn) throw new Error("Expected empty arrays in leftOn/rightOn to throw InvalidArgumentError");
 
@@ -505,7 +505,7 @@ let caughtKeysInCross = false;
 try {
     dfCrossL.join(dfCrossR, { how: "cross", on: "color" as any });
 } catch (e: any) {
-    caughtKeysInCross = e.message.includes('Cannot specify "on", "leftOn", or "rightOn" when how is "cross"');
+    caughtKeysInCross = e.message.includes('Cross join cannot specify join keys');
 }
 if (!caughtKeysInCross) throw new Error("Expected keys in cross join to throw");
 // Edge case 4: Extreme Cartesian dimensions size guard
@@ -1314,7 +1314,7 @@ if (heteroRows[0].rval !== 100 || heteroRows[1].rval !== 200) {
         try {
             left.join(right, { on: "id", how: "cross" });
         } catch (e: any) {
-            if (e.message.includes('Cannot specify "on", "leftOn", or "rightOn" when how is "cross"')) {
+            if (e.message.includes('Cross join cannot specify join keys')) {
                 threwCrossWithKeys = true;
             }
         }
@@ -1344,7 +1344,7 @@ if (heteroRows[0].rval !== 100 || heteroRows[1].rval !== 200) {
         try {
             left.join(null as any, { on: "id" } as any);
         } catch (e: any) {
-            if (e.message.includes('join() requires a valid DataFrame in "other"')) {
+            if (e.message.includes('join() requires a valid DataFrame')) {
                 threwJoinMissingOther = true;
             }
         }
@@ -1388,6 +1388,25 @@ if (heteroRows[0].rval !== 100 || heteroRows[1].rval !== 200) {
         if (!nanMatch || nanMatch.val !== "L_NaN" || nanMatch.rval !== "R_NaN") {
             throw new Error("NaN join match values mismatch");
         }
+    }
+
+    // Validation edge cases
+    {
+        const a = new DataFrame([{ id: 1, x: 10 }]);
+        const b = new DataFrame([{ id: 1, y: 20 }]);
+        const assertThrows = (fn: () => void, label: string) => {
+            let threw = false;
+            try { fn(); } catch { threw = true; }
+            if (!threw) throw new Error(`Expected join() to throw for: ${label}`);
+        };
+
+        assertThrows(() => a.join(null as unknown as DataFrame<any>, { on: "id" }), "invalid other");
+        assertThrows(() => a.join(b, { how: "cross", on: "id" }), "cross join with on");
+        assertThrows(() => a.join(b, { on: "id", leftOn: "id", rightOn: "id" }), "both on and leftOn/rightOn");
+        assertThrows(() => a.join(b, { leftOn: "id" } as any), "leftOn without rightOn");
+        assertThrows(() => a.join(b, {}), "no keys for non-cross join");
+        assertThrows(() => a.join(b, { on: [] }), "empty on array");
+        assertThrows(() => a.join(b, { leftOn: ["id", "x"], rightOn: ["id"] }), "mismatched leftOn/rightOn lengths");
     }
 }
 

@@ -117,6 +117,12 @@ try {
         throw new Error(`String number coercion failed: ${JSON.stringify(strRes)}`);
     }
 
+    // Edge Case 16: options = null falls back to defaults without throwing
+    const nullOptsRes = getCentralMoments(data, null, null as any);
+    if (!nullOptsRes || nullOptsRes.mean !== 3 || nullOptsRes.variance !== 2) {
+        throw new Error(`options=null failed: ${JSON.stringify(nullOptsRes)}`);
+    }
+
     console.log("✓ getCentralMoments tests passed!");
 } catch (err: any) {
     console.error(`❌ getCentralMoments test failed: ${err.message}`);

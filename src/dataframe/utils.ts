@@ -714,19 +714,11 @@ export function materializeJoinedDataFrame<R extends RowRecord = RowRecord>(
     for (let i = 0; i < leftColKeys.length; i++) {
         const k = leftColKeys[i];
         const isLeftJoinKey = leftKeysSet.has(k);
-        let targetName: string;
+        let targetName = k;
         if (k in rightCols && !isLeftJoinKey && !rightKeysSet.has(k)) {
-            if (leftSuffix !== "") {
-                allocatedNames.add(k);
-                targetName = resolveUniqueColumnName(k, leftSuffix);
-            } else if (!allocatedNames.has(k)) {
-                targetName = k;
-                allocatedNames.add(k);
-            } else {
-                targetName = resolveUniqueColumnName(k, leftSuffix);
-            }
-        } else {
-            targetName = k;
+            const useRaw = leftSuffix === "" && !allocatedNames.has(k);
+            allocatedNames.add(k);
+            targetName = useRaw ? k : resolveUniqueColumnName(k, leftSuffix);
         }
 
         const leftCol = leftCols[k];

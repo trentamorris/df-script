@@ -218,6 +218,11 @@ try {
         throw new Error("Sparse array with allowNulls failed");
     }
 
+    const bigSome = toArrayOfType(["bad", 1n], BigInt64Array, { mode: "some" }) as unknown as BigInt64Array;
+    if (!(bigSome instanceof BigInt64Array) || bigSome.length !== 1 || bigSome[0] !== 1n) {
+        throw new Error(`Expected trimmed BigInt64Array([1n]), got ${bigSome}`);
+    }
+
     console.log("✓ toArrayOfType comprehensive edge case tests passed!");
 } catch (err: any) {
     console.error(`❌ toArrayOfType test failed: ${err.message}`);

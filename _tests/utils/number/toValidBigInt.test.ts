@@ -36,6 +36,8 @@ try {
     assertEqual(toValidBigInt("1.234,00", { truncate: false }), 1234n, "BigInt: European mixed trailing zero float check failed");
     assertEqual(toValidBigInt("(1,234.00)"), -1234n, "BigInt: accounting layout parsing failed");
     assertEqual(toValidBigInt("1_000_000"), 1000000n, "BigInt: underscores failed");
+    assertEqual(toValidBigInt("-.5", { truncate: true }), 0n, "BigInt: -.5 with truncate");
+    assertEqual(toValidBigInt("+.5", { truncate: true }), 0n, "BigInt: +.5 with truncate");
 
 
     console.log(`SUCCESS: All toValidBigInt tests passed! (${testsPassed} assertions)`);

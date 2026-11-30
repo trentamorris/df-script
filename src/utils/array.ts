@@ -1,4 +1,3 @@
-/** @internalfile */
 import { isClass, isObj, isPlainObj, isValidDateObj, isRegExp, typedArrayTagGetter, isTypedArrayConstructor } from "./object";
 import { toValidNumber, isValidNumber, isValidInt, toValidInt, toValidBigInt, isValidBigInt, clamp, SAFE_BIGINT_RANGE } from "./number";
 import { toValidDate } from "./date";
@@ -19,7 +18,6 @@ import type {
 
 import { ComputeError, InvalidArgumentError } from "../exceptions";
 
-/** Array Guards **/
 export function isTypedArray(v: unknown): v is AnyTypedArray {
     if (!ArrayBuffer.isView(v)) return false;
     if (typedArrayTagGetter) return typedArrayTagGetter.call(v) !== undefined;
@@ -51,9 +49,6 @@ export function getArrayElement(arr: unknown[] | AnyTypedArray, index: number, n
     return isOob ? null : (arr.at(index) ?? null);
 }
 
-/**
- * Shared Type Validator & Coercer Factory
- */
 function _getTypeValidators(type: ArrayItemType): {
     check: (v: unknown) => boolean;
     coerce: (v: unknown) => unknown;
@@ -116,9 +111,6 @@ function _getTypeValidators(type: ArrayItemType): {
     }
 }
 
-/**
- * Checks if an array matches a specific item type contract.
- */
 export function isArrayOfType(
     arr: unknown,
     type: ArrayItemType,
@@ -152,9 +144,6 @@ export function isArrayOfType(
     return false;
 }
 
-/**
- * Coerces array items to a target type contract in a single optimized pass.
- */
 export function toArrayOfType<T = unknown>(
     val: unknown,
     type: ArrayItemType = "any",
@@ -191,16 +180,19 @@ export function toArrayOfType<T = unknown>(
 
         const coerced = coerceFn(item);
 
-        if (isTypedArrayTarget || check(coerced)) {
+        if ((isTypedArrayTarget && coerced != null) || check(coerced)) {
             res[matchCount++] = coerced;
         } else if (mode === "every") {
             throw new ComputeError(`Failed to convert array item at index ${i} ('${item}') to target type '${type}'`);
         }
     }
 
-    if (mode === "some" && !isTypedArrayTarget) {
+    if (mode === "some") {
         if (matchCount === 0) throw new ComputeError(`No items in array could be converted to target type '${type}'`);
-        if (matchCount < len) res.length = matchCount;
+        if (matchCount < len) {
+            if (isTypedArrayTarget) return (res as unknown as AnyTypedArray).slice(0, matchCount) as unknown as T[];
+            res.length = matchCount;
+        }
     }
 
     return res as T[];
@@ -405,12 +397,7 @@ export function getUniqueArrayStats(
         const values: unknown[] = [];
         for (const entry of seen.values()) {
             values.push(entry.val);
-        }
-        for (let i = 0; i < len; i++) {
-            const val = list[i];
-            const key = selector(val);
-            const entry = seen.get(key)!;
-            frequencies.set(val, entry.count);
+            frequencies.set(entry.val, entry.count);
         }
 
         return {
@@ -493,10 +480,6 @@ export function stepSliceArray<T>(
     return res as T[];
 }
 
-/**
- * Joins the elements of an array-like structure into a string using a separator.
- * Excludes nullish checks and formats nested arrays cleanly.
- */
 export function joinArray(
     arr: ArrayLike<unknown>,
     separator: string = ",",
@@ -628,10 +611,6 @@ function _getSortedValidNumbers(values: ArrayLike<unknown>): Float64Array | null
     return validNums;
 }
 
-/**
- * Computes the quantile of a numeric array using linear interpolation, filtering out non-numeric and NaN values.
- * q must be in [0, 1]. Returns null if no valid numbers remain or q is out of bounds.
- */
 export function computeQuantile(values: ArrayLike<unknown>, q: number): number | null {
     if (q < 0 || q > 1) return null;
     const validNums = _getSortedValidNumbers(values);
@@ -644,10 +623,6 @@ export function computeQuantile(values: ArrayLike<unknown>, q: number): number |
     return validNums[low] + (idx - low) * (validNums[high] - validNums[low]);
 }
 
-/**
- * Computes the mode(s) of an array, filtering out null/undefined values.
- * Returns an array of the most frequent values, sorted, or null if empty/no mode.
- */
 export function computeMode(values: ArrayLike<unknown>): unknown[] | null {
     if (!isArrayOrTypedArray(values) || values.length === 0) return null;
 
@@ -659,8 +634,9 @@ export function computeMode(values: ArrayLike<unknown>): unknown[] | null {
     for (let i = 0; i < len; i++) {
         const val = values[i];
         if (val == null || (typeof val === "number" && !isValidNumber(val, { allowNonFiniteNumbers: true, allowNaN: false }))) continue;
-        const c = (counts.get(val) ?? 0) + 1;
-        counts.set(val, c);
+        const key = val instanceof Date ? val.getTime() : val;
+        const c = (counts.get(key) ?? 0) + 1;
+        counts.set(key, c);
 
         if (c > max) {
             max = c;
@@ -697,10 +673,6 @@ export function shiftArray(arr: unknown[] | AnyTypedArray, n: number, fillValue:
     return result;
 }
 
-/**
- * Unzips and validates a ColumnData pair array into contiguous Float64Array buffers.
- * @internal
- */
 function _unzipValidNumericPairs(pairs: ColumnData<[unknown, unknown]>): { xArr: Float64Array; yArr: Float64Array; count: number } {
     const len = pairs.length;
     const xArr = new Float64Array(len);
@@ -723,10 +695,6 @@ function _unzipValidNumericPairs(pairs: ColumnData<[unknown, unknown]>): { xArr:
     return { xArr, yArr, count };
 }
 
-/**
- * Computes 2-variable Welford stats (covariance, variances, and correlation) on flat numeric buffers.
- * @internal
- */
 function _computeWelfordMatrix(
     xArr: ArrayLike<number>,
     yArr: ArrayLike<number>,
@@ -770,10 +738,6 @@ function _computeWelfordMatrix(
     return { covariance, correlation };
 }
 
-/**
- * Robust, single-pass computation using Welford's algorithm to calculate
- * covariance, variances, and correlation simultaneously with high numerical stability.
- */
 export function computeStatisticalMatrix(
     pairs: ColumnData<[unknown, unknown]>
 ): { covariance: number | null; correlation: number | null } | null {
@@ -783,9 +747,6 @@ export function computeStatisticalMatrix(
     return _computeWelfordMatrix(xArr, yArr, count) ?? { covariance: null, correlation: null };
 }
 
-/**
- * Computes the fractional ranks of a numeric array.
- */
 function _computeRanks(arr: Float64Array): Float64Array {
     const len = arr.length;
     const indices = new Int32Array(len);
@@ -811,10 +772,6 @@ function _computeRanks(arr: Float64Array): Float64Array {
     return ranks;
 }
 
-/**
- * Core mathematical engine that runs a high-performance, single-pass Welford calculation
- * directly on two flat, unzipped numeric buffers to maximize memory efficiency.
- */
 export function computeCorrelationOfFlatArrays(
     xArr: ArrayLike<number>,
     yArr: ArrayLike<number>,
@@ -824,10 +781,6 @@ export function computeCorrelationOfFlatArrays(
     return stats ? stats.correlation : null;
 }
 
-/**
- * Computes Spearman Rank Correlation Coefficient
- * Optimized to achieve near-zero secondary allocations.
- */
 export function computeSpearmanCorrelation(pairs: ColumnData<[unknown, unknown]>): number | null {
     const { xArr, yArr, count } = _unzipValidNumericPairs(pairs);
     if (count < 2) return null;
@@ -838,9 +791,6 @@ export function computeSpearmanCorrelation(pairs: ColumnData<[unknown, unknown]>
     return computeCorrelationOfFlatArrays(xRanks, yRanks, count);
 }
 
-/**
- * Computes the dot product of two arrays of pairs.
- */
 export function computeDotProduct(pairs: ColumnData<[unknown, unknown]>): number | null {
     const len = pairs.length;
     let sum = 0;
@@ -861,10 +811,6 @@ export function computeDotProduct(pairs: ColumnData<[unknown, unknown]>): number
     return count > 0 ? sum : null;
 }
 
-/**
- * Computes the weighted average of two arrays of pairs.
- * Defensive against absolute sum-zero weight errors.
- */
 export function computeWeightedAverage(pairs: ColumnData<[unknown, unknown]>): number | null {
     const len = pairs.length;
     let sumProducts = 0;
@@ -888,9 +834,6 @@ export function computeWeightedAverage(pairs: ColumnData<[unknown, unknown]>): n
     return sumProducts / sumWeights;
 }
 
-/**
- * Generates Cartesian product pair index arrays for two lengths lenA and lenB.
- */
 export function computeCartesianProduct(lenA: number, lenB: number): { leftIndices: number[]; rightIndices: number[] } {
     const safeLenA = clamp(Math.floor(lenA || 0), { min: 0 });
     const safeLenB = clamp(Math.floor(lenB || 0), { min: 0 });
@@ -913,16 +856,6 @@ export function computeCartesianProduct(lenA: number, lenB: number): { leftIndic
     return { leftIndices, rightIndices };
 }
 
-/**
- * Performs a binary search on a sorted numeric array or ArrayLike structure.
- * Supports an optional `getValue` accessor for indirect index searching without array allocations.
- * @param arr Sorted array or ArrayLike structure to search within.
- * @param target Target numeric value to search for.
- * @param options Binary search options.
- * @param options.side Search side: `"left"` (bisect_left, first index >= target) or `"right"` (bisect_right, first index > target). Default `"left"`.
- * @param options.getValue Optional accessor function `(index, item) => number` for indirect searching.
- * @returns Index insertion point.
- */
 export function binarySearch<T = unknown>(
     arr: ArrayLike<T>,
     target: number,
@@ -946,10 +879,6 @@ export function binarySearch<T = unknown>(
     return low;
 }
 
-/**
- * Helper to compute count, mean, and central moment sums (m2Sum, m3Sum, m4Sum).
- * Supports both unweighted and weighted evaluation.
- */
 export function getCentralMoments(
     arr: ArrayLike<unknown>,
     weights?: ArrayLike<number> | null,
@@ -958,8 +887,7 @@ export function getCentralMoments(
     if (!isArrayOrTypedArray(arr)) return null;
 
     const len = arr.length;
-    const minSamples = options.minSamples ?? 2;
-    const adjust = options.adjust ?? true;
+    const { minSamples = 2, adjust = true } = options ?? {};
 
     let count = 0;
     let sumW = 0;
@@ -974,12 +902,11 @@ export function getCentralMoments(
     } else {
         for (let i = 0; i < len; i++) {
             const val = toValidNumber(arr[i]);
-            if (val !== null) {
-                const w = weights[i] ?? 0;
-                count++;
-                sumW += w;
-                total += val * w;
-            }
+            if (val === null) continue;
+            const w = weights[i] ?? 0;
+            count++;
+            sumW += w;
+            total += val * w;
         }
         if (count < minSamples) return null;
     }
@@ -1019,11 +946,6 @@ export function getCentralMoments(
     };
 }
 
-/**
- * Computes the sample skewness of a numeric dataset as the Fisher-Pearson coefficient of skewness.
- * @param arr ArrayLike dataset
- * @param options Skewness calculation options ({ bias?: boolean }, default bias=true)
- */
 export function computeSkewness(arr: ArrayLike<unknown>, options: SkewOptions = {}): number | null {
     const stats = getCentralMoments(arr);
     if (!stats || stats.m2Sum <= 0) return null;
@@ -1031,24 +953,16 @@ export function computeSkewness(arr: ArrayLike<unknown>, options: SkewOptions = 
     const { count, m2Sum, m3Sum } = stats;
     const m2 = m2Sum / count;
     const m3 = m3Sum / count;
-    const g1 = m3 / Math.pow(m2, 1.5);
+    const g1 = m3 / (m2 * Math.sqrt(m2));
 
-    const bias = options?.bias ?? true;
-    if (bias) {
-        return isValidNumber(g1) ? g1 : null;
-    }
+    const { bias = true } = options ?? {};
+    if (!bias && count < 3) return null;
 
-    if (count < 3) return null;
-
-    const G1 = (Math.sqrt(count * (count - 1)) / (count - 2)) * g1;
-    return isValidNumber(G1) ? G1 : null;
+    const val = bias ? g1 : (Math.sqrt(count * (count - 1)) / (count - 2)) * g1;
+    if (!isValidNumber(val)) return null;
+    return val === 0 ? 0 : val;
 }
 
-/**
- * Computes the kurtosis of a numeric dataset.
- * @param arr ArrayLike dataset
- * @param options Kurtosis calculation options ({ fisher?: boolean, bias?: boolean }, default fisher=true, bias=true)
- */
 export function computeKurtosis(arr: ArrayLike<unknown>, options: KurtosisOptions = {}): number | null {
     const stats = getCentralMoments(arr);
     if (!stats || stats.m2Sum <= 0) return null;
@@ -1056,71 +970,46 @@ export function computeKurtosis(arr: ArrayLike<unknown>, options: KurtosisOption
     const { count, m2Sum, m4Sum } = stats;
     const m2 = m2Sum / count;
     const m4 = m4Sum / count;
-    const a4 = m4 / (m2 * m2);
-    const g2 = a4 - 3;
+    const g2 = m4 / (m2 * m2) - 3;
 
-    const fisher = options?.fisher ?? true;
-    const bias = options?.bias ?? true;
+    const { fisher = true, bias = true } = options ?? {};
+    if (!bias && count < 4) return null;
 
-    if (bias) {
-        const val = fisher ? g2 : a4;
-        return isValidNumber(val) ? val : null;
-    }
+    const excess = bias
+        ? g2
+        : ((count - 1) / ((count - 2) * (count - 3))) * ((count + 1) * g2 + 6);
 
-    if (count < 4) return null;
-
-    const G2 = ((count - 1) / ((count - 2) * (count - 3))) * ((count + 1) * g2 + 6);
-    const val = fisher ? G2 : G2 + 3;
+    const val = fisher ? excess : excess + 3;
     return isValidNumber(val) ? val : null;
 }
 
-/**
- * Computes the Shannon entropy of a dataset.
- * @param arr ArrayLike dataset
- * @param options Entropy options ({ base?: number, normalize?: boolean }, default base=Math.E, normalize=true)
- */
 export function computeEntropy(
     arr: ArrayLike<unknown>,
     options: EntropyOptions = {}
 ): number | null {
     if (!arr || arr.length === 0) return null;
 
-    const { base = Math.E, normalize = true } = options;
-    if (base <= 0 || base === 1) return null;
+    const { base = Math.E, normalize = true } = options ?? {};
+    if (!isValidNumber(base) || base <= 0 || base === 1) return null;
 
     const len = arr.length;
-    const logBase = Math.log(base);
+    let weights: Iterable<number>;
+    let total = 0;
 
     if (normalize) {
         // Frequency-based categorical entropy (normalize frequencies to sum to 1)
         const counts = new Map<string, number>();
-        let validCount = 0;
-
         for (let i = 0; i < len; i++) {
             const v = arr[i];
             if (v == null || Number.isNaN(v)) continue;
             const key = toCanonicalString(v);
             counts.set(key, (counts.get(key) || 0) + 1);
-            validCount++;
+            total++;
         }
-
-        if (validCount === 0) return null;
-
-        let entropy = 0;
-        for (const count of counts.values()) {
-            const p = count / validCount;
-            if (p > 0) {
-                entropy -= p * (Math.log(p) / logBase);
-            }
-        }
-        if (!isValidNumber(entropy)) return null;
-        if (entropy < 0 || Object.is(entropy, -0)) entropy = 0;
-        return entropy;
+        weights = counts.values();
     } else {
         // Input values treated directly as discrete probabilities p_k
         const validProbs: number[] = [];
-        let totalSum = 0;
-
         for (let i = 0; i < len; i++) {
             const v = arr[i];
             if (v == null || Number.isNaN(v)) continue;
@@ -1128,28 +1017,25 @@ export function computeEntropy(
             if (!isValidNumber(p) || p < 0) return null;
             if (p > 0) {
                 validProbs.push(p);
-                totalSum += p;
+                total += p;
             }
         }
-
-        if (validProbs.length === 0 || totalSum <= 0) return null;
-
-        let entropy = 0;
-        const numProbs = validProbs.length;
-        for (let i = 0; i < numProbs; i++) {
-            const p = validProbs[i] / totalSum;
-            if (p > 0) {
-                entropy -= p * (Math.log(p) / logBase);
-            }
-        }
-
-        if (!isValidNumber(entropy)) return null;
-        if (entropy < 0 || Object.is(entropy, -0)) entropy = 0;
-        return entropy;
+        weights = validProbs;
     }
+
+    if (total <= 0) return null;
+
+    let entropy = 0;
+    for (const w of weights) {
+        const p = w / total;
+        if (p > 0) entropy -= p * Math.log(p);
+    }
+
+    entropy /= Math.log(base);
+    if (!isValidNumber(entropy)) return null;
+    return entropy <= 0 ? 0 : entropy;
 }
 
-/** Reduces elements in an array using a bitwise binary operation across valid BigInts/numbers. */
 export function reduceBitwise(
     arr: ArrayLike<unknown>,
     op: (acc: bigint, val: bigint) => bigint
@@ -1170,43 +1056,45 @@ export function reduceBitwise(
         : res;
 }
 
-/** Finds the value in target column corresponding to the minimum or maximum value in `by` column. */
 export function computeBy(
     pairs: Array<[unknown, unknown]> | null | undefined,
     statKey: "minIdx" | "maxIdx"
 ): unknown {
     if (!pairs || pairs.length === 0) return null;
     const len = pairs.length;
-    const targets = new Array(len);
     const bys = new Array(len);
     for (let i = 0; i < len; i++) {
-        const p = pairs[i];
-        targets[i] = p?.[0];
-        bys[i] = p?.[1];
+        bys[i] = pairs[i]?.[1];
     }
     const idx = getArrayStats(bys)[statKey];
-    return idx !== null ? targets[idx] : null;
+    return idx !== null ? pairs[idx]?.[0] : null;
 }
 
-/**
- * Filters an array or ArrayLike structure where the mask evaluates to truthy.
- * @param arr The source array or ArrayLike structure to filter.
- * @param mask A boolean mask array or truthy/falsy scalar.
- * @param options Configuration options ({ nullify?: boolean }). If nullify is true, non-matching items become null while preserving length.
- * @returns Filtered array containing matching elements (or nullified elements).
- */
 export function filterByMask<T = unknown>(
     arr: ArrayLike<T> | null | undefined,
     mask: unknown,
     options: FilterByMaskOptions = {}
 ): (T | null)[] {
-    if (!arr || arr.length === 0) return [];
+    const { nullify = false } = options ?? {};
+    const isTyped = !nullify && isTypedArray(arr);
+    if (!arr || arr.length === 0) {
+        return isTyped ? (new ((arr as AnyTypedArray).constructor as TypedArrayConstructor)(0) as unknown as (T | null)[]) : [];
+    }
     const len = arr.length;
-    const { nullify = false } = options;
     const isArr = isArrayOrTypedArray(mask);
 
     if (!isArr && !mask) {
+        if (isTyped) return new (arr.constructor as TypedArrayConstructor)(0) as unknown as (T | null)[];
         return nullify ? new Array(len).fill(null) : [];
+    }
+
+    if (isTyped) {
+        const buf = new (arr.constructor as TypedArrayConstructor)(len);
+        let outIdx = 0;
+        for (let i = 0; i < len; i++) {
+            if (isArr ? mask[i] : mask) (buf as any)[outIdx++] = arr[i];
+        }
+        return (outIdx < len ? buf.slice(0, outIdx) : buf) as unknown as (T | null)[];
     }
 
     const out: (T | null)[] = [];

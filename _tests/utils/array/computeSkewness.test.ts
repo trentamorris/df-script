@@ -78,6 +78,18 @@ try {
         throw new Error(`Unbiased formula mismatch: expected ${expectedUnbiased}, got ${unbiasedSkew}`);
     }
 
+    // Edge case 11: options = null falls back to defaults without throwing
+    const nullOptsSkew = computeSkewness(rightSkewed, null as any);
+    if (nullOptsSkew === null || Math.abs(nullOptsSkew - rSkew) > 1e-12) {
+        throw new Error(`Expected options=null to match default skewness ${rSkew}, got ${nullOptsSkew}`);
+    }
+
+    // Edge case 12: Symmetric dataset normalizes -0 to +0
+    const symZero = computeSkewness([-1, 0, 1]);
+    if (symZero !== 0 || Object.is(symZero, -0)) {
+        throw new Error(`Expected +0 for symmetric [-1, 0, 1], got ${symZero}`);
+    }
+
     console.log("✓ computeSkewness tests passed!");
 } catch (err: any) {
     console.error(`❌ computeSkewness test failed: ${err.message}`);

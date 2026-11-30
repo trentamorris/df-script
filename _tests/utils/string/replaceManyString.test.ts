@@ -140,6 +140,22 @@ try {
     );
 
 
+    // 13. Deferred replacement callback (not invoked for discarded overlapping matches)
+    let discardedCalls = 0;
+    const deferredRes = replaceManyString(
+        "catastrophe",
+        ["cat", "catastrophe"],
+        [
+            () => "feline",
+            () => {
+                discardedCalls++;
+                return "disaster";
+            }
+        ]
+    );
+    assertEqual(deferredRes, "felineastrophe", "deferred callback result matches");
+    assertEqual(discardedCalls, 0, "discarded overlapping match callback is not invoked");
+
     console.log(`SUCCESS: All replaceManyString tests passed! (${testsPassed} assertions)`);
 } catch (err) {
     console.error(`FAILURE: replaceManyString test failed!`, err);

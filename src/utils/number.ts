@@ -23,10 +23,6 @@ const _NON_BASE10_INJECTION_REGEX = /0[xobXOB]/;
 const _WHITESPACE_UNDERSCORE_REGEX = /[\s_\u200B-\u200D\uFEFF]/g;
 const _EXPONENT_INDICATOR_REGEX = /[eE]/;
 
-// ============================================================================
-// /** Generic Number Helpers */
-// ============================================================================
-
 export function isValidNumber(
     v: unknown,
     options?: NumericValidationOptions
@@ -170,10 +166,6 @@ export function toValidNumber(
     }
 }
 
-/**
- * Formats any numeric value (number, bigint, numeric string, Date, etc.) for output,
- * handling NaN, Infinity, scientific notation, precision, and accounting formats.
- */
 export function formatNumber({
     locale = "en-US",
     accountingNegatives = false,
@@ -181,24 +173,17 @@ export function formatNumber({
     formatNonFinite = false,
     ...intlOpts
 }: NumericFormatOptions = {}): (value: unknown) => string {
-    if (intlOpts.useGrouping === undefined) intlOpts.useGrouping = false;
+    intlOpts.useGrouping ??= false;
     if (intlOpts.maximumFractionDigits === undefined && intlOpts.maximumSignificantDigits === undefined) {
         intlOpts.maximumFractionDigits = 20;
     }
 
-    if (accountingNegatives) {
-        intlOpts.currencySign = "accounting";
-        if (intlOpts.style === undefined) intlOpts.style = "decimal";
-    }
-
     const formatter = new Intl.NumberFormat(locale, intlOpts);
+    const fmt = (n: number | bigint) =>
+        accountingNegatives && n < 0 ? `(${formatter.format(-n)})` : formatter.format(n);
 
     return (value: unknown): string => {
-        if (typeof value === "bigint") {
-            return accountingNegatives && value < 0n
-                ? `(${formatter.format(-value)})`
-                : formatter.format(value);
-        }
+        if (typeof value === "bigint") return fmt(value);
 
         const num = toValidNumber(value, { allowNonFiniteNumbers: true });
         if (num === null || Number.isNaN(num)) return fallback;
@@ -210,15 +195,9 @@ export function formatNumber({
                 : String(num);
         }
 
-        return accountingNegatives && num < 0
-            ? `(${formatter.format(Math.abs(num))})`
-            : formatter.format(num);
+        return fmt(num);
     };
 }
-
-// ============================================================================
-// /** Float Functions */
-// ============================================================================
 
 export function isValidFloat(
     v: unknown,
@@ -254,10 +233,6 @@ export function toValidFloat(
 
     return num;
 }
-
-// ============================================================================
-// /** Integer Functions */
-// ============================================================================
 
 export const INT_RANGES = {
     Int8: { min: INT8_MIN, max: INT8_MAX },
@@ -309,10 +284,6 @@ export function toValidInt(
     const limits = _resolveRangeLimits(range, INT_RANGES, "number");
     return limits != null ? clamp(num, { min: limits.min, max: limits.max }) : null;
 }
-
-// ============================================================================
-// /** BigInt Functions */
-// ============================================================================
 
 export const BIGINT_RANGES = {
     Int64: { min: INT64_MIN, max: INT64_MAX },
@@ -398,6 +369,7 @@ export function toValidBigInt(
             if (dotIdx !== -1) {
                 if (!truncate && /[^0]/.test(clean.slice(dotIdx + 1))) return null;
                 clean = clean.slice(0, dotIdx);
+                if (clean === "" || clean === "-" || clean === "+") clean = "0";
             }
             try {
                 bigintVal = BigInt(clean);
@@ -417,10 +389,6 @@ export function toValidBigInt(
     return bigintVal;
 }
 
-// ============================================================================
-// /** Decimal Functions */
-// ============================================================================
-
 function _getDecimalMaxVal(precision: number, scale: number): number | null {
     const integerDigits = precision - scale;
     if (integerDigits < 0 || scale < 0) return null;
@@ -429,18 +397,19 @@ function _getDecimalMaxVal(precision: number, scale: number): number | null {
     }
 
     const safeScale = clamp(scale, { min: 0, max: 16 });
-    const maxVal = Math.pow(10, integerDigits) - Math.pow(10, -safeScale);
+    const maxVal = 10 ** integerDigits - 10 ** -safeScale;
     return maxVal > 0 ? maxVal : null;
 }
 
 export function roundToScale(v: number, scale: number): number {
     if (!Number.isFinite(v)) return v;
     const str = v.toString();
-    if (str.includes("e")) {
-        const factor = Math.pow(10, scale);
-        return Math.round(v * factor) / factor;
+    if (!str.includes("e")) {
+        const res = Number(`${Math.round(Number(`${str}e${scale}`))}e${-scale}`);
+        if (!Number.isNaN(res)) return res;
     }
-    return Number(Math.round(Number(str + "e" + scale)) + "e" + (-scale));
+    const factor = 10 ** scale;
+    return Math.round(v * factor) / factor;
 }
 
 export function toValidDecimal(
@@ -467,10 +436,6 @@ export function toValidDecimal(
     return n;
 }
 
-// ============================================================================
-// /** Math & Stats Functions */
-// ============================================================================
-
 export function clamp<T extends number | bigint>(
     val: T,
     options?: { min?: T | null; max?: T | null; safe?: boolean }
@@ -479,17 +444,10 @@ export function clamp<T extends number | bigint>(
     const { min = null, max = null, safe = true } = options;
 
     if (min !== null && max !== null && (min as number) > (max as number)) return min as T;
-
-    let v = val;
-    if (safe && typeof v === "number") {
-        if (Number.isNaN(v)) return min !== null ? (min as T) : (max !== null ? (max as T) : val);
-        if (v === Infinity) return max !== null ? (max as T) : val;
-        if (v === -Infinity) return min !== null ? (min as T) : val;
-    }
-
-    if (min !== null && v < (min as T)) return min as T;
-    if (max !== null && v > (max as T)) return max as T;
-    return v;
+    if (safe && typeof val === "number" && Number.isNaN(val)) return min ?? max ?? val;
+    if (min !== null && val < (min as T)) return min as T;
+    if (max !== null && val > (max as T)) return max as T;
+    return val;
 }
 
 export function mulberry32(seed: number): () => number {
@@ -506,9 +464,10 @@ export function mulberry32(seed: number): () => number {
 export function computeExponentialWeights(length: number, alpha: number): number[] {
     const weights = new Array<number>(length);
     const decay = 1 - alpha;
-    const lastIdx = length - 1;
-    for (let k = 0; k < length; k++) {
-        weights[k] = Math.pow(decay, lastIdx - k);
+    let w = 1;
+    for (let k = length - 1; k >= 0; k--) {
+        weights[k] = w;
+        w *= decay;
     }
     return weights;
 }
@@ -517,5 +476,3 @@ export function computeExponentialWeights(length: number, alpha: number): number
 export function computeHalfLifeDecay(delta: number, halfLife: number): number {
     return Math.exp((-Math.LN2 * Math.max(0, delta)) / halfLife);
 }
-
-

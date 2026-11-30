@@ -34,6 +34,11 @@ try {
     assertEqual(toCanonicalString([1, 2]), "a:[number:1\x01number:2]", "toCanonicalString array");
     assertEqual(toCanonicalString({ b: 2, a: 1 }), "o:{s:1:a\x00number:1\x01s:1:b\x00number:2}", "toCanonicalString object keys sorted");
 
+    const sym1 = Symbol("id");
+    const sym2 = Symbol("id");
+    assert(toCanonicalString(sym1) !== toCanonicalString(sym2), "distinct Symbols with same description do not collide");
+    assertEqual(toCanonicalString(sym1), toCanonicalString(sym1), "same Symbol produces consistent canonical string");
+
 
     console.log(`SUCCESS: All toCanonicalString tests passed! (${testsPassed} assertions)`);
 } catch (err) {

@@ -627,17 +627,15 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             groupBy
         } = options;
 
-        const indexColName = typeof indexColumn === "string"
-            ? indexColumn
-            : isColExpr(indexColumn)
-                ? (indexColumn as { _colName?: string })._colName ?? String(indexColumn)
-                : String(indexColumn);
+        const indexColName = isColExpr(indexColumn)
+            ? ((indexColumn as { _colName?: string })._colName ?? String(indexColumn))
+            : String(indexColumn);
         assertColumnExists(indexColName, this._columns, "Index column");
 
-        if (closed !== "left" && closed !== "right" && closed !== "both" && closed !== "none") {
+        if (!["left", "right", "both", "none"].includes(closed)) {
             throw new InvalidArgumentError(`Invalid "closed" option: "${closed}"`);
         }
-        if (label !== "left" && label !== "right" && label !== "datapoint") {
+        if (!["left", "right", "datapoint"].includes(label)) {
             throw new InvalidArgumentError(`Invalid "label" option: "${label}"`);
         }
 
@@ -748,9 +746,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
                 const everyMonths = everyInterval?.months ?? 0;
                 const month = everyMonths >= 12 && everyMonths % 12 === 0
                     ? 0
-                    : everyMonths > 1
-                        ? Math.floor(minDate.getUTCMonth() / everyMonths) * everyMonths
-                        : minDate.getUTCMonth();
+                    : Math.floor(minDate.getUTCMonth() / Math.max(1, everyMonths)) * Math.max(1, everyMonths);
                 w0Date = startByNorm === "datapoint"
                     ? new Date(minVal + offset)
                     : new Date(createUTCDate(minDate.getUTCFullYear(), month, 1).getTime() + offset);
@@ -826,18 +822,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
 
     /**
-     * Returns the first N rows as a new DataFrame.
-     * @param n Number of leading rows to slice (default 10).
-     * @returns DataFrame
-     * @example
-     * <!-- doc:base_numbers_3x1 -->
-     * df.head(2);
-     */
-    head(n: number = 10): DataFrame<T> {
-        return this.limit(n, { offset: 0, from: "start" })
-    }
-
-    /**
      * Gets height (total row count) of the DataFrame.
      * @returns Number of rows.
      * @example
@@ -892,29 +876,18 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * <!-- doc:base_2x2 -->
      * df.item(0, "a");
      */
-    item<K extends keyof T = keyof T>(row?: number, column?: K | number): T[K] {
+    item<K extends keyof T = keyof T>(row: number, column: K | number): T[K] {
         const height = this._height;
         const keys = Object.keys(this._columns);
         const width = keys.length;
 
-        if (row === undefined && column === undefined) {
-            if (height !== 1 || width !== 1) {
-                throw new DataFrameError("DataFrame.item() can only be called without arguments if the shape is (1, 1).");
-            }
-            return this._columns[keys[0]][0] as T[K];
-        }
-
-        if (row === undefined || column === undefined) {
-            throw new DataFrameError("DataFrame.item() requires both row and column to be specified if not empty.");
-        }
-
         if (row < 0 || row >= height) {
-            throw new ShapeError(`Row index ${row} is out of bounds for DataFrame height ${height}.`);
+            throw new ShapeError(`Row ${row} is out of bounds for height ${height}.`);
         }
 
         if (typeof column === "number") {
             if (column < 0 || column >= width) {
-                throw new ShapeError(`Column index ${column} is out of bounds for DataFrame width ${width}.`);
+                throw new ShapeError(`Column ${column} is out of bounds for width ${width}.`);
             }
             return this._columns[keys[column]][row] as T[K];
         }
@@ -988,7 +961,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         options: JoinOptions<T, U> = {}
     ): DataFrame<R> {
         if (!other || !(other instanceof DataFrame)) {
-            throw new InvalidArgumentError('join() requires a valid DataFrame in "other"');
+            throw new InvalidArgumentError("join() requires a valid DataFrame");
         }
 
         const {
@@ -1006,7 +979,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         const hasLeftRight = leftOn !== undefined || rightOn !== undefined;
 
         if (how === "cross" && (hasOn || hasLeftRight)) {
-            throw new InvalidArgumentError('Cannot specify "on", "leftOn", or "rightOn" when how is "cross"');
+            throw new InvalidArgumentError("Cross join cannot specify join keys");
         }
         if (hasOn && hasLeftRight) {
             throw new InvalidArgumentError('Cannot specify both "on" and "leftOn"/"rightOn"');
@@ -1014,28 +987,15 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         if ((leftOn !== undefined) !== (rightOn !== undefined)) {
             throw new InvalidArgumentError('join() requires both "leftOn" and "rightOn"');
         }
-        if (how !== "cross" && !hasOn && !hasLeftRight) {
-            throw new InvalidArgumentError('join() requires "on" or "leftOn"/"rightOn"');
+
+        const leftKeysStr = how === "cross" ? [] : toArrayOfType<string>(leftOn ?? on, "string");
+        const rightKeysStr = how === "cross" ? [] : toArrayOfType<string>(rightOn ?? on, "string");
+
+        if (how !== "cross" && (leftKeysStr.length === 0 || rightKeysStr.length === 0)) {
+            throw new InvalidArgumentError("join() requires non-empty join keys");
         }
-
-        let leftKeysStr: string[] = [];
-        let rightKeysStr: string[] = [];
-
-        if (leftOn !== undefined && rightOn !== undefined) {
-            leftKeysStr = toArrayOfType<string>(leftOn, "string");
-            rightKeysStr = toArrayOfType<string>(rightOn, "string");
-            if (leftKeysStr.length === 0 || rightKeysStr.length === 0) {
-                throw new InvalidArgumentError('join() requires non-empty key arrays');
-            }
-            if (leftKeysStr.length !== rightKeysStr.length) {
-                throw new InvalidArgumentError(`join() "leftOn" length (${leftKeysStr.length}) must match "rightOn" length (${rightKeysStr.length})`);
-            }
-        } else if (on !== undefined) {
-            leftKeysStr = toArrayOfType<string>(on, "string");
-            rightKeysStr = leftKeysStr;
-            if (leftKeysStr.length === 0) {
-                throw new InvalidArgumentError('join() requires at least one key column in "on"');
-            }
+        if (leftKeysStr.length !== rightKeysStr.length) {
+            throw new InvalidArgumentError('join() "leftOn" and "rightOn" lengths must match');
         }
 
         const numKeys = leftKeysStr.length;
@@ -1255,23 +1215,29 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {LimitOptions} [options] Offset and slice direction options.
      * @returns {DataFrame}
      * @example
+     * // 1. First N rows:
+     * <!-- doc:base_numbers_3x1 -->
+     * df.limit(2);
+     *
+     * @example
+     * // 2. With offset:
      * <!-- doc:base_numbers_3x1 -->
      * df.limit(2, { offset: 1 });
+     *
+     * @example
+     * // 3. Last N rows:
+     * <!-- doc:base_numbers_3x1 -->
+     * df.limit(2, { from: "end" });
      */
     limit(n: number, { offset = 0, from = "start" }: LimitOptions = {}): DataFrame<T> {
         const len = this._height;
         const safeN = clamp(Math.floor(n), { min: 0, max: len });
         const safeOffset = clamp(Math.floor(offset), { min: 0, max: len });
 
-        let actualStart = safeOffset;
-        let actualEnd = clamp(safeOffset + safeN, { min: 0, max: len });
+        const actualStart = from === "end" ? Math.max(0, len - safeOffset - safeN) : safeOffset;
+        const actualEnd = from === "end" ? Math.max(0, len - safeOffset) : Math.min(len, safeOffset + safeN);
 
-        if (from === "end") {
-            actualEnd = clamp(len - safeOffset, { min: 0, max: len });
-            actualStart = clamp(actualEnd - safeN, { min: 0, max: len });
-        }
-
-        const newHeight = clamp(actualEnd - actualStart, { min: 0 });
+        const newHeight = Math.max(0, actualEnd - actualStart);
         const newColumns: ColumnDict = {};
 
         const keys = Object.keys(this._columns);
@@ -1454,6 +1420,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         const targetKeys = new Array(numExprs);
         const selectedKeys = new Set<string>();
         let activeRowMap: Int32Array | null = null;
+        let shouldCollapse = true;
 
         for (let i = 0; i < numExprs; i++) {
             const expr = expandedExprs[i];
@@ -1463,6 +1430,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
                 throw new DataFrameError(`Duplicate column selection: "${targetKey}"`);
             }
             selectedKeys.add(targetKey);
+
+            if (shouldCollapse) {
+                const isGlobalAgg = expr._aggFn != null && (!expr._partitionBy || expr._partitionBy.length === 0);
+                if (!isGlobalAgg && !expr._isLiteral) shouldCollapse = false;
+            }
 
             const col = evaluateExpression(expr, this._columns, this._height);
             evaluatedCols[i] = col;
@@ -1488,16 +1460,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         }
 
         let targetHeight = activeRowMap ? activeRowMap.length : this._height;
-
-        let shouldCollapse = numExprs > 0;
-        for (let i = 0; i < numExprs; i++) {
-            const expr = expandedExprs[i];
-            const isGlobalAgg = expr._aggFn != null && (!expr._partitionBy || expr._partitionBy.length === 0);
-            if (!isGlobalAgg && !expr._isLiteral) {
-                shouldCollapse = false;
-                break;
-            }
-        }
 
         for (let i = 0; i < numExprs; i++) {
             const targetKey = targetKeys[i];
@@ -1626,18 +1588,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         });
 
         return DataFrame._createDirect<T>(gatherColumnsByIndices(this._columns, indices) as ColumnDict, this._schema, height);
-    }
-
-    /**
-     * Returns the last N rows as a new DataFrame.
-     * @param n Number of trailing rows to take (default 10).
-     * @returns DataFrame
-     * @example
-     * <!-- doc:base_numbers_3x1 -->
-     * df.tail(2);
-     */
-    tail(n: number = 10): DataFrame<T> {
-        return this.limit(n, { offset: 0, from: 'end' })
     }
 
     /**
@@ -1975,37 +1925,38 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         file?: WriteFileTargetArg,
         options: WriteCSVOptions = {}
     ): string {
-        if (file) {
-            if (typeof file === "string") {
-                if (typeof require !== "function") {
-                    throw new IOStreamError("File writing is not supported in this environment (missing require('fs')).");
-                }
-                const fs = require("fs");
-                const fd = fs.openSync(file, "w");
-                try {
-                    stringifyCSV(this._columns, this._height, {
-                        ...options,
-                        onRow: (str) => {
-                            fs.writeSync(fd, str, null, "utf8");
-                        }
-                    });
-                } finally {
-                    fs.closeSync(fd);
-                }
-            } else if (isObj(file) && typeof (file as WritableStreamTarget).write === "function") {
-                stringifyCSV(this._columns, this._height, {
-                    ...options,
-                    onRow: (str) => {
-                        (file as WritableStreamTarget).write(str);
-                    }
-                });
-            } else {
-                throw new InvalidArgumentError("Invalid file argument: expected path string or writable stream");
-            }
+        if (!file) {
+            return stringifyCSV(this._columns, this._height, options);
+        }
+
+        if (isObj(file) && typeof (file as WritableStreamTarget).write === "function") {
+            stringifyCSV(this._columns, this._height, {
+                ...options,
+                onRow: (str) => (file as WritableStreamTarget).write(str)
+            });
             return "";
         }
 
-        return stringifyCSV(this._columns, this._height, options);
+        if (typeof file !== "string") {
+            throw new InvalidArgumentError("Invalid file argument: expected path string or writable stream");
+        }
+
+        if (typeof require !== "function") {
+            throw new IOStreamError("File writing is not supported (missing require('fs')).");
+        }
+
+        const fs = require("fs");
+        const fd = fs.openSync(file, "w");
+        try {
+            stringifyCSV(this._columns, this._height, {
+                ...options,
+                onRow: (str) => fs.writeSync(fd, str, null, "utf8")
+            });
+        } finally {
+            fs.closeSync(fd);
+        }
+
+        return "";
     }
 
     /**

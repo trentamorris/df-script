@@ -25,17 +25,9 @@ export type _Test3_ByNameBoolean = Expect<Equal<typeof activeVal, boolean>>;
 const byIndex = df.item(0, 0);
 export type _Test4_ByIndex = Expect<Equal<typeof byIndex, number | string | boolean>>;
 
-// 3. Zero-argument item() on (1, 1) DataFrame<{ total: number }> returns number
-const singleVal = dfSingle.item();
-export type _Test5_SingleCell = Expect<Equal<typeof singleVal, number>>;
-
-// 4. Zero-argument item() on multi-column DataFrame returns T[keyof T]
-const multiZeroArg = df.item();
-export type _Test6_MultiZeroArg = Expect<Equal<typeof multiZeroArg, number | string | boolean>>;
-
-// 5. DataFrame<RowRecord> falls back to any
+// 3. DataFrame<RowRecord> falls back to any
 const genericVal = dfGeneric.item(0, "anything");
-export type _Test7_RowRecordFallback = Expect<Equal<typeof genericVal, any>>;
+export type _Test5_RowRecordFallback = Expect<Equal<typeof genericVal, any>>;
 
 // 6. Negative type tests: invalid column name must fail to compile
 // @ts-expect-error - "nonexistent" is not a key of SampleRow

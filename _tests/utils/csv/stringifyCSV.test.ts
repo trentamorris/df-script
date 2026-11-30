@@ -160,6 +160,15 @@ try {
         throw new Error("Localized accounting formatting in stringifyCSV failed: " + accountingRes);
     }
 
+    const streamedRows: string[] = [];
+    const bomRet = stringifyCSV({ a: [1] }, 1, {
+        includeBom: true,
+        onRow: (row) => streamedRows.push(row)
+    });
+    if (bomRet !== "" || streamedRows.length !== 2 || !streamedRows[0].startsWith("\uFEFF") || streamedRows[1].startsWith("\uFEFF")) {
+        throw new Error(`onRow + includeBom failed: ret=${JSON.stringify(bomRet)}, rows=${JSON.stringify(streamedRows)}`);
+    }
+
     console.log("✓ stringifyCSV tests passed!");
 } catch (err: any) {
     console.error(`❌ stringifyCSV test failed: ${err.message}`);

@@ -1,4 +1,4 @@
-export {};
+﻿export {};
 declare const process: any;
 declare const require: any;
 
@@ -31,7 +31,7 @@ const _runSuite = (name: string, fn: () => void) => {
     try {
         fn();
     } catch (err: any) {
-        console.error(`❌ Suite failed: ${name}`, err);
+        console.error(`âŒ Suite failed: ${name}`, err);
         _failedSuites.push(`${name}: ${err?.message || err}`);
     }
 };
@@ -83,12 +83,12 @@ _runSuite("utils/string", () => { _require("./utils/string/run_all.ts"); });
 
 console.log("=========================================");
 if (_failedSuites.length > 0) {
-    console.error(`❌ TEST SUITE FAILED: ${_failedSuites.length} failure(s) encountered:`);
+    console.error(`âŒ TEST SUITE FAILED: ${_failedSuites.length} failure(s) encountered:`);
     for (const f of _failedSuites) {
         console.error(`  - ${f}`);
     }
     _realExit(1);
 } else {
-    console.log("🎉 ALL TESTS IN THE PROJECT PASSED SUCCESSFULLY!");
+    console.log("ðŸŽ‰ ALL TESTS IN THE PROJECT PASSED SUCCESSFULLY!");
     _realExit(0);
 }

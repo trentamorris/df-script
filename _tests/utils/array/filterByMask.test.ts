@@ -24,6 +24,15 @@ try {
         throw new Error("filterByMask nullify scalar false failed");
     }
 
+    const emptyTyped = filterByMask(new Float64Array(0), []);
+    if (!(emptyTyped instanceof Float64Array) || emptyTyped.length !== 0) {
+        throw new Error("filterByMask empty Float64Array failed");
+    }
+    const filteredTyped = filterByMask(new Float64Array([1, 2, 3]), [true, false, true]);
+    if (!(filteredTyped instanceof Float64Array) || filteredTyped.length !== 2 || filteredTyped[0] !== 1 || filteredTyped[1] !== 3) {
+        throw new Error("filterByMask Float64Array failed");
+    }
+
     console.log("✓ filterByMask tests passed!");
 } catch (err: any) {
     console.error(`❌ filterByMask test failed: ${err.message}`);

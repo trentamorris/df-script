@@ -26,4 +26,44 @@ if (collectedLimPartial[0].val !== 3 || collectedLimPartial[2].val !== 5) {
 const dfLimNaN = df.limit(NaN, { offset: NaN });
 if (dfLimNaN.height !== 0) throw new Error("Limit with NaN height mismatch");
 
+// 4. Limit with offset from start
+const dfLimOffsetStart = df.limit(2, { offset: 2 });
+const rowsOffsetStart = dfLimOffsetStart.toDicts();
+if (dfLimOffsetStart.height !== 2 || rowsOffsetStart[0].val !== 3 || rowsOffsetStart[1].val !== 4) {
+    throw new Error("Limit with offset from start mismatch");
+}
+
+// 5. Limit with offset from end
+const dfLimOffsetEnd = df.limit(2, { offset: 1, from: "end" });
+const rowsOffsetEnd = dfLimOffsetEnd.toDicts();
+if (dfLimOffsetEnd.height !== 2 || rowsOffsetEnd[0].val !== 3 || rowsOffsetEnd[1].val !== 4) {
+    throw new Error("Limit with offset from end mismatch");
+}
+
+// 6. Zero and negative n
+if (df.limit(0).height !== 0 || df.limit(-5).height !== 0) {
+    throw new Error("Limit with 0 or negative n should return 0 rows");
+}
+
+// 7. n > height and offset >= height
+if (df.limit(100).height !== 5) {
+    throw new Error("Limit with n > height should return all rows");
+}
+if (df.limit(2, { offset: 10 }).height !== 0 || df.limit(2, { offset: 10, from: "end" }).height !== 0) {
+    throw new Error("Limit with offset >= height should return 0 rows");
+}
+
+// 8. Fractional n and offset are floored
+const dfLimFrac = df.limit(2.9, { offset: 1.7 });
+const rowsFrac = dfLimFrac.toDicts();
+if (dfLimFrac.height !== 2 || rowsFrac[0].val !== 2 || rowsFrac[1].val !== 3) {
+    throw new Error("Limit with fractional n/offset mismatch");
+}
+
+// 9. Empty DataFrame
+const emptyDf = new DataFrame({ val: [] as number[] });
+if (emptyDf.limit(5).height !== 0 || emptyDf.limit(5, { from: "end" }).height !== 0) {
+    throw new Error("Limit on empty DataFrame should return 0 rows");
+}
+
 console.log("✓ limit tests passed!");

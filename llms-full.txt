@@ -925,28 +925,6 @@ df.groupByDynamic("time", { every: "1d", period: "2d" }).agg(
 
 ---
 
-## df.head
-
-Returns the first N rows as a new DataFrame.
-
-### Signature
-```typescript
-df.head(n: number = 10): DataFrame<T>
-```
-
-### Parameters
-- `n` (number): Number of leading rows to slice (default 10).
-
-### Returns: `DataFrame`
-
-### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
-df.head(2);
-```
-
----
-
 ## df.height: number
 
 Gets height (total row count) of the DataFrame.
@@ -1222,7 +1200,13 @@ df.limit(
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+df.limit(2);
+
+const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.limit(2, { offset: 1 });
+
+const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+df.limit(2, { from: "end" });
 ```
 
 ---
@@ -1446,28 +1430,6 @@ df.sort("a");
 
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.sort({ by: "a", descending: true });
-```
-
----
-
-## df.tail
-
-Returns the last N rows as a new DataFrame.
-
-### Signature
-```typescript
-df.tail(n: number = 10): DataFrame<T>
-```
-
-### Parameters
-- `n` (number): Number of trailing rows to take (default 10).
-
-### Returns: `DataFrame`
-
-### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
-df.tail(2);
 ```
 
 ---
@@ -10024,16 +9986,6 @@ export interface NDJSONParseOptions {
      * @default 0
      */
     skipLines?: number;
-}
-```
-
-## NodeBufferConstructor
-```typescript
-export interface NodeBufferConstructor {
-    /**
-     * Allocates a new `Buffer` containing the given string encoded with `enc`.
-     */
-    from(s: string, enc: string): Uint8Array & { toString(enc: string): string };
 }
 ```
 

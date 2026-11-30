@@ -101,4 +101,84 @@ if (!nonNumCsv.includes('42,"true","verified",0.75')) {
     throw new Error("df.writeCsv quoteStyle 'non_numeric' failed: " + nonNumCsv);
 }
 
+// 13. Invalid file argument throws error
+let invalidFileThrew = false;
+try {
+    df.writeCsv(123 as unknown as string);
+} catch {
+    invalidFileThrew = true;
+}
+if (!invalidFileThrew) {
+    throw new Error("df.writeCsv should throw on invalid file argument");
+}
+
+// 14. Embedded quotes, newlines, and custom quoteChar escaping
+const escapeDf = new DataFrame([
+    { note: 'He said "hi"\nnext line', tag: "a,b" }
+]);
+const escapedCsv = escapeDf.writeCsv();
+if (!escapedCsv.includes('"He said ""hi""\nnext line"') || !escapedCsv.includes('"a,b"')) {
+    throw new Error("df.writeCsv embedded quotes/newlines escaping failed: " + escapedCsv);
+}
+const singleQuoteCsv = escapeDf.writeCsv(undefined, { quoteChar: "'" });
+if (!singleQuoteCsv.includes("'a,b'")) {
+    throw new Error("df.writeCsv custom quoteChar failed: " + singleQuoteCsv);
+}
+
+// 15. Custom lineTerminator ("\r\n")
+const crlfCsv = df.writeCsv(undefined, { lineTerminator: "\r\n" });
+if (!crlfCsv.includes("name,score\r\nAlice,95\r\nBob,80")) {
+    throw new Error("df.writeCsv CRLF lineTerminator failed: " + JSON.stringify(crlfCsv));
+}
+
+// 16. Special numeric values (NaN, Infinity, -Infinity, 0) and empty strings
+const edgeNumDf = new DataFrame([
+    { a: NaN, b: Infinity, c: -Infinity, d: 0, e: "" }
+]);
+const edgeNumCsv = edgeNumDf.writeCsv();
+if (!edgeNumCsv.includes("a,b,c,d,e")) {
+    throw new Error("df.writeCsv special numeric header failed: " + edgeNumCsv);
+}
+
+// 17. Empty DataFrame with includeHeader: false
+const emptyNoHeader = emptyDf.writeCsv(undefined, { includeHeader: false });
+if (emptyNoHeader !== "") {
+    throw new Error("df.writeCsv 0-row with includeHeader: false should return empty string, got: " + JSON.stringify(emptyNoHeader));
+}
+
+// 18. Writing to an actual file path on disk and reading it back (Node CJS-only)
+declare const process: any;
+let nodeReq: any = null;
+try { nodeReq = eval("require"); } catch {}
+if (typeof process !== "undefined" && process.versions?.node && typeof nodeReq === "function") {
+    const fs = nodeReq("fs");
+    const os = nodeReq("os");
+    const path = nodeReq("path");
+    const tmpFile = path.join(os.tmpdir(), `df_script_writeCsv_${Date.now()}.csv`);
+    try {
+        const fileRet = df.writeCsv(tmpFile, { lineTerminator: "\n" });
+        if (fileRet !== "") {
+            throw new Error("df.writeCsv to file path should return empty string");
+        }
+        const written = fs.readFileSync(tmpFile, "utf8");
+        if (!written.includes("name,score\nAlice,95\nBob,80")) {
+            throw new Error("df.writeCsv file contents mismatch: " + written);
+        }
+    } finally {
+        if (fs.existsSync(tmpFile)) {
+            fs.unlinkSync(tmpFile);
+        }
+    }
+    // 19. Writing to a non-existent directory path throws
+    let badPathThrew = false;
+    try {
+        df.writeCsv(path.join(os.tmpdir(), "non_existent_dir_12345", "out.csv"));
+    } catch {
+        badPathThrew = true;
+    }
+    if (!badPathThrew) {
+        throw new Error("df.writeCsv should throw when target directory does not exist");
+    }
+}
+
 console.log("✓ writeCsv tests passed!");

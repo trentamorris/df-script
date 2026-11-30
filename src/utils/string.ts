@@ -18,15 +18,12 @@ import {
 } from "../constants";
 import { InvalidArgumentError } from "../exceptions";
 import type { StringEncoding, EscapeRegexOptions, ExtractManyOptions, ExtractRegexEngineOptions, RegexEngineOptions, FindOptions, FindManyOptions, SplitOptions, ReplaceOptions, ReplaceManyOptions } from "../types";
-import type { StripMode, StripCharsOptions, ChangeCaseOptions, IsUnicodeSurrogateOptions, CandidateMatch, NodeBufferConstructor } from "./types";
+import type { StripMode, StripCharsOptions, ChangeCaseOptions, IsUnicodeSurrogateOptions, CandidateMatch } from "./types";
 
 
 export function isBlankString(v: unknown): v is string {
     const unwrapped = unboxPrimitiveObj(v);
-    if (typeof unwrapped === "string") {
-        return unwrapped.trim().length === 0;
-    }
-    return false;
+    return typeof unwrapped === "string" && unwrapped.trim().length === 0;
 }
 
 function _trimByMode(str: string, mode: StripMode = "both"): string {
@@ -59,11 +56,10 @@ export function stripChars(
 
     const workStr = trimFirst ? _trimByMode(str, mode) : str;
     const len = workStr.length;
-    if (len === 0) return returnStringOnNull ? "" : null;
+    if (len === 0) return finish("");
 
     const isReg = isRegExp(characters);
-    if (!isReg && typeof characters !== "string") return finish(workStr);
-    if (typeof characters === "string" && characters.length === 0) return finish(workStr);
+    if (!isReg && (typeof characters !== "string" || characters.length === 0)) return finish(workStr);
 
     const { literal = false, caseInsensitive = false } = stringOptions ?? {};
     const pattern = isReg
@@ -166,6 +162,9 @@ function _canonicalizePrimitive(val: unknown, type: string): string | null {
     return null;
 }
 
+const _SYMBOL_IDS = new Map<symbol, number>();
+let _nextSymbolId = 1;
+
 export function toCanonicalString(
     val: unknown,
     { depth = 0, maxDepth = 50 }: { depth?: number; maxDepth?: number } = {}
@@ -183,9 +182,17 @@ export function toCanonicalString(
     const unboxedPrimitive = _canonicalizePrimitive(val, type);
     if (unboxedPrimitive !== null) return unboxedPrimitive;
 
-    if (type === "symbol" || type === "function") {
-        const s = (val as symbol | Function).toString();
-        return `${type === "symbol" ? "y" : "f"}:${s.length}:${s}`;
+    if (type === "symbol") {
+        let id = _SYMBOL_IDS.get(val as symbol);
+        if (id === undefined) {
+            id = _nextSymbolId++;
+            _SYMBOL_IDS.set(val as symbol, id);
+        }
+        return `y:${id}`;
+    }
+    if (type === "function") {
+        const s = (val as Function).toString();
+        return `f:${s.length}:${s}`;
     }
 
     if (isValidDateObj(val)) return `d:${val.getTime()}`;
@@ -242,10 +249,6 @@ const _WORDS_REGEX = new RegExp(
     "gu"
 );
 
-/**
- * Fully robust, Unicode-aware string tokenization engine.
- * Guarded against prototype pollution, type errors, and NFD text formatting.
- */
 export function toWords(str: unknown): string[] {
     if (str === null || str === undefined) return [];
     const primitiveStr = String(str);
@@ -273,6 +276,8 @@ function _getCodePointStep(str: string, index: number = 0): number {
     return cp != null && cp > 0xffff ? 2 : 1;
 }
 
+const _CASE_DELIMITERS: Record<string, string> = { kebab: "-", snake: "_", title: " " };
+
 export function changeCase(str: unknown, options: ChangeCaseOptions): string {
     const words = toWords(str);
     const len = words.length;
@@ -281,7 +286,7 @@ export function changeCase(str: unknown, options: ChangeCaseOptions): string {
     const { format } = options ?? {};
     if (!format) return words.join(" ");
 
-    const delimiter = format === "kebab" ? "-" : format === "snake" ? "_" : format === "title" ? " " : "";
+    const delimiter = _CASE_DELIMITERS[format] ?? "";
     const isLower = format === "kebab" || format === "snake";
     const result = new Array(len);
 
@@ -299,18 +304,9 @@ export function changeCase(str: unknown, options: ChangeCaseOptions): string {
 }
 
 
-const _BUFFER_REF = typeof globalThis !== "undefined" ? (globalThis as unknown as { Buffer?: NodeBufferConstructor }).Buffer : undefined;
-const _HAS_BUFFER = typeof _BUFFER_REF !== "undefined";
-
-const _HAS_NATIVE_HEX = typeof Uint8Array !== "undefined" && typeof (Uint8Array as unknown as { fromHex?: (s: string) => Uint8Array }).fromHex === "function";
-const _HAS_NATIVE_BASE64 = typeof Uint8Array !== "undefined" && typeof (Uint8Array as unknown as { fromBase64?: (s: string, opts?: { strict?: boolean }) => Uint8Array }).fromBase64 === "function";
 const _MAX_BYTE_CHUNK_SIZE = 8192;
 const _STRICT_B64_REGEX = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 const _HEX_REGEX = /^[0-9a-fA-F]*$/;
-
-// ============================================================================
-// ENCODING & DECODING
-// ============================================================================
 
 /**
  * Encodes string to hex or base64 based on specified encoding option.
@@ -320,7 +316,6 @@ export function encodeString(str: string | null | undefined, encoding: StringEnc
     const s = String(str);
 
     if (encoding === "hex") {
-        if (_HAS_BUFFER) return _BUFFER_REF.from(s, "utf-8").toString("hex");
         const bytes = TEXT_ENCODER.encode(s);
         let hex = "";
         for (let i = 0; i < bytes.length; i++) {
@@ -330,11 +325,7 @@ export function encodeString(str: string | null | undefined, encoding: StringEnc
     }
 
     if (encoding === "base64") {
-        if (_HAS_BUFFER) return _BUFFER_REF.from(s, "utf-8").toString("base64");
         const bytes = TEXT_ENCODER.encode(s);
-        if (_HAS_NATIVE_BASE64 && typeof (Uint8Array.prototype as unknown as { toBase64?: () => string }).toBase64 === "function") {
-            return (bytes as unknown as { toBase64(): string }).toBase64();
-        }
         let bin = "";
         for (let i = 0; i < bytes.length; i += _MAX_BYTE_CHUNK_SIZE) {
             bin += String.fromCharCode.apply(null, bytes.subarray(i, i + _MAX_BYTE_CHUNK_SIZE) as unknown as number[]);
@@ -342,7 +333,7 @@ export function encodeString(str: string | null | undefined, encoding: StringEnc
         return btoa(bin);
     }
 
-    throw new Error(`Unsupported encoding: ${encoding}`);
+    throw new InvalidArgumentError(`Unsupported encoding: ${encoding}`);
 }
 
 /**
@@ -363,8 +354,6 @@ export function decodeString(
             if (s.length % 2 !== 0 || !_HEX_REGEX.test(s)) {
                 throw new Error("Invalid hex format");
             }
-            if (_HAS_BUFFER) return decoder.decode(_BUFFER_REF.from(s, "hex"));
-            if (_HAS_NATIVE_HEX) return decoder.decode((Uint8Array as unknown as { fromHex(s: string): Uint8Array }).fromHex(s));
             const bytes = new Uint8Array(s.length / 2);
             for (let i = 0; i < bytes.length; i++) {
                 const byte = parseInt(s.substring(i * 2, i * 2 + 2), 16);
@@ -378,12 +367,6 @@ export function decodeString(
             if (s !== "" && (s.length % 4 !== 0 || !_STRICT_B64_REGEX.test(s))) {
                 throw new Error("Invalid base64 format");
             }
-            if (_HAS_NATIVE_BASE64) {
-                return decoder.decode((Uint8Array as unknown as { fromBase64(s: string, opts?: { strict?: boolean }): Uint8Array }).fromBase64(s, { strict }));
-            }
-            if (_HAS_BUFFER) {
-                return decoder.decode(_BUFFER_REF.from(s, "base64"));
-            }
             const bin = atob(s);
             const len = bin.length;
             const bytes = new Uint8Array(len);
@@ -393,19 +376,12 @@ export function decodeString(
             return decoder.decode(bytes);
         }
 
-        throw new Error(`Unsupported encoding: ${encoding}`);
+        throw new InvalidArgumentError(`Unsupported encoding: ${encoding}`);
     } catch (err) {
         if (strict) throw err;
         return null;
     }
 }
-
-
-// ============================================================================
-// REGEX UTILITIES & EXTRACTION HELPERS
-// ============================================================================
-
-
 
 // Shared control & lone-surrogate pattern fragment (C0 controls, DEL, lone surrogates)
 const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
@@ -416,10 +392,6 @@ const _TC39_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=
 // nonAlphanumeric mode: C0 controls/surrogates + ASCII non-alphanumerics (< 0x80)
 const _NON_ALPHANUMERIC_ASCII_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}]|[\\x20-\\x2F\\x3A-\\x40\\x5B-\\x5E\\x5F\\x60\\x7B-\\x7E]`, "gu");
 
-/**
- * Checks whether a 16-bit code unit is a Unicode surrogate.
- * @internal
- */
 function _isUnicodeSurrogate(code: number, options: IsUnicodeSurrogateOptions = {}): boolean {
     if (!isValidInt(code, { range: "UInt16" })) return false;
 
@@ -456,11 +428,7 @@ export function escapeRegExp(
     const str = isRegExp(cleanVal) ? cleanVal.source : (typeof cleanVal === "string" ? cleanVal : String(cleanVal));
     const mode = options?.mode ?? "tc39";
 
-    if (mode === "tc39") {
-        return str.replace(_TC39_REGEX, _replaceRegexChar);
-    }
-
-    return str.replace(_NON_ALPHANUMERIC_ASCII_REGEX, _replaceRegexChar);
+    return str.replace(mode === "tc39" ? _TC39_REGEX : _NON_ALPHANUMERIC_ASCII_REGEX, _replaceRegexChar);
 }
 
 export function toCleanRegExp(
@@ -474,9 +442,7 @@ export function toCleanRegExp(
         const isReg = isRegExp(pattern);
         const patStr = isReg ? pattern.source : String(pattern);
 
-        let flags = isReg ? pattern.flags.replace(/y/g, "") : "";
-
-        flags = flags.replace(/g/g, "");
+        let flags = isReg ? pattern.flags.replace(/[yg]/g, "") : "";
         if (options?.global) flags += "g";
 
         if (options?.asciiCaseInsensitive !== undefined) {
@@ -528,8 +494,7 @@ function _resolveGroupRecord(
     const index = Math.trunc(num);
     if (index >= 0) return record[String(index)] ?? null;
 
-    let count = 0;
-    while (String(count) in record) count++;
+    const count = (record as { _length?: number })._length ?? 0;
     const targetIndex = count + index;
     return targetIndex >= 1 ? (record[String(targetIndex)] ?? null) : null;
 }
@@ -611,11 +576,11 @@ function _filterNonOverlapping<T>(candidates: CandidateMatch<T>[], leftmost: boo
 function _matchManyCore<T>(
     str: string | null | undefined,
     patterns: (string | RegExp)[] | (string | RegExp),
-    options: ExtractManyOptions | undefined,
+    options: (ExtractManyOptions & Partial<FindManyOptions>) | undefined,
     resolveSingle: (pat: string | RegExp) => T | null,
     resolvePayload: (res: Record<string, string | null>, start: number) => T
 ): (T | null)[] | null {
-    const { overlapping = false, leftmost, ...engineOpts } = options ?? {};
+    const { overlapping = false, leftmost, literal = false, mode, ...engineOpts } = options ?? {};
     const isLeftmost = leftmost ?? true;
 
     if (overlapping && leftmost) {
@@ -637,7 +602,8 @@ function _matchManyCore<T>(
     const candidates: CandidateMatch<T>[] = [];
 
     for (let i = 0; i < len; i++) {
-        const cleaned = toCleanRegExp(str, list[i], { ...engineOpts, global: false });
+        const pat = literal ? _toLiteralPattern(list[i], mode) : list[i];
+        const cleaned = toCleanRegExp(str, pat, { ...engineOpts, global: false });
         if (!cleaned) continue;
         const match = cleaned.input.match(cleaned.reg);
         if (match && match.index !== undefined) {
@@ -755,14 +721,6 @@ export function findManyRegex(
     patterns: (string | RegExp)[] | (string | RegExp),
     options?: FindManyOptions
 ): (number | null)[] | null {
-    if (options?.literal) {
-        if (str == null || patterns == null) return null;
-        const list = toValidArray(patterns);
-        const result = new Array<number | null>(list.length);
-        for (let i = 0; i < list.length; i++) result[i] = findRegex(str, list[i], options);
-        return result;
-    }
-
     return _matchManyCore(
         str,
         patterns,
@@ -867,7 +825,7 @@ export function replaceString(
     options?: ReplaceOptions
 ): string | null {
     if (str == null || pattern == null || replacement == null) return null;
-    const input = typeof str === "string" ? str : String(str);
+    const input = String(str);
 
     const { literal = false, n, mode, ...engineOpts } = options ?? {};
     const rawN = n ?? (engineOpts?.global ? Infinity : 1);
@@ -914,7 +872,7 @@ export function replaceManyString(
     options?: ReplaceManyOptions
 ): string | null {
     if (str == null || patterns == null) return null;
-    const input = typeof str === "string" ? str : String(str);
+    const input = String(str);
 
     const isObj = isPlainObj(patterns);
     if (!isObj && !Array.isArray(patterns)) return input;
@@ -933,7 +891,7 @@ export function replaceManyString(
     const isList = isObj || Array.isArray(replaceWith);
     const repList = isObj ? Object.values(patterns) : (replaceWith as unknown[]);
 
-    const candidates: CandidateMatch<string>[] = [];
+    const candidates: CandidateMatch<() => string>[] = [];
 
     for (let i = 0; i < len; i++) {
         const pat = patList[i];
@@ -943,7 +901,7 @@ export function replaceManyString(
         const isFn = typeof rawRep === "function";
         const repStr = isFn ? "" : String(rawRep);
 
-        const items = _collectPatternCandidates(input, pat, i, options, (match, start) => {
+        const items = _collectPatternCandidates(input, pat, i, options, (match, start) => () => {
             if (options?.literal && !isFn) return repStr;
             const captures = Array.prototype.slice.call(match, 1);
             if (isFn) {
@@ -966,7 +924,7 @@ export function replaceManyString(
 
     for (let i = 0; i < selLen; i++) {
         const c = selected[i];
-        result += input.slice(lastIndex, c._start) + c._payload;
+        result += input.slice(lastIndex, c._start) + c._payload();
         lastIndex = c._end;
     }
 

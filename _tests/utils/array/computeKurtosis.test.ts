@@ -76,6 +76,18 @@ try {
         throw new Error(`Unbiased kurtosis mismatch: expected ${expectedUnbiasedKurt}, got ${unbiasedKurt}`);
     }
 
+    // Edge case 11: options = null falls back to defaults without throwing
+    const kNullOpts = computeKurtosis(data, null as any);
+    if (kNullOpts === null || Math.abs(kNullOpts - kurt) > 1e-12) {
+        throw new Error(`Expected options=null to match default kurtosis ${kurt}, got ${kNullOpts}`);
+    }
+
+    // Edge case 12: Biased Pearson kurtosis (bias: true, fisher: false)
+    const kBiasedPearson = computeKurtosis(data, { bias: true, fisher: false });
+    if (kBiasedPearson === null || Math.abs(kBiasedPearson - (biasedKurt! + 3)) > 1e-12) {
+        throw new Error(`Biased Pearson kurtosis mismatch: got ${kBiasedPearson}`);
+    }
+
     console.log("✓ computeKurtosis tests passed!");
 } catch (err: any) {
     console.error(`❌ computeKurtosis test failed: ${err.message}`);

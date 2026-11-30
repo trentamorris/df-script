@@ -19,41 +19,36 @@ const _TAG_SHAREDARRAYBUFFER = "[object SharedArrayBuffer]";
 const _TAG_DATAVIEW = "[object DataView]";
 const _TAG_OBJECT = "[object Object]";
 
-const _dateProto = typeof Date === "function" ? Date.prototype : undefined;
-const _regExpProto = typeof RegExp === "function" ? RegExp.prototype : undefined;
-const _setProto = typeof Set === "function" ? Set.prototype : undefined;
-const _mapProto = typeof Map === "function" ? Map.prototype : undefined;
-const _urlParamsProto = typeof URLSearchParams === "function" ? URLSearchParams.prototype : undefined;
+const _getProto = (ctor: unknown) => (typeof ctor === "function" ? ctor.prototype : undefined);
+const _getGetter = (proto: object | undefined, prop: PropertyKey) =>
+    proto ? Object.getOwnPropertyDescriptor(proto, prop)?.get : undefined;
 
-const _stringProto = typeof String === "function" ? String.prototype : undefined;
-const _numberProto = typeof Number === "function" ? Number.prototype : undefined;
-const _booleanProto = typeof Boolean === "function" ? Boolean.prototype : undefined;
-const _bigIntProto = typeof BigInt === "function" ? BigInt.prototype : undefined;
-const _symbolProto = typeof Symbol === "function" ? Symbol.prototype : undefined;
-
-const _regExpSource = _regExpProto ? Object.getOwnPropertyDescriptor(_regExpProto, "source")?.get : undefined;
-const _setSize = _setProto ? Object.getOwnPropertyDescriptor(_setProto, "size")?.get : undefined;
-const _mapSize = _mapProto ? Object.getOwnPropertyDescriptor(_mapProto, "size")?.get : undefined;
-
-const _arrayBufferProto = typeof ArrayBuffer === "function" ? ArrayBuffer.prototype : undefined;
-const _sharedArrayBufferProto = typeof SharedArrayBuffer === "function" ? SharedArrayBuffer.prototype : undefined;
-const _dataViewProto = typeof DataView === "function" ? DataView.prototype : undefined;
+const _dateProto = _getProto(typeof Date === "function" ? Date : undefined);
+const _regExpProto = _getProto(typeof RegExp === "function" ? RegExp : undefined);
+const _setProto = _getProto(typeof Set === "function" ? Set : undefined);
+const _mapProto = _getProto(typeof Map === "function" ? Map : undefined);
+const _urlParamsProto = _getProto(typeof URLSearchParams === "function" ? URLSearchParams : undefined);
+const _stringProto = _getProto(typeof String === "function" ? String : undefined);
+const _numberProto = _getProto(typeof Number === "function" ? Number : undefined);
+const _booleanProto = _getProto(typeof Boolean === "function" ? Boolean : undefined);
+const _bigIntProto = _getProto(typeof BigInt === "function" ? BigInt : undefined);
+const _symbolProto = _getProto(typeof Symbol === "function" ? Symbol : undefined);
+const _arrayBufferProto = _getProto(typeof ArrayBuffer === "function" ? ArrayBuffer : undefined);
+const _sharedArrayBufferProto = _getProto(typeof SharedArrayBuffer === "function" ? SharedArrayBuffer : undefined);
+const _dataViewProto = _getProto(typeof DataView === "function" ? DataView : undefined);
 const _typedArrayCtorProto = typeof Uint8Array === "function" ? Object.getPrototypeOf(Uint8Array) : undefined;
 
 export const typedArrayTagGetter = typeof Uint8Array === "function"
-    ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)?.get
-    : undefined;
-const _arrayBufferByteLength = _arrayBufferProto
-    ? Object.getOwnPropertyDescriptor(_arrayBufferProto, "byteLength")?.get
-    : undefined;
-const _arrayBufferSlice = _arrayBufferProto?.slice;
-const _sharedArrayBufferByteLength = _sharedArrayBufferProto
-    ? Object.getOwnPropertyDescriptor(_sharedArrayBufferProto, "byteLength")?.get
+    ? _getGetter(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)
     : undefined;
 
-const _dataViewByteLength = _dataViewProto
-    ? Object.getOwnPropertyDescriptor(_dataViewProto, "byteLength")?.get
-    : undefined;
+const _regExpSource = _getGetter(_regExpProto, "source");
+const _setSize = _getGetter(_setProto, "size");
+const _mapSize = _getGetter(_mapProto, "size");
+const _arrayBufferByteLength = _getGetter(_arrayBufferProto, "byteLength");
+const _arrayBufferSlice = _arrayBufferProto?.slice;
+const _sharedArrayBufferByteLength = _getGetter(_sharedArrayBufferProto, "byteLength");
+const _dataViewByteLength = _getGetter(_dataViewProto, "byteLength");
 
 const _dateValueOf = _dateProto?.valueOf;
 const _urlSearchParamsHas = _urlParamsProto?.has;
