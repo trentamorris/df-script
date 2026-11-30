@@ -417,7 +417,7 @@ export function parseJSDocComment(comment) {
         ? examplesList.map(ex => {
           return ex
             .replace(
-              /<!-- @?doc:([a-zA-Z0-9_]+) -->([\s\S]*?)(?=(\n\s*(?:df\.|df1\.|df2\.|trades\.|quotes\.|east\.|west\.|\$df\.|\$col|const |let |var |\/\/)|$))/g,
+              /<!-- @?doc:([a-zA-Z0-9_]+) -->([\s\S]*?)(?=(\n\s*(?:df\.|df1\.|df2\.|trades\.|quotes\.|east\.|west\.|\$df\.|\$col|const |let |var |Array\.|\/\/)|$))/g,
               (_, key) => {
                 return docExamples[key] ? docExamples[key].replace(/^ {5}\* /gm, "") : "";
               }
@@ -1722,14 +1722,16 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
     let rawSignature = node.body
       ? rawContent.slice(nodeStart, node.body.getStart(sf)).replace(/\s+/g, " ").trim()
       : rawContent.slice(nodeStart, nodeEnd).replace(/\s+/g, " ").trim();
-    rawSignature = rawSignature.replace(/^(?:export\s+)?(?:async\s+)?function\s+/, "");
+    rawSignature = rawSignature.replace(/^(?:export\s+)?(?:async\s+)?function\*?\s+/, "").replace(/^\*\s*/, "");
     if (isGetter) {
       rawSignature = rawSignature.replace(/^get\s+/, "").replace(/\(\s*\)\s*:/, ":");
     }
 
-    if (isClass && symbolCategory === "Exception") {
+    if (isClass) {
       const ctor = node.members.find(m => ts.isConstructorDeclaration(m));
-      const ctorParams = ctor ? ctor.parameters.map(p => p.getText(sf).replace(/\s+/g, " ").trim()).join(", ") : "message: string";
+      const ctorParams = ctor
+        ? ctor.parameters.map(p => p.getText(sf).replace(/\s+/g, " ").trim()).join(", ")
+        : (symbolCategory === "Exception" ? "message: string" : "");
       parsed.signature = formatSignature(`new ${symbolName}(${ctorParams})`);
     } else {
       const formattedSignature = formatSignature(rawSignature);

@@ -2,15 +2,17 @@
 
 > A zero-dependency, high-performance, expression-based DataFrame library for TypeScript/JavaScript.
 
-- **License**: MIT
-- **Website**: https://df-script.js.org
-- **GitHub**: https://github.com/trentamorris/df-script
-- **Overview (llms.txt)**: https://df-script.js.org/llms.txt
-- **API Schema (docs.json)**: https://df-script.js.org/docs.json
+- **License**: MIT (Trent Morris)
+- **npm Package**: [https://www.npmjs.com/package/df-script](https://www.npmjs.com/package/df-script)
+- **Interactive Documentation**: [https://df-script.js.org](https://df-script.js.org)
+- **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)
+- **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)
+- **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)
+- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json)
 
 # Top-Level Functions ($df)
 
-## $df.all
+## $df.all()
 
 Creates an expression targeting all columns in the DataFrame.
 
@@ -32,7 +34,7 @@ df.select($df.all().mul(10));
 
 ---
 
-## $df.coalesce
+## $df.coalesce()
 
 Returns the first non-null value among the specified expressions.
 
@@ -57,7 +59,7 @@ df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
 
 ---
 
-## $df.col
+## $df.col()
 
 Creates a column expression referencing one or more columns by name, regular expression, or data type.
 
@@ -85,7 +87,7 @@ df.select($df.col(/^b$/));
 
 ---
 
-## $df.concat
+## $df.concat()
 
 Concatenates items vertically, horizontally, or diagonally.
 
@@ -126,7 +128,7 @@ $df.concat([df1, df2], { how: "diagonal" });
 
 ---
 
-## $df.dataFrame
+## $df.dataFrame()
 
 Constructs a new DataFrame from an array of row records or a column dictionary.
 
@@ -156,7 +158,7 @@ const df = $df.dataFrame([
 
 ---
 
-## $df.duration
+## $df.duration()
 
 Constructs a Duration expression column from numeric values, string intervals, column references, or expressions.
 
@@ -192,7 +194,7 @@ df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plu
 
 ---
 
-## $df.element
+## $df.element()
 
 Creates an expression referencing the current element(s) of an array during evaluation. Primarily used inside array operations like `filter`, `map`, or `eval`.
 
@@ -214,7 +216,7 @@ df.select($df.col("a").arr.eval($df.element().mul(10)).alias("scaled"));
 
 ---
 
-## $df.exclude
+## $df.exclude()
 
 Creates an expression targeting all columns except the specified ones.
 
@@ -239,7 +241,7 @@ df.select($df.exclude("a"));
 
 ---
 
-## $df.horizontal
+## $df.horizontal()
 
 Combines multiple columns or expressions horizontally into an array per row, allowing expression evaluation with `.eval($df.element()...)`, direct horizontal aggregations (`.sum()`, `.min()`, `.max()`, `.mean()`), or `.arr` operations across columns.
 
@@ -264,7 +266,7 @@ df.select($df.horizontal("a", "b").min().alias("row_min"));
 
 ---
 
-## $df.implode
+## $df.implode()
 
 Aggregates values of a column into a list within each group.
 
@@ -286,7 +288,7 @@ df.groupBy("group").agg($df.implode("val").alias("imploded"));
 
 ---
 
-## $df.lit
+## $df.lit()
 
 Creates a literal column expression that repeats the given value for all rows.
 
@@ -318,7 +320,7 @@ df.withColumns($df.lit("active").alias("status"));
 
 ---
 
-## $df.readCsv
+## $df.readCsv()
 
 Reads a CSV string and constructs a DataFrame. Automatically infers column data types unless an explicit schema is provided.
 
@@ -354,7 +356,7 @@ $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
 
 ---
 
-## $df.readJson
+## $df.readJson()
 
 Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame.
 
@@ -391,7 +393,7 @@ $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
 
 ---
 
-## $df.seqRange
+## $df.seqRange()
 
 Creates a column expression that generates a range of values. If mode is "cumulative" (default) or "independent", it generates a sequence. If mode is "constant", it repeats the given value.
 
@@ -432,7 +434,7 @@ df.select($df.seqRange(10, { step: -1 }).alias("countdown"));
 
 ---
 
-## $df.struct
+## $df.struct()
 
 Packages multiple expressions into a structured object column.
 
@@ -461,7 +463,7 @@ df.select($df.struct($df.col("a"), $df.col("b")).alias("pair"));
 
 ---
 
-## $df.when
+## $df.when()
 
 Provides conditional branch evaluations inside column expressions.
 
@@ -495,7 +497,7 @@ $df.when($df.col("a").eq(1)).then("One")
 
 # DataFrame API (df)
 
-## df.groupBy
+## df.agg()
 
 Aggregates grouped partitions using aggregation column expressions.
 
@@ -527,7 +529,7 @@ df.groupBy("group").agg(
 
 ---
 
-## df.cast
+## df.cast()
 
 Casts columns in the DataFrame to the specified data type(s).
 
@@ -561,7 +563,7 @@ df.cast({ b: $df.Int64 }, { strict: false });
 
 ---
 
-## df.clone
+## df.clone()
 
 Creates a deep copy of the current DataFrame instance, duplicating all underlying column data arrays and schema metadata. Modifying columns or values in the cloned DataFrame will not mutate the original.
 
@@ -580,7 +582,7 @@ const cloned = df.clone();
 
 ---
 
-## df.columns: Array
+## df.columns
 
 Gets array of column names in the DataFrame.
 
@@ -599,7 +601,7 @@ df.columns;
 
 ---
 
-## df.concat
+## df.concat()
 
 Concatenates items vertically, horizontally, or diagonally.
 
@@ -640,7 +642,7 @@ df1.concat(df2, { how: "diagonal" });
 
 ---
 
-## df.drop
+## df.drop()
 
 Drops specified columns from the DataFrame.
 
@@ -662,7 +664,7 @@ df.drop("b");
 
 ---
 
-## df.dropNulls
+## df.dropNulls()
 
 Drops rows with null or undefined values.
 
@@ -684,7 +686,7 @@ df.dropNulls("a");
 
 ---
 
-## df.dtypes: RegisteredDataType[]
+## df.dtypes
 
 Gets array of registered column DataTypes matching current schema order.
 
@@ -703,7 +705,7 @@ df.dtypes;
 
 ---
 
-## df.equals
+## df.equals()
 
 Compares this DataFrame with another for equality. Checks shape, column names, column order, schemas, and row values.
 
@@ -736,7 +738,7 @@ df.equals(df2);
 
 ---
 
-## df.explode
+## df.explode()
 
 Explodes an array column into multiple rows, replicating non-target row attributes.
 
@@ -768,7 +770,7 @@ df.explode(["a", "b"]);
 
 ---
 
-## df.fill
+## df.fill()
 
 Fills targeted values ("null", "nan", or "all") across columns using scalar values or statistical strategies.
 
@@ -807,7 +809,7 @@ df.fill(1, { value: 99 });
 
 ---
 
-## df.filter
+## df.filter()
 
 Filters rows matching boolean column expressions or predicate callbacks.
 
@@ -843,7 +845,7 @@ df.filter(
 
 ---
 
-## df.groupBy
+## df.groupBy()
 
 Groups rows by key columns or column expressions to prepare for aggregations.
 
@@ -874,7 +876,7 @@ df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("
 
 ---
 
-## df.groupByDynamic
+## df.groupByDynamic()
 
 Groups dynamically based on a time or integer index column over sliding / stepping windows.
 
@@ -925,7 +927,7 @@ df.groupByDynamic("time", { every: "1d", period: "2d" }).agg(
 
 ---
 
-## df.height: number
+## df.height
 
 Gets height (total row count) of the DataFrame.
 
@@ -944,7 +946,7 @@ df.height;
 
 ---
 
-## df.insertColumn
+## df.insertColumn()
 
 Inserts a new column at a specific ordinal index position.
 
@@ -972,7 +974,7 @@ df.insertColumn(1, "c", [10, 20]);
 
 ---
 
-## df.item
+## df.item()
 
 Retrieves a single scalar cell value by row and column position or name.
 
@@ -998,13 +1000,13 @@ df.item(0, "a");
 
 ---
 
-## df.*iterColumns
+## df.iterColumns()
 
 Yields a generator iterating over raw column arrays.
 
 ### Signature
 ```typescript
-df.*iterColumns(): Generator<ColumnData>
+df.iterColumns(): Generator<ColumnData>
 ```
 
 ### Returns: `Generator of ColumnData arrays.`
@@ -1012,17 +1014,18 @@ df.*iterColumns(): Generator<ColumnData>
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+Array.from(df.iterColumns());
 ```
 
 ---
 
-## df.*iterRows
+## df.iterRows()
 
 Yields a generator iterating over rows as tuples or named objects.
 
 ### Signature
 ```typescript
-df.*iterRows(
+df.iterRows(
   config: {
     named?: boolean = false
   } = {}
@@ -1037,11 +1040,12 @@ df.*iterRows(
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+Array.from(df.iterRows({ named: true }));
 ```
 
 ---
 
-## df.join
+## df.join()
 
 Joins two DataFrames on key columns using a specified join strategy.
 
@@ -1081,7 +1085,7 @@ df1.join(df2, { on: "id", how: "outer" });
 
 ---
 
-## df.joinAsof
+## df.joinAsof()
 
 Performs an asof (as-of) join for inexact matching on ordered numeric or temporal key columns.
 
@@ -1131,7 +1135,7 @@ trades.joinAsof(quotes, { on: "time", by: "ticker" });
 
 ---
 
-## df.joinWhere
+## df.joinWhere()
 
 Joins two DataFrames based on arbitrary expression predicates (non-equi joins).
 
@@ -1176,7 +1180,7 @@ $df.col("rev").lt($df.col("cost"))
 
 ---
 
-## df.limit
+## df.limit()
 
 Limits the output to N rows starting from offset.
 
@@ -1211,7 +1215,7 @@ df.limit(2, { from: "end" });
 
 ---
 
-## df.partitionBy
+## df.partitionBy()
 
 Splits a DataFrame into sub-DataFrames partitioned by column names or expressions (reusing `.over()` partition semantics).
 
@@ -1240,7 +1244,7 @@ const [groupA, groupB] = df.partitionBy("category");
 
 ---
 
-## df.pivot
+## df.pivot()
 
 Pivots columns from long format to a wide datagrid structure.
 
@@ -1269,7 +1273,7 @@ df.pivot({ index: "year", columns: "month", values: "revenue" });
 
 ---
 
-## df.rename
+## df.rename()
 
 Renames columns based on a key-value mapping dictionary.
 
@@ -1291,7 +1295,7 @@ df.rename({ a: "id", b: "label" });
 
 ---
 
-## df.reverse
+## df.reverse()
 
 Reverses the row ordering of the DataFrame.
 
@@ -1310,7 +1314,7 @@ df.reverse();
 
 ---
 
-## df.schema: DataFrameSchema
+## df.schema
 
 Gets current DataFrameSchema dictionary mapping column names to DataType.
 
@@ -1329,7 +1333,7 @@ df.schema;
 
 ---
 
-## df.select
+## df.select()
 
 Selects specific columns or evaluates column expressions.
 
@@ -1354,7 +1358,7 @@ df.select("a", $df.col("b").mul(2).alias("b_double"));
 
 ---
 
-## df.shape: DataFrameShape
+## df.shape
 
 Gets DataFrame dimensions as [height, width] tuple.
 
@@ -1373,7 +1377,7 @@ df.shape;
 
 ---
 
-## df.slice
+## df.slice()
 
 Slices a subset range of rows between start and end index.
 
@@ -1402,7 +1406,7 @@ df.slice(-2);
 
 ---
 
-## df.sort
+## df.sort()
 
 Sorts DataFrame rows by one or more column expressions or custom sorters.
 
@@ -1434,7 +1438,7 @@ df.sort({ by: "a", descending: true });
 
 ---
 
-## df.toArray
+## df.toArray()
 
 Evaluates a column expression or retrieves column values as a raw JavaScript array.
 
@@ -1456,7 +1460,7 @@ df.toArray("a");
 
 ---
 
-## df.groupBy
+## df.toDataframe()
 
 Converts group keys back into a single distinct DataFrame without aggregations.
 
@@ -1475,7 +1479,7 @@ df.groupBy("group").toDataframe();
 
 ---
 
-## df.toDict
+## df.toDict()
 
 Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
 
@@ -1494,7 +1498,7 @@ df.toDict();
 
 ---
 
-## df.toDicts
+## df.toDicts()
 
 Converts rows into an array of JavaScript objects.
 
@@ -1513,7 +1517,7 @@ df.toDicts();
 
 ---
 
-## df.transpose
+## df.transpose()
 
 Transposes rows into columns and columns into rows.
 
@@ -1541,7 +1545,7 @@ df.transpose({ includeHeader: true, headerName: "metric" });
 
 ---
 
-## df.unique
+## df.unique()
 
 Filters distinct unique rows matching target key columns.
 
@@ -1563,7 +1567,7 @@ df.unique();
 
 ---
 
-## df.unpivot
+## df.unpivot()
 
 Unpivots a wide DataFrame into a long format structure.
 
@@ -1592,7 +1596,7 @@ df.unpivot({ idVars: "year", valueVars: ["revenue"], varName: "variable", valueN
 
 ---
 
-## df.unstack
+## df.unstack()
 
 Unstacks selected columns into multiple wide columns of size `step`. Reshapes data from long to wide format without aggregation.
 
@@ -1622,7 +1626,7 @@ df.unstack("a", { step: 2, how: "horizontal" });
 
 ---
 
-## df.width: number
+## df.width
 
 Gets width (total column count) of the DataFrame.
 
@@ -1641,7 +1645,7 @@ df.width;
 
 ---
 
-## df.withColumns
+## df.withColumns()
 
 Adds new columns or updates existing ones using column expressions.
 
@@ -1669,7 +1673,7 @@ df.withColumns(
 
 ---
 
-## df.withRowIndex
+## df.withRowIndex()
 
 Appends an incremental index column.
 
@@ -1695,7 +1699,7 @@ df.withRowIndex("idx");
 
 ---
 
-## df.writeCsv
+## df.writeCsv()
 
 Writes DataFrame to CSV format string or file/stream target.
 
@@ -1762,7 +1766,7 @@ df.writeCsv();
 
 ---
 
-## df.writeJson
+## df.writeJson()
 
 Writes DataFrame rows to JSON format string or file/stream target.
 
@@ -1818,7 +1822,7 @@ df.writeJson();
 
 ## Core Expressions ($df.col)
 
-### $df.col
+### $df.col().abs()
 
 Computes the absolute value of the column values.
 
@@ -1837,7 +1841,7 @@ df.withColumns($df.col("a").abs().alias("abs_a"));
 
 ---
 
-### $df.col
+### $df.col().add()
 
 Adds a scalar value or another column expression.
 
@@ -1859,7 +1863,7 @@ df.withColumns($df.col("a").add(10).alias("added"));
 
 ---
 
-### $df.col
+### $df.col().alias()
 
 Renames the output expression column key.
 
@@ -1881,7 +1885,7 @@ df.withColumns($df.col("a").alias("renamed_a"));
 
 ---
 
-### $df.col
+### $df.col().all()
 
 Aggregation: Returns true if all values in the group are truthy.
 
@@ -1900,7 +1904,7 @@ df.select($df.col("a").all().alias("all_true"));
 
 ---
 
-### $df.col
+### $df.col().allNull()
 
 Aggregation: Checks if all values in the group are null.
 
@@ -1919,7 +1923,7 @@ df.select($df.col("a").allNull().alias("all_null"));
 
 ---
 
-### $df.col
+### $df.col().and()
 
 Performs an element-wise logical AND operation between the column and another operand using Kleene 3-valued logic (true, false, null).
 
@@ -1943,7 +1947,7 @@ df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
 
 ---
 
-### $df.col
+### $df.col().any()
 
 Aggregation: Checks if any value in the group is truthy.
 
@@ -1962,7 +1966,7 @@ df.select($df.col("a").any().alias("any_true"));
 
 ---
 
-### $df.col
+### $df.col().anyNull()
 
 Aggregation: Checks if any value in the group is null.
 
@@ -1981,7 +1985,7 @@ df.select($df.col("a").anyNull().alias("has_null"));
 
 ---
 
-### $df.col
+### $df.col().arccos()
 
 Computes the mathematical arccosine (inverse cosine) of the column values.
 
@@ -2000,7 +2004,7 @@ df.withColumns($df.col("a").arccos().alias("arccos_a"));
 
 ---
 
-### $df.col
+### $df.col().arccosh()
 
 Computes the hyperbolic arccosine of the column values.
 
@@ -2019,7 +2023,7 @@ df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
 
 ---
 
-### $df.col
+### $df.col().arcsin()
 
 Computes the arcsine of the column values.
 
@@ -2038,7 +2042,7 @@ df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
 
 ---
 
-### $df.col
+### $df.col().arcsinh()
 
 Computes the hyperbolic arcsine of the column values.
 
@@ -2057,7 +2061,7 @@ df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
 
 ---
 
-### $df.col
+### $df.col().arctan()
 
 Computes the arctangent of the column values.
 
@@ -2076,7 +2080,7 @@ df.withColumns($df.col("a").arctan().alias("arctan_a"));
 
 ---
 
-### $df.col
+### $df.col().arctan2()
 
 Computes the quadrant-aware arctangent of two values.
 
@@ -2098,7 +2102,7 @@ df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
 
 ---
 
-### $df.col
+### $df.col().arctanh()
 
 Computes the hyperbolic arctangent of the column values.
 
@@ -2117,7 +2121,7 @@ df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
 
 ---
 
-### $df.col
+### $df.col().argMax()
 
 Aggregation: Finds the index of the maximum value in the group.
 
@@ -2136,7 +2140,7 @@ df.select($df.col("val").argMax().alias("max_idx"));
 
 ---
 
-### $df.col
+### $df.col().argMin()
 
 Aggregation: Finds the index of the minimum value in the group.
 
@@ -2155,7 +2159,7 @@ df.select($df.col("val").argMin().alias("min_idx"));
 
 ---
 
-### $df.col
+### $df.col().avg()
 
 Aggregation: Computes the arithmetic mean of the group.
 
@@ -2174,7 +2178,7 @@ df.groupBy("group").agg($df.col("val").avg().alias("mean"));
 
 ---
 
-### $df.col
+### $df.col().between()
 
 Checks if values fall inside lower and upper boundaries.
 
@@ -2204,7 +2208,7 @@ df.withColumns($df.col("a").between(1, 2).alias("in_range"));
 
 ---
 
-### $df.col
+### $df.col().bitwiseAnd()
 
 Aggregation: Computes bitwise AND across all elements in the group.
 
@@ -2223,7 +2227,7 @@ df.select($df.col("a").bitwiseAnd().alias("res"));
 
 ---
 
-### $df.col
+### $df.col().bitwiseOr()
 
 Aggregation: Computes bitwise OR across all elements in the group.
 
@@ -2242,7 +2246,7 @@ df.select($df.col("a").bitwiseOr().alias("res"));
 
 ---
 
-### $df.col
+### $df.col().bitwiseXor()
 
 Aggregation: Computes bitwise XOR across all elements in the group.
 
@@ -2261,7 +2265,7 @@ df.select($df.col("a").bitwiseXor().alias("res"));
 
 ---
 
-### $df.col
+### $df.col().cast()
 
 Coerces the column data type to another type.
 
@@ -2289,7 +2293,7 @@ df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
 
 ---
 
-### $df.col
+### $df.col().cbrt()
 
 Computes the cube root of the column values.
 
@@ -2308,7 +2312,7 @@ df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
 
 ---
 
-### $df.col
+### $df.col().ceil()
 
 Rounds column values up to the nearest integer.
 
@@ -2327,7 +2331,7 @@ df.withColumns($df.col("a").ceil().alias("ceil_a"));
 
 ---
 
-### $df.col
+### $df.col().clip()
 
 Clamps column values between lower and upper numeric thresholds.
 
@@ -2353,7 +2357,7 @@ df.withColumns($df.col("a").clip(2, 3).alias("clipped"));
 
 ---
 
-### $df.col
+### $df.col().copysign()
 
 Returns absolute value of expr with the sign of other.
 
@@ -2375,7 +2379,7 @@ df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
 
 ---
 
-### $df.col
+### $df.col().corr()
 
 Aggregation: Computes the Pearson correlation coefficient between this column and another column expression or numeric array.
 
@@ -2399,7 +2403,7 @@ df.select($df.col("a").corr($df.col("b")).alias("correlation"));
 
 ---
 
-### $df.col
+### $df.col().cos()
 
 Computes the cosine of the column values.
 
@@ -2418,7 +2422,7 @@ df.withColumns($df.col("a").cos().alias("cos_a"));
 
 ---
 
-### $df.col
+### $df.col().cosh()
 
 Computes the hyperbolic cosine of the column values.
 
@@ -2437,7 +2441,7 @@ df.withColumns($df.col("a").cosh().alias("cosh_a"));
 
 ---
 
-### $df.col
+### $df.col().cot()
 
 Computes the cotangent of the column values.
 
@@ -2456,7 +2460,7 @@ df.withColumns($df.col("a").cot().alias("cot_a"));
 
 ---
 
-### $df.col
+### $df.col().count()
 
 Aggregation: Returns the count of records inside the group or column.
 
@@ -2482,7 +2486,7 @@ df.groupBy("group").agg($df.col("val").count().alias("cnt"));
 
 ---
 
-### $df.col
+### $df.col().cov()
 
 Aggregation: Computes the sample covariance between this column and another column expression or numeric array.
 
@@ -2506,7 +2510,7 @@ df.select($df.col("a").cov($df.col("b")).alias("covariance"));
 
 ---
 
-### $df.col
+### $df.col().cumCount()
 
 Window: Computes cumulative count.
 
@@ -2528,7 +2532,7 @@ df.withColumns($df.col("val").cumCount().alias("c_count"));
 
 ---
 
-### $df.col
+### $df.col().cumMax()
 
 Window: Computes cumulative maximum value.
 
@@ -2550,7 +2554,7 @@ df.withColumns($df.col("val").cumMax().alias("c_max"));
 
 ---
 
-### $df.col
+### $df.col().cumMin()
 
 Window: Computes cumulative minimum value.
 
@@ -2572,7 +2576,7 @@ df.withColumns($df.col("val").cumMin().alias("c_min"));
 
 ---
 
-### $df.col
+### $df.col().cumProd()
 
 Window: Computes cumulative product of values.
 
@@ -2594,7 +2598,7 @@ df.withColumns($df.col("a").cumProd().alias("c_prod"));
 
 ---
 
-### $df.col
+### $df.col().cumSum()
 
 Window: Computes cumulative sum of values.
 
@@ -2616,7 +2620,7 @@ df.withColumns($df.col("val").cumSum().alias("c_sum"));
 
 ---
 
-### $df.col
+### $df.col().degrees()
 
 Converts angles from radians to degrees.
 
@@ -2635,7 +2639,7 @@ df.withColumns($df.col("a").degrees().alias("deg"));
 
 ---
 
-### $df.col
+### $df.col().denseRank()
 
 Window: Computes dense rank (ranks without gaps) within group partition.
 
@@ -2654,7 +2658,7 @@ df.withColumns($df.col("score").denseRank().alias("dr"));
 
 ---
 
-### $df.col
+### $df.col().div()
 
 Divides column values by a scalar or another column expression.
 
@@ -2676,7 +2680,7 @@ df.withColumns($df.col("a").div(2).alias("div_a"));
 
 ---
 
-### $df.col
+### $df.col().dot()
 
 Aggregation: Computes the dot product between this column and another column expression, numeric scalar, or array.
 
@@ -2700,7 +2704,7 @@ df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
 
 ---
 
-### $df.col
+### $df.col().entropy()
 
 Aggregation: Computes the Shannon entropy of a column or group.
 
@@ -2727,7 +2731,7 @@ df.select($df.col("a").entropy().alias("h"));
 
 ---
 
-### $df.col
+### $df.col().eq()
 
 Boolean comparison: Returns true if column values match the specified value exactly under Kleene logic.
 
@@ -2751,7 +2755,7 @@ df.withColumns($df.col("a").eq(2).alias("is_two"));
 
 ---
 
-### $df.col
+### $df.col().eqMissing()
 
 Equivalence comparison that treats null and missing values as equal to each other.
 
@@ -2775,7 +2779,7 @@ df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
 
 ---
 
-### $df.col
+### $df.col().ewmKurt()
 
 Window: Computes exponentially weighted moving kurtosis.
 
@@ -2810,7 +2814,7 @@ df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
 
 ---
 
-### $df.col
+### $df.col().ewmMean()
 
 Window: Computes exponentially weighted moving average (mean).
 
@@ -2843,7 +2847,7 @@ df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
 
 ---
 
-### $df.col
+### $df.col().ewmSkew()
 
 Window: Computes exponentially weighted moving skewness.
 
@@ -2877,7 +2881,7 @@ df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
 
 ---
 
-### $df.col
+### $df.col().ewmStd()
 
 Window: Computes exponentially weighted moving standard deviation.
 
@@ -2910,7 +2914,7 @@ df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
 
 ---
 
-### $df.col
+### $df.col().ewmSum()
 
 Window: Computes exponentially weighted moving sum.
 
@@ -2942,7 +2946,7 @@ df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
 
 ---
 
-### $df.col
+### $df.col().ewmVar()
 
 Window: Computes exponentially weighted moving variance.
 
@@ -2975,7 +2979,7 @@ df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
 
 ---
 
-### $df.col
+### $df.col().exp()
 
 Computes natural exponent (e^x) of the column values.
 
@@ -2994,7 +2998,7 @@ df.withColumns($df.col("a").exp().alias("exp_a"));
 
 ---
 
-### $df.col
+### $df.col().expm1()
 
 Computes e^x - 1 for each element in the column.
 
@@ -3013,7 +3017,7 @@ df.withColumns($df.col("a").expm1().alias("expm1_a"));
 
 ---
 
-### $df.col
+### $df.col().fill()
 
 Replaces targeted values ("null", "nan", or "all") with a specified value or strategy.
 
@@ -3043,7 +3047,7 @@ df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
 
 ---
 
-### $df.col
+### $df.col().filter()
 
 Filters elements of the column expression where the predicate evaluates to truthy.
 
@@ -3065,7 +3069,7 @@ df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
 
 ---
 
-### $df.col
+### $df.col().first()
 
 Aggregation: Finds the first value in the group.
 
@@ -3084,7 +3088,7 @@ df.groupBy("group").agg($df.col("val").first().alias("first_val"));
 
 ---
 
-### $df.col
+### $df.col().floor()
 
 Rounds column values down to the nearest integer.
 
@@ -3103,7 +3107,7 @@ df.withColumns($df.col("a").floor().alias("floor_a"));
 
 ---
 
-### $df.col
+### $df.col().floordiv()
 
 Performs integer division floor(x / y) on column values.
 
@@ -3125,7 +3129,7 @@ df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
 
 ---
 
-### $df.col
+### $df.col().ge()
 
 Boolean comparison: Returns true if greater than or equal to argument.
 
@@ -3147,7 +3151,7 @@ df.withColumns($df.col("a").ge(2).alias("ge_two"));
 
 ---
 
-### $df.col
+### $df.col().gt()
 
 Boolean comparison: Returns true if column value is greater than argument.
 
@@ -3169,7 +3173,7 @@ df.withColumns($df.col("a").gt(2).alias("gt_two"));
 
 ---
 
-### $df.col
+### $df.col().hasNulls()
 
 Aggregation: Checks if any value in the group is null.
 
@@ -3188,7 +3192,7 @@ df.select($df.col("a").hasNulls().alias("has_nulls"));
 
 ---
 
-### $df.col
+### $df.col().hypot()
 
 Computes the hypotenuse sqrt(x^2 + y^2) of two values.
 
@@ -3210,7 +3214,7 @@ df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
 
 ---
 
-### $df.col
+### $df.col().implode()
 
 Aggregation: Combines all values in the group into a single array/list cell.
 
@@ -3229,7 +3233,7 @@ df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
 
 ---
 
-### $df.col
+### $df.col().isClose()
 
 Determines if floating-point values are approximately equal within tolerances.
 
@@ -3259,7 +3263,7 @@ df.withColumns($df.col("a").isClose(1.0).alias("close"));
 
 ---
 
-### $df.col
+### $df.col().isDuplicated()
 
 Checks if values occur more than once in the column.
 
@@ -3278,7 +3282,7 @@ df.withColumns($df.col("a").isDuplicated().alias("dup"));
 
 ---
 
-### $df.col
+### $df.col().isFinite()
 
 Checks if values are finite numbers (not NaN or Infinity).
 
@@ -3297,7 +3301,7 @@ df.withColumns($df.col("a").isFinite().alias("finite"));
 
 ---
 
-### $df.col
+### $df.col().isIn()
 
 Checks if column values are members of a specified array or list.
 
@@ -3319,7 +3323,7 @@ df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
 
 ---
 
-### $df.col
+### $df.col().isInfinite()
 
 Checks if values are positive or negative Infinity.
 
@@ -3338,7 +3342,7 @@ df.withColumns($df.col("a").isInfinite().alias("inf"));
 
 ---
 
-### $df.col
+### $df.col().isNDistinct()
 
 Checks if column values match the N-th distinct value by positive or negative index position.
 
@@ -3366,7 +3370,7 @@ df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
 
 ---
 
-### $df.col
+### $df.col().isNan()
 
 Checks if values are NaN.
 
@@ -3385,7 +3389,7 @@ df.withColumns($df.col("a").isNan().alias("nan"));
 
 ---
 
-### $df.col
+### $df.col().isNotNan()
 
 Checks if values are not NaN.
 
@@ -3404,7 +3408,7 @@ df.withColumns($df.col("a").isNotNan().alias("not_nan"));
 
 ---
 
-### $df.col
+### $df.col().isNotNull()
 
 Checks if column values are non-null and valid (not null, undefined, or missing).
 
@@ -3423,7 +3427,7 @@ df.withColumns($df.col("a").isNotNull().alias("valid"));
 
 ---
 
-### $df.col
+### $df.col().isNull()
 
 Checks if column values are null, undefined, or missing.
 
@@ -3442,7 +3446,7 @@ df.withColumns($df.col("a").isNull().alias("missing"));
 
 ---
 
-### $df.col
+### $df.col().isUnique()
 
 Checks if values occur exactly once in the column.
 
@@ -3461,7 +3465,7 @@ df.withColumns($df.col("a").isUnique().alias("uniq"));
 
 ---
 
-### $df.col
+### $df.col().kurtosis()
 
 Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
 
@@ -3488,7 +3492,7 @@ df.select($df.col("a").kurtosis().alias("kurt"));
 
 ---
 
-### $df.col
+### $df.col().lag()
 
 Window: Shifts values down by offset, filling missing slots with default value.
 
@@ -3516,7 +3520,7 @@ df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
 
 ---
 
-### $df.col
+### $df.col().last()
 
 Aggregation: Finds the last value in the group.
 
@@ -3535,7 +3539,7 @@ df.groupBy("group").agg($df.col("val").last().alias("last_val"));
 
 ---
 
-### $df.col
+### $df.col().le()
 
 Boolean comparison: Returns true if less than or equal to argument.
 
@@ -3557,7 +3561,7 @@ df.withColumns($df.col("a").le(2).alias("le_two"));
 
 ---
 
-### $df.col
+### $df.col().lead()
 
 Window: Shifts values up by offset, filling missing slots with default value.
 
@@ -3585,7 +3589,7 @@ df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
 
 ---
 
-### $df.col
+### $df.col().log()
 
 Computes the logarithm of positive values with a specified base.
 
@@ -3607,7 +3611,7 @@ df.withColumns($df.col("a").log(10).alias("log_a"));
 
 ---
 
-### $df.col
+### $df.col().log1p()
 
 Computes natural logarithm of 1 + x.
 
@@ -3626,7 +3630,7 @@ df.withColumns($df.col("a").log1p().alias("log1p_a"));
 
 ---
 
-### $df.col
+### $df.col().lt()
 
 Boolean comparison: Returns true if less than argument.
 
@@ -3648,7 +3652,7 @@ df.withColumns($df.col("a").lt(2).alias("lt_two"));
 
 ---
 
-### $df.col
+### $df.col().max()
 
 Aggregation: Finds the maximum value in the group.
 
@@ -3667,7 +3671,7 @@ df.groupBy("group").agg($df.col("val").max().alias("max_val"));
 
 ---
 
-### $df.col
+### $df.col().maxBy()
 
 Aggregation: Finds the value in this column corresponding to the maximum value in the `by` expression.
 
@@ -3689,7 +3693,7 @@ df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
 
 ---
 
-### $df.col
+### $df.col().mean()
 
 Aggregation: Computes the arithmetic mean of elements in the group.
 
@@ -3708,7 +3712,7 @@ df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
 
 ---
 
-### $df.col
+### $df.col().median()
 
 Aggregation: Computes the 50th percentile median.
 
@@ -3727,7 +3731,7 @@ df.groupBy("group").agg($df.col("val").median().alias("med"));
 
 ---
 
-### $df.col
+### $df.col().min()
 
 Aggregation: Finds the minimum value in the group.
 
@@ -3746,7 +3750,7 @@ df.groupBy("group").agg($df.col("val").min().alias("min_val"));
 
 ---
 
-### $df.col
+### $df.col().minBy()
 
 Aggregation: Finds the value in this column corresponding to the minimum value in the `by` expression.
 
@@ -3768,7 +3772,7 @@ df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
 
 ---
 
-### $df.col
+### $df.col().mod()
 
 Computes modulo remainder (x % y) of column values.
 
@@ -3790,7 +3794,7 @@ df.withColumns($df.col("a").mod(2).alias("mod_a"));
 
 ---
 
-### $df.col
+### $df.col().mode()
 
 Aggregation: Finds the statistical mode (most frequent value).
 
@@ -3809,7 +3813,7 @@ df.select($df.col("group").mode().alias("mode_group"));
 
 ---
 
-### $df.col
+### $df.col().mul()
 
 Multiplies column values by a scalar or another column expression.
 
@@ -3831,7 +3835,7 @@ df.withColumns($df.col("a").mul(5).alias("multiplied"));
 
 ---
 
-### $df.col
+### $df.col().nUnique()
 
 Aggregation: Computes number of unique elements.
 
@@ -3858,7 +3862,7 @@ df.select($df.col("group").nUnique().alias("unique_cnt"));
 
 ---
 
-### $df.col
+### $df.col().nanMax()
 
 Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates).
 
@@ -3877,7 +3881,7 @@ df.select($df.col("val").nanMax().alias("nan_max_val"));
 
 ---
 
-### $df.col
+### $df.col().nanMin()
 
 Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates).
 
@@ -3896,7 +3900,7 @@ df.select($df.col("val").nanMin().alias("nan_min_val"));
 
 ---
 
-### $df.col
+### $df.col().ne()
 
 Boolean comparison: Returns true if values do not match.
 
@@ -3918,7 +3922,7 @@ df.withColumns($df.col("a").ne(2).alias("not_two"));
 
 ---
 
-### $df.col
+### $df.col().neMissing()
 
 Difference check that treats null values as equal to each other.
 
@@ -3940,7 +3944,7 @@ df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
 
 ---
 
-### $df.col
+### $df.col().negate()
 
 Negates column values (-x).
 
@@ -3959,7 +3963,7 @@ df.withColumns($df.col("a").negate().alias("negated"));
 
 ---
 
-### $df.col
+### $df.col().not()
 
 Logical negation.
 
@@ -3978,7 +3982,7 @@ df.withColumns($df.col("a").not().alias("not_a"));
 
 ---
 
-### $df.col
+### $df.col().notIn()
 
 Checks if values are not elements of a specific array or set list.
 
@@ -4000,7 +4004,7 @@ df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
 
 ---
 
-### $df.col
+### $df.col().nullCount()
 
 Aggregation: Counts the number of null or missing records.
 
@@ -4019,7 +4023,7 @@ df.select($df.col("a").nullCount().alias("nulls"));
 
 ---
 
-### $df.col
+### $df.col().or()
 
 Logical OR check supporting Kleene logic.
 
@@ -4041,7 +4045,7 @@ df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
 
 ---
 
-### $df.col
+### $df.col().over()
 
 Executes a window aggregation partitioned by column keys.
 
@@ -4063,7 +4067,7 @@ df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
 
 ---
 
-### $df.col
+### $df.col().pow()
 
 Raises column values to the specified power.
 
@@ -4085,7 +4089,7 @@ df.withColumns($df.col("a").pow(2).alias("pow_a"));
 
 ---
 
-### $df.col
+### $df.col().product()
 
 Aggregation: Computes the product of all elements in the group.
 
@@ -4104,7 +4108,7 @@ df.groupBy("group").agg($df.col("val").product().alias("p"));
 
 ---
 
-### $df.col
+### $df.col().quantile()
 
 Aggregation: Computes the specific quantile values (0.0 to 1.0).
 
@@ -4126,7 +4130,7 @@ df.select($df.col("a").quantile(0.75).alias("q75"));
 
 ---
 
-### $df.col
+### $df.col().radians()
 
 Converts angles from degrees to radians.
 
@@ -4145,7 +4149,7 @@ df.withColumns($df.col("a").radians().alias("rad"));
 
 ---
 
-### $df.col
+### $df.col().rand()
 
 Fills sequence with pseudo-random generated floats or integers.
 
@@ -4175,7 +4179,7 @@ df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("
 
 ---
 
-### $df.col
+### $df.col().rank()
 
 Window: Computes rank within group partition.
 
@@ -4198,7 +4202,7 @@ df.withColumns($df.col("score").rank().alias("rank"));
 
 ---
 
-### $df.col
+### $df.col().reverse()
 
 Reverses the order of values in the column.
 
@@ -4217,7 +4221,7 @@ df.withColumns($df.col("a").reverse().alias("reversed"));
 
 ---
 
-### $df.col
+### $df.col().rolling()
 
 Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function.
 
@@ -4245,7 +4249,7 @@ df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 
 ---
 
-### $df.col
+### $df.col().rollingMax()
 
 Window: Computes rolling window maximum value.
 
@@ -4267,7 +4271,7 @@ df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
 
 ---
 
-### $df.col
+### $df.col().rollingMean()
 
 Window: Computes rolling window mean average.
 
@@ -4289,7 +4293,7 @@ df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
 
 ---
 
-### $df.col
+### $df.col().rollingMedian()
 
 Window: Computes rolling window median value.
 
@@ -4311,7 +4315,7 @@ df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
 
 ---
 
-### $df.col
+### $df.col().rollingMin()
 
 Window: Computes rolling window minimum value.
 
@@ -4333,7 +4337,7 @@ df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
 
 ---
 
-### $df.col
+### $df.col().rollingQuantile()
 
 Window: Computes rolling window quantile value.
 
@@ -4359,7 +4363,7 @@ df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
 
 ---
 
-### $df.col
+### $df.col().rollingRank()
 
 Window: Computes rolling window rank.
 
@@ -4381,7 +4385,7 @@ df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
 
 ---
 
-### $df.col
+### $df.col().rollingStd()
 
 Window: Computes rolling window standard deviation.
 
@@ -4403,7 +4407,7 @@ df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
 
 ---
 
-### $df.col
+### $df.col().rollingSum()
 
 Window: Computes rolling window sum.
 
@@ -4425,7 +4429,7 @@ df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
 
 ---
 
-### $df.col
+### $df.col().round()
 
 Rounds values to a specific scale of decimal digits.
 
@@ -4447,7 +4451,7 @@ df.withColumns($df.col("a").round(1).alias("rounded"));
 
 ---
 
-### $df.col
+### $df.col().roundSigFigs()
 
 Rounds values to a specific number of significant figures.
 
@@ -4469,7 +4473,7 @@ df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
 
 ---
 
-### $df.col
+### $df.col().rowNumber()
 
 Window: Computes 1-indexed row number count within group partitions.
 
@@ -4488,7 +4492,7 @@ df.withColumns($df.col("val").rowNumber().over("group").alias("rn"));
 
 ---
 
-### $df.col
+### $df.col().shift()
 
 Shifts values by the given number of rows, filling newly introduced slots with null. Positive offsets shift values down (lag); negative offsets shift values up (lead).
 
@@ -4517,7 +4521,7 @@ df.withColumns($df.col("a").shift(1).alias("shifted"));
 
 ---
 
-### $df.col
+### $df.col().sign()
 
 Returns sign indicator of column values (-1, 0, or 1).
 
@@ -4536,7 +4540,7 @@ df.withColumns($df.col("a").sign().alias("sign_a"));
 
 ---
 
-### $df.col
+### $df.col().sin()
 
 Computes the sine of the column values.
 
@@ -4555,7 +4559,7 @@ df.withColumns($df.col("a").sin().alias("sin_a"));
 
 ---
 
-### $df.col
+### $df.col().sinh()
 
 Computes the hyperbolic sine of the column values.
 
@@ -4574,7 +4578,7 @@ df.withColumns($df.col("a").sinh().alias("sinh_a"));
 
 ---
 
-### $df.col
+### $df.col().skew()
 
 Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of skewness.
 
@@ -4600,7 +4604,7 @@ df.select($df.col("a").skew().alias("skewness"));
 
 ---
 
-### $df.col
+### $df.col().spearmanCorr()
 
 Aggregation: Computes the Spearman rank correlation coefficient.
 
@@ -4622,7 +4626,7 @@ df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
 
 ---
 
-### $df.col
+### $df.col().sqrt()
 
 Computes the square root of non-negative column values.
 
@@ -4641,7 +4645,7 @@ df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
 
 ---
 
-### $df.col
+### $df.col().std()
 
 Aggregation: Computes sample standard deviation.
 
@@ -4660,7 +4664,7 @@ df.select($df.col("val").std().alias("std_dev"));
 
 ---
 
-### $df.col
+### $df.col().sub()
 
 Subtracts a scalar or another column expression.
 
@@ -4682,7 +4686,7 @@ df.withColumns($df.col("a").sub(5).alias("sub_a"));
 
 ---
 
-### $df.col
+### $df.col().sum()
 
 Aggregation: Computes the sum of elements in the group.
 
@@ -4701,7 +4705,7 @@ df.groupBy("group").agg($df.col("val").sum().alias("total"));
 
 ---
 
-### $df.col
+### $df.col().tan()
 
 Computes the tangent of the column values.
 
@@ -4720,7 +4724,7 @@ df.withColumns($df.col("a").tan().alias("tan_a"));
 
 ---
 
-### $df.col
+### $df.col().tanh()
 
 Computes the hyperbolic tangent of the column values.
 
@@ -4739,7 +4743,7 @@ df.withColumns($df.col("a").tanh().alias("tanh_a"));
 
 ---
 
-### $df.col
+### $df.col().trunc()
 
 Truncates fractional digits of column values.
 
@@ -4758,7 +4762,7 @@ df.withColumns($df.col("a").trunc().alias("trunc_a"));
 
 ---
 
-### $df.col
+### $df.col().variance()
 
 Aggregation: Computes sample variance.
 
@@ -4777,7 +4781,7 @@ df.select($df.col("val").variance().alias("v"));
 
 ---
 
-### $df.col
+### $df.col().wAvg()
 
 Aggregation: Computes weighted average.
 
@@ -4799,7 +4803,7 @@ df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
 
 ---
 
-### $df.col
+### $df.col().xor()
 
 Logical XOR check.
 
@@ -4823,7 +4827,7 @@ df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
 
 ## String Namespace ($df.col().str)
 
-### $df.col
+### $df.col().str.concat()
 
 Concatenates string elements with another string value or expression.
 
@@ -4845,7 +4849,7 @@ df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
 
 ---
 
-### $df.col
+### $df.col().str.contains()
 
 Checks if a string contains the search substring pattern (supports Regex).
 
@@ -4866,7 +4870,7 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@examp
 
 ---
 
-### $df.col
+### $df.col().str.containsAny()
 
 Checks if a string contains any of the search patterns.
 
@@ -4888,7 +4892,7 @@ df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).a
 
 ---
 
-### $df.col
+### $df.col().str.countMatches()
 
 Counts occurrences of a substring or regular expression match in each string element.
 
@@ -4915,7 +4919,7 @@ df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
 
 ---
 
-### $df.col
+### $df.col().str.decode()
 
 Decodes hex or base64 encoded string column values into string.
 
@@ -4942,7 +4946,7 @@ df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encodin
 
 ---
 
-### $df.col
+### $df.col().str.decodeUriComponent()
 
 Decodes Uniform Resource Identifier (URI) components.
 
@@ -4961,7 +4965,7 @@ df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().al
 
 ---
 
-### $df.col
+### $df.col().str.encode()
 
 Encodes string column values into hex or base64.
 
@@ -4987,7 +4991,7 @@ df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
 
 ---
 
-### $df.col
+### $df.col().str.encodeUriComponent()
 
 Encodes Uniform Resource Identifier (URI) components.
 
@@ -5006,7 +5010,7 @@ df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
 
 ---
 
-### $df.col
+### $df.col().str.endsWith()
 
 Checks if string ends with a suffix.
 
@@ -5028,7 +5032,7 @@ df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
 
 ---
 
-### $df.col
+### $df.col().str.escapeRegex()
 
 Escapes special regular expression characters in string elements.
 
@@ -5051,7 +5055,7 @@ df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
 
 ---
 
-### $df.col
+### $df.col().str.explode()
 
 Splits strings into lists of single characters.
 
@@ -5070,7 +5074,7 @@ df.withColumns($df.col("s").str.explode().alias("chars"));
 
 ---
 
-### $df.col
+### $df.col().str.extract()
 
 Extracts a captured group from the first regex match.
 
@@ -5100,7 +5104,7 @@ df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
 
 ---
 
-### $df.col
+### $df.col().str.extractAll()
 
 Extracts all occurrences matching a regular expression pattern.
 
@@ -5130,7 +5134,7 @@ df.withColumns($df.col("s").str.extractAll(/[aeiou]/).alias("vowels"));
 
 ---
 
-### $df.col
+### $df.col().str.extractGroups()
 
 Extracts all captured groups from the first regex match into a structured object (struct).
 
@@ -5159,7 +5163,7 @@ df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/)
 
 ---
 
-### $df.col
+### $df.col().str.extractMany()
 
 Extracts the first regex match for each pattern in a list of patterns.
 
@@ -5191,7 +5195,7 @@ df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extrac
 
 ---
 
-### $df.col
+### $df.col().str.find()
 
 Return the byte offset of the first substring matching a pattern. Returns null if pattern is not found.
 
@@ -5223,7 +5227,7 @@ df.withColumns($df.col("s").str.find("a").alias("pos"));
 
 ---
 
-### $df.col
+### $df.col().str.findMany()
 
 Return the starting byte offset of each match for multiple patterns.
 
@@ -5257,7 +5261,7 @@ df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
 
 ---
 
-### $df.col
+### $df.col().str.head()
 
 Extracts the first n characters of each string element.
 
@@ -5279,7 +5283,7 @@ df.withColumns($df.col("s").str.head(3).alias("prefix"));
 
 ---
 
-### $df.col
+### $df.col().str.join()
 
 Joins a list of string elements into a single string using a delimiter. Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`).
 
@@ -5313,7 +5317,7 @@ df.withColumns($df.col("a").str.join("-").alias("joined"));
 
 ---
 
-### $df.col
+### $df.col().str.jsonDecode()
 
 Decodes JSON string elements into parsed objects or arrays. Reuses safeJsonParse utility.
 
@@ -5350,7 +5354,7 @@ df.withColumns($df.col("s").str.trim().str.jsonDecode().alias("parsed"));
 
 ---
 
-### $df.col
+### $df.col().str.jsonPathMatch()
 
 Extracts fields or array elements from JSON strings using JSONPath syntax.
 
@@ -5372,7 +5376,7 @@ df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
 
 ---
 
-### $df.col
+### $df.col().str.len()
 
 Returns string length in UTF-16 code units. Alias for lenChars.
 
@@ -5391,7 +5395,7 @@ df.withColumns($df.col("s").str.len().alias("length"));
 
 ---
 
-### $df.col
+### $df.col().str.lenBytes()
 
 Returns string length in UTF-8 encoded bytes.
 
@@ -5410,7 +5414,7 @@ df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
 
 ---
 
-### $df.col
+### $df.col().str.lenChars()
 
 Returns string length in character count.
 
@@ -5429,7 +5433,7 @@ df.withColumns($df.col("s").str.lenChars().alias("length"));
 
 ---
 
-### $df.col
+### $df.col().str.lower()
 
 Converts strings to lowercase.
 
@@ -5448,7 +5452,7 @@ df.withColumns($df.col("s").str.lower().alias("lowered"));
 
 ---
 
-### $df.col
+### $df.col().str.lpad()
 
 Pads start of strings to specified width.
 
@@ -5474,7 +5478,7 @@ df.withColumns($df.col("s").str.lpad(8, "_").alias("padded"));
 
 ---
 
-### $df.col
+### $df.col().str.normalize()
 
 Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, NFKD).
 
@@ -5496,7 +5500,7 @@ df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
 
 ---
 
-### $df.col
+### $df.col().str.padEnd()
 
 Pads end of strings to specified width. Alias for rpad.
 
@@ -5522,7 +5526,7 @@ df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
 
 ---
 
-### $df.col
+### $df.col().str.padStart()
 
 Pads start of strings to specified width. Alias for lpad.
 
@@ -5548,7 +5552,7 @@ df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
 
 ---
 
-### $df.col
+### $df.col().str.replace()
 
 Replaces the first occurrence matching a string pattern.
 
@@ -5582,7 +5586,7 @@ df.withColumns($df.col("email").str.replace("example", "test").alias("updated"))
 
 ---
 
-### $df.col
+### $df.col().str.replaceAll()
 
 Replaces all occurrences matching a string pattern or global regular expression.
 
@@ -5615,7 +5619,7 @@ df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
 
 ---
 
-### $df.col
+### $df.col().str.replaceMany()
 
 Replaces multiple string patterns simultaneously or sequentially with their respective replacements. Matches Polars `.str.replaceMany()` behavior, accepting pattern/replacement arrays or a pattern-to-replacement map dictionary.
 
@@ -5651,7 +5655,7 @@ df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).ali
 
 ---
 
-### $df.col
+### $df.col().str.reverse()
 
 Reverses characters in each string element.
 
@@ -5670,7 +5674,7 @@ df.withColumns($df.col("s").str.reverse().alias("rev"));
 
 ---
 
-### $df.col
+### $df.col().str.rpad()
 
 Pads end of strings to specified width.
 
@@ -5696,7 +5700,7 @@ df.withColumns($df.col("s").str.rpad(8, "_").alias("padded"));
 
 ---
 
-### $df.col
+### $df.col().str.slice()
 
 Extracts a substring slice using start offset and length.
 
@@ -5722,7 +5726,7 @@ df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
 
 ---
 
-### $df.col
+### $df.col().str.split()
 
 Splits strings into lists by delimiter with optional limit and exact padding.
 
@@ -5757,7 +5761,7 @@ df.withColumns($df.col("email").str.split("@").alias("parts"));
 
 ---
 
-### $df.col
+### $df.col().str.startsWith()
 
 Checks if string starts with a prefix.
 
@@ -5779,7 +5783,7 @@ df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
 
 ---
 
-### $df.col
+### $df.col().str.stripChars()
 
 Strips matching characters from start and end of string.
 
@@ -5817,7 +5821,7 @@ df.withColumns($df.col("s").str.stripChars().alias("stripped"));
 
 ---
 
-### $df.col
+### $df.col().str.stripCharsEnd()
 
 Strips matching characters from end of string.
 
@@ -5855,7 +5859,7 @@ df.withColumns($df.col("s").str.stripCharsEnd().alias("stripped"));
 
 ---
 
-### $df.col
+### $df.col().str.stripCharsStart()
 
 Strips matching characters from start of string.
 
@@ -5893,7 +5897,7 @@ df.withColumns($df.col("s").str.stripCharsStart().alias("stripped"));
 
 ---
 
-### $df.col
+### $df.col().str.stripPrefix()
 
 Strips matching prefix substring from start of string.
 
@@ -5915,7 +5919,7 @@ df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
 
 ---
 
-### $df.col
+### $df.col().str.stripSuffix()
 
 Strips matching suffix substring from end of string.
 
@@ -5937,7 +5941,7 @@ df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
 
 ---
 
-### $df.col
+### $df.col().str.strptime()
 
 Parses date/time string into Datetime.
 
@@ -5965,7 +5969,7 @@ df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed")
 
 ---
 
-### $df.col
+### $df.col().str.tail()
 
 Extracts the last n characters of each string element.
 
@@ -5987,7 +5991,7 @@ df.withColumns($df.col("s").str.tail(3).alias("suffix"));
 
 ---
 
-### $df.col
+### $df.col().str.toCamelCase()
 
 Converts string casing to camelCase.
 
@@ -6006,7 +6010,7 @@ df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 
 ---
 
-### $df.col
+### $df.col().str.toDate()
 
 Parses string into Date object.
 
@@ -6025,7 +6029,7 @@ df.withColumns($df.col("d").str.toDate().alias("date"));
 
 ---
 
-### $df.col
+### $df.col().str.toDatetime()
 
 Parses string into Datetime value.
 
@@ -6044,7 +6048,7 @@ df.withColumns($df.col("d").str.toDatetime().alias("dt"));
 
 ---
 
-### $df.col
+### $df.col().str.toDecimal()
 
 Converts string into numeric decimal representation.
 
@@ -6070,7 +6074,7 @@ df.withColumns($df.col("s").str.len().str.toDecimal().alias("num"));
 
 ---
 
-### $df.col
+### $df.col().str.toInteger()
 
 Parses string into integer number.
 
@@ -6089,7 +6093,7 @@ df.withColumns($df.col("s").str.len().str.toInteger().alias("num"));
 
 ---
 
-### $df.col
+### $df.col().str.toKebabCase()
 
 Converts string casing to kebab-case.
 
@@ -6108,7 +6112,7 @@ df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
 
 ---
 
-### $df.col
+### $df.col().str.toLowerCase()
 
 Converts all string elements in the column to lowercase.
 
@@ -6127,7 +6131,7 @@ df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
 
 ---
 
-### $df.col
+### $df.col().str.toPascalCase()
 
 Converts string casing to PascalCase.
 
@@ -6146,7 +6150,7 @@ df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
 
 ---
 
-### $df.col
+### $df.col().str.toSnakeCase()
 
 Converts string casing to snake_case.
 
@@ -6165,7 +6169,7 @@ df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
 
 ---
 
-### $df.col
+### $df.col().str.toTime()
 
 Parses string into time component representation.
 
@@ -6184,7 +6188,7 @@ df.withColumns($df.col("s").str.toTime().alias("time"));
 
 ---
 
-### $df.col
+### $df.col().str.toTitleCase()
 
 Converts string casing to Title Case.
 
@@ -6203,7 +6207,7 @@ df.withColumns($df.col("s").str.toTitleCase().alias("title"));
 
 ---
 
-### $df.col
+### $df.col().str.toUpperCase()
 
 Converts all string elements in the column to uppercase.
 
@@ -6222,7 +6226,7 @@ df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
 
 ---
 
-### $df.col
+### $df.col().str.trim()
 
 Trims leading and trailing whitespace characters from each string element.
 
@@ -6241,7 +6245,7 @@ df.withColumns($df.col("s").str.trim().alias("clean"));
 
 ---
 
-### $df.col
+### $df.col().str.trimEnd()
 
 Trims trailing whitespace characters from each string element.
 
@@ -6260,7 +6264,7 @@ df.withColumns($df.col("s").str.trimEnd().alias("clean"));
 
 ---
 
-### $df.col
+### $df.col().str.trimStart()
 
 Trims leading whitespace characters from each string element.
 
@@ -6279,7 +6283,7 @@ df.withColumns($df.col("s").str.trimStart().alias("clean"));
 
 ---
 
-### $df.col
+### $df.col().str.upper()
 
 Converts string to uppercase.
 
@@ -6298,7 +6302,7 @@ df.withColumns($df.col("s").str.upper().alias("upper"));
 
 ---
 
-### $df.col
+### $df.col().str.zfill()
 
 Pads start of string with zeros to target width.
 
@@ -6322,7 +6326,7 @@ df.withColumns($df.col("s").str.zfill(8).alias("padded"));
 
 ## DateTime Namespace ($df.col().dt)
 
-### $df.col
+### $df.col().dt.castTimeUnit()
 
 Casts the schema time unit of a Datetime column (`"ms"`, `"us"`, `"ns"`). This is a metadata-only operation — underlying millisecond Date timestamps are preserved.
 
@@ -6344,7 +6348,7 @@ df.withColumns($df.col("ts").dt.castTimeUnit("us").alias("ts_us"));
 
 ---
 
-### $df.col
+### $df.col().dt.century()
 
 Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime column.
 
@@ -6366,7 +6370,7 @@ df.withColumns($df.col("d").dt.century().alias("century"));
 
 ---
 
-### $df.col
+### $df.col().dt.convertTimeZone()
 
 Converts a Datetime column to a different IANA timezone. Preserves the exact UTC epoch instant while changing the timezone label, affecting how local wall-clock component extractors (`hour()`, `day()`, etc.) and `strftime` interpret values. Requires the column to already be timezone-aware; use `replace({ timeZone })` to assign a timezone to a naive column first.
 
@@ -6388,7 +6392,7 @@ df.withColumns($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(
 
 ---
 
-### $df.col
+### $df.col().dt.date()
 
 Extracts the Date object component from a Datetime column, truncating time to 00:00:00.000 UTC.
 
@@ -6407,7 +6411,7 @@ df.withColumns($df.col("ts").dt.date().alias("date_only"));
 
 ---
 
-### $df.col
+### $df.col().dt.day()
 
 Extracts the calendar day component (1-31) from a Datetime column.
 
@@ -6429,7 +6433,7 @@ df.withColumns($df.col("d").dt.day().alias("day"));
 
 ---
 
-### $df.col
+### $df.col().dt.daysInMonth()
 
 Extracts the total number of days in the month (28-31) for each Datetime value.
 
@@ -6451,7 +6455,7 @@ df.withColumns($df.col("d").dt.daysInMonth().alias("dim"));
 
 ---
 
-### $df.col
+### $df.col().dt.epoch()
 
 Returns the epoch duration timestamp offset in the specified time resolution unit.
 
@@ -6473,7 +6477,7 @@ df.withColumns($df.col("d").dt.epoch("s").alias("epoch_s"));
 
 ---
 
-### $df.col
+### $df.col().dt.hour()
 
 Extracts the local hour component (0-23) from a Datetime column.
 
@@ -6495,7 +6499,7 @@ df.withColumns($df.col("ts").dt.hour().alias("hr"));
 
 ---
 
-### $df.col
+### $df.col().dt.isBusinessDay()
 
 Evaluates whether each Datetime value falls on a business day. Supports custom weekend day definitions and holiday arrays or timestamp sets.
 
@@ -6522,7 +6526,7 @@ df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
 
 ---
 
-### $df.col
+### $df.col().dt.isLeapYear()
 
 Checks if the calendar year of a Datetime value is a leap year (366 days).
 
@@ -6544,7 +6548,7 @@ df.withColumns($df.col("d").dt.isLeapYear().alias("leap"));
 
 ---
 
-### $df.col
+### $df.col().dt.isoYear()
 
 Extracts the ISO 8601 week-numbering year from a Datetime column.
 
@@ -6566,7 +6570,7 @@ df.withColumns($df.col("d").dt.isoYear().alias("iso_yr"));
 
 ---
 
-### $df.col
+### $df.col().dt.microsecond()
 
 Extracts the microsecond component (0-999,000) scaled from Datetime millisecond precision.
 
@@ -6588,7 +6592,7 @@ df.withColumns($df.col("ts").dt.microsecond().alias("us"));
 
 ---
 
-### $df.col
+### $df.col().dt.millennium()
 
 Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) from a Datetime column.
 
@@ -6610,7 +6614,7 @@ df.withColumns($df.col("d").dt.millennium().alias("mil"));
 
 ---
 
-### $df.col
+### $df.col().dt.millisecond()
 
 Extracts the millisecond component (0-999) from a Datetime column.
 
@@ -6632,7 +6636,7 @@ df.withColumns($df.col("ts").dt.millisecond().alias("ms"));
 
 ---
 
-### $df.col
+### $df.col().dt.minute()
 
 Extracts the minute component (0-59) from a Datetime column.
 
@@ -6654,7 +6658,7 @@ df.withColumns($df.col("ts").dt.minute().alias("min"));
 
 ---
 
-### $df.col
+### $df.col().dt.month()
 
 Extracts the calendar month component (1-12) from a Datetime column.
 
@@ -6676,7 +6680,7 @@ df.withColumns($df.col("d").dt.month().alias("m"));
 
 ---
 
-### $df.col
+### $df.col().dt.monthEnd()
 
 Returns a Datetime column shifted to the last calendar day of the month at 00:00:00.000 UTC.
 
@@ -6695,7 +6699,7 @@ df.withColumns($df.col("d").dt.monthEnd().alias("m_end"));
 
 ---
 
-### $df.col
+### $df.col().dt.monthStart()
 
 Returns a Datetime column shifted to the first calendar day of the month at 00:00:00.000 UTC.
 
@@ -6714,7 +6718,7 @@ df.withColumns($df.col("d").dt.monthStart().alias("m_start"));
 
 ---
 
-### $df.col
+### $df.col().dt.nanosecond()
 
 Extracts the nanosecond component (0-999,000,000) scaled from Datetime millisecond precision.
 
@@ -6736,7 +6740,7 @@ df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
 
 ---
 
-### $df.col
+### $df.col().dt.offsetDay()
 
 Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ days: n }) and expression addition math under the hood.
 
@@ -6766,7 +6770,7 @@ df.withColumns($df.col("d").dt.offsetDay(5).alias("later"));
 
 ---
 
-### $df.col
+### $df.col().dt.ordinalDay()
 
 Extracts the day of the year (1-366) from a Datetime column.
 
@@ -6788,7 +6792,7 @@ df.withColumns($df.col("d").dt.ordinalDay().alias("doy"));
 
 ---
 
-### $df.col
+### $df.col().dt.quarter()
 
 Extracts the calendar quarter of the year (1-4) from a Datetime column.
 
@@ -6810,7 +6814,7 @@ df.withColumns($df.col("d").dt.quarter().alias("qtr"));
 
 ---
 
-### $df.col
+### $df.col().dt.replace()
 
 Replaces specific date and time components (`year`, `month`, `day`, `hour`, `minute`, `second`, `ms`, `timeZone`) of a Datetime column. Unspecified components are preserved from the original value. When `timeZone` is provided in options, components are interpreted in that timezone. Note: `month` is 1-indexed (1 = January, 12 = December); `day` is 1-indexed (1-31).
 
@@ -6843,7 +6847,7 @@ df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias(
 
 ---
 
-### $df.col
+### $df.col().dt.second()
 
 Extracts the second component (0-59) from a Datetime column.
 
@@ -6862,7 +6866,7 @@ df.withColumns($df.col("ts").dt.second().alias("sec"));
 
 ---
 
-### $df.col
+### $df.col().dt.strftime()
 
 Formats Datetime values into custom formatted strings using strftime directive pattern tokens. Automatically applies the column's assigned timezone unless explicitly overridden in options.
 
@@ -6890,7 +6894,7 @@ df.withColumns($df.col("d").dt.strftime("%Y/%m/%d").alias("formatted"));
 
 ---
 
-### $df.col
+### $df.col().dt.time()
 
 Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime column.
 
@@ -6909,7 +6913,7 @@ df.withColumns($df.col("ts").dt.time().alias("time"));
 
 ---
 
-### $df.col
+### $df.col().dt.timestamp()
 
 Returns numeric timestamp relative to Epoch. Alias for epoch.
 
@@ -6931,7 +6935,7 @@ df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
 
 ---
 
-### $df.col
+### $df.col().dt.totalDays()
 
 Converts a Duration value (in milliseconds) to total days count.
 
@@ -6950,7 +6954,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalDays().alias("days
 
 ---
 
-### $df.col
+### $df.col().dt.totalHours()
 
 Converts a Duration value (in milliseconds) to total hours count.
 
@@ -6969,7 +6973,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalHours().alias("hrs
 
 ---
 
-### $df.col
+### $df.col().dt.totalMicroseconds()
 
 Converts Duration to microsecond count.
 
@@ -6988,7 +6992,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMicroseconds().ali
 
 ---
 
-### $df.col
+### $df.col().dt.totalMilliseconds()
 
 Converts Duration to millisecond count.
 
@@ -7007,7 +7011,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMilliseconds().ali
 
 ---
 
-### $df.col
+### $df.col().dt.totalMinutes()
 
 Converts Duration to floating point minutes.
 
@@ -7026,7 +7030,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMinutes().alias("m
 
 ---
 
-### $df.col
+### $df.col().dt.totalNanoseconds()
 
 Converts Duration to nanosecond count.
 
@@ -7045,7 +7049,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalNanoseconds().alia
 
 ---
 
-### $df.col
+### $df.col().dt.totalSeconds()
 
 Converts Duration to floating point seconds.
 
@@ -7064,7 +7068,7 @@ df.withColumns($df.duration({ days: $df.col("add") }).dt.totalSeconds().alias("s
 
 ---
 
-### $df.col
+### $df.col().dt.utcOffset()
 
 Returns the UTC offset of a timezone for a given Datetime value. Supports returning the total offset, the standard (base) offset, or just the daylight saving time component, in multiple output formats.
 
@@ -7093,7 +7097,7 @@ df.withColumns($df.col("d").dt.utcOffset("UTC").alias("offset"));
 
 ---
 
-### $df.col
+### $df.col().dt.week()
 
 Extracts the ISO 8601 week number (1-53) from a Datetime column.
 
@@ -7115,7 +7119,7 @@ df.withColumns($df.col("d").dt.week().alias("week"));
 
 ---
 
-### $df.col
+### $df.col().dt.weekday()
 
 Extracts weekday component (1=Monday, 7=Sunday).
 
@@ -7137,7 +7141,7 @@ df.withColumns($df.col("d").dt.weekday().alias("wd"));
 
 ---
 
-### $df.col
+### $df.col().dt.year()
 
 Extracts the year component from a Datetime column.
 
@@ -7161,7 +7165,7 @@ df.withColumns($df.col("d").dt.year().alias("yr"));
 
 ## Array Namespace ($df.col().arr)
 
-### $df.col
+### $df.col().arr.agg()
 
 Applies an aggregation expression or element-wise calculation over each array cell.
 
@@ -7183,7 +7187,7 @@ df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.all()
 
 Returns true if all items in nested list cells are truthy.
 
@@ -7202,7 +7206,7 @@ df.withColumns($df.col("a").arr.all().alias("all_true"));
 
 ---
 
-### $df.col
+### $df.col().arr.any()
 
 Returns true if any item in nested list cells is truthy.
 
@@ -7221,7 +7225,7 @@ df.withColumns($df.col("a").arr.any().alias("any_true"));
 
 ---
 
-### $df.col
+### $df.col().arr.argMax()
 
 Finds the index of the maximum value in each array.
 
@@ -7240,7 +7244,7 @@ df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
 
 ---
 
-### $df.col
+### $df.col().arr.argMin()
 
 Finds the index of the minimum value in each array.
 
@@ -7259,7 +7263,7 @@ df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
 
 ---
 
-### $df.col
+### $df.col().arr.contains()
 
 Checks if nested lists contain item.
 
@@ -7281,7 +7285,7 @@ df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
 
 ---
 
-### $df.col
+### $df.col().arr.containsAll()
 
 Checks if nested lists contain all elements in items.
 
@@ -7303,7 +7307,7 @@ df.withColumns($df.col("a").arr.containsAll([1, 2]).alias("has_all"));
 
 ---
 
-### $df.col
+### $df.col().arr.containsAny()
 
 Checks if nested lists contain any element in items.
 
@@ -7325,7 +7329,7 @@ df.withColumns($df.col("a").arr.containsAny([2, 3]).alias("has_any"));
 
 ---
 
-### $df.col
+### $df.col().arr.countMatches()
 
 Counts occurrence frequency of item inside nested lists.
 
@@ -7354,7 +7358,7 @@ df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
 
 ---
 
-### $df.col
+### $df.col().arr.eval()
 
 Evaluates subExpr element-wise across array lists.
 
@@ -7376,7 +7380,7 @@ df.withColumns($df.col("a").arr.eval($df.element().mul(10)).alias("multiplied"))
 
 ---
 
-### $df.col
+### $df.col().arr.explode()
 
 Expands lists into row-wise elements and produces an index mapping for DataFrame unnesting.
 
@@ -7403,7 +7407,7 @@ df.select($df.col("a").arr.explode());
 
 ---
 
-### $df.col
+### $df.col().arr.filter()
 
 Filters elements of list columns matching a boolean sub-expression.
 
@@ -7425,7 +7429,7 @@ df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
 
 ---
 
-### $df.col
+### $df.col().arr.first()
 
 Returns the first element of each list.
 
@@ -7447,7 +7451,7 @@ df.withColumns($df.col("a").arr.first().alias("first_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.gather()
 
 Gathers specific indices from each nested list.
 
@@ -7473,7 +7477,7 @@ df.withColumns($df.col("a").arr.gather([0, 2]).alias("g"));
 
 ---
 
-### $df.col
+### $df.col().arr.gatherEvery()
 
 Gather element slices with custom steps.
 
@@ -7503,7 +7507,7 @@ df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
 
 ---
 
-### $df.col
+### $df.col().arr.get()
 
 Extracts a single list element by its index position.
 
@@ -7532,7 +7536,7 @@ df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
 
 ---
 
-### $df.col
+### $df.col().arr.join()
 
 Joins elements of list columns into a single string column.
 
@@ -7569,7 +7573,7 @@ df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias(
 
 ---
 
-### $df.col
+### $df.col().arr.last()
 
 Returns the last element of each list.
 
@@ -7591,7 +7595,7 @@ df.withColumns($df.col("a").arr.last().alias("last_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.len()
 
 Returns the length of each list inside the column cell.
 
@@ -7610,7 +7614,7 @@ df.withColumns($df.col("a").arr.len().alias("len_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.lengths()
 
 Returns the length of each list inside the column cell.
 
@@ -7629,7 +7633,7 @@ df.withColumns($df.col("a").arr.lengths().alias("len_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.max()
 
 Returns the maximum value of elements inside each list.
 
@@ -7648,7 +7652,7 @@ df.withColumns($df.col("a").arr.max().alias("max_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.mean()
 
 Returns average of elements inside each list.
 
@@ -7667,7 +7671,7 @@ df.withColumns($df.col("a").arr.mean().alias("mean_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.median()
 
 Returns statistical median inside each list.
 
@@ -7686,7 +7690,7 @@ df.withColumns($df.col("a").arr.median().alias("med"));
 
 ---
 
-### $df.col
+### $df.col().arr.min()
 
 Returns minimum of elements inside each list.
 
@@ -7705,7 +7709,7 @@ df.withColumns($df.col("a").arr.min().alias("min_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.mode()
 
 Returns the mode value inside each list.
 
@@ -7724,7 +7728,7 @@ df.withColumns($df.col("a").arr.mode().alias("mode_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.nUnique()
 
 Returns the unique count of elements inside each list.
 
@@ -7751,7 +7755,7 @@ df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
 
 ---
 
-### $df.col
+### $df.col().arr.reverse()
 
 Reverses elements of list columns.
 
@@ -7770,7 +7774,7 @@ df.withColumns($df.col("a").arr.reverse().alias("reversed"));
 
 ---
 
-### $df.col
+### $df.col().arr.shift()
 
 Shifts elements of list columns by N offsets.
 
@@ -7797,7 +7801,7 @@ df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
 
 ---
 
-### $df.col
+### $df.col().arr.slice()
 
 Slices nested list arrays.
 
@@ -7826,7 +7830,7 @@ df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
 
 ---
 
-### $df.col
+### $df.col().arr.sort()
 
 Sorts elements inside each list.
 
@@ -7854,7 +7858,7 @@ df.withColumns($df.col("a").arr.sort().alias("sorted"));
 
 ---
 
-### $df.col
+### $df.col().arr.splice()
 
 Splices elements in list cells.
 
@@ -7882,7 +7886,7 @@ df.withColumns($df.col("a").arr.splice(1, 1, 10, 20).alias("spliced"));
 
 ---
 
-### $df.col
+### $df.col().arr.std()
 
 Returns sample standard deviation of elements inside each list.
 
@@ -7901,7 +7905,7 @@ df.withColumns($df.col("a").arr.std().alias("std_dev"));
 
 ---
 
-### $df.col
+### $df.col().arr.sum()
 
 Returns sum of elements inside each list.
 
@@ -7920,7 +7924,7 @@ df.withColumns($df.col("a").arr.sum().alias("sum_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.toStruct()
 
 Converts list column elements to struct columns.
 
@@ -7947,7 +7951,7 @@ df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a
 
 ---
 
-### $df.col
+### $df.col().arr.unique()
 
 Returns each list with unique elements only.
 
@@ -7974,7 +7978,7 @@ df.withColumns($df.col("a").arr.unique().alias("unique_a"));
 
 ---
 
-### $df.col
+### $df.col().arr.variance()
 
 Returns sample variance of elements inside each list.
 
@@ -7995,7 +7999,7 @@ df.withColumns($df.col("a").arr.variance().alias("var_a"));
 
 ## Struct Namespace ($df.col().struct)
 
-### $df.col
+### $df.col().struct.field()
 
 Extracts a sub-field property value from nested objects/struct columns.
 
@@ -8017,7 +8021,7 @@ df.withColumns($df.col("user").struct.field("name").alias("user_name"));
 
 ---
 
-### $df.col
+### $df.col().struct.renameFields()
 
 Renames existing field keys inside structured object columns.
 
@@ -8039,7 +8043,7 @@ df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias
 
 ---
 
-### $df.col
+### $df.col().struct.unnest()
 
 Expands nested struct attributes into distinct columns in the DataFrame schema.
 
@@ -8058,7 +8062,7 @@ df.select($df.col("user").struct.unnest());
 
 ---
 
-### $df.col
+### $df.col().struct.withFields()
 
 Inserts or updates fields inside structured object columns.
 
@@ -8082,13 +8086,13 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 
 # Data Types
 
-## $df.col
+## ArrayType
 
 Nested array list datatype wrapping an inner element type.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class ArrayType<TInner = unknown> extends NestedDataType<TInner[] | null> { readonly name = "Array"; constructor(public readonly innerType: RegisteredDataType & DataType<TInner>) { super(); } coerce(val: unknown): TInner[] | null { if (val == null) return null; const arr = isArrayOrTypedArray(val) ? Array.from(val as Iterable<unknown> | ArrayLike<unknown>) : [val]; const len = arr.length; const res = new Array(len); for (let i = 0; i < len; i++) { res[i] = this.innerType.coerce(arr[i]); } return res; } override equals(other: DataType): boolean { return other instanceof ArrayType && this.innerType.equals(other.innerType); } allocate(size: number): (TInner[] | null)[] { return new Array(size).fill(null); } }
+new ArrayType(public readonly innerType: RegisteredDataType & DataType<TInner>)
 ```
 
 ### Parameters
@@ -8096,46 +8100,52 @@ $df.col(<column_name>).export class ArrayType<TInner = unknown> extends NestedDa
 
 ---
 
-## $df.col
+## BooleanType
 
 Boolean datatype representing binary values (true or false).
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class BooleanType extends DataType<boolean | null> { readonly name = "Boolean"; override get isBoolean(): boolean { return true; } coerce(val: unknown): boolean | null { if (val == null) return null; return !!val; } allocate(size: number): (boolean | null)[] { return new Array(size).fill(null); } }
+new BooleanType()
 ```
 
 ---
 
-## $df.col
+## DateType
 
 Calendar date type storing UTC year, month, and day.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class DateType extends TemporalDataType<Date | null> { readonly name = "Date"; coerce(val: unknown): Date | null { return toValidDate(val, { dateOnly: true }); } allocate(size: number): (Date | null)[] { return new Array(size).fill(null); } }
+new DateType()
 ```
 
 ---
 
-## $df.col
+## DatetimeType
 
 Date and time type (year, month, day, hour, minute, second, millisecond) with timeUnit precision and optional timezone awareness.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class DatetimeType extends TemporalDataType<Date | null> { readonly name = "Datetime"; constructor( public readonly timeUnit: DatetimeTimeUnit = "ms", public readonly timeZone: string | null = null ) { super(); } coerce(val: unknown): Date | null { return toValidDate(val); } override equals(other: DataType): boolean { return ( other instanceof DatetimeType && other.timeUnit === this.timeUnit && other.timeZone === this.timeZone ); } allocate(size: number): (Date | null)[] { return new Array(size).fill(null); } }
+new DatetimeType(
+  public readonly timeUnit: DatetimeTimeUnit = "ms",
+  public readonly timeZone: string | null = null
+)
 ```
 
 ---
 
-## $df.col
+## DecimalType
 
 Fixed point decimal type with optional precision and scale arguments.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class DecimalType extends NumericDataType { readonly name: string; constructor(public readonly precision?: number, public readonly scale?: number) { super(); this.name = precision !== undefined && scale !== undefined ? `Decimal(${precision}, ${scale})` : "Decimal"; } coerce(val: unknown): number | null { return toValidDecimal(val, { precision: this.precision, scale: this.scale }); } override equals(other: DataType): boolean { return other instanceof DecimalType && this.precision === other.precision && this.scale === other.scale; } allocate(size: number): (number | null)[] { return new Array(size).fill(null); } }
+new DecimalType(
+  public readonly precision?: number,
+  public readonly scale?: number
+)
 ```
 
 ### Parameters
@@ -8144,46 +8154,46 @@ $df.col(<column_name>).export class DecimalType extends NumericDataType { readon
 
 ---
 
-## $df.col
+## Float64Type
 
 64-bit double precision floating point number type.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class Float64Type extends FloatDataType { readonly name = "Float64"; coerce(val: unknown): number | null { return toValidFloat(val, { floatPrecision: "Float64" }); } allocate(size: number): Float64Array { return new Float64Array(size); } }
+new Float64Type()
 ```
 
 ---
 
-## $df.col
+## Int32Type
 
 32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class Int32Type extends SignedIntegerType { readonly name = "Int32"; coerce(val: unknown): number | null { return toValidInt(val, { range: "Int32" }); } allocate(size: number): Int32Array { return new Int32Array(size); } }
+new Int32Type()
 ```
 
 ---
 
-## $df.col
+## Int64Type
 
 64-bit signed integer type (represented as JavaScript BigInt).
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class Int64Type extends SignedIntegerType<bigint | null> { readonly name = "Int64"; coerce(val: unknown): bigint | null { return toValidBigInt(val, { truncate: true }); } allocate(size: number): BigInt64Array { return new BigInt64Array(size); } }
+new Int64Type()
 ```
 
 ---
 
-## $df.col
+## StructType
 
 Keyed struct object datatype wrapping sub-field schemas.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class StructType<TFields extends RowRecord = RowRecord> extends NestedDataType<TFields | null> { readonly name = "Struct"; constructor(public readonly fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> }) { super(); } coerce(val: unknown): TFields | null { if (!isObj(val)) return null; const res: RowRecord = {}; const keys = Object.keys(this.fields); const len = keys.length; for (let i = 0; i < len; i++) { const k = keys[i]; const type = this.fields[k]; res[k] = type.coerce((val as RowRecord)[k]); } return res as TFields; } override equals(other: DataType): boolean { if (!(other instanceof StructType)) return false; const keysThis = Object.keys(this.fields); if (keysThis.length !== Object.keys(other.fields).length) return false; for (let i = 0, len = keysThis.length; i < len; i++) { const k = keysThis[i]; if (!Object.hasOwn(other.fields, k) || !this.fields[k].equals(other.fields[k])) return false; } return true; } allocate(size: number): (TFields | null)[] { return new Array(size).fill(null); } }
+new StructType(public readonly fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })
 ```
 
 ### Parameters
@@ -8191,20 +8201,20 @@ $df.col(<column_name>).export class StructType<TFields extends RowRecord = RowRe
 
 ---
 
-## $df.col
+## Utf8Type
 
 Unicode UTF-8 string datatype.
 
 ### Signature
 ```typescript
-$df.col(<column_name>).export class Utf8Type extends DataType<string | null> { readonly name = "Utf8"; override get isString(): boolean { return true; } override get isUtf8(): boolean { return true; } coerce(val: unknown): string | null { if (val == null) return null; return String(val); } allocate(size: number): (string | null)[] { return new Array(size).fill(null); } }
+new Utf8Type()
 ```
 
 ---
 
 # Exceptions
 
-## new ColumnNotFoundError
+## ColumnNotFoundError
 
 Error thrown when a specified column name does not exist in the DataFrame schema.
 
@@ -8222,7 +8232,7 @@ new ColumnNotFoundError(
 
 ---
 
-## new ComputeError
+## ComputeError
 
 Error thrown during expression evaluation or element-wise calculations.
 
@@ -8236,7 +8246,7 @@ new ComputeError(message: string)
 
 ---
 
-## new DFScriptError
+## DFScriptError
 
 Base exception class for all df-script errors.
 
@@ -8250,7 +8260,7 @@ new DFScriptError(message: string)
 
 ---
 
-## new DataFrameError
+## DataFrameError
 
 General error thrown during DataFrame instantiation or execution.
 
@@ -8264,7 +8274,7 @@ new DataFrameError(message: string)
 
 ---
 
-## new IOStreamError
+## IOStreamError
 
 Error thrown during file I/O or streaming operations.
 
@@ -8278,7 +8288,7 @@ new IOStreamError(message: string)
 
 ---
 
-## new InvalidArgumentError
+## InvalidArgumentError
 
 Error thrown when a parameter or argument provided to a function is invalid.
 
@@ -8292,7 +8302,7 @@ new InvalidArgumentError(message: string)
 
 ---
 
-## new SchemaError
+## SchemaError
 
 Error thrown when schema definitions, coercions, or data types are invalid.
 
@@ -8306,7 +8316,7 @@ new SchemaError(message: string)
 
 ---
 
-## new ShapeError
+## ShapeError
 
 Error thrown when shape dimensions or column heights mismatch.
 

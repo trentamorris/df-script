@@ -50,11 +50,13 @@ export function buildLlmsFullTxt({ pkg, docs }) {
   lines.push("");
   lines.push(`> ${pkg.description}`);
   lines.push("");
-  lines.push("- **License**: MIT");
-  lines.push("- **Website**: https://df-script.js.org");
-  lines.push("- **GitHub**: https://github.com/trentamorris/df-script");
-  lines.push("- **Overview (llms.txt)**: https://df-script.js.org/llms.txt");
-  lines.push("- **API Schema (docs.json)**: https://df-script.js.org/docs.json");
+  lines.push("- **License**: MIT (Trent Morris)");
+  lines.push("- **npm Package**: [https://www.npmjs.com/package/df-script](https://www.npmjs.com/package/df-script)");
+  lines.push("- **Interactive Documentation**: [https://df-script.js.org](https://df-script.js.org)");
+  lines.push("- **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)");
+  lines.push("- **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)");
+  lines.push("- **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)");
+  lines.push("- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json)");
   lines.push("");
 
   const stripExampleComments = (example) => {
@@ -69,9 +71,21 @@ export function buildLlmsFullTxt({ pkg, docs }) {
       .trim();
   };
 
-  const formatOperation = (op, headingLevel = "##") => {
-    const rawTitle = op.name || op.id || (op.signature ? op.signature.split("(")[0] : "Operation");
-    const title = rawTitle.replace(/<.*>$/, "").trim();
+  const formatOperation = (op, headingLevel = "##", key = "") => {
+    const callExpr = op.callExpression || op.name || op.id || key || "Operation";
+    let title;
+    if (op.namespace === "$df") {
+      title = callExpr.startsWith("$df.") ? callExpr : `$df.${callExpr}`;
+    } else if (op.namespace === "df") {
+      title = callExpr.startsWith("df") ? callExpr : `df${callExpr}`;
+    } else if (op.namespace === "$df.col") {
+      title = callExpr.startsWith(".") ? `$df.col()${callExpr}` : `$df.${callExpr}`;
+    } else if (op.namespace === "Exception") {
+      title = callExpr;
+    } else {
+      title = callExpr;
+    }
+    title = title.replace(/<.*>$/, "").trim();
     const subHeading = headingLevel + "#";
 
     lines.push(`${headingLevel} ${title}`);
