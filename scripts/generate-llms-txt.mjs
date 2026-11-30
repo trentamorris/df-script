@@ -32,6 +32,9 @@ export function buildLlmsTxtFromReadme(readmeContent) {
   // 1. Strip shields / badge images: [![...](...)](...)
   let clean = normalized.replace(/\[\!\[.*?\]\(.*?\)\]\(.*?\)\s*\n?/g, "");
 
+  // 1b. Strip "## Why df-script?" marketing section (AI doesn't need it)
+  clean = clean.replace(/## Why df-script\?[\s\S]*?(?=\n---\s*\n|\n## )/g, "");
+
   // 2. Normalize repeated empty newlines down to max 2
   clean = clean.replace(/\n{3,}/g, "\n\n").trim();
 
@@ -55,7 +58,9 @@ export function buildLlmsFullTxt({ pkg, docs }) {
   lines.push("");
 
   const stripExampleComments = (example) => {
-    const text = Array.isArray(example) ? example.join("\n") : example;
+    const text = Array.isArray(example)
+      ? example.map((s) => (typeof s === "object" && s !== null ? s.code : s)).join("\n")
+      : example;
     return text
       .split(/\r?\n/)
       .filter((line) => !/^\s*\/\//.test(line))

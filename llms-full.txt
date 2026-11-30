@@ -1,4 +1,4 @@
-# df-script API Reference (v2.5.0)
+# df-script API Reference (v2.6.0)
 
 > A zero-dependency, high-performance, expression-based DataFrame library for TypeScript/JavaScript.
 
@@ -1643,7 +1643,7 @@ df.width;
 
 ## df.withColumns
 
-Adds new columns or updates existing ones using column expressions. // 1. Append a single calculated column: <!-- doc:base_2x2 --> df.withColumns($df.col("a").mul(10).alias("a_x10"));
+Adds new columns or updates existing ones using column expressions.
 
 ### Signature
 ```typescript
@@ -1657,6 +1657,9 @@ df.withColumns<NewCols extends RowRecord = RowRecord>(...args: (SelectItem | Sel
 
 ### Examples
 ```typescript
+const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+df.withColumns($df.col("a").mul(10).alias("a_x10"));
+
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.withColumns(
   $df.col("a").add(100).alias("a_plus"),

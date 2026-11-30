@@ -1,31 +1,29 @@
-# df-script: High-Performance, Vectorized TypeScript DataFrame Engine
+# df-script
 
-[![Documentation](https://img.shields.io/badge/Documentation-df--script.js.org-6366f1?style=for-the-badge&logo=googledocs&logoColor=white)](https://df-script.js.org)
-[![Interactive Notebook](https://img.shields.io/badge/Interactive-Notebook-38bdf8?style=for-the-badge&logo=jupyter&logoColor=white)](https://df-script.js.org/notebook)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/trentamorris/df-script)
-[![npm version](https://img.shields.io/npm/v/df-script?style=for-the-badge&logo=npm&color=CB3837)](https://www.npmjs.com/package/df-script)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/df-script?style=for-the-badge&color=blue)](https://bundlephobia.com/package/df-script)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success?style=for-the-badge)](#)
-[![TypeScript & JavaScript](https://img.shields.io/badge/Supports-TS%20%7C%20TSX%20%7C%20JS%20%7C%20JSX-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Universal Runtimes](https://img.shields.io/badge/Runtimes-Node%20%7C%20Bun%20%7C%20Deno%20%7C%20Browser-brightgreen?style=for-the-badge)](#)
-[![License](https://img.shields.io/npm/l/df-script?style=for-the-badge&color=informational)](LICENSE)
-[![Donate](https://img.shields.io/badge/Donate-Support-green?style=for-the-badge)](DONATIONS.md)
+> A 42.2 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
+
+[![Documentation](https://img.shields.io/badge/Documentation-df--script.js.org-6366f1?style=flat-square&logo=googledocs&logoColor=white)](https://df-script.js.org)
+[![Interactive Notebook](https://img.shields.io/badge/Interactive-Notebook-38bdf8?style=flat-square&logo=jupyter&logoColor=white)](https://df-script.js.org/notebook)
+[![npm version](https://img.shields.io/npm/v/df-script?style=flat-square&logo=npm&color=CB3837)](https://www.npmjs.com/package/df-script)
+[![Bundle Size](https://img.shields.io/bundlephobia/minzip/df-script?style=flat-square&color=blue)](https://bundlephobia.com/package/df-script)
+[![License](https://img.shields.io/npm/l/df-script?style=flat-square&color=informational)](https://github.com/trentamorris/df-script/blob/main/LICENSE)
+[![Donate](https://img.shields.io/badge/Donate-Support-green?style=flat-square)](https://github.com/trentamorris/df-script/blob/main/DONATIONS.md)
 
 ## Overview
 
 - **License**: MIT (Trent Morris)
+- **npm Package**: [https://www.npmjs.com/package/df-script](https://www.npmjs.com/package/df-script)
 - **Interactive Documentation**: [https://df-script.js.org](https://df-script.js.org)
 - **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)
 - **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)
 - **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)
-- **Developer LLM Reference (Markdown)**: [llms-dev.txt](https://df-script.js.org/llms-dev.txt)
 - **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json)
 
 ---
 
 ## Introduction
 
-**df-script** is a 43kB, **zero-dependency**, **vectorized** DataFrame engine with 300+ operations for **TypeScript** and **JavaScript**.
+**df-script** is a 42.2 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
 
 Heavily inspired by modern columnar engines like **Polars** and **Pandas**, `df-script` brings declarative, high-performance data transformations directly to modern JavaScript and TypeScript environments. Easily execute complex multi-column groupings, relational joins, windowed rolling statistics, string parsing, temporal conversions, and nested structs with a fluent, expressive API and zero external dependencies.
 
@@ -49,7 +47,7 @@ That leaves the rest of us with what previously (hint, hint) felt like the only 
 - **Numeric Integrity**: Eliminating silent precision loss from floating-point drift, `NaN` contagion, `-0` vs `+0`, integer overflows, and `BigInt` cross-type operations.
 - **Date & String Edge Cases**: Handling timezone offsets across client environments, ISO/RFC parsing variations, regex escaping, and Unicode surrogate pairs.
 
-**`df-script` changes this equation entirely.** It introduces a 43kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
+**`df-script` changes this equation entirely.** It introduces a 42.2 kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
 
 
 ---
@@ -177,7 +175,7 @@ const salesSummary = transactions
     $df.col("revenue").sum().alias("total_revenue"),
     $df.col("revenue").mean().round(2).alias("avg_revenue"),
     $df.col("quantity").sum().alias("units_sold"),
-    $df.col("timestamp").str.toDatetime().dt.year().alias("year")
+    $df.col("timestamp").str.toDatetime().dt.year().first().alias("year")
   ])
   .sort("total_revenue", { descending: true });
 

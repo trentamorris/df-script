@@ -1843,7 +1843,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Adds new columns or updates existing ones using column expressions.
      * @param {SelectArg[]} args Expressions or field objects defining column calculations.
-     * @returns {DataFrame}     * @example
+     * @returns {DataFrame}
+     * @example
      * // 1. Append a single calculated column:
      * <!-- doc:base_2x2 -->
      * df.withColumns($df.col("a").mul(10).alias("a_x10"));

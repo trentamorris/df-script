@@ -12,10 +12,106 @@
 import ts from "typescript";
 import fs from "fs";
 import path from "path";
+import vm from "vm";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+let _dfLib = null;
+try {
+  const distPath = path.resolve(__dirname, "../dist/index.mjs");
+  if (fs.existsSync(distPath)) {
+    const mod = await import(pathToFileURL(distPath).href);
+    _dfLib = mod.$df || null;
+  }
+} catch {
+  // dist not built yet; dynamic example execution will be skipped
+}
+
+function _isDataFrame(val) {
+  return val !== null && typeof val === "object" && typeof val.toDicts === "function" && Array.isArray(val.columns);
+}
+
+function _formatOutput(val) {
+  if (_isDataFrame(val)) {
+    return formatDataFrameTable({ _columns: val.toDict(), height: val.height });
+  }
+  if (Array.isArray(val) && val.length > 0 && val.some(_isDataFrame)) {
+    return val
+      .map((item, idx) =>
+        _isDataFrame(item)
+          ? `[${idx}]\n${formatDataFrameTable({ _columns: item.toDict(), height: item.height })}`
+          : JSON.stringify(item)
+      )
+      .join("\n\n");
+  }
+  if (val && typeof val === "object" && !Array.isArray(val)) {
+    const entries = Object.entries(val);
+    if (entries.length > 0 && entries.some(([, v]) => _isDataFrame(v))) {
+      return entries
+        .map(([k, v]) =>
+          _isDataFrame(v)
+            ? `${k}:\n${formatDataFrameTable({ _columns: v.toDict(), height: v.height })}`
+            : `${k}: ${JSON.stringify(v)}`
+        )
+        .join("\n\n");
+    }
+  }
+  if (val !== undefined) {
+    try {
+      return typeof val === "string" ? val : JSON.stringify(val);
+    } catch {
+      return String(val);
+    }
+  }
+  return undefined;
+}
+
+function _runExample(code) {
+  if (!code) return [];
+  if (!_dfLib) return [{ code }];
+  const cleaned = code
+    .replace(/^\s*import\s+.*?;?\s*$/gm, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .trim();
+  if (!cleaned) return [{ code }];
+  try {
+    const sf = ts.createSourceFile("example.ts", cleaned, ts.ScriptTarget.Latest, true);
+    const ctx = vm.createContext({ $df: _dfLib, console: { log: () => { } } });
+    const steps = [];
+
+    for (const stmt of sf.statements) {
+      const stmtCode = cleaned.slice(stmt.getStart(sf), stmt.end).trim();
+      if (!stmtCode) continue;
+
+      let val;
+      if (ts.isVariableStatement(stmt)) {
+        const decl = stmt.declarationList.declarations[0];
+        vm.runInContext(stmtCode, ctx, { timeout: 500 });
+        if (decl && ts.isIdentifier(decl.name)) {
+          val = vm.runInContext(decl.name.text, ctx, { timeout: 500 });
+        } else if (decl && ts.isArrayBindingPattern(decl.name)) {
+          const bound = {};
+          for (const el of decl.name.elements) {
+            if (ts.isBindingElement(el) && ts.isIdentifier(el.name)) {
+              bound[el.name.text] = vm.runInContext(el.name.text, ctx, { timeout: 500 });
+            }
+          }
+          if (Object.keys(bound).length > 0) val = bound;
+        }
+      } else {
+        val = vm.runInContext(stmtCode, ctx, { timeout: 500 });
+      }
+
+      const output = _formatOutput(val);
+      steps.push(output !== undefined ? { code: stmtCode, output } : { code: stmtCode });
+    }
+    return steps.length > 0 ? steps : [{ code }];
+  } catch {
+    return [{ code }];
+  }
+}
 const srcDir = path.resolve(__dirname, "../src");
 const docExamplesPath = path.resolve(__dirname, "../doc-examples.ts");
 
@@ -83,7 +179,7 @@ export function formatDataFrameTable(
     let str;
     if (val === null) str = "null";
     else if (val === undefined) str = "undefined";
-    else if (val instanceof Date) str = val.toISOString();
+    else if (val instanceof Date || Object.prototype.toString.call(val) === "[object Date]") str = val.toISOString();
     else if (typeof val === "object") str = JSON.stringify(val);
     else str = String(val);
 
@@ -2106,7 +2202,10 @@ export async function validateExtractedDocExamples(docs) {
   const shapeWarnings = [];
 
   function cleanCodeToRun(exampleStr) {
-    const lines = exampleStr.split("\n");
+    const raw = Array.isArray(exampleStr)
+      ? exampleStr.map((s) => (typeof s === "object" && s !== null ? s.code : s)).join("\n")
+      : String(exampleStr || "");
+    const lines = raw.split("\n");
     const codeLines = [];
     for (const l of lines) {
       const trimmed = l.trim();
@@ -2183,7 +2282,8 @@ export async function validateExtractedDocExamples(docs) {
         total++;
         const code = cleanCodeToRun(ex);
         try {
-          obj.examples[idx] = _runAndFormatExample(ex, code);
+          _runAndFormatExample(ex, code);
+          obj.examples[idx] = _runExample(ex);
           passed++;
         } catch (err) {
           errors.push({ path: `${currentPath}[${idx}]`, err: err.message, code });
