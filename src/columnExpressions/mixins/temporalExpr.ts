@@ -137,18 +137,6 @@ export class DateTimeExprNamespace {
     }
 
     /**
-     * Returns the epoch duration timestamp offset in the specified time resolution unit.
-     * @param unit Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.col("d").dt.epoch("s").alias("epoch_s"));
-     */
-    epoch(unit: TimeUnit = "ms") {
-        return this._deriveDate((d) => toEpoch(d, unit));
-    }
-
-    /**
      * Extracts the local hour component (0-23) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @returns ColumnExpression
@@ -371,7 +359,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.col("d").dt.strftime("%Y/%m/%d").alias("formatted"));
+     * df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
      */
     strftime(options: StrftimeOptions) {
         const colTz = this._colTz();
@@ -393,24 +381,23 @@ export class DateTimeExprNamespace {
     }
 
     /**
-     * Returns numeric timestamp relative to Epoch. Alias for epoch.
-     * @param unit Time unit resolution.
+     * Returns the epoch duration timestamp offset in the specified time resolution unit.
+     * @param unit Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
      * df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
      */
     timestamp(unit: TimeUnit = "ms") {
-        return this.epoch(unit);
+        return this._deriveDate((d) => toEpoch(d, unit));
     }
-
 
     /**
      * Converts a Duration value (in milliseconds) to total days count.
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalDays().alias("days"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
      */
     totalDays() {
         return this.totalHours().div(24);
@@ -421,7 +408,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalHours().alias("hrs"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
      */
     totalHours() {
         return this.totalMinutes().div(60);
@@ -432,7 +419,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMicroseconds().alias("us"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
      */
     totalMicroseconds() {
         return this.totalMilliseconds().mul(US_PER_MS);
@@ -443,7 +430,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMilliseconds().alias("ms"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
      */
     totalMilliseconds() {
         return this._expr;
@@ -454,7 +441,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMinutes().alias("mins"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
      */
     totalMinutes() {
         return this.totalSeconds().div(60);
@@ -465,7 +452,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalNanoseconds().alias("ns"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
      */
     totalNanoseconds() {
         return this.totalMilliseconds().mul(NS_PER_MS);
@@ -476,7 +463,7 @@ export class DateTimeExprNamespace {
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.duration({ days: $df.col("add") }).dt.totalSeconds().alias("secs"));
+     * df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
      */
     totalSeconds() {
         return this.totalMilliseconds().div(MS_PER_SECOND);
@@ -488,7 +475,7 @@ export class DateTimeExprNamespace {
      * daylight saving time component, in multiple output formats.
      * @param timeZone Optional IANA timezone identifier. Defaults to the system local timezone.
      * @param options Output configuration: `type` selects which offset component to return
-     *   (`"total"` | `"standardTime"` | `"daylightSavingTime"`), and `format` controls the
+     *   (`"total"` | `"base"` | `"daylightSavingTime"`), and `format` controls the
      *   output unit (`"milliseconds"` | `"minutes"` | `"hours"` | `"iso"` | `"basic"`).
      * @returns ColumnExpression
      * @example

@@ -23,7 +23,7 @@ import {
     toValidTime,
     strptime,
     stripChars,
-    StripCharsOptions,
+    TrimOptions,
     isRegExp,
     changeCase,
     encodeString,
@@ -242,7 +242,7 @@ export class StringExprNamespace {
     /**
      * Extracts all occurrences matching a regular expression pattern.
      * @param pattern Search pattern (string or RegExp).
-     * @param options Options object. Use `groupIndex` to select the group (default 0).
+     * @param options Options object. Use `groupIndex` to select the group (default 1).
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
@@ -358,17 +358,6 @@ export class StringExprNamespace {
     }
 
     /**
-     * Returns string length in UTF-16 code units. Alias for lenChars.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.len().alias("length"));
-     */
-    len() {
-        return this.lenChars();
-    }
-
-    /**
      * Returns string length in UTF-8 encoded bytes.
      * @returns ColumnExpression
      * @example
@@ -391,30 +380,6 @@ export class StringExprNamespace {
     }
 
     /**
-     * Converts strings to lowercase.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.lower().alias("lowered"));
-     */
-    lower() {
-        return this._deriveString((str) => str.toLowerCase());
-    }
-
-    /**
-     * Pads start of strings to specified width.
-     * @param width Minimum resulting string length.
-     * @param fill Character sequence used for padding.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.lpad(8, "_").alias("padded"));
-     */
-    lpad(width: number, fill: string = " ") {
-        return this._deriveString((str) => str.padStart(width, fill));
-    }
-
-    /**
      * Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, NFKD).
      * @param form The Unicode normalization form to apply ("NFC", "NFD", "NFKC", or "NFKD"). Default is "NFC".
      * @returns ColumnExpression
@@ -428,7 +393,7 @@ export class StringExprNamespace {
     }
 
     /**
-     * Pads end of strings to specified width. Alias for rpad.
+     * Pads end of strings to specified width.
      * @param width Target string length.
      * @param fill Character sequence used for padding.
      * @returns ColumnExpression
@@ -437,11 +402,11 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
      */
     padEnd(width: number, fill: string = " ") {
-        return this.rpad(width, fill);
+        return this._deriveString((str) => str.padEnd(width, fill));
     }
 
     /**
-     * Pads start of strings to specified width. Alias for lpad.
+     * Pads start of strings to specified width.
      * @param width Target string length.
      * @param fill Character sequence used for padding.
      * @returns ColumnExpression
@@ -450,7 +415,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
      */
     padStart(width: number, fill: string = " ") {
-        return this.lpad(width, fill);
+        return this._deriveString((str) => str.padStart(width, fill));
     }
 
     /**
@@ -520,19 +485,6 @@ export class StringExprNamespace {
     }
 
     /**
-     * Pads end of strings to specified width.
-     * @param width Minimum resulting string length.
-     * @param fill Character sequence used for padding.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.rpad(8, "_").alias("padded"));
-     */
-    rpad(width: number, fill: string = " ") {
-        return this._deriveString((str) => str.padEnd(width, fill));
-    }
-
-    /**
      * Extracts a substring slice using start offset and length.
      * @param offset Starting position index.
      * @param length Number of characters to include.
@@ -575,50 +527,11 @@ export class StringExprNamespace {
     }
 
     /**
-     * Strips matching characters from start and end of string.
-     * @param characters Characters or regex pattern to strip.
-     * @param options Configuration options for strip operation.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.stripChars().alias("stripped"));
-     */
-    stripChars(characters?: RegexPatternArg, options?: StripCharsOptions) {
-        return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }));
-    }
-
-    /**
-     * Strips matching characters from end of string.
-     * @param characters Characters or regex pattern to strip.
-     * @param options Configuration options.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.stripCharsEnd().alias("stripped"));
-     */
-    stripCharsEnd(characters?: RegexPatternArg, options?: StripCharsOptions) {
-        return this._deriveString((str) => stripChars(str, characters, { mode: "end", ...options }));
-    }
-
-    /**
-     * Strips matching characters from start of string.
-     * @param characters Characters or regex pattern to strip.
-     * @param options Configuration options.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.stripCharsStart().alias("stripped"));
-     */
-    stripCharsStart(characters?: RegexPatternArg, options?: StripCharsOptions) {
-        return this._deriveString((str) => stripChars(str, characters, { mode: "start", ...options }));
-    }
-
-    /**
      * Strips matching prefix substring from start of string.
      * @param prefix Prefix substring to remove.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * <!-- doc:base_prefixed_strings_3x1 -->
      * df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
      */
     stripPrefix(prefix: string) {
@@ -755,7 +668,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
      */
     toLowerCase() {
-        return this.lower();
+        return this._deriveString((str) => str.toLowerCase());
     }
 
     /**
@@ -810,63 +723,20 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
      */
     toUpperCase() {
-        return this.upper();
-    }
-
-    /**
-     * Trims leading and trailing whitespace characters from each string element.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.trim().alias("clean"));
-     */
-    trim() {
-        return this.stripChars();
-    }
-
-    /**
-     * Trims trailing whitespace characters from each string element.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.trimEnd().alias("clean"));
-     */
-    trimEnd() {
-        return this.stripCharsEnd();
-    }
-
-    /**
-     * Trims leading whitespace characters from each string element.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.trimStart().alias("clean"));
-     */
-    trimStart() {
-        return this.stripCharsStart();
-    }
-
-    /**
-     * Converts string to uppercase.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.upper().alias("upper"));
-     */
-    upper() {
         return this._deriveString((str) => str.toUpperCase());
     }
 
     /**
-     * Pads start of string with zeros to target width.
-     * @param width Minimum resulting string width.
+     * Trims leading and trailing characters (whitespace by default) from each string element.
+     * @param characters Characters or regex pattern to trim.
+     * @param options Configuration options for trim operation.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.zfill(8).alias("padded"));
+     * <!-- doc:base_padded_strings_3x1 -->
+     * df.withColumns($df.col("s").str.trim().alias("clean"));
      */
-    zfill(width: number) {
-        return this.lpad(width, "0");
+    trim(characters?: RegexPatternArg, options?: TrimOptions) {
+        return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }));
     }
 }
 
@@ -879,7 +749,7 @@ export class StringExpr extends ExprBase {
      * @returns StringExprNamespace
      * @example
      * <!-- doc:base_strings_3x1 -->
-     * df.select($df.col("s").str.len());
+     * df.select($df.col("s").str.lenChars());
      */
     get str() {
         return new StringExprNamespace(this as unknown as ColumnExpr<unknown>);

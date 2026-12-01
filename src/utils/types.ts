@@ -755,58 +755,6 @@ export interface StepSliceArrayOptions {
 }
 
 /**
- * Configuration options for `stripChars()`.
- */
-export interface StripCharsOptions {
-    /**
-     * Maximum number of non-contiguous matching blocks allowed to be stripped from the end (`-1` or `null` strips all).
-     */
-    maxMatchesEnd?: number | null;
-    /**
-     * Maximum number of non-contiguous matching blocks allowed to be stripped from the start (`-1` or `null` strips all).
-     */
-    maxMatchesStart?: number | null;
-    /**
-     * Maximum number of non-matching characters allowed to be skipped from the end before a match block is found (`-1` or `null` scans full length).
-     */
-    maxScanEnd?: number | null;
-    /**
-     * Maximum number of non-matching characters allowed to be skipped from the start before a match block is found (`-1` or `null` scans full length).
-     */
-    maxScanStart?: number | null;
-    /**
-     * Boundary strip mode: `"both"`, `"start"`, or `"end"`.
-     * @default "both"
-     */
-    mode?: StripMode;
-    /**
-     * If `true`, returns `""` instead of `null` when the stripped result is empty or input is `null`.
-     * @default false
-     */
-    returnStringOnNull?: boolean;
-    /**
-     * Options that apply only when `characters` is a string (and not a `RegExp`).
-     */
-    stringOptions?: {
-        /**
-         * If `true`, treats `characters` as a literal substring rather than a set of characters.
-         * @default false
-         */
-        literal?: boolean;
-        /**
-         * If `true`, performs case-insensitive character and substring matching.
-         * @default false
-         */
-        caseInsensitive?: boolean;
-    };
-    /**
-     * If `true`, trims standard whitespace first before performing character stripping.
-     * @default false
-     */
-    trimFirst?: boolean;
-}
-
-/**
  * Boundary side for `stripChars()`.
  */
 export type StripMode = "both" | "start" | "end";
@@ -856,6 +804,58 @@ export interface toValidBigIntOptions extends IsValidBigIntOptions {
      * @default false
      */
     truncate?: boolean;
+}
+
+/**
+ * Configuration options for `trim()`.
+ */
+export interface TrimOptions {
+    /**
+     * Maximum number of non-contiguous matching blocks allowed to be stripped from the end (`-1` or `null` strips all).
+     */
+    maxMatchesEnd?: number | null;
+    /**
+     * Maximum number of non-contiguous matching blocks allowed to be stripped from the start (`-1` or `null` strips all).
+     */
+    maxMatchesStart?: number | null;
+    /**
+     * Maximum number of non-matching characters allowed to be skipped from the end before a match block is found (`-1` or `null` scans full length).
+     */
+    maxScanEnd?: number | null;
+    /**
+     * Maximum number of non-matching characters allowed to be skipped from the start before a match block is found (`-1` or `null` scans full length).
+     */
+    maxScanStart?: number | null;
+    /**
+     * Boundary strip mode: `"both"`, `"start"`, or `"end"`.
+     * @default "both"
+     */
+    mode?: StripMode;
+    /**
+     * If `true`, returns `""` instead of `null` when the stripped result is empty or input is `null`.
+     * @default false
+     */
+    returnStringOnNull?: boolean;
+    /**
+     * Options that apply only when `characters` is a string (and not a `RegExp`).
+     */
+    stringOptions?: {
+        /**
+         * If `true`, treats `characters` as a literal substring rather than a set of characters.
+         * @default false
+         */
+        literal?: boolean;
+        /**
+         * If `true`, performs case-insensitive character and substring matching.
+         * @default false
+         */
+        caseInsensitive?: boolean;
+    };
+    /**
+     * If `true`, trims standard whitespace first before performing character stripping.
+     * @default false
+     */
+    trimFirst?: boolean;
 }
 
 /**

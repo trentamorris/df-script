@@ -142,7 +142,6 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
 
 const GROUPED_AGG_METHODS: Record<keyof GroupedAggDelegatedOps, 1> = {
     all: 1,
-    avg: 1,
     count: 1,
     first: 1,
     kurtosis: 1,

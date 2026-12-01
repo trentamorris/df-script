@@ -108,8 +108,9 @@ function _runExample(code) {
       steps.push(output !== undefined ? { code: stmtCode, output } : { code: stmtCode });
     }
     return steps.length > 0 ? steps : [{ code }];
-  } catch {
-    return [{ code }];
+  } catch (err) {
+    console.error(`\n[extract-docs] Example execution failed:\n${code}\nError: ${err?.message || err}`);
+    throw err;
   }
 }
 const srcDir = path.resolve(__dirname, "../src");
@@ -418,9 +419,9 @@ export function parseJSDocComment(comment) {
           return ex
             .replace(
               /<!-- @?doc:([a-zA-Z0-9_]+) -->([\s\S]*?)(?=(\n\s*(?:df\.|df1\.|df2\.|trades\.|quotes\.|east\.|west\.|\$df\.|\$col|const |let |var |Array\.|\/\/)|$))/g,
-              (_, key) => {
-                return docExamples[key] ? docExamples[key].replace(/^ {5}\* /gm, "") : "";
-              }
+                (_, key) => {
+                  return docExamples[key] ? docExamples[key].replace(/^ {5}\* /gm, "") : "";
+                }
             )
             .trim();
         })
@@ -1550,6 +1551,15 @@ export function extractAllProjectTypes() {
     if (resolvedProps) {
       typeEntry.properties = resolvedProps;
     }
+    const sig = typeEntry.signature || "";
+    const depTypes = new Set();
+    const identMatches = sig.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
+    for (const id of identMatches) {
+      if (id !== typeName && typesMap[id]) depTypes.add(id);
+    }
+    if (depTypes.size > 0) {
+      typeEntry.dependencies = { types: [...depTypes].sort() };
+    }
   }
 
   return typesMap;
@@ -1733,13 +1743,13 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
       const ctor = node.members.find(m => ts.isConstructorDeclaration(m));
       const ctorParams = ctor
         ? ctor.parameters
-            .map(p =>
-              p.getText(sf)
-                .replace(/\s+/g, " ")
-                .trim()
-                .replace(/^(?:public|private|protected)\s+(?:readonly\s+)?|^readonly\s+/, "")
-            )
-            .join(", ")
+          .map(p =>
+            p.getText(sf)
+              .replace(/\s+/g, " ")
+              .trim()
+              .replace(/^(?:public|private|protected)\s+(?:readonly\s+)?|^readonly\s+/, "")
+          )
+          .join(", ")
         : (symbolCategory === "Exception" ? "message: string" : "");
       parsed.signature = formatSignature(`new ${symbolName}(${ctorParams})`);
     } else {
@@ -1754,7 +1764,16 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
     }
     parsed.lineStart = sf.getLineAndCharacterOfPosition(nodeStart).line + 1;
     parsed.lineEnd = sf.getLineAndCharacterOfPosition(nodeEnd).line + 1;
-    const typeTree = typesMap ? buildFunctionTypeTree(rawSignature, parsed.params || [], typesMap) : undefined;
+    const typeTree = typesMap ? buildFunctionTypeTree(isClass ? parsed.signature : rawSignature, parsed.params || [], typesMap) : undefined;
+    if (typeTree && parsed.params) {
+      for (const p of parsed.params) {
+        if (!p.type || p.type === "any") {
+          const cleanName = p.name.replace(/^\[|\]$/g, "").replace(/^\.\.\./, "").split("=")[0].trim();
+          const treeType = typeTree[cleanName]?.type;
+          if (treeType) p.type = treeType;
+        }
+      }
+    }
     const signatureDetailed = buildDetailedSignature(parsed.signature, typeTree);
 
     const orderedParsed = {

@@ -94,7 +94,7 @@ const dfChain = $df.dataFrame({
     items: [[1, 2, 3, 4, 5], [10, 20], [100]]
 });
 const resChain = dfChain.select([
-    $df.col("items").arr.filter($df.element().gt(2)).arr.lengths().alias("cnt")
+    $df.col("items").arr.filter($df.element().gt(2)).arr.len().alias("cnt")
 ]).toDicts() as any[];
 if (resChain[0].cnt !== 3 || resChain[1].cnt !== 2 || resChain[2].cnt !== 1) {
     throw new Error("10. Chained filter + len failed");
@@ -182,7 +182,7 @@ const dfEmptyStrs = $df.dataFrame({
     s: [["", "hello", "", "world"], ["", ""]]
 });
 const resEmptyStrs = dfEmptyStrs.select([
-    $df.col("s").arr.filter($df.element().str.len().gt(0)).alias("non_empty")
+    $df.col("s").arr.filter($df.element().str.lenChars().gt(0)).alias("non_empty")
 ]).toDicts() as any[];
 if (JSON.stringify(resEmptyStrs[0].non_empty) !== JSON.stringify(["hello", "world"])) throw new Error("19. Empty string filter failed row 0");
 if (JSON.stringify(resEmptyStrs[1].non_empty) !== JSON.stringify([])) throw new Error("19. Empty string filter failed row 1");

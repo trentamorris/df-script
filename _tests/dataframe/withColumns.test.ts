@@ -51,7 +51,7 @@ const dfMultiInput = new DataFrame([
 ]);
 
 const dfMultiOutput = dfMultiInput.withColumns(
-    $df.col(["name", "status"]).str.upper()
+    $df.col(["name", "status"]).str.toUpperCase()
 );
 
 const collectedMulti = dfMultiOutput.toDicts() as any[];
@@ -82,7 +82,7 @@ if (
 // 5. Array of expressions
 const dfArrayArgs = df.withColumns([
     $df.col("age").sub(1).alias("prevAge"),
-    $df.col("name").str.lower().alias("lowerName")
+    $df.col("name").str.toLowerCase().alias("lowerName")
 ]);
 const collectedArrayArgs = dfArrayArgs.toDicts() as any[];
 if (

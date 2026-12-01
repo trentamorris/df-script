@@ -131,10 +131,10 @@ df:
 // Select columns, transform strings, format dates, and compute expressions
 const processedDf = df.select(
   $df.col("id"),
-  $df.col("name").str.upper().alias("NAME_UPPER"),
+  $df.col("name").str.toUpperCase().alias("NAME_UPPER"),
   $df.col("joinDate").str.toDatetime().dt.year().alias("joinYear"),
   $df.col("sales").add(500).alias("salesAdjusted"),
-  $df.col("tags").arr.lengths().alias("tagCount")
+  $df.col("tags").arr.len().alias("tagCount")
 );
 
 console.log(processedDf.toDicts());
@@ -177,7 +177,7 @@ const salesSummary = transactions
     $df.col("quantity").sum().alias("units_sold"),
     $df.col("timestamp").str.toDatetime().dt.year().first().alias("year")
   ])
-  .sort("total_revenue", { descending: true });
+  .sort({ by: "total_revenue", descending: true });
 
 console.log(salesSummary.toDicts());
 /*
@@ -234,12 +234,12 @@ const enrichedOrders = orders.join(customers, {
 console.log(enrichedOrders.toDicts());
 /*
 Output:
-+---------+------------+--------+----+-----------+----------+-------------+----------+
-| orderId | customerId | amount | id | firstName | lastName | fullName    | tier     |
-+---------+------------+--------+----+-----------+----------+-------------+----------+
-| 101     | 1          | 250    | 1  | Alice     | Smith    | Alice Smith | Standard |
-| 102     | 2          | 1400   | 2  | Bob       | Jones    | Bob Jones   | VIP      |
-+---------+------------+--------+----+-----------+----------+-------------+----------+
++---------+------------+--------+-----------+----------+-------------+----------+
+| orderId | customerId | amount | firstName | lastName | fullName    | tier     |
++---------+------------+--------+-----------+----------+-------------+----------+
+| 101     | 1          | 250    | Alice     | Smith    | Alice Smith | Standard |
+| 102     | 2          | 1400   | Bob       | Jones    | Bob Jones   | VIP      |
++---------+------------+--------+-----------+----------+-------------+----------+
 */
 ```
 
@@ -263,11 +263,11 @@ sensorData:
 
 // Compute moving averages and cumulative metrics without manual loop state
 const telemetryWithTrends = sensorData
-  .sort("timestamp")
+  .sort({ by: "timestamp" })
   .withColumns([
     $df.col("temperature").rollingMean(2).alias("temp_rolling_avg"),
     $df.col("powerUsage").cumSum().alias("cumulative_kwh"),
-    $df.col("temperature").diff().alias("temp_delta")
+    $df.col("temperature").sub($df.col("temperature").shift(1)).alias("temp_delta")
   ]);
 
 console.log(telemetryWithTrends.toDicts());
@@ -375,7 +375,7 @@ All operations and getters on `DataFrame` in alphabetical order:
 | **`.concat`** | Concatenates multiple DataFrames. |
 | **`.drop`** | Drops specified columns. |
 | **`.dropNulls`** | Drops rows containing null or undefined values. |
-| **`.dtypes`** | Dictionary of column data types. |
+| **`.dtypes`** | Array of column data types (`RegisteredDataType[]`). |
 | **`.equals`** | Checks deep equality between two DataFrames. |
 | **`.explode`** | Unnests list columns into multiple rows. |
 | **`.fill`** | Fills targeted values across columns. |
@@ -388,7 +388,7 @@ All operations and getters on `DataFrame` in alphabetical order:
 | **`.height`** | Total row count. |
 | **`.insertColumn`** | Inserts a new column at a given index. |
 | **`.item`** | Returns a scalar cell value at a row and column. |
-| **`.iterColumns`** | Iterates over `{ name, values }` pairs for each column. |
+| **`.iterColumns`** | Yields a generator over raw column arrays (`Generator<ColumnData>`). |
 | **`.iterRows`** | Iterates over row objects. |
 | **`.join`** | Joins with another DataFrame. |
 | **`.joinAsof`** | Performs an as-of join on sorted key columns. |
@@ -404,7 +404,7 @@ All operations and getters on `DataFrame` in alphabetical order:
 | **`.slice`** | Slices a range of rows. |
 | **`.sort`** | Sorts rows by one or more columns or expressions. |
 | **`.tail`** | Returns the last `n` rows (defaults to 5). |
-| **`.toArray`** | Converts DataFrame to a 2D array of rows. |
+| **`.toArray`** | Extracts a single column as a 1D array (`R[]`). |
 | **`.toDict`** | Converts DataFrame to a column-oriented object. |
 | **`.toDicts`** | Converts DataFrame to an array of row objects. |
 | **`.transpose`** | Transposes rows and columns. |
@@ -429,299 +429,287 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 
 | Method | Description |
 | :--- | :--- |
-| **`.abs`** | Computes absolute value. |
-| **`.add`** | Addition with value or expression. |
-| **`.all`** | Returns true if all elements evaluate to true. |
-| **`.allNull`** | Returns true if all elements are null or undefined. |
-| **`.and`** | Logical AND. |
-| **`.any`** | Returns true if at least one element evaluates to true. |
-| **`.anyNull`** | Returns true if any element is null or undefined. |
-| **`.arccos`** | Inverse cosine in radians. |
-| **`.arccosh`** | Inverse hyperbolic cosine. |
-| **`.arcsin`** | Inverse sine in radians. |
-| **`.arcsinh`** | Inverse hyperbolic sine. |
-| **`.arctan`** | Inverse tangent in radians. |
-| **`.arctan2`** | Four-quadrant inverse tangent. |
-| **`.arctanh`** | Inverse hyperbolic tangent. |
-| **`.argMax`** | Index of the first maximum value. |
-| **`.argMin`** | Index of the first minimum value. |
-| **`.avg`** | Computes arithmetic mean (alias for `.mean`). |
-| **`.between`** | Checks if values fall within a range. |
-| **`.bitwiseAnd`** | Bitwise AND (`&`). |
-| **`.bitwiseOr`** | Bitwise OR (`\|`). |
-| **`.bitwiseXor`** | Bitwise XOR (`^`). |
-| **`.cbrt`** | Computes cube root. |
-| **`.ceil`** | Rounds upward to nearest integer. |
-| **`.clip`** | Clamps values between lower and upper bounds. |
-| **`.copysign`** | Copies the sign of another value or expression. |
-| **`.corr`** | Pearson correlation coefficient. |
-| **`.cos`** | Cosine in radians. |
-| **`.cosh`** | Hyperbolic cosine. |
-| **`.cot`** | Cotangent in radians. |
-| **`.count`** | Counts non-null elements. |
-| **`.cov`** | Covariance with another column or expression. |
-| **`.cumCount`** | Cumulative count of elements. |
-| **`.cumMax`** | Cumulative maximum value. |
-| **`.cumMin`** | Cumulative minimum value. |
-| **`.cumProd`** | Cumulative product. |
-| **`.cumSum`** | Cumulative running sum. |
-| **`.degrees`** | Converts radians to degrees. |
-| **`.denseRank`** | Computes dense rank without gaps. |
-| **`.div`** | Division. |
-| **`.dot`** | Computes dot product. |
-| **`.entropy`** | Computes Shannon entropy. |
-| **`.eq`** | Equality comparison (`==`). |
-| **`.eqMissing`** | Null-safe equality comparison. |
-| **`.ewmKurt`** | Exponentially weighted moving kurtosis. |
-| **`.ewmMean`** | Exponentially weighted moving mean. |
-| **`.ewmSkew`** | Exponentially weighted moving skewness. |
-| **`.ewmStd`** | Exponentially weighted moving standard deviation. |
-| **`.ewmSum`** | Exponentially weighted moving sum. |
-| **`.ewmVar`** | Exponentially weighted moving variance. |
-| **`.exp`** | Exponential (`e^x`). |
-| **`.expm1`** | Computes `e^x - 1`. |
-| **`.fill`** | Fills targeted values with values or strategies. |
-| **`.fillNan`** | Fills `NaN` values. |
-| **`.fillNull`** | Fills null values with scalar values or strategies. |
-| **`.filter`** | Filters elements by boolean predicate. |
-| **`.first`** | Returns first element. |
-| **`.floor`** | Rounds downward to nearest integer. |
-| **`.floordiv`** | Integer / floor division. |
-| **`.ge`** | Greater than or equal (`>=`). |
-| **`.gt`** | Greater than (`>`). |
-| **`.hasNulls`** | Checks if column contains any null values. |
-| **`.hypot`** | Computes hypotenuse `sqrt(a^2 + b^2)`. |
-| **`.implode`** | Collects elements into a single list column. |
-| **`.isClose`** | Checks approximate numeric equality. |
-| **`.isDuplicated`** | Boolean mask of duplicated values. |
-| **`.isFinite`** | Checks if numbers are finite. |
-| **`.isIn`** | Checks if values exist in a set or array. |
-| **`.isInfinite`** | Checks if numbers are infinite. |
-| **`.isNDistinct`** | Matches the N-th distinct value. |
-| **`.isNan`** | Checks if values are `NaN`. |
-| **`.isNotNan`** | Checks if values are not `NaN`. |
-| **`.isNotNull`** | Checks if values are neither null nor undefined. |
-| **`.isNull`** | Checks if values are null or undefined. |
-| **`.isUnique`** | Boolean mask of unique values. |
-| **`.kurtosis`** | Computes kurtosis. |
-| **`.lag`** | Shifts values backward by offset. |
-| **`.last`** | Returns last element. |
-| **`.le`** | Less than or equal (`<=`). |
-| **`.lead`** | Shifts values forward by offset. |
-| **`.log`** | Computes logarithm. |
-| **`.log1p`** | Computes `ln(1 + x)`. |
-| **`.lt`** | Less than (`<`). |
-| **`.max`** | Maximum value. |
-| **`.maxBy`** | Value where another expression is maximized. |
-| **`.mean`** | Arithmetic mean. |
-| **`.median`** | 50th percentile median. |
-| **`.min`** | Minimum value. |
-| **`.minBy`** | Value where another expression is minimized. |
-| **`.mod`** | Modulo remainder. |
-| **`.mode`** | Most frequently occurring value(s). |
-| **`.mul`** | Multiplication. |
-| **`.nUnique`** | Count of distinct non-null values. |
-| **`.nanMax`** | Maximum treating `NaN` by IEEE 754 rules. |
-| **`.nanMin`** | Minimum treating `NaN` by IEEE 754 rules. |
-| **`.ne`** | Inequality comparison (`!=`). |
-| **`.neMissing`** | Null-safe inequality comparison. |
-| **`.negate`** | Negates values (`-x`). |
-| **`.not`** | Logical NOT. |
-| **`.notIn`** | Checks if values are not in a set or array. |
-| **`.nullCount`** | Total count of null and undefined values. |
-| **`.or`** | Logical OR. |
-| **`.over`** | Evaluates expression over a partition window. |
-| **`.pow`** | Exponentiation (`x^y`). |
-| **`.product`** | Product of all non-null values. |
-| **`.quantile`** | Quantile value at probability `p`. |
-| **`.radians`** | Converts degrees to radians. |
-| **`.rand`** | Generates uniform random numbers between 0 and 1. |
-| **`.rank`** | Computes rank order. |
-| **`.reverse`** | Reverses element order. |
-| **`.rolling`** | Evaluates expression over a sliding window. |
-| **`.rollingMax`** | Rolling maximum over a sliding window. |
-| **`.rollingMean`** | Rolling mean over a sliding window. |
-| **`.rollingMedian`** | Rolling median over a sliding window. |
-| **`.rollingMin`** | Rolling minimum over a sliding window. |
-| **`.rollingQuantile`** | Rolling quantile over a sliding window. |
-| **`.rollingRank`** | Rolling rank over a sliding window. |
-| **`.rollingStd`** | Rolling standard deviation over a sliding window. |
-| **`.rollingSum`** | Rolling sum over a sliding window. |
-| **`.round`** | Rounds numbers to decimal places. |
-| **`.roundSigFigs`** | Rounds numbers to significant figures. |
-| **`.rowNumber`** | Sequential 1-based row number within partition. |
-| **`.shift`** | Shifts values by offset. |
-| **`.sign`** | Sign of numbers (-1, 0, 1). |
-| **`.sin`** | Sine in radians. |
-| **`.sinh`** | Hyperbolic sine. |
-| **`.skew`** | Computes skewness. |
-| **`.spearmanCorr`** | Spearman rank correlation. |
-| **`.sqrt`** | Computes square root. |
-| **`.std`** | Sample standard deviation. |
-| **`.sub`** | Subtraction. |
-| **`.sum`** | Sum of non-null values. |
-| **`.tan`** | Tangent in radians. |
-| **`.tanh`** | Hyperbolic tangent. |
-| **`.trunc`** | Truncates decimal digits toward zero. |
-| **`.variance`** | Sample variance. |
-| **`.wAvg`** | Weighted average. |
-| **`.xor`** | Logical XOR. |
+| **`.abs`** | Computes the absolute value of the column values. |
+| **`.add`** | Adds a scalar value or another column expression. |
+| **`.alias`** | Renames the output expression column key. |
+| **`.all`** | Aggregation: Returns true if all values in the group are truthy. |
+| **`.allNull`** | Aggregation: Checks if all values in the group are null. |
+| **`.and`** | Performs an element-wise logical AND operation between the column and another operand using Kleene 3-valued logic (true, false, null). |
+| **`.any`** | Aggregation: Checks if any value in the group is truthy. |
+| **`.anyNull`** | Aggregation: Checks if any value in the group is null. |
+| **`.arccos`** | Computes the mathematical arccosine (inverse cosine) of the column values. |
+| **`.arccosh`** | Computes the hyperbolic arccosine of the column values. |
+| **`.arcsin`** | Computes the arcsine of the column values. |
+| **`.arcsinh`** | Computes the hyperbolic arcsine of the column values. |
+| **`.arctan`** | Computes the arctangent of the column values. |
+| **`.arctan2`** | Computes the quadrant-aware arctangent of two values. |
+| **`.arctanh`** | Computes the hyperbolic arctangent of the column values. |
+| **`.argMax`** | Aggregation: Finds the index of the maximum value in the group. |
+| **`.argMin`** | Aggregation: Finds the index of the minimum value in the group. |
+| **`.between`** | Checks if values fall inside lower and upper boundaries. |
+| **`.bitwiseAnd`** | Aggregation: Computes bitwise AND across all elements in the group. |
+| **`.bitwiseOr`** | Aggregation: Computes bitwise OR across all elements in the group. |
+| **`.bitwiseXor`** | Aggregation: Computes bitwise XOR across all elements in the group. |
+| **`.cast`** | Coerces the column data type to another type. |
+| **`.cbrt`** | Computes the cube root of the column values. |
+| **`.ceil`** | Rounds column values up to the nearest integer. |
+| **`.clip`** | Clamps column values between lower and upper numeric thresholds. |
+| **`.copysign`** | Returns absolute value of expr with the sign of other. |
+| **`.corr`** | Aggregation: Computes the Pearson correlation coefficient between this column and another column expression or numeric array. |
+| **`.cos`** | Computes the cosine of the column values. |
+| **`.cosh`** | Computes the hyperbolic cosine of the column values. |
+| **`.cot`** | Computes the cotangent of the column values. |
+| **`.count`** | Aggregation: Returns the count of records inside the group or column. |
+| **`.cov`** | Aggregation: Computes the sample covariance between this column and another column expression or numeric array. |
+| **`.cumCount`** | Window: Computes cumulative count. |
+| **`.cumMax`** | Window: Computes cumulative maximum value. |
+| **`.cumMin`** | Window: Computes cumulative minimum value. |
+| **`.cumProd`** | Window: Computes cumulative product of values. |
+| **`.cumSum`** | Window: Computes cumulative sum of values. |
+| **`.degrees`** | Converts angles from radians to degrees. |
+| **`.denseRank`** | Window: Computes dense rank (ranks without gaps) within group partition. |
+| **`.div`** | Divides column values by a scalar or another column expression. |
+| **`.dot`** | Aggregation: Computes the dot product between this column and another column expression, numeric scalar, or array. |
+| **`.entropy`** | Aggregation: Computes the Shannon entropy of a column or group. |
+| **`.eq`** | Boolean comparison: Returns true if column values match the specified value exactly under Kleene logic. |
+| **`.eqMissing`** | Equivalence comparison that treats null and missing values as equal to each other. |
+| **`.ewmKurt`** | Window: Computes exponentially weighted moving kurtosis. |
+| **`.ewmMean`** | Window: Computes exponentially weighted moving average (mean). |
+| **`.ewmSkew`** | Window: Computes exponentially weighted moving skewness. |
+| **`.ewmStd`** | Window: Computes exponentially weighted moving standard deviation. |
+| **`.ewmSum`** | Window: Computes exponentially weighted moving sum. |
+| **`.ewmVar`** | Window: Computes exponentially weighted moving variance. |
+| **`.exp`** | Computes natural exponent (e^x) of the column values. |
+| **`.expm1`** | Computes e^x - 1 for each element in the column. |
+| **`.fill`** | Replaces targeted values ("null", "nan", or "all") with a specified value or strategy. |
+| **`.filter`** | Filters elements of the column expression where the predicate evaluates to truthy. |
+| **`.first`** | Aggregation: Finds the first value in the group. |
+| **`.floor`** | Rounds column values down to the nearest integer. |
+| **`.floordiv`** | Performs integer division floor(x / y) on column values. |
+| **`.ge`** | Boolean comparison: Returns true if greater than or equal to argument. |
+| **`.gt`** | Boolean comparison: Returns true if column value is greater than argument. |
+| **`.hypot`** | Computes the hypotenuse sqrt(x^2 + y^2) of two values. |
+| **`.implode`** | Aggregation: Combines all values in the group into a single array/list cell. |
+| **`.isClose`** | Determines if floating-point values are approximately equal within tolerances. |
+| **`.isDuplicated`** | Checks if values occur more than once in the column. |
+| **`.isFinite`** | Checks if values are finite numbers (not NaN or Infinity). |
+| **`.isIn`** | Checks if column values are members of a specified array or list. |
+| **`.isInfinite`** | Checks if values are positive or negative Infinity. |
+| **`.isNan`** | Checks if values are NaN. |
+| **`.isNDistinct`** | Checks if column values match the N-th distinct value by positive or negative index position. |
+| **`.isNotNan`** | Checks if values are not NaN. |
+| **`.isNotNull`** | Checks if column values are non-null and valid (not null, undefined, or missing). |
+| **`.isNull`** | Checks if column values are null, undefined, or missing. |
+| **`.isUnique`** | Checks if values occur exactly once in the column. |
+| **`.kurtosis`** | Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column. |
+| **`.lag`** | Window: Shifts values down by offset, filling missing slots with default value. |
+| **`.last`** | Aggregation: Finds the last value in the group. |
+| **`.le`** | Boolean comparison: Returns true if less than or equal to argument. |
+| **`.lead`** | Window: Shifts values up by offset, filling missing slots with default value. |
+| **`.log`** | Computes the logarithm of positive values with a specified base. |
+| **`.log1p`** | Computes natural logarithm of 1 + x. |
+| **`.lt`** | Boolean comparison: Returns true if less than argument. |
+| **`.max`** | Aggregation: Finds the maximum value in the group. |
+| **`.maxBy`** | Aggregation: Finds the value in this column corresponding to the maximum value in the `by` expression. |
+| **`.mean`** | Aggregation: Computes the arithmetic mean of elements in the group. |
+| **`.median`** | Aggregation: Computes the 50th percentile median. |
+| **`.min`** | Aggregation: Finds the minimum value in the group. |
+| **`.minBy`** | Aggregation: Finds the value in this column corresponding to the minimum value in the `by` expression. |
+| **`.mod`** | Computes modulo remainder (x % y) of column values. |
+| **`.mode`** | Aggregation: Finds the statistical mode (most frequent value). |
+| **`.mul`** | Multiplies column values by a scalar or another column expression. |
+| **`.nanMax`** | Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates). |
+| **`.nanMin`** | Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates). |
+| **`.ne`** | Boolean comparison: Returns true if values do not match. |
+| **`.negate`** | Negates column values (-x). |
+| **`.neMissing`** | Difference check that treats null values as equal to each other. |
+| **`.not`** | Logical negation. |
+| **`.notIn`** | Checks if values are not elements of a specific array or set list. |
+| **`.nullCount`** | Aggregation: Counts the number of null or missing records. |
+| **`.nUnique`** | Aggregation: Computes number of unique elements. |
+| **`.or`** | Logical OR check supporting Kleene logic. |
+| **`.over`** | Executes a window aggregation partitioned by column keys. |
+| **`.pow`** | Raises column values to the specified power. |
+| **`.product`** | Aggregation: Computes the product of all elements in the group. |
+| **`.quantile`** | Aggregation: Computes the specific quantile values (0.0 to 1.0). |
+| **`.radians`** | Converts angles from degrees to radians. |
+| **`.rand`** | Fills sequence with pseudo-random generated floats or integers. |
+| **`.rank`** | Window: Computes rank within group partition. |
+| **`.reverse`** | Reverses the order of values in the column. |
+| **`.rolling`** | Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function. |
+| **`.rollingMax`** | Window: Computes rolling window maximum value. |
+| **`.rollingMean`** | Window: Computes rolling window mean average. |
+| **`.rollingMedian`** | Window: Computes rolling window median value. |
+| **`.rollingMin`** | Window: Computes rolling window minimum value. |
+| **`.rollingQuantile`** | Window: Computes rolling window quantile value. |
+| **`.rollingRank`** | Window: Computes rolling window rank. |
+| **`.rollingStd`** | Window: Computes rolling window standard deviation. |
+| **`.rollingSum`** | Window: Computes rolling window sum. |
+| **`.round`** | Rounds values to a specific scale of decimal digits. |
+| **`.roundSigFigs`** | Rounds values to a specific number of significant figures. |
+| **`.rowNumber`** | Window: Computes 1-indexed row number count within group partitions. |
+| **`.shift`** | Shifts values by the given number of rows, filling newly introduced slots with null. Positive offsets shift values down (lag); negative offsets shift values up (lead). |
+| **`.sign`** | Returns sign indicator of column values (-1, 0, or 1). |
+| **`.sin`** | Computes the sine of the column values. |
+| **`.sinh`** | Computes the hyperbolic sine of the column values. |
+| **`.skew`** | Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of skewness. |
+| **`.spearmanCorr`** | Aggregation: Computes the Spearman rank correlation coefficient. |
+| **`.sqrt`** | Computes the square root of non-negative column values. |
+| **`.std`** | Aggregation: Computes sample standard deviation. |
+| **`.sub`** | Subtracts a scalar or another column expression. |
+| **`.sum`** | Aggregation: Computes the sum of elements in the group. |
+| **`.tan`** | Computes the tangent of the column values. |
+| **`.tanh`** | Computes the hyperbolic tangent of the column values. |
+| **`.trunc`** | Truncates fractional digits of column values. |
+| **`.variance`** | Aggregation: Computes sample variance. |
+| **`.wAvg`** | Aggregation: Computes weighted average. |
+| **`.xor`** | Logical XOR check. |
 
 ### String Namespace (`.str`)
 
 | Method | Description |
 | :--- | :--- |
-| **`.str.concat`** | Concatenates strings. |
-| **`.str.contains`** | Checks if string contains substring or pattern. |
-| **`.str.containsAny`** | Checks if string contains any candidate substring. |
-| **`.str.countMatches`** | Counts pattern occurrences. |
-| **`.str.decode`** | Decodes binary data using specified encoding. |
-| **`.str.decodeUriComponent`** | Decodes URI-encoded characters. |
-| **`.str.encode`** | Encodes string to binary format. |
-| **`.str.encodeUriComponent`** | Encodes string for safe URI transmission. |
-| **`.str.endsWith`** | Checks if string ends with suffix. |
-| **`.str.escapeRegex`** | Escapes regex special characters. |
-| **`.str.explode`** | Splits string and explodes into rows. |
-| **`.str.extract`** | Extracts first regex match or capture group. |
-| **`.str.extractAll`** | Extracts all regex matches as an array. |
-| **`.str.extractGroups`** | Extracts named or numbered capture groups into a struct. |
-| **`.str.extractMany`** | Extracts matches from multiple patterns. |
-| **`.str.find`** | Finds index of first match. |
-| **`.str.findMany`** | Finds indices of multiple patterns. |
-| **`.str.head`** | Returns first `n` characters. |
-| **`.str.join`** | Joins string values with a delimiter. |
-| **`.str.jsonDecode`** | Parses JSON string into a struct or list. |
-| **`.str.jsonPathMatch`** | Extracts values matching a JSONPath query. |
-| **`.str.len`** | String character length. |
-| **`.str.lenBytes`** | Byte length in UTF-8. |
-| **`.str.lenChars`** | Unicode code point count. |
-| **`.str.lower`** | Converts string to lowercase. |
-| **`.str.lpad`** | Pads string on the left. |
-| **`.str.normalize`** | Applies Unicode normalization (NFC, NFD, NFKC, NFKD). |
-| **`.str.padEnd`** | Pads string on the right (alias for `.rpad`). |
-| **`.str.padStart`** | Pads string on the left (alias for `.lpad`). |
-| **`.str.replace`** | Replaces first pattern match. |
-| **`.str.replaceAll`** | Replaces all pattern matches. |
-| **`.str.replaceMany`** | Replaces multiple patterns. |
-| **`.str.reverse`** | Reverses string characters. |
-| **`.str.rpad`** | Pads string on the right. |
-| **`.str.slice`** | Slices substring by offset and length. |
-| **`.str.split`** | Splits string into an array of substrings. |
-| **`.str.startsWith`** | Checks if string starts with prefix. |
-| **`.str.stripChars`** | Strips leading and trailing characters. |
-| **`.str.stripCharsEnd`** | Strips trailing characters. |
-| **`.str.stripCharsStart`** | Strips leading characters. |
-| **`.str.stripPrefix`** | Removes prefix if present. |
-| **`.str.stripSuffix`** | Removes suffix if present. |
-| **`.str.strptime`** | Parses string to date or datetime with format specifiers. |
-| **`.str.tail`** | Returns last `n` characters. |
-| **`.str.toCamelCase`** | Converts string to camelCase. |
-| **`.str.toDate`** | Parses ISO 8601 string to Date. |
-| **`.str.toDatetime`** | Parses ISO 8601 string to Datetime. |
-| **`.str.toDecimal`** | Parses numeric string to Decimal. |
-| **`.str.toInteger`** | Parses numeric string to integer. |
-| **`.str.toKebabCase`** | Converts string to kebab-case. |
-| **`.str.toLowerCase`** | Converts string to lowercase (alias for `.lower`). |
-| **`.str.toPascalCase`** | Converts string to PascalCase. |
-| **`.str.toSnakeCase`** | Converts string to snake_case. |
-| **`.str.toTime`** | Parses time string to Time. |
-| **`.str.toTitleCase`** | Converts string to Title Case. |
-| **`.str.toUpperCase`** | Converts string to uppercase (alias for `.upper`). |
-| **`.str.upper`** | Converts string to uppercase. |
-| **`.str.zfill`** | Pads string on the left with zeros. |
+| **`.str.concat`** | Concatenates string elements with another string value or expression. |
+| **`.str.contains`** | Checks if a string contains the search substring pattern (supports Regex). |
+| **`.str.containsAny`** | Checks if a string contains any of the search patterns. |
+| **`.str.countMatches`** | Counts occurrences of a substring or regular expression match in each string element. |
+| **`.str.decode`** | Decodes hex or base64 encoded string column values into string. |
+| **`.str.decodeUriComponent`** | Decodes Uniform Resource Identifier (URI) components. |
+| **`.str.encode`** | Encodes string column values into hex or base64. |
+| **`.str.encodeUriComponent`** | Encodes Uniform Resource Identifier (URI) components. |
+| **`.str.endsWith`** | Checks if string ends with a suffix. |
+| **`.str.escapeRegex`** | Escapes special regular expression characters in string elements. |
+| **`.str.explode`** | Splits strings into lists of single characters. |
+| **`.str.extract`** | Extracts a captured group from the first regex match. |
+| **`.str.extractAll`** | Extracts all occurrences matching a regular expression pattern. |
+| **`.str.extractGroups`** | Extracts all captured groups from the first regex match into a structured object (struct). |
+| **`.str.extractMany`** | Extracts the first regex match for each pattern in a list of patterns. |
+| **`.str.find`** | Return the byte offset of the first substring matching a pattern. Returns null if pattern is not found. |
+| **`.str.findMany`** | Return the starting byte offset of each match for multiple patterns. |
+| **`.str.head`** | Extracts the first n characters of each string element. |
+| **`.str.join`** | Joins a list of string elements into a single string using a delimiter. Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`). |
+| **`.str.jsonDecode`** | Decodes JSON string elements into parsed objects or arrays. Reuses safeJsonParse utility. |
+| **`.str.jsonPathMatch`** | Extracts fields or array elements from JSON strings using JSONPath syntax. |
+| **`.str.lenBytes`** | Returns string length in UTF-8 encoded bytes. |
+| **`.str.lenChars`** | Returns string length in character count. |
+| **`.str.normalize`** | Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, NFKD). |
+| **`.str.padEnd`** | Pads end of strings to specified width. |
+| **`.str.padStart`** | Pads start of strings to specified width. |
+| **`.str.replace`** | Replaces the first occurrence matching a string pattern. |
+| **`.str.replaceAll`** | Replaces all occurrences matching a string pattern or global regular expression. |
+| **`.str.replaceMany`** | Replaces multiple string patterns simultaneously or sequentially with their respective replacements. Matches Polars `.str.replaceMany()` behavior, accepting pattern/replacement arrays or a pattern-to-replacement map dictionary. |
+| **`.str.reverse`** | Reverses characters in each string element. |
+| **`.str.slice`** | Extracts a substring slice using start offset and length. |
+| **`.str.split`** | Splits strings into lists by delimiter with optional limit and exact padding. |
+| **`.str.startsWith`** | Checks if string starts with a prefix. |
+| **`.str.stripPrefix`** | Strips matching prefix substring from start of string. |
+| **`.str.stripSuffix`** | Strips matching suffix substring from end of string. |
+| **`.str.strptime`** | Parses date/time string into Datetime. |
+| **`.str.tail`** | Extracts the last n characters of each string element. |
+| **`.str.toCamelCase`** | Converts string casing to camelCase. |
+| **`.str.toDate`** | Parses string into Date object. |
+| **`.str.toDatetime`** | Parses string into Datetime value. |
+| **`.str.toDecimal`** | Converts string into numeric decimal representation. |
+| **`.str.toInteger`** | Parses string into integer number. |
+| **`.str.toKebabCase`** | Converts string casing to kebab-case. |
+| **`.str.toLowerCase`** | Converts all string elements in the column to lowercase. |
+| **`.str.toPascalCase`** | Converts string casing to PascalCase. |
+| **`.str.toSnakeCase`** | Converts string casing to snake_case. |
+| **`.str.toTime`** | Parses string into time component representation. |
+| **`.str.toTitleCase`** | Converts string casing to Title Case. |
+| **`.str.toUpperCase`** | Converts all string elements in the column to uppercase. |
+| **`.str.trim`** | Trims leading and trailing characters (whitespace by default) from each string element. |
 
 ### Temporal Namespace (`.dt`)
 
 | Method | Description |
 | :--- | :--- |
-| **`.dt.castTimeUnit`** | Casts duration or timestamp precision. |
-| **`.dt.century`** | Extracts century. |
-| **`.dt.convertTimeZone`** | Converts datetime to target timezone. |
-| **`.dt.date`** | Extracts Date component. |
-| **`.dt.day`** | Extracts day of month (1-31). |
-| **`.dt.daysInMonth`** | Returns number of days in the month (28-31). |
-| **`.dt.epoch`** | Returns elapsed units since Unix Epoch. |
-| **`.dt.hour`** | Extracts hour of day (0-23). |
-| **`.dt.isBusinessDay`** | Checks if date falls on a weekday. |
-| **`.dt.isLeapYear`** | Checks if year is a leap year. |
-| **`.dt.isoYear`** | Extracts ISO week-numbering year. |
-| **`.dt.microsecond`** | Extracts microsecond (0-999). |
-| **`.dt.millennium`** | Extracts millennium. |
-| **`.dt.millisecond`** | Extracts millisecond (0-999). |
-| **`.dt.minute`** | Extracts minute of hour (0-59). |
-| **`.dt.month`** | Extracts month of year (1-12). |
-| **`.dt.monthEnd`** | Snaps date to the last day of the month. |
-| **`.dt.monthStart`** | Snaps date to the first day of the month. |
-| **`.dt.nanosecond`** | Extracts nanosecond (0-999). |
-| **`.dt.offsetDay`** | Adds or subtracts calendar days. |
-| **`.dt.ordinalDay`** | Extracts day of year (1-366). |
-| **`.dt.quarter`** | Extracts calendar quarter (1-4). |
-| **`.dt.replace`** | Replaces specific datetime components. |
-| **`.dt.second`** | Extracts second of minute (0-59). |
-| **`.dt.strftime`** | Formats datetime with format specifiers. |
-| **`.dt.time`** | Extracts Time component. |
-| **`.dt.timestamp`** | Returns Unix timestamp. |
-| **`.dt.totalDays`** | Computes duration in days. |
-| **`.dt.totalHours`** | Computes duration in hours. |
-| **`.dt.totalMicroseconds`** | Computes duration in microseconds. |
-| **`.dt.totalMilliseconds`** | Computes duration in milliseconds. |
-| **`.dt.totalMinutes`** | Computes duration in minutes. |
-| **`.dt.totalNanoseconds`** | Computes duration in nanoseconds. |
-| **`.dt.totalSeconds`** | Computes duration in seconds. |
-| **`.dt.utcOffset`** | Returns UTC offset. |
-| **`.dt.week`** | Extracts calendar week number. |
-| **`.dt.weekday`** | Extracts day of week (1 = Monday, 7 = Sunday). |
-| **`.dt.year`** | Extracts calendar year. |
+| **`.dt.castTimeUnit`** | Casts the schema time unit of a Datetime column (`"ms"`, `"us"`, `"ns"`). This is a metadata-only operation — underlying millisecond Date timestamps are preserved. |
+| **`.dt.century`** | Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime column. |
+| **`.dt.convertTimeZone`** | Converts a Datetime column to a different IANA timezone. Preserves the exact UTC epoch instant while changing the timezone label, affecting how local wall-clock component extractors (`hour()`, `day()`, etc.) and `strftime` interpret values. Requires the column to already be timezone-aware; use `replace({ timeZone })` to assign a timezone to a naive column first. |
+| **`.dt.date`** | Extracts the Date object component from a Datetime column, truncating time to 00:00:00.000 UTC. |
+| **`.dt.day`** | Extracts the calendar day component (1-31) from a Datetime column. |
+| **`.dt.daysInMonth`** | Extracts the total number of days in the month (28-31) for each Datetime value. |
+| **`.dt.hour`** | Extracts the local hour component (0-23) from a Datetime column. |
+| **`.dt.isBusinessDay`** | Evaluates whether each Datetime value falls on a business day. Supports custom weekend day definitions and holiday arrays or timestamp sets. |
+| **`.dt.isLeapYear`** | Checks if the calendar year of a Datetime value is a leap year (366 days). |
+| **`.dt.isoYear`** | Extracts the ISO 8601 week-numbering year from a Datetime column. |
+| **`.dt.microsecond`** | Extracts the microsecond component (0-999,000) scaled from Datetime millisecond precision. |
+| **`.dt.millennium`** | Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) from a Datetime column. |
+| **`.dt.millisecond`** | Extracts the millisecond component (0-999) from a Datetime column. |
+| **`.dt.minute`** | Extracts the minute component (0-59) from a Datetime column. |
+| **`.dt.month`** | Extracts the calendar month component (1-12) from a Datetime column. |
+| **`.dt.monthEnd`** | Returns a Datetime column shifted to the last calendar day of the month at 00:00:00.000 UTC. |
+| **`.dt.monthStart`** | Returns a Datetime column shifted to the first calendar day of the month at 00:00:00.000 UTC. |
+| **`.dt.nanosecond`** | Extracts the nanosecond component (0-999,000,000) scaled from Datetime millisecond precision. |
+| **`.dt.offsetDay`** | Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ days: n }) and expression addition math under the hood. |
+| **`.dt.ordinalDay`** | Extracts the day of the year (1-366) from a Datetime column. |
+| **`.dt.quarter`** | Extracts the calendar quarter of the year (1-4) from a Datetime column. |
+| **`.dt.replace`** | Replaces specific date and time components (`year`, `month`, `day`, `hour`, `minute`, `second`, `ms`, `timeZone`) of a Datetime column. Unspecified components are preserved from the original value. When `timeZone` is provided in options, components are interpreted in that timezone. Note: `month` is 1-indexed (1 = January, 12 = December); `day` is 1-indexed (1-31). |
+| **`.dt.second`** | Extracts the second component (0-59) from a Datetime column. |
+| **`.dt.strftime`** | Formats Datetime values into custom formatted strings using strftime directive pattern tokens. Automatically applies the column's assigned timezone unless explicitly overridden in options. |
+| **`.dt.time`** | Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime column. |
+| **`.dt.timestamp`** | Returns the epoch duration timestamp offset in the specified time resolution unit. |
+| **`.dt.totalDays`** | Converts a Duration value (in milliseconds) to total days count. |
+| **`.dt.totalHours`** | Converts a Duration value (in milliseconds) to total hours count. |
+| **`.dt.totalMicroseconds`** | Converts Duration to microsecond count. |
+| **`.dt.totalMilliseconds`** | Converts Duration to millisecond count. |
+| **`.dt.totalMinutes`** | Converts Duration to floating point minutes. |
+| **`.dt.totalNanoseconds`** | Converts Duration to nanosecond count. |
+| **`.dt.totalSeconds`** | Converts Duration to floating point seconds. |
+| **`.dt.utcOffset`** | Returns the UTC offset of a timezone for a given Datetime value. Supports returning the total offset, the standard (base) offset, or just the daylight saving time component, in multiple output formats. |
+| **`.dt.week`** | Extracts the ISO 8601 week number (1-53) from a Datetime column. |
+| **`.dt.weekday`** | Extracts weekday component (1=Monday, 7=Sunday). |
+| **`.dt.year`** | Extracts the year component from a Datetime column. |
 
 ### Array Namespace (`.arr`)
 
 | Method | Description |
 | :--- | :--- |
-| **`.arr.agg`** | Aggregates list elements using an expression. |
-| **`.arr.all`** | Returns true if all list elements are truthy. |
-| **`.arr.any`** | Returns true if any list element is truthy. |
-| **`.arr.argMax`** | Index of maximum element in list. |
-| **`.arr.argMin`** | Index of minimum element in list. |
-| **`.arr.contains`** | Checks if list contains item. |
-| **`.arr.containsAll`** | Checks if list contains all candidate items. |
-| **`.arr.containsAny`** | Checks if list contains any candidate item. |
-| **`.arr.countMatches`** | Counts item occurrences in list. |
-| **`.arr.eval`** | Evaluates expression element-wise over list. |
-| **`.arr.explode`** | Unnests list into individual rows. |
-| **`.arr.filter`** | Filters list elements by predicate expression. |
-| **`.arr.first`** | Extracts first element of list. |
-| **`.arr.gather`** | Gathers elements at specified indices. |
-| **`.arr.gatherEvery`** | Gathers elements at periodic interval steps. |
-| **`.arr.get`** | Extracts element at index. |
-| **`.arr.join`** | Joins list elements into a string. |
-| **`.arr.last`** | Extracts last element of list. |
-| **`.arr.len`** | Returns list element count. |
-| **`.arr.lengths`** | Returns list length (alias for `.len`). |
-| **`.arr.max`** | Maximum element in list. |
-| **`.arr.mean`** | Arithmetic mean of numeric list elements. |
-| **`.arr.median`** | Median of numeric list elements. |
-| **`.arr.min`** | Minimum element in list. |
-| **`.arr.mode`** | Most frequent element(s) in list. |
-| **`.arr.nUnique`** | Count of distinct list elements. |
-| **`.arr.reverse`** | Reverses list element order. |
-| **`.arr.shift`** | Shifts list elements by offset. |
-| **`.arr.slice`** | Slices sub-array by offset and length. |
-| **`.arr.sort`** | Sorts list elements. |
-| **`.arr.splice`** | Deletes and/or inserts elements in list. |
-| **`.arr.std`** | Sample standard deviation of list elements. |
-| **`.arr.sum`** | Sum of numeric list elements. |
-| **`.arr.toStruct`** | Converts list elements into a struct object. |
-| **`.arr.unique`** | Deduplicates list elements. |
-| **`.arr.variance`** | Sample variance of list elements. |
+| **`.arr.agg`** | Applies an aggregation expression or element-wise calculation over each array cell. |
+| **`.arr.all`** | Returns true if all items in nested list cells are truthy. |
+| **`.arr.any`** | Returns true if any item in nested list cells is truthy. |
+| **`.arr.argMax`** | Finds the index of the maximum value in each array. |
+| **`.arr.argMin`** | Finds the index of the minimum value in each array. |
+| **`.arr.contains`** | Checks if nested lists contain item. |
+| **`.arr.containsAll`** | Checks if nested lists contain all elements in items. |
+| **`.arr.containsAny`** | Checks if nested lists contain any element in items. |
+| **`.arr.countMatches`** | Counts occurrence frequency of item inside nested lists. |
+| **`.arr.eval`** | Evaluates subExpr element-wise across array lists. |
+| **`.arr.explode`** | Expands lists into row-wise elements and produces an index mapping for DataFrame unnesting. |
+| **`.arr.filter`** | Filters elements of list columns matching a boolean sub-expression. |
+| **`.arr.first`** | Returns the first element of each list. |
+| **`.arr.gather`** | Gathers specific indices from each nested list. |
+| **`.arr.gatherEvery`** | Gather element slices with custom steps. |
+| **`.arr.get`** | Extracts a single list element by its index position. |
+| **`.arr.join`** | Joins elements of list columns into a single string column. |
+| **`.arr.last`** | Returns the last element of each list. |
+| **`.arr.len`** | Returns the length of each list inside the column cell. |
+| **`.arr.max`** | Returns the maximum value of elements inside each list. |
+| **`.arr.mean`** | Returns average of elements inside each list. |
+| **`.arr.median`** | Returns statistical median inside each list. |
+| **`.arr.min`** | Returns minimum of elements inside each list. |
+| **`.arr.mode`** | Returns the mode value inside each list. |
+| **`.arr.nUnique`** | Returns the unique count of elements inside each list. |
+| **`.arr.reverse`** | Reverses elements of list columns. |
+| **`.arr.shift`** | Shifts elements of list columns by N offsets. |
+| **`.arr.slice`** | Slices nested list arrays. |
+| **`.arr.sort`** | Sorts elements inside each list. |
+| **`.arr.splice`** | Splices elements in list cells. |
+| **`.arr.std`** | Returns sample standard deviation of elements inside each list. |
+| **`.arr.sum`** | Returns sum of elements inside each list. |
+| **`.arr.toStruct`** | Converts list column elements to struct columns. |
+| **`.arr.unique`** | Returns each list with unique elements only. |
+| **`.arr.variance`** | Returns sample variance of elements inside each list. |
 
 ### Struct Namespace (`.struct`)
 
 | Method | Description |
 | :--- | :--- |
-| **`.struct.field`** | Extracts a nested field from the struct. |
-| **`.struct.renameFields`** | Renames nested struct fields. |
-| **`.struct.unnest`** | Unnests struct fields into top-level columns. |
-| **`.struct.withFields`** | Adds or updates struct fields. |
+| **`.struct.field`** | Extracts a sub-field property value from nested objects/struct columns. |
+| **`.struct.renameFields`** | Renames existing field keys inside structured object columns. |
+| **`.struct.unnest`** | Expands nested struct attributes into distinct columns in the DataFrame schema. |
+| **`.struct.withFields`** | Inserts or updates fields inside structured object columns. |
 
 
 ---

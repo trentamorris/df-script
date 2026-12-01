@@ -281,7 +281,7 @@ export class StandardExpr extends ExprBase {
      * Computes the mathematical arccosine (inverse cosine) of the column values.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arccos().alias("arccos_a"));
      */
     arccos() {
@@ -303,7 +303,7 @@ export class StandardExpr extends ExprBase {
      * Computes the arcsine of the column values.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
      */
     arcsin() {
@@ -348,7 +348,7 @@ export class StandardExpr extends ExprBase {
      * Computes the hyperbolic arctangent of the column values.
      * @returns ColumnExpression
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
      */
     arctanh() {
@@ -375,17 +375,6 @@ export class StandardExpr extends ExprBase {
      */
     argMin() {
         return this._deriveAgg(v => getArrayStats(v).minIdx);
-    }
-
-    /**
-     * Aggregation: Computes the arithmetic mean of the group.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_grouped_3x2 -->
-     * df.groupBy("group").agg($df.col("val").avg().alias("mean"));
-     */
-    avg() {
-        return this._deriveAgg(v => getArrayStats(v).mean);
     }
 
     /**
@@ -443,7 +432,7 @@ export class StandardExpr extends ExprBase {
     /**
      * Coerces the column data type to another type.
      *
-     * @param dataType Registered target data type (e.g. `$df.DataType.Int32`, `$df.DataType.String`).
+     * @param dataType Registered target data type (e.g. `$df.Int32`, `$df.Utf8`).
      * @param [options] Type casting options (e.g. `{ strict: false }` to produce nulls instead of throwing on invalid values).
      * @returns ColumnExpression
      * @example
@@ -1007,17 +996,6 @@ export class StandardExpr extends ExprBase {
     }
 
     /**
-     * Aggregation: Checks if any value in the group is null.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_nulls_3x2 -->
-     * df.select($df.col("a").hasNulls().alias("has_nulls"));
-     */
-    hasNulls() {
-        return this.anyNull();
-    }
-
-    /**
      * Computes the hypotenuse sqrt(x^2 + y^2) of two values.
      * @param val The other numeric value or column expression.
      * @returns ColumnExpression
@@ -1136,7 +1114,7 @@ export class StandardExpr extends ExprBase {
     /**
      * Checks if column values match the N-th distinct value by positive or negative index position.
      * @param index The 0-based or negative index position into the ordered distinct values (e.g. 0 for first distinct, -1 for last distinct).
-     * @param nullOnOob If true, returns null if index is out of bounds (default: true).
+     * @param options Configuration options (`{ nullOnOob?: boolean }`).
      * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
@@ -1331,7 +1309,7 @@ export class StandardExpr extends ExprBase {
      * df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
      */
     mean() {
-        return this.avg();
+        return this._deriveAgg(v => getArrayStats(v).mean);
     }
 
     /**

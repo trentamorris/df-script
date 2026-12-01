@@ -18,7 +18,7 @@ import {
 } from "../constants";
 import { InvalidArgumentError } from "../exceptions";
 import type { StringEncoding, EscapeRegexOptions, ExtractManyOptions, ExtractRegexEngineOptions, RegexEngineOptions, FindOptions, FindManyOptions, SplitOptions, ReplaceOptions, ReplaceManyOptions } from "../types";
-import type { StripMode, StripCharsOptions, ChangeCaseOptions, IsUnicodeSurrogateOptions, CandidateMatch } from "./types";
+import type { StripMode, TrimOptions, ChangeCaseOptions, IsUnicodeSurrogateOptions, CandidateMatch } from "./types";
 
 
 export function isBlankString(v: unknown): v is string {
@@ -35,7 +35,7 @@ function _trimByMode(str: string, mode: StripMode = "both"): string {
 export function stripChars(
     str: string | null | undefined,
     characters: string | RegExp | null = null,
-    options: StripCharsOptions = {}
+    options: TrimOptions = {}
 ): string | null {
     const {
         mode = "both",

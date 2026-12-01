@@ -148,7 +148,6 @@ export interface GroupByDynamicOptions<T = RowRecord> {
  */
 export type GroupedAggDelegatedMethodNames =
     | "all"
-    | "avg"
     | "count"
     | "first"
     | "kurtosis"

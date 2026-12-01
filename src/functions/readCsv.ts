@@ -13,12 +13,10 @@ import { parseCSV, inferAndCoerceCSVColumn } from "../utils";
  * @returns DataFrame
  * @example
  * // 1. Parse standard comma-separated values:
- * <!-- doc:base_2x2 -->
  * $df.readCsv("a,b\n1,x\n2,y");
  *
  * @example
  * // 2. Parse delimited text with custom separator options:
- * <!-- doc:base_2x2 -->
  * $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
  */
 export function readCsv<T extends RowRecord = RowRecord>(

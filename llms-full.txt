@@ -8,7 +8,7 @@
 - **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)
 - **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)
 - **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)
-- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json)
+- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json) *(includes full TypeScript source, internal utilities, and tests)*
 
 # Top-Level Functions ($df)
 
@@ -53,7 +53,7 @@ $df.coalesce<T extends RowRecord = RowRecord>(...exprs: (ScalarArg | ScalarArg[]
 const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
 df.select($df.coalesce($df.col("a"), $df.col("b")).alias("ab"));
 
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
 ```
 
@@ -75,7 +75,7 @@ $df.col<T = RowRecord>(name: keyof T | RegexPatternArg | (keyof T | RegexPattern
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+const df = $df.dataFrame({ a: [1, 2] });
 df.select($df.col("a"));
 
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -106,7 +106,7 @@ $df.concat<U extends RowRecord = RowRecord>(
 
 ### Parameters
 - `rawItems` (DataFrame | DataFrame[]): Single DataFrame or array of DataFrames/rows to concatenate.
-- `[options]` (any): Configuration options for concatenation layout and strictness.
+- `[options]` (ConcatOptions): Configuration options for concatenation layout and strictness.
 
 ### Returns: `DataFrame`
 
@@ -174,10 +174,10 @@ $df.duration(options: DurationOptions | string = {}): ColumnExpr<number>
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
 df.select($df.col("date").cast($df.Datetime).add($df.duration({ days: 1 })).alias("plus_1_day"));
 
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
 df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plus_12h"));
 ```
 
@@ -336,10 +336,8 @@ $df.readCsv<T extends RowRecord = RowRecord>(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 $df.readCsv("a,b\n1,x\n2,y");
 
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
 ```
 
@@ -370,13 +368,12 @@ $df.readJson<T extends RowRecord = RowRecord>(
 
 ### Parameters
 - `content` (string): The JSON or NDJSON content string.
-- `[options]` (any): Parse and configuration options.
+- `[options]` (ReadJSONOptions): Parse and configuration options.
 
 ### Returns: `A new DataFrame instance populated with the parsed records.`
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
 ```
 
@@ -468,13 +465,13 @@ $df.when(predicate: ComparisonArg | RowRecord | unknown[]): WhenThenChain
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select(
 $df.when($df.col("a").gt(2)).then("High")
 .otherwise("Low").alias("tier")
 )
 
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select(
 $df.when($df.col("a").eq(1)).then("One")
 .when($df.col("a").eq(2)).then("Two")
@@ -505,7 +502,7 @@ df.groupBy(...exprs: (SelectItem | SelectItem[])[]).agg<U extends RowRecord = Ro
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
 
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.groupBy("group").agg($df.all().sum());
 
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
@@ -669,7 +666,7 @@ df.dropNulls(subset?: string | string[]): DataFrame<T>
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.dropNulls("a");
 ```
 
@@ -753,7 +750,7 @@ df.explode<U extends RowRecord = RowRecord>(
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.explode("a");
 
-const df = $df.dataFrame({ id: [1, 2], a: [[10, 20], [30]], b: [["x", "y"], ["z"]] });
+const df = $df.dataFrame({ a: [[10, 20], [30]], b: [["x", "y"], ["z"]] });
 df.explode(["a", "b"]);
 ```
 
@@ -814,7 +811,7 @@ df.filter(...exprs: (IExpr | (row: T) => unknown | FilterPredicate<T>[])[]): Dat
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.filter($df.col("a").gt(1));
 
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
@@ -859,7 +856,7 @@ $df.col("val").mean().alias("avg"),
 $df.col("val").sum().alias("total")
 )
 
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("total"))
 ```
 
@@ -983,7 +980,7 @@ df.item<K extends keyof T = keyof T>(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+const df = $df.dataFrame({ a: [1, 2] });
 df.item(0, "a");
 ```
 
@@ -1022,7 +1019,7 @@ df.iterRows(
 ```
 
 ### Parameters
-- `[config]` (any): Iteration format configuration.
+- `[config]` (IterRowsOptions): Iteration format configuration.
 
 ### Returns: `Generator of rows.`
 
@@ -1063,11 +1060,11 @@ df.join<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
 
 ### Examples
 ```typescript
-const df1 = $df.dataFrame({ id: [1, 2], val: ["a", "b"] });
+const df1 = $df.dataFrame({ id: [1, 2] });
 const df2 = $df.dataFrame({ id: [1, 2], num: [100, 200] });
 df1.join(df2, { on: "id" });
 
-const df1 = $df.dataFrame({ id: [1, 2], val: ["a", "b"] });
+const df1 = $df.dataFrame({ id: [1, 2] });
 const df2 = $df.dataFrame({ id: [1, 2], num: [100, 200] });
 df1.join(df2, { on: "id", how: "outer" });
 ```
@@ -1224,7 +1221,7 @@ df.partitionBy<K extends PartitionByKey<T>>(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ category: ["A", "B", "A", "B"], val: [10, 20, 30, 40] });
+const df = $df.dataFrame({ category: ["A", "B", "A", "B"] });
 const [groupA, groupB] = df.partitionBy("category");
 ```
 
@@ -1415,10 +1412,10 @@ df.sort(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.sort({ by: "a" });
 
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.sort({ by: "a", descending: true });
 ```
 
@@ -1440,7 +1437,7 @@ df.toArray<K extends keyof T, R = T[K]>(nameOrExpr: K | IExpr): R[]
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+const df = $df.dataFrame({ a: [1, 2] });
 df.toArray("a");
 ```
 
@@ -1459,7 +1456,7 @@ df.groupBy(...).toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U>
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.groupBy("group").toDataframe();
 ```
 
@@ -1576,7 +1573,7 @@ df.unpivot<U extends RowRecord = RowRecord>(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
+const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], revenue: [100, 150, 120, 180] });
 df.unpivot({ idVars: "year", valueVars: ["revenue"], varName: "variable", valueName: "revenue_amt" });
 ```
 
@@ -1606,7 +1603,7 @@ df.unstack<U extends RowRecord = RowRecord>(
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.unstack("a", { step: 2, how: "horizontal" });
 ```
 
@@ -1647,7 +1644,7 @@ df.withColumns<NewCols extends RowRecord = RowRecord>(...args: (SelectItem | Sel
 
 ### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+const df = $df.dataFrame({ a: [1, 2] });
 df.withColumns($df.col("a").mul(10).alias("a_x10"));
 
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
@@ -1839,7 +1836,7 @@ $df.col(<column_name>).add(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").add(10).alias("added"));
 ```
 
@@ -1861,7 +1858,7 @@ $df.col(<column_name>).alias(name: string): this
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").alias("renamed_a"));
 ```
 
@@ -1880,7 +1877,7 @@ $df.col(<column_name>).all()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
+const df = $df.dataFrame({ a: [true, true, false, false] });
 df.select($df.col("a").all().alias("all_true"));
 ```
 
@@ -1899,7 +1896,7 @@ $df.col(<column_name>).allNull()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").allNull().alias("all_null"));
 ```
 
@@ -1942,7 +1939,7 @@ $df.col(<column_name>).any()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
+const df = $df.dataFrame({ a: [true, true, false, false] });
 df.select($df.col("a").any().alias("any_true"));
 ```
 
@@ -1961,7 +1958,7 @@ $df.col(<column_name>).anyNull()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").anyNull().alias("has_null"));
 ```
 
@@ -1980,7 +1977,7 @@ $df.col(<column_name>).arccos()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arccos().alias("arccos_a"));
 ```
 
@@ -1999,7 +1996,7 @@ $df.col(<column_name>).arccosh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
 ```
 
@@ -2018,7 +2015,7 @@ $df.col(<column_name>).arcsin()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
 ```
 
@@ -2037,7 +2034,7 @@ $df.col(<column_name>).arcsinh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
 ```
 
@@ -2056,7 +2053,7 @@ $df.col(<column_name>).arctan()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arctan().alias("arctan_a"));
 ```
 
@@ -2097,7 +2094,7 @@ $df.col(<column_name>).arctanh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
 ```
 
@@ -2116,7 +2113,7 @@ $df.col(<column_name>).argMax()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").argMax().alias("max_idx"));
 ```
 
@@ -2135,27 +2132,8 @@ $df.col(<column_name>).argMin()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").argMin().alias("min_idx"));
-```
-
----
-
-### $df.col().avg()
-
-Aggregation: Computes the arithmetic mean of the group.
-
-#### Signature
-```typescript
-$df.col(<column_name>).avg()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
-df.groupBy("group").agg($df.col("val").avg().alias("mean"));
 ```
 
 ---
@@ -2184,7 +2162,7 @@ $df.col(<column_name>).between(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").between(1, 2).alias("in_range"));
 ```
 
@@ -2203,7 +2181,7 @@ $df.col(<column_name>).bitwiseAnd()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseAnd().alias("res"));
 ```
 
@@ -2222,7 +2200,7 @@ $df.col(<column_name>).bitwiseOr()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseOr().alias("res"));
 ```
 
@@ -2241,7 +2219,7 @@ $df.col(<column_name>).bitwiseXor()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseXor().alias("res"));
 ```
 
@@ -2262,14 +2240,14 @@ $df.col(<column_name>).cast(
 ```
 
 #### Parameters
-- `dataType` (RegisteredDataType): Registered target data type (e.g. `$df.DataType.Int32`, `$df.DataType.String`).
+- `dataType` (RegisteredDataType): Registered target data type (e.g. `$df.Int32`, `$df.Utf8`).
 - `[options]` (CastOptions): Type casting options (e.g. `{ strict: false }` to produce nulls instead of throwing on invalid values).
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
 ```
 
@@ -2288,7 +2266,7 @@ $df.col(<column_name>).cbrt()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
 ```
 
@@ -2307,7 +2285,7 @@ $df.col(<column_name>).ceil()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ceil().alias("ceil_a"));
 ```
 
@@ -2333,7 +2311,7 @@ $df.col(<column_name>).clip(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").clip(2, 3).alias("clipped"));
 ```
 
@@ -2398,7 +2376,7 @@ $df.col(<column_name>).cos()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cos().alias("cos_a"));
 ```
 
@@ -2417,7 +2395,7 @@ $df.col(<column_name>).cosh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cosh().alias("cosh_a"));
 ```
 
@@ -2436,7 +2414,7 @@ $df.col(<column_name>).cot()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cot().alias("cot_a"));
 ```
 
@@ -2508,7 +2486,7 @@ $df.col(<column_name>).cumCount(reverse: boolean = false)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumCount().alias("c_count"));
 ```
 
@@ -2530,7 +2508,7 @@ $df.col(<column_name>).cumMax(reverse: boolean = false)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumMax().alias("c_max"));
 ```
 
@@ -2552,7 +2530,7 @@ $df.col(<column_name>).cumMin(reverse: boolean = false)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumMin().alias("c_min"));
 ```
 
@@ -2574,7 +2552,7 @@ $df.col(<column_name>).cumProd(reverse: boolean = false)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cumProd().alias("c_prod"));
 ```
 
@@ -2596,7 +2574,7 @@ $df.col(<column_name>).cumSum(reverse: boolean = false)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumSum().alias("c_sum"));
 ```
 
@@ -2615,7 +2593,7 @@ $df.col(<column_name>).degrees()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").degrees().alias("deg"));
 ```
 
@@ -2634,7 +2612,7 @@ $df.col(<column_name>).denseRank()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ score: [75, 85, 95] });
 df.withColumns($df.col("score").denseRank().alias("dr"));
 ```
 
@@ -2656,7 +2634,7 @@ $df.col(<column_name>).div(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").div(2).alias("div_a"));
 ```
 
@@ -2707,7 +2685,7 @@ $df.col(<column_name>).entropy(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").entropy().alias("h"));
 ```
 
@@ -2731,7 +2709,7 @@ $df.col(<column_name>).eq(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").eq(2).alias("is_two"));
 ```
 
@@ -2755,7 +2733,7 @@ $df.col(<column_name>).eqMissing(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
 ```
 
@@ -2790,7 +2768,7 @@ $df.col(<column_name>).ewmKurt(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
 ```
 
@@ -2823,7 +2801,7 @@ $df.col(<column_name>).ewmMean(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
 ```
 
@@ -2857,7 +2835,7 @@ $df.col(<column_name>).ewmSkew(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
 ```
 
@@ -2890,7 +2868,7 @@ $df.col(<column_name>).ewmStd(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
 ```
 
@@ -2922,7 +2900,7 @@ $df.col(<column_name>).ewmSum(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
 ```
 
@@ -2955,7 +2933,7 @@ $df.col(<column_name>).ewmVar(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
 ```
 
@@ -2974,7 +2952,7 @@ $df.col(<column_name>).exp()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").exp().alias("exp_a"));
 ```
 
@@ -2993,7 +2971,7 @@ $df.col(<column_name>).expm1()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").expm1().alias("expm1_a"));
 ```
 
@@ -3023,7 +3001,7 @@ $df.col(<column_name>).fill(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
 ```
 
@@ -3045,7 +3023,7 @@ $df.col(<column_name>).filter(predicate: IExpr): this
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
 ```
 
@@ -3083,7 +3061,7 @@ $df.col(<column_name>).floor()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").floor().alias("floor_a"));
 ```
 
@@ -3105,7 +3083,7 @@ $df.col(<column_name>).floordiv(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
 ```
 
@@ -3127,7 +3105,7 @@ $df.col(<column_name>).ge(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ge(2).alias("ge_two"));
 ```
 
@@ -3149,27 +3127,8 @@ $df.col(<column_name>).gt(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").gt(2).alias("gt_two"));
-```
-
----
-
-### $df.col().hasNulls()
-
-Aggregation: Checks if any value in the group is null.
-
-#### Signature
-```typescript
-$df.col(<column_name>).hasNulls()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
-df.select($df.col("a").hasNulls().alias("has_nulls"));
 ```
 
 ---
@@ -3233,13 +3192,13 @@ $df.col(<column_name>).isClose(
 
 #### Parameters
 - `other` (unknown): The value or expression to compare against.
-- `options` (any): Tolerance values absolute (absTol) and relative (relTol), and NaN options.
+- `options` (IsCloseOptions): Tolerance values absolute (absTol) and relative (relTol), and NaN options.
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isClose(1.0).alias("close"));
 ```
 
@@ -3258,7 +3217,7 @@ $df.col(<column_name>).isDuplicated()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isDuplicated().alias("dup"));
 ```
 
@@ -3277,7 +3236,7 @@ $df.col(<column_name>).isFinite()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isFinite().alias("finite"));
 ```
 
@@ -3299,7 +3258,7 @@ $df.col(<column_name>).isIn(values: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
 ```
 
@@ -3318,7 +3277,7 @@ $df.col(<column_name>).isInfinite()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isInfinite().alias("inf"));
 ```
 
@@ -3340,13 +3299,13 @@ $df.col(<column_name>).isNDistinct(
 
 #### Parameters
 - `index` (number): The 0-based or negative index position into the ordered distinct values (e.g. 0 for first distinct, -1 for last distinct).
-- `nullOnOob` (any): If true, returns null if index is out of bounds (default: true).
+- `options` (IsNDistinctOptions): Configuration options (`{ nullOnOob?: boolean }`).
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
 ```
 
@@ -3365,7 +3324,7 @@ $df.col(<column_name>).isNan()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isNan().alias("nan"));
 ```
 
@@ -3384,7 +3343,7 @@ $df.col(<column_name>).isNotNan()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isNotNan().alias("not_nan"));
 ```
 
@@ -3403,7 +3362,7 @@ $df.col(<column_name>).isNotNull()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").isNotNull().alias("valid"));
 ```
 
@@ -3422,7 +3381,7 @@ $df.col(<column_name>).isNull()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").isNull().alias("missing"));
 ```
 
@@ -3441,7 +3400,7 @@ $df.col(<column_name>).isUnique()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isUnique().alias("uniq"));
 ```
 
@@ -3468,7 +3427,7 @@ $df.col(<column_name>).kurtosis(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").kurtosis().alias("kurt"));
 ```
 
@@ -3496,7 +3455,7 @@ $df.col(<column_name>).lag(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
 ```
 
@@ -3537,7 +3496,7 @@ $df.col(<column_name>).le(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").le(2).alias("le_two"));
 ```
 
@@ -3565,7 +3524,7 @@ $df.col(<column_name>).lead(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
 ```
 
@@ -3587,7 +3546,7 @@ $df.col(<column_name>).log(base: number = Math.E)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").log(10).alias("log_a"));
 ```
 
@@ -3606,7 +3565,7 @@ $df.col(<column_name>).log1p()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").log1p().alias("log1p_a"));
 ```
 
@@ -3628,7 +3587,7 @@ $df.col(<column_name>).lt(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").lt(2).alias("lt_two"));
 ```
 
@@ -3770,7 +3729,7 @@ $df.col(<column_name>).mod(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").mod(2).alias("mod_a"));
 ```
 
@@ -3789,7 +3748,7 @@ $df.col(<column_name>).mode()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.select($df.col("group").mode().alias("mode_group"));
 ```
 
@@ -3811,7 +3770,7 @@ $df.col(<column_name>).mul(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").mul(5).alias("multiplied"));
 ```
 
@@ -3838,7 +3797,7 @@ $df.col(<column_name>).nUnique(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.select($df.col("group").nUnique().alias("unique_cnt"));
 ```
 
@@ -3857,7 +3816,7 @@ $df.col(<column_name>).nanMax()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").nanMax().alias("nan_max_val"));
 ```
 
@@ -3876,7 +3835,7 @@ $df.col(<column_name>).nanMin()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").nanMin().alias("nan_min_val"));
 ```
 
@@ -3898,7 +3857,7 @@ $df.col(<column_name>).ne(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ne(2).alias("not_two"));
 ```
 
@@ -3920,7 +3879,7 @@ $df.col(<column_name>).neMissing(val: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
 ```
 
@@ -3939,7 +3898,7 @@ $df.col(<column_name>).negate()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").negate().alias("negated"));
 ```
 
@@ -3958,7 +3917,7 @@ $df.col(<column_name>).not()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
+const df = $df.dataFrame({ a: [true, true, false, false] });
 df.withColumns($df.col("a").not().alias("not_a"));
 ```
 
@@ -3980,7 +3939,7 @@ $df.col(<column_name>).notIn(values: ScalarArg | ArrayArg)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
 ```
 
@@ -3999,7 +3958,7 @@ $df.col(<column_name>).nullCount()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
+const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").nullCount().alias("nulls"));
 ```
 
@@ -4065,7 +4024,7 @@ $df.col(<column_name>).pow(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").pow(2).alias("pow_a"));
 ```
 
@@ -4106,7 +4065,7 @@ $df.col(<column_name>).quantile(q: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").quantile(0.75).alias("q75"));
 ```
 
@@ -4125,7 +4084,7 @@ $df.col(<column_name>).radians()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").radians().alias("rad"));
 ```
 
@@ -4149,13 +4108,13 @@ $df.col(<column_name>).rand(
 
 #### Parameters
 - `seed` (number): Optional seed to initialize the pseudo-random generator.
-- `options` (any): Config options including min, max, and integer flag.
+- `options` (RandomOptions): Config options including min, max, and integer flag.
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("random"));
 ```
 
@@ -4178,7 +4137,7 @@ $df.col(<column_name>).rank(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ score: [75, 85, 95] });
 df.withColumns($df.col("score").rank().alias("rank"));
 ```
 
@@ -4197,7 +4156,7 @@ $df.col(<column_name>).reverse(): this
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").reverse().alias("reversed"));
 ```
 
@@ -4223,7 +4182,7 @@ $df.col(<column_name>).rolling(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 ```
 
@@ -4245,7 +4204,7 @@ $df.col(<column_name>).rollingMax(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
 ```
 
@@ -4267,7 +4226,7 @@ $df.col(<column_name>).rollingMean(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
 ```
 
@@ -4289,7 +4248,7 @@ $df.col(<column_name>).rollingMedian(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
 ```
 
@@ -4311,7 +4270,7 @@ $df.col(<column_name>).rollingMin(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
 ```
 
@@ -4337,7 +4296,7 @@ $df.col(<column_name>).rollingQuantile(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
 ```
 
@@ -4359,7 +4318,7 @@ $df.col(<column_name>).rollingRank(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
 ```
 
@@ -4381,7 +4340,7 @@ $df.col(<column_name>).rollingStd(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
 ```
 
@@ -4403,7 +4362,7 @@ $df.col(<column_name>).rollingSum(windowSize: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
 ```
 
@@ -4425,7 +4384,7 @@ $df.col(<column_name>).round(decimals: number = 0)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").round(1).alias("rounded"));
 ```
 
@@ -4447,7 +4406,7 @@ $df.col(<column_name>).roundSigFigs(sigFigs: number)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
 ```
 
@@ -4495,7 +4454,7 @@ $df.col(<column_name>).shift(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").shift(1).alias("shifted"));
 ```
 
@@ -4514,7 +4473,7 @@ $df.col(<column_name>).sign()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sign().alias("sign_a"));
 ```
 
@@ -4533,7 +4492,7 @@ $df.col(<column_name>).sin()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sin().alias("sin_a"));
 ```
 
@@ -4552,7 +4511,7 @@ $df.col(<column_name>).sinh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sinh().alias("sinh_a"));
 ```
 
@@ -4578,7 +4537,7 @@ $df.col(<column_name>).skew(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").skew().alias("skewness"));
 ```
 
@@ -4619,7 +4578,7 @@ $df.col(<column_name>).sqrt()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
 ```
 
@@ -4638,7 +4597,7 @@ $df.col(<column_name>).std()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").std().alias("std_dev"));
 ```
 
@@ -4660,7 +4619,7 @@ $df.col(<column_name>).sub(val: number | bigint | IExpr | null)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sub(5).alias("sub_a"));
 ```
 
@@ -4698,7 +4657,7 @@ $df.col(<column_name>).tan()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").tan().alias("tan_a"));
 ```
 
@@ -4717,7 +4676,7 @@ $df.col(<column_name>).tanh()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").tanh().alias("tanh_a"));
 ```
 
@@ -4736,7 +4695,7 @@ $df.col(<column_name>).trunc()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").trunc().alias("trunc_a"));
 ```
 
@@ -4755,7 +4714,7 @@ $df.col(<column_name>).variance()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
+const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").variance().alias("v"));
 ```
 
@@ -4823,7 +4782,7 @@ $df.col(<column_name>).str.concat(other: string | IExpr)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
 ```
 
@@ -4845,7 +4804,7 @@ $df.col(<column_name>).str.contains(pattern: string | RegExp)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
 ```
 
@@ -4867,7 +4826,7 @@ $df.col(<column_name>).str.containsAny(patterns: (string | RegExp)[])
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).alias("is_target"))
 ```
 
@@ -4894,7 +4853,7 @@ $df.col(<column_name>).str.countMatches(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
 ```
 
@@ -4921,7 +4880,7 @@ $df.col(<column_name>).str.decode(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encoding: "hex" }).alias("decoded"));
 ```
 
@@ -4940,7 +4899,7 @@ $df.col(<column_name>).str.decodeUriComponent()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().alias("decoded"));
 ```
 
@@ -4966,7 +4925,7 @@ $df.col(<column_name>).str.encode(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
 ```
 
@@ -4985,7 +4944,7 @@ $df.col(<column_name>).str.encodeUriComponent()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
 ```
 
@@ -5007,7 +4966,7 @@ $df.col(<column_name>).str.endsWith(suffix: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
 ```
 
@@ -5030,7 +4989,7 @@ $df.col(<column_name>).str.escapeRegex(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
 ```
 
@@ -5049,7 +5008,7 @@ $df.col(<column_name>).str.explode()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.explode().alias("chars"));
 ```
 
@@ -5079,7 +5038,7 @@ $df.col(<column_name>).str.extract(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
 ```
 
@@ -5103,13 +5062,13 @@ $df.col(<column_name>).str.extractAll(
 
 #### Parameters
 - `pattern` (RegexPatternArg): Search pattern (string or RegExp).
-- `options` (ExtractRegexEngineOptions): Options object. Use `groupIndex` to select the group (default 0).
+- `options` (ExtractRegexEngineOptions): Options object. Use `groupIndex` to select the group (default 1).
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.extractAll(/[aeiou]/).alias("vowels"));
 ```
 
@@ -5138,7 +5097,7 @@ $df.col(<column_name>).str.extractGroups(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/).alias("parsed"));
 ```
 
@@ -5170,7 +5129,7 @@ $df.col(<column_name>).str.extractMany(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extracted"));
 ```
 
@@ -5202,7 +5161,7 @@ $df.col(<column_name>).str.find(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.find("a").alias("pos"));
 ```
 
@@ -5236,7 +5195,7 @@ $df.col(<column_name>).str.findMany(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
 ```
 
@@ -5258,7 +5217,7 @@ $df.col(<column_name>).str.head(n: number = 1)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.head(3).alias("prefix"));
 ```
 
@@ -5329,7 +5288,7 @@ $df.col(<column_name>).str.jsonDecode(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
 df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
 ```
 
@@ -5351,27 +5310,8 @@ $df.col(<column_name>).str.jsonPathMatch(jsonPath: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
 df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
-```
-
----
-
-### $df.col().str.len()
-
-Returns string length in UTF-16 code units. Alias for lenChars.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.len()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.len().alias("length"));
 ```
 
 ---
@@ -5389,7 +5329,7 @@ $df.col(<column_name>).str.lenBytes()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
 ```
 
@@ -5408,53 +5348,8 @@ $df.col(<column_name>).str.lenChars()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.lenChars().alias("length"));
-```
-
----
-
-### $df.col().str.lower()
-
-Converts strings to lowercase.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.lower()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.lower().alias("lowered"));
-```
-
----
-
-### $df.col().str.lpad()
-
-Pads start of strings to specified width.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.lpad(
-  width: number,
-  fill: string = " "
-)
-```
-
-#### Parameters
-- `width` (number): Minimum resulting string length.
-- `fill` (string): Character sequence used for padding.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.lpad(8, "_").alias("padded"));
 ```
 
 ---
@@ -5475,7 +5370,7 @@ $df.col(<column_name>).str.normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD" = "NF
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
 ```
 
@@ -5483,7 +5378,7 @@ df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
 
 ### $df.col().str.padEnd()
 
-Pads end of strings to specified width. Alias for rpad.
+Pads end of strings to specified width.
 
 #### Signature
 ```typescript
@@ -5501,7 +5396,7 @@ $df.col(<column_name>).str.padEnd(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
 ```
 
@@ -5509,7 +5404,7 @@ df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
 
 ### $df.col().str.padStart()
 
-Pads start of strings to specified width. Alias for lpad.
+Pads start of strings to specified width.
 
 #### Signature
 ```typescript
@@ -5527,7 +5422,7 @@ $df.col(<column_name>).str.padStart(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
 ```
 
@@ -5561,7 +5456,7 @@ $df.col(<column_name>).str.replace(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.replace("example", "test").alias("updated"));
 ```
 
@@ -5594,7 +5489,7 @@ $df.col(<column_name>).str.replaceAll(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
 ```
 
@@ -5630,7 +5525,7 @@ $df.col(<column_name>).str.replaceMany(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).alias("res"));
 ```
 
@@ -5649,34 +5544,8 @@ $df.col(<column_name>).str.reverse()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.reverse().alias("rev"));
-```
-
----
-
-### $df.col().str.rpad()
-
-Pads end of strings to specified width.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.rpad(
-  width: number,
-  fill: string = " "
-)
-```
-
-#### Parameters
-- `width` (number): Minimum resulting string length.
-- `fill` (string): Character sequence used for padding.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.rpad(8, "_").alias("padded"));
 ```
 
 ---
@@ -5701,7 +5570,7 @@ $df.col(<column_name>).str.slice(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
 ```
 
@@ -5736,7 +5605,7 @@ $df.col(<column_name>).str.split(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.split("@").alias("parts"));
 ```
 
@@ -5758,122 +5627,8 @@ $df.col(<column_name>).str.startsWith(prefix: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
-```
-
----
-
-### $df.col().str.stripChars()
-
-Strips matching characters from start and end of string.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.stripChars(
-  characters?: string | RegExp,
-  options?: {
-    maxMatchesEnd?: number | null,
-    maxMatchesStart?: number | null,
-    maxScanEnd?: number | null,
-    maxScanStart?: number | null,
-    mode?: "both" | "start" | "end" = "both",
-    returnStringOnNull?: boolean = false,
-    stringOptions?: {
-      caseInsensitive?: boolean = false,
-      literal?: boolean = false
-    },
-    trimFirst?: boolean = false
-  }
-)
-```
-
-#### Parameters
-- `characters` (RegexPatternArg): Characters or regex pattern to strip.
-- `options` (StripCharsOptions): Configuration options for strip operation.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.stripChars().alias("stripped"));
-```
-
----
-
-### $df.col().str.stripCharsEnd()
-
-Strips matching characters from end of string.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.stripCharsEnd(
-  characters?: string | RegExp,
-  options?: {
-    maxMatchesEnd?: number | null,
-    maxMatchesStart?: number | null,
-    maxScanEnd?: number | null,
-    maxScanStart?: number | null,
-    mode?: "both" | "start" | "end" = "both",
-    returnStringOnNull?: boolean = false,
-    stringOptions?: {
-      caseInsensitive?: boolean = false,
-      literal?: boolean = false
-    },
-    trimFirst?: boolean = false
-  }
-)
-```
-
-#### Parameters
-- `characters` (RegexPatternArg): Characters or regex pattern to strip.
-- `options` (StripCharsOptions): Configuration options.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.stripCharsEnd().alias("stripped"));
-```
-
----
-
-### $df.col().str.stripCharsStart()
-
-Strips matching characters from start of string.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.stripCharsStart(
-  characters?: string | RegExp,
-  options?: {
-    maxMatchesEnd?: number | null,
-    maxMatchesStart?: number | null,
-    maxScanEnd?: number | null,
-    maxScanStart?: number | null,
-    mode?: "both" | "start" | "end" = "both",
-    returnStringOnNull?: boolean = false,
-    stringOptions?: {
-      caseInsensitive?: boolean = false,
-      literal?: boolean = false
-    },
-    trimFirst?: boolean = false
-  }
-)
-```
-
-#### Parameters
-- `characters` (RegexPatternArg): Characters or regex pattern to strip.
-- `options` (StripCharsOptions): Configuration options.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.stripCharsStart().alias("stripped"));
 ```
 
 ---
@@ -5894,7 +5649,7 @@ $df.col(<column_name>).str.stripPrefix(prefix: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["df-apple", "df-banana", "df-cherry"] });
 df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
 ```
 
@@ -5916,7 +5671,7 @@ $df.col(<column_name>).str.stripSuffix(suffix: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
 ```
 
@@ -5944,7 +5699,7 @@ $df.col(<column_name>).str.strptime(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
 ```
 
@@ -5966,7 +5721,7 @@ $df.col(<column_name>).str.tail(n: number = 1)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.tail(3).alias("suffix"));
 ```
 
@@ -5985,7 +5740,7 @@ $df.col(<column_name>).str.toCamelCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 ```
 
@@ -6004,7 +5759,7 @@ $df.col(<column_name>).str.toDate()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.toDate().alias("date"));
 ```
 
@@ -6023,7 +5778,7 @@ $df.col(<column_name>).str.toDatetime()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.toDatetime().alias("dt"));
 ```
 
@@ -6087,7 +5842,7 @@ $df.col(<column_name>).str.toKebabCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
 ```
 
@@ -6106,7 +5861,7 @@ $df.col(<column_name>).str.toLowerCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
 ```
 
@@ -6125,7 +5880,7 @@ $df.col(<column_name>).str.toPascalCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
 ```
 
@@ -6144,7 +5899,7 @@ $df.col(<column_name>).str.toSnakeCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
 ```
 
@@ -6182,7 +5937,7 @@ $df.col(<column_name>).str.toTitleCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toTitleCase().alias("title"));
 ```
 
@@ -6201,7 +5956,7 @@ $df.col(<column_name>).str.toUpperCase()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
+const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
 ```
 
@@ -6209,98 +5964,38 @@ df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
 
 ### $df.col().str.trim()
 
-Trims leading and trailing whitespace characters from each string element.
+Trims leading and trailing characters (whitespace by default) from each string element.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.trim()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.trim().alias("clean"));
-```
-
----
-
-### $df.col().str.trimEnd()
-
-Trims trailing whitespace characters from each string element.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.trimEnd()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.trimEnd().alias("clean"));
-```
-
----
-
-### $df.col().str.trimStart()
-
-Trims leading whitespace characters from each string element.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.trimStart()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.trimStart().alias("clean"));
-```
-
----
-
-### $df.col().str.upper()
-
-Converts string to uppercase.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.upper()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.upper().alias("upper"));
-```
-
----
-
-### $df.col().str.zfill()
-
-Pads start of string with zeros to target width.
-
-#### Signature
-```typescript
-$df.col(<column_name>).str.zfill(width: number)
+$df.col(<column_name>).str.trim(
+  characters?: string | RegExp,
+  options?: {
+    maxMatchesEnd?: number | null,
+    maxMatchesStart?: number | null,
+    maxScanEnd?: number | null,
+    maxScanStart?: number | null,
+    mode?: "both" | "start" | "end" = "both",
+    returnStringOnNull?: boolean = false,
+    stringOptions?: {
+      caseInsensitive?: boolean = false,
+      literal?: boolean = false
+    },
+    trimFirst?: boolean = false
+  }
+)
 ```
 
 #### Parameters
-- `width` (number): Minimum resulting string width.
+- `characters` (RegexPatternArg): Characters or regex pattern to trim.
+- `options` (TrimOptions): Configuration options for trim operation.
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"], email: ["user@example.com", "admin@test.org", "info@site.io"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: ["2026-05-20", "2026-05-21", "2026-05-22"] });
-df.withColumns($df.col("s").str.zfill(8).alias("padded"));
+const df = $df.dataFrame({ s: ["  apple  ", "  banana  ", "  cherry  "] });
+df.withColumns($df.col("s").str.trim().alias("clean"));
 ```
 
 ---
@@ -6323,7 +6018,7 @@ $df.col(<column_name>).dt.castTimeUnit(unit: "ms" | "us" | "ns")
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.castTimeUnit("us").alias("ts_us"));
 ```
 
@@ -6345,7 +6040,7 @@ $df.col(<column_name>).dt.century(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.century().alias("century"));
 ```
 
@@ -6367,7 +6062,7 @@ $df.col(<column_name>).dt.convertTimeZone(timeZone: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone("America/New_York").alias("ts_ny"));
 ```
 
@@ -6386,7 +6081,7 @@ $df.col(<column_name>).dt.date()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.date().alias("date_only"));
 ```
 
@@ -6408,7 +6103,7 @@ $df.col(<column_name>).dt.day(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.day().alias("day"));
 ```
 
@@ -6430,30 +6125,8 @@ $df.col(<column_name>).dt.daysInMonth(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.daysInMonth().alias("dim"));
-```
-
----
-
-### $df.col().dt.epoch()
-
-Returns the epoch duration timestamp offset in the specified time resolution unit.
-
-#### Signature
-```typescript
-$df.col(<column_name>).dt.epoch(unit: "s" | "ms" | "us" | "ns" = "ms")
-```
-
-#### Parameters
-- `unit` (TimeUnit): Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.col("d").dt.epoch("s").alias("epoch_s"));
 ```
 
 ---
@@ -6474,7 +6147,7 @@ $df.col(<column_name>).dt.hour(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.hour().alias("hr"));
 ```
 
@@ -6501,7 +6174,7 @@ $df.col(<column_name>).dt.isBusinessDay(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
 ```
 
@@ -6523,7 +6196,7 @@ $df.col(<column_name>).dt.isLeapYear(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isLeapYear().alias("leap"));
 ```
 
@@ -6545,7 +6218,7 @@ $df.col(<column_name>).dt.isoYear(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isoYear().alias("iso_yr"));
 ```
 
@@ -6567,7 +6240,7 @@ $df.col(<column_name>).dt.microsecond(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.microsecond().alias("us"));
 ```
 
@@ -6589,7 +6262,7 @@ $df.col(<column_name>).dt.millennium(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.millennium().alias("mil"));
 ```
 
@@ -6611,7 +6284,7 @@ $df.col(<column_name>).dt.millisecond(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.millisecond().alias("ms"));
 ```
 
@@ -6633,7 +6306,7 @@ $df.col(<column_name>).dt.minute(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.minute().alias("min"));
 ```
 
@@ -6655,7 +6328,7 @@ $df.col(<column_name>).dt.month(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.month().alias("m"));
 ```
 
@@ -6674,7 +6347,7 @@ $df.col(<column_name>).dt.monthEnd()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.monthEnd().alias("m_end"));
 ```
 
@@ -6693,7 +6366,7 @@ $df.col(<column_name>).dt.monthStart()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.monthStart().alias("m_start"));
 ```
 
@@ -6715,7 +6388,7 @@ $df.col(<column_name>).dt.nanosecond(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
 ```
 
@@ -6745,7 +6418,7 @@ $df.col(<column_name>).dt.offsetDay(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.offsetDay(5).alias("later"));
 ```
 
@@ -6767,7 +6440,7 @@ $df.col(<column_name>).dt.ordinalDay(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.ordinalDay().alias("doy"));
 ```
 
@@ -6789,7 +6462,7 @@ $df.col(<column_name>).dt.quarter(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.quarter().alias("qtr"));
 ```
 
@@ -6822,7 +6495,7 @@ $df.col(<column_name>).dt.replace(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias("replaced"));
 ```
 
@@ -6841,7 +6514,7 @@ $df.col(<column_name>).dt.second()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.second().alias("sec"));
 ```
 
@@ -6869,8 +6542,8 @@ $df.col(<column_name>).dt.strftime(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.col("d").dt.strftime("%Y/%m/%d").alias("formatted"));
+const df = $df.dataFrame({ d: ["2026-05-20"] });
+df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
 ```
 
 ---
@@ -6888,7 +6561,7 @@ $df.col(<column_name>).dt.time()
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.time().alias("time"));
 ```
 
@@ -6896,7 +6569,7 @@ df.withColumns($df.col("ts").dt.time().alias("time"));
 
 ### $df.col().dt.timestamp()
 
-Returns numeric timestamp relative to Epoch. Alias for epoch.
+Returns the epoch duration timestamp offset in the specified time resolution unit.
 
 #### Signature
 ```typescript
@@ -6904,13 +6577,13 @@ $df.col(<column_name>).dt.timestamp(unit: "s" | "ms" | "us" | "ns" = "ms")
 ```
 
 #### Parameters
-- `unit` (TimeUnit): Time unit resolution.
+- `unit` (TimeUnit): Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
 ```
 
@@ -6930,7 +6603,7 @@ $df.col(<column_name>).dt.totalDays()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalDays().alias("days"));
+df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
 ```
 
 ---
@@ -6949,7 +6622,7 @@ $df.col(<column_name>).dt.totalHours()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalHours().alias("hrs"));
+df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
 ```
 
 ---
@@ -6968,7 +6641,7 @@ $df.col(<column_name>).dt.totalMicroseconds()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMicroseconds().alias("us"));
+df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
 ```
 
 ---
@@ -6987,7 +6660,7 @@ $df.col(<column_name>).dt.totalMilliseconds()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMilliseconds().alias("ms"));
+df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
 ```
 
 ---
@@ -7006,7 +6679,7 @@ $df.col(<column_name>).dt.totalMinutes()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalMinutes().alias("mins"));
+df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
 ```
 
 ---
@@ -7025,7 +6698,7 @@ $df.col(<column_name>).dt.totalNanoseconds()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalNanoseconds().alias("ns"));
+df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
 ```
 
 ---
@@ -7044,7 +6717,7 @@ $df.col(<column_name>).dt.totalSeconds()
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
-df.withColumns($df.duration({ days: $df.col("add") }).dt.totalSeconds().alias("secs"));
+df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
 ```
 
 ---
@@ -7066,13 +6739,13 @@ $df.col(<column_name>).dt.utcOffset(
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the system local timezone.
-- `options` (UtcOffsetOptions): Output configuration: `type` selects which offset component to return (`"total"` | `"standardTime"` | `"daylightSavingTime"`), and `format` controls the output unit (`"milliseconds"` | `"minutes"` | `"hours"` | `"iso"` | `"basic"`).
+- `options` (UtcOffsetOptions): Output configuration: `type` selects which offset component to return (`"total"` | `"base"` | `"daylightSavingTime"`), and `format` controls the output unit (`"milliseconds"` | `"minutes"` | `"hours"` | `"iso"` | `"basic"`).
 
 #### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.utcOffset("UTC").alias("offset"));
 ```
 
@@ -7094,7 +6767,7 @@ $df.col(<column_name>).dt.week(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.week().alias("week"));
 ```
 
@@ -7116,7 +6789,7 @@ $df.col(<column_name>).dt.weekday(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.weekday().alias("wd"));
 ```
 
@@ -7138,7 +6811,7 @@ $df.col(<column_name>).dt.year(timeZone?: string)
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"], ts: ["2026-05-20T10:00:00.123Z"], d: ["2026-05-20"], add: ["P1D"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.year().alias("yr"));
 ```
 
@@ -7376,7 +7049,7 @@ $df.col(<column_name>).arr.explode(
 ```
 
 #### Parameters
-- `options` (any): Config options including handling of empty arrays and nulls.
+- `options` (ExplodeOptions): Config options including handling of empty arrays and nulls.
 
 #### Returns: `ColumnExpression`
 
@@ -7591,25 +7264,6 @@ $df.col(<column_name>).arr.len()
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.len().alias("len_a"));
-```
-
----
-
-### $df.col().arr.lengths()
-
-Returns the length of each list inside the column cell.
-
-#### Signature
-```typescript
-$df.col(<column_name>).arr.lengths()
-```
-
-#### Returns: `ColumnExpression`
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
-df.withColumns($df.col("a").arr.lengths().alias("len_a"));
 ```
 
 ---
@@ -7920,7 +7574,7 @@ $df.col(<column_name>).arr.toStruct(
 ```
 
 #### Parameters
-- `options` (any): Config flags including custom field names or upper bound size.
+- `options` (ToStructOptions): Config flags including custom field names or upper bound size.
 
 #### Returns: `ColumnExpression`
 
@@ -8067,6 +7721,8 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 
 # Data Types
 
+> Shorthand constants/factories on `$df`: `$df.Int8`, `$df.Int16`, `$df.Int32`, `$df.Int64`, `$df.UInt8`, `$df.UInt16`, `$df.UInt32`, `$df.UInt64`, `$df.Float32`, `$df.Float64`, `$df.Boolean`, `$df.Utf8`, `$df.Binary`, `$df.Date`, `$df.Datetime`, `$df.Time`, `$df.Duration`, `$df.Decimal`, `$df.Array`, `$df.Struct`, `$df.Object`, `$df.Null`.
+
 ## ArrayType
 
 Nested array list datatype wrapping an inner element type.
@@ -8077,7 +7733,7 @@ new ArrayType(innerType: RegisteredDataType & DataType<TInner>)
 ```
 
 ### Parameters
-- `innerType` (any): The child elements datatype
+- `innerType` (RegisteredDataType & DataType<TInner>): The child elements datatype
 
 ---
 
@@ -8110,7 +7766,7 @@ Date and time type (year, month, day, hour, minute, second, millisecond) with ti
 ### Signature
 ```typescript
 new DatetimeType(
-  timeUnit: DatetimeTimeUnit = "ms",
+  timeUnit: "ms" | "us" | "ns" = "ms",
   timeZone: string | null = null
 )
 ```
@@ -8130,8 +7786,8 @@ new DecimalType(
 ```
 
 ### Parameters
-- `precision` (any): Precision level (total number of digits)
-- `scale` (any): Scale level (number of decimal place digits)
+- `precision` (number): Precision level (total number of digits)
+- `scale` (number): Scale level (number of decimal place digits)
 
 ---
 
@@ -8174,11 +7830,11 @@ Keyed struct object datatype wrapping sub-field schemas.
 
 ### Signature
 ```typescript
-new StructType(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })
+new StructType(fields: object)
 ```
 
 ### Parameters
-- `fields` (any): Schema mapping of field names to Datatypes
+- `fields` (object): Schema mapping of field names to Datatypes
 
 ---
 
@@ -8339,32 +7995,6 @@ export type AnyTypedArray =
 export type ArrayArg = IExpr | ValidScalarTypes[] | AnyTypedArray;
 ```
 
-## ArrayCheckMode
-```typescript
-export type ArrayCheckMode = "every" | "some";
-```
-
-## ArrayItemType
-```typescript
-export type ArrayItemType =
-    | "string"
-    | "number"
-    | "int"
-    | "boolean"
-    | "bigint"
-    | "object"
-    | "plainObject"
-    | "date"
-    | "regexp"
-    | "array"
-    | "any"
-    | "null"
-    | "undefined"
-    | "nullish"
-    | (new (...args: unknown[]) => unknown)
-    | ((v: unknown) => unknown);
-```
-
 ## BetweenOptions
 ```typescript
 export interface BetweenOptions {
@@ -8380,64 +8010,6 @@ export interface BetweenOptions {
 }
 ```
 
-## BigIntRange
-```typescript
-export type BigIntRange =
-    | {
-        /** Minimum inclusive BigInt value. */
-        min: bigint;
-        /** Maximum inclusive BigInt value. */
-        max: bigint;
-    }
-    | BigIntRangeType;
-```
-
-## BigIntRangeType
-```typescript
-export type BigIntRangeType = keyof typeof BIGINT_RANGES;
-```
-
-## BinaryMeta
-```typescript
-export interface BinaryMeta {
-    /** Left operand of the binary expression. */
-    _left: unknown;
-    /** Right operand of the binary expression. */
-    _right: unknown;
-}
-```
-
-## BinarySearchOptions
-```typescript
-export interface BinarySearchOptions<T = unknown> {
-    /**
-     * Optional accessor function `(index, item) => number` for indirect searching.
-     */
-    getValue?: (index: number, item: T) => number;
-    /**
-     * Search side: `"left"` (first index `>= target`) or `"right"` (first index `> target`).
-     * @default "left"
-     */
-    side?: BinarySearchSide;
-}
-```
-
-## BinarySearchSide
-```typescript
-export type BinarySearchSide = "left" | "right";
-```
-
-## BinaryValidationOptions
-```typescript
-export interface BinaryValidationOptions {
-    /**
-     * When `true`, requires strict binary buffer type matching.
-     * @default false
-     */
-    strict?: boolean;
-}
-```
-
 ## BooleanArg
 ```typescript
 export type BooleanArg = ColumnKeyArg<boolean> | IExpr | null | undefined;
@@ -8446,20 +8018,6 @@ export type BooleanArg = ColumnKeyArg<boolean> | IExpr | null | undefined;
 ## BusinessDayRollType
 ```typescript
 export type BusinessDayRollType = "raise" | "forward" | "backward";
-```
-
-## CandidateMatch
-```typescript
-export interface CandidateMatch<T = unknown> {
-    /** Match end offset (exclusive) in the input string. */
-    _end: number;
-    /** Pattern index in the input pattern array. */
-    _i: number;
-    /** Extracted payload associated with the match. */
-    _payload: T;
-    /** Match start offset (inclusive) in the input string. */
-    _start: number;
-}
 ```
 
 ## CastOptions
@@ -8494,40 +8052,6 @@ export interface CentralMomentsOptions {
 }
 ```
 
-## CentralMomentsResult
-```typescript
-export interface CentralMomentsResult {
-    /** Number of valid numeric observations processed. */
-    count: number;
-    /** Weighted 2nd central moment sum ($\sum w_i (x_i - \mu)^2$). */
-    m2Sum: number;
-    /** Weighted 3rd central moment sum ($\sum w_i (x_i - \mu)^3$). */
-    m3Sum: number;
-    /** Weighted 4th central moment sum ($\sum w_i (x_i - \mu)^4$). */
-    m4Sum: number;
-    /** Weighted arithmetic mean, or `null` if `count < minSamples`. */
-    mean: number | null;
-    /** Sample or weighted standard deviation, or `null` if insufficient samples. */
-    std: number | null;
-    /** Sum of weights across valid observations. */
-    sumW: number;
-    /** Sample or weighted variance, or `null` if insufficient samples. */
-    variance: number | null;
-    /** Weighted sum of observation values. */
-    weightedSum: number;
-}
-```
-
-## ChangeCaseOptions
-```typescript
-export interface ChangeCaseOptions {
-    /**
-     * Target casing format: `"camel"`, `"kebab"`, `"pascal"`, `"snake"`, or `"title"`.
-     */
-    format: "camel" | "kebab" | "pascal" | "snake" | "title";
-}
-```
-
 ## ClosedBoundary
 ```typescript
 export type ClosedBoundary = "both" | "left" | "right" | "none";
@@ -8556,26 +8080,6 @@ export interface ColumnExpr<T> extends
     TemporalExpr,
     ArrayExpr,
     StructExpr { }
-```
-
-## ColumnExprInternal
-```typescript
-export interface ColumnExprInternal {
-    /** Binary operation metadata attached to `_ops` functions. */
-    _binaryMeta?: { _left: unknown; _right: unknown };
-    /** Target column name for single-column expressions. */
-    _colName?: string;
-    /** Target column names for multi-column selectors. */
-    _colNames?: string[];
-    /** Evaluation method on expression-like objects. */
-    _evaluate?: unknown;
-    /** Operation pipeline array. */
-    _ops?: unknown[];
-    /** Regex/glob patterns for multi-column selectors. */
-    _patterns?: unknown[];
-    /** Explicit target DataType override. */
-    _targetType?: unknown;
-}
 ```
 
 ## ColumnIndexOrNameArg
@@ -8608,16 +8112,6 @@ export type ComparisonArg = ScalarArg | ArrayArg;
 ## ConcatHow
 ```typescript
 export type ConcatHow = "vertical" | "horizontal" | "diagonal";
-```
-
-## ConcatItem
-```typescript
-export type ConcatItem = DataFrame<RowRecord> | DataFrameDataArg;
-```
-
-## ConcatItemsArg
-```typescript
-export type ConcatItemsArg = ColumnKeyArg<ConcatItem>;
 ```
 
 ## ConcatOptions
@@ -8699,44 +8193,6 @@ export type DataFrameSchema = Record<string, RegisteredDataType>;
 export type DataFrameShape = [number, number];
 ```
 
-## DateDirective
-```typescript
-export interface DateDirective {
-    /** Formats a `Date` and decomposed `DateTimeParts` into the directive's string representation. */
-    _format: (d: Date, locale: string, timeZone: string, parts: import("../types").DateTimeParts) => string;
-    /** Target date/time component field populated when this directive is parsed. */
-    _parseField?: "year" | "month" | "day" | "hour" | "minute" | "second" | "ms" | "ampm" | "offset";
-    /** Optional normalizer converting the matched substring into a numeric or string component value. */
-    _parseNormalize?: (valStr: string) => number | string;
-    /** Regular expression pattern source used to match the directive during `strptime()`. */
-    _parseRegex?: string;
-}
-```
-
-## DateTimeParts
-```typescript
-export interface DateTimeParts {
-    /** 1-indexed day of the month from 1 to 31. */
-    day: number;
-    /** 0-indexed day of week (0 = Sunday, 6 = Saturday). */
-    dayOfWeek?: number;
-    /** 0-indexed hour of day from 0 to 23 (0 = Midnight). */
-    hour: number;
-    /** 0-indexed minute of hour from 0 to 59. */
-    minute: number;
-    /** 1-indexed calendar month from 1 to 12 (1 = January, 12 = December). */
-    month: number;
-    /** 0-indexed millisecond from 0 to 999. */
-    ms: number;
-    /** 0-indexed second of minute from 0 to 59. */
-    second: number;
-    /** Optional target timezone identifier (e.g. "UTC", "America/New_York"). */
-    timeZone?: string | null;
-    /** Calendar year (e.g. 2026). */
-    year: number;
-}
-```
-
 ## DatetimeTimeUnit
 ```typescript
 export type DatetimeTimeUnit = "ms" | "us" | "ns";
@@ -8762,22 +8218,6 @@ export interface DayOffsetOptions extends IsBusinessDayOptions {
 }
 ```
 
-## DecimalOptions
-```typescript
-export interface DecimalOptions {
-    /**
-     * Total maximum number of significant digits (1 to 38).
-     * @default 38
-     */
-    precision?: number;
-    /**
-     * Number of digits to the right of the decimal point (`0 <= scale <= precision`).
-     * @default 9
-     */
-    scale?: number;
-}
-```
-
 ## DurationArg
 ```typescript
 export type DurationArg = DurationOptions | string;
@@ -8786,24 +8226,6 @@ export type DurationArg = DurationOptions | string;
 ## DurationComponentArg
 ```typescript
 export type DurationComponentArg = IntoExpr | number;
-```
-
-## DurationInterval
-```typescript
-export interface DurationInterval {
-    /** Number of calendar days (`d`, `w`). */
-    days: number;
-    /** Number of row index units (`i`). */
-    indexUnits: number;
-    /** `true` if the interval contains calendar units (`months > 0` or `days > 0`). */
-    isCalendar: boolean;
-    /** `true` if the interval is measured in row index units (`i`). */
-    isIndex: boolean;
-    /** Number of calendar months (`mo`, `q`, `y`). */
-    months: number;
-    /** Number of sub-day milliseconds (`h`, `m`, `s`, `ms`, `us`, `ns`). */
-    ms: number;
-}
 ```
 
 ## DurationOptions
@@ -8826,11 +8248,6 @@ export interface DurationOptions {
     /** Number of weeks or column expression. */
     weeks?: DurationComponentArg;
 }
-```
-
-## DurationUnit
-```typescript
-export type DurationUnit = "ns" | "us" | "ms" | "s" | "m" | "h" | "d" | "w" | "mo" | "q" | "y" | "i";
 ```
 
 ## DurationValueArg
@@ -9073,86 +8490,9 @@ export interface FillOptions {
 }
 ```
 
-## FillSeqBaseOptions
-```typescript
-export interface FillSeqBaseOptions {
-    /**
-     * Type coercion helper applied to each generated value before writing.
-     */
-    coerce?: (v: unknown) => unknown;
-    /**
-     * Conditional predicate determining if a value should be written at a given index.
-     */
-    condition?: (v: unknown, index: number, array: unknown[]) => boolean;
-    /**
-     * Exclusive boundary index at which iteration and writing stops.
-     */
-    endIndex?: number;
-    /**
-     * If `true`, iterates and populates in reverse from `startIndex` down to `endIndex`.
-     * @default false
-     */
-    reverse?: boolean;
-    /**
-     * Index at which array iteration and writing begins.
-     * @default 0
-     */
-    startIndex?: number;
-}
-```
-
-## FillSeqOptions
-```typescript
-export interface FillSeqOptions extends FillSeqBaseOptions {
-    /**
-     * Type coercion helper applied to each generated value before writing.
-     */
-    coerce?: (v: unknown) => unknown;
-    /**
-     * Conditional predicate determining if a value should be written at a given index.
-     */
-    condition?: (v: unknown, index: number, array: unknown[]) => boolean;
-    /**
-     * Exclusive boundary index at which iteration and writing stops.
-     */
-    endIndex?: number;
-    /**
-     * Sequence generation mode: `"constant"`, `"cumulative"`, or `"independent"`.
-     * @default "cumulative"
-     */
-    mode?: "constant" | "cumulative" | "independent";
-    /**
-     * If `true`, iterates and populates in reverse from `startIndex` down to `endIndex`.
-     * @default false
-     */
-    reverse?: boolean;
-    /**
-     * Index at which array iteration and writing begins.
-     * @default 0
-     */
-    startIndex?: number;
-    /**
-     * Step increment value or callback function.
-     * @default 1
-     */
-    step?: number | ((context: CumulativeStepContext & IndependentStepContext) => unknown);
-}
-```
-
 ## FillTarget
 ```typescript
 export type FillTarget = "null" | "nan" | "all" | ScalarArg;
-```
-
-## FilterByMaskOptions
-```typescript
-export interface FilterByMaskOptions {
-    /**
-     * If `true`, non-matching elements are replaced with `null` while preserving array length; if `false`, they are omitted.
-     * @default false
-     */
-    nullify?: boolean;
-}
 ```
 
 ## FilterPredicate
@@ -9235,41 +8575,6 @@ export interface FindOptions extends ExtractRegexEngineOptions, EscapeRegexOptio
      */
     mode?: EscapeRegexMode;
 }
-```
-
-## FloatOptions
-```typescript
-export interface FloatOptions extends ParseNumberOptions {
-    /**
-     * Whether `NaN` is considered a valid number.
-     * @default false
-     */
-    allowNaN?: boolean;
-    /**
-     * Whether `Infinity` and `-Infinity` are considered valid numbers.
-     * @default false
-     */
-    allowNonFiniteNumbers?: boolean;
-    /**
-     * Floating-point precision target (`"Float32"` or `"Float64"`).
-     */
-    floatPrecision?: FloatPrecision;
-    /**
-     * When `true`, allows scientific notation (e.g. `"1.5e3"`) when parsing numeric strings.
-     * @default true
-     */
-    floatScientific?: boolean;
-    /**
-     * When `true`, rejects strings containing currency symbols, percent signs, or non-standard formatting.
-     * @default false
-     */
-    strictNumericString?: boolean;
-}
-```
-
-## FloatPrecision
-```typescript
-export type FloatPrecision = "Float32" | "Float64";
 ```
 
 ## FormatCSVValueOptions
@@ -9360,16 +8665,10 @@ export interface GroupByDynamicOptions<T = RowRecord> {
 }
 ```
 
-## GroupMap
-```typescript
-export type GroupMap = Map<string, number[]>;
-```
-
 ## GroupedAggDelegatedMethodNames
 ```typescript
 export type GroupedAggDelegatedMethodNames =
     | "all"
-    | "avg"
     | "count"
     | "first"
     | "kurtosis"
@@ -9491,42 +8790,6 @@ export interface IndependentStepContext {
 export type InsertColumnArg = IntoExpr | ArrayLike<unknown>;
 ```
 
-## IntCoerceType
-```typescript
-export type IntCoerceType = "round" | "floor" | "ceil" | "truncate";
-```
-
-## IntOptions
-```typescript
-export interface IntOptions {
-    /**
-     * Rounding strategy used by `toValidInt()` when coercing fractional numbers.
-     */
-    coerce?: IntCoerceType;
-    /**
-     * Integer range bounds to validate against.
-     */
-    range?: IntRange;
-}
-```
-
-## IntRange
-```typescript
-export type IntRange =
-    | {
-        /** Minimum inclusive integer value. */
-        min: number;
-        /** Maximum inclusive integer value. */
-        max: number;
-    }
-    | IntRangeType;
-```
-
-## IntRangeType
-```typescript
-export type IntRangeType = keyof typeof INT_RANGES;
-```
-
 ## IntoExpr
 ```typescript
 export type IntoExpr = RegexPatternArg | IExpr;
@@ -9540,31 +8803,6 @@ export type IntoExprArg = ColumnKeyArg<IntoExpr>;
 ## IntoExprSeriesArg
 ```typescript
 export type IntoExprSeriesArg = IntoExpr[];
-```
-
-## IsArrayOfTypeOptionsParams
-```typescript
-export interface IsArrayOfTypeOptionsParams {
-    /**
-     * Whether an empty array is considered valid.
-     * @default true
-     */
-    allowEmpty?: boolean;
-    /**
-     * Whether `null` and `undefined` elements are permitted without failing validation.
-     * @default false
-     */
-    allowNulls?: boolean;
-    /**
-     * Optional custom coercion function applied to each element in `toArrayOfType()`.
-     */
-    coerce?: (v: unknown) => unknown;
-    /**
-     * Quantifier mode: `"every"` requires all elements to match; `"some"` requires at least one element to match.
-     * @default "every"
-     */
-    mode?: ArrayCheckMode;
-}
 ```
 
 ## IsBusinessDayOptions
@@ -9612,28 +8850,6 @@ export interface IsNDistinctOptions {
      * @default true
      */
     nullOnOob?: boolean;
-}
-```
-
-## IsUnicodeSurrogateOptions
-```typescript
-export interface IsUnicodeSurrogateOptions {
-    /**
-     * Which surrogate code units to match: `"all"`, `"high"` (`0xD800..0xDBFF`), or `"low"` (`0xDC00..0xDFFF`).
-     * @default "all"
-     */
-    type?: UnicodeSurrogateType;
-}
-```
-
-## IsValidBigIntOptions
-```typescript
-export interface IsValidBigIntOptions {
-    /**
-     * 64-bit integer range bounds to validate against.
-     * @default "Int64"
-     */
-    range?: BigIntRange;
 }
 ```
 
@@ -9879,39 +9095,6 @@ export interface JoinWhereOptions {
 export type JoinWhereStrategy = "inner" | "left" | "right";
 ```
 
-## JsonToken
-```typescript
-export interface JsonToken {
-    /** Ending array index (exclusive). Used by `"slice"` tokens. */
-    end?: number;
-    /** Target index position. Used by `"idx"` tokens. Supports negative indices. */
-    idx?: number;
-    /** Property name or recursive search key. Used by `"prop"` and `"rec"` tokens. */
-    key?: string;
-    /** Starting array index (inclusive). Used by `"slice"` tokens. */
-    start?: number;
-    /** Increment step value. Used by `"slice"` tokens. Cannot be 0. */
-    step?: number;
-    /** The evaluation operation type. */
-    type: JsonTokenType;
-}
-```
-
-## JsonTokenType
-```typescript
-export type JsonTokenType =
-    /** Selects an object property by name (e.g., `.foo` or `['foo']`). */
-    | "prop"
-    /** Selects a zero-based or negative array index (e.g., `[0]` or `[-1]`). */
-    | "idx"
-    /** Selects a range or stepped slice of an array (e.g., `[1:5:2]`). */
-    | "slice"
-    /** Selects all immediate properties of an object or elements of an array (e.g., `.*` or `[*]`). */
-    | "wildcard"
-    /** Recursively searches and collects matching keys down the hierarchy (e.g., `..foo`). */
-    | "rec";
-```
-
 ## KurtosisOptions
 ```typescript
 export interface KurtosisOptions extends SkewOptions {
@@ -10019,62 +9202,9 @@ export interface NumericFormatOptions extends Intl.NumberFormatOptions {
 export type NumericSeriesArg = NumericArg | number[] | AnyTypedArray;
 ```
 
-## NumericValidationOptions
-```typescript
-export interface NumericValidationOptions {
-    /**
-     * Whether `NaN` is considered a valid number.
-     * @default false
-     */
-    allowNaN?: boolean;
-    /**
-     * Whether `Infinity` and `-Infinity` are considered valid numbers.
-     * @default false
-     */
-    allowNonFiniteNumbers?: boolean;
-}
-```
-
 ## OpFn
 ```typescript
 export type OpFn = (vals: ColumnData, columns: ColumnDict) => ColumnData;
-```
-
-## ParseDurationStringOptions
-```typescript
-export interface ParseDurationStringOptions {
-    /**
-     * Target unit to convert the parsed duration into.
-     * @default "ms"
-     */
-    to?: DurationUnit;
-}
-```
-
-## ParseNumberOptions
-```typescript
-export interface ParseNumberOptions extends NumericValidationOptions {
-    /**
-     * Whether `NaN` is considered a valid number.
-     * @default false
-     */
-    allowNaN?: boolean;
-    /**
-     * Whether `Infinity` and `-Infinity` are considered valid numbers.
-     * @default false
-     */
-    allowNonFiniteNumbers?: boolean;
-    /**
-     * When `true`, allows scientific notation (e.g. `"1.5e3"`) when parsing numeric strings.
-     * @default true
-     */
-    floatScientific?: boolean;
-    /**
-     * When `true`, rejects strings containing currency symbols, percent signs, or non-standard formatting.
-     * @default false
-     */
-    strictNumericString?: boolean;
-}
 ```
 
 ## PartitionByKey
@@ -10124,11 +9254,6 @@ export interface PivotOptions<T> {
      */
     values: keyof T;
 }
-```
-
-## ProxyPropertyResolver
-```typescript
-export type ProxyPropertyResolver<T extends object> = (prop: string, target: T) => unknown;
 ```
 
 ## RandomOptions
@@ -10794,9 +9919,90 @@ export type StringReplacerArg = ValidScalarTypes | RowRecord;
 export type StringReplacerFn = (match: string, ...args: StringReplacerArg[]) => string;
 ```
 
-## StripCharsOptions
+## StripMode
 ```typescript
-export interface StripCharsOptions {
+export type StripMode = "both" | "start" | "end";
+```
+
+## StrptimeOptions
+```typescript
+export interface StrptimeOptions {
+    /**
+     * Default IANA timezone or UTC offset applied when the parsed string has no `%z`/`%Z` directive.
+     * @default "UTC"
+     */
+    defaultTimeZone?: string;
+    /**
+     * Format string containing `%` date/time directives (e.g. `"%Y-%m-%d %H:%M:%S"`).
+     */
+    format: string;
+    /**
+     * If `true`, throws an error when a string fails to match `format`; if `false`, returns `null`.
+     * @default true
+     */
+    strict?: boolean;
+}
+```
+
+## StructArg
+```typescript
+export type StructArg = StructFieldsArg | IntoExpr;
+```
+
+## StructFieldsArg
+```typescript
+export type StructFieldsArg = IntoExprSeriesArg | ExprDict;
+```
+
+## TimeUnit
+```typescript
+export type TimeUnit = "s" | "ms" | "us" | "ns";
+```
+
+## ToStructOptions
+```typescript
+export interface ToStructOptions {
+    /**
+     * Explicit array of struct field names or a callback `(idx: number) => string` generating field names by element index.
+     * When omitted, field names are generated automatically as `"field_0"`, `"field_1"`, etc.
+     */
+    fields?: string[] | ((idx: number) => string);
+    /**
+     * Maximum number of array elements to extract into struct fields when `fields` is not an array.
+     * When omitted, uses the maximum array length in the column.
+     */
+    upperBound?: number;
+}
+```
+
+## TransposeColumnNamesArg
+```typescript
+export type TransposeColumnNamesArg = string | Iterable<string>;
+```
+
+## TransposeOptions
+```typescript
+export interface TransposeOptions {
+    /**
+     * Column name or iterable of strings to use as transposed column headers.
+     */
+    columnNames?: TransposeColumnNamesArg;
+    /**
+     * Name of the header column when `includeHeader` is `true`.
+     * @default "column"
+     */
+    headerName?: string;
+    /**
+     * When `true`, includes original column names as a new header column.
+     * @default false
+     */
+    includeHeader?: boolean;
+}
+```
+
+## TrimOptions
+```typescript
+export interface TrimOptions {
     /**
      * Maximum number of non-contiguous matching blocks allowed to be stripped from the end (`-1` or `null` strips all).
      */
@@ -10846,139 +10052,9 @@ export interface StripCharsOptions {
 }
 ```
 
-## StripMode
-```typescript
-export type StripMode = "both" | "start" | "end";
-```
-
-## StrptimeOptions
-```typescript
-export interface StrptimeOptions {
-    /**
-     * Default IANA timezone or UTC offset applied when the parsed string has no `%z`/`%Z` directive.
-     * @default "UTC"
-     */
-    defaultTimeZone?: string;
-    /**
-     * Format string containing `%` date/time directives (e.g. `"%Y-%m-%d %H:%M:%S"`).
-     */
-    format: string;
-    /**
-     * If `true`, throws an error when a string fails to match `format`; if `false`, returns `null`.
-     * @default true
-     */
-    strict?: boolean;
-}
-```
-
-## StructArg
-```typescript
-export type StructArg = StructFieldsArg | IntoExpr;
-```
-
-## StructExprNamespace
-```typescript
-export interface StructExprNamespace {
-    /** Dynamic struct field accessor returning a `ColumnExpr` for the given property key. */
-    [key: string]: unknown;
-}
-```
-
-## StructFieldsArg
-```typescript
-export type StructFieldsArg = IntoExprSeriesArg | ExprDict;
-```
-
-## TimeUnit
-```typescript
-export type TimeUnit = "s" | "ms" | "us" | "ns";
-```
-
-## ToDurationOptions
-```typescript
-export interface ToDurationOptions extends ParseDurationStringOptions {
-    /**
-     * Fallback numeric value returned when the input cannot be parsed as a valid duration.
-     */
-    fallback?: number;
-    /**
-     * Target unit to convert the parsed duration into.
-     * @default "ms"
-     */
-    to?: DurationUnit;
-}
-```
-
-## ToStructOptions
-```typescript
-export interface ToStructOptions {
-    /**
-     * Explicit array of struct field names or a callback `(idx: number) => string` generating field names by element index.
-     * When omitted, field names are generated automatically as `"field_0"`, `"field_1"`, etc.
-     */
-    fields?: string[] | ((idx: number) => string);
-    /**
-     * Maximum number of array elements to extract into struct fields when `fields` is not an array.
-     * When omitted, uses the maximum array length in the column.
-     */
-    upperBound?: number;
-}
-```
-
-## ToValidArrayOptions
-```typescript
-export interface ToValidArrayOptions {
-    /**
-     * If `true`, returns a shallow copy of an existing array. If `false`, returns the input array directly without cloning.
-     * @default true
-     */
-    clone?: boolean;
-    /**
-     * If `true`, wraps `null` or `undefined` into a single-element array. If `false`, returns an empty array `[]`.
-     * @default false
-     */
-    wrapNull?: boolean;
-}
-```
-
-## TransposeColumnNamesArg
-```typescript
-export type TransposeColumnNamesArg = string | Iterable<string>;
-```
-
-## TransposeOptions
-```typescript
-export interface TransposeOptions {
-    /**
-     * Column name or iterable of strings to use as transposed column headers.
-     */
-    columnNames?: TransposeColumnNamesArg;
-    /**
-     * Name of the header column when `includeHeader` is `true`.
-     * @default "column"
-     */
-    headerName?: string;
-    /**
-     * When `true`, includes original column names as a new header column.
-     * @default false
-     */
-    includeHeader?: boolean;
-}
-```
-
-## TypedArrayConstructor
-```typescript
-export type TypedArrayConstructor<T extends AnyTypedArray = AnyTypedArray> = new (length: number) => T;
-```
-
 ## UnicodeNormalizeForm
 ```typescript
 export type UnicodeNormalizeForm = "NFC" | "NFD" | "NFKC" | "NFKD";
-```
-
-## UnicodeSurrogateType
-```typescript
-export type UnicodeSurrogateType = "all" | "high" | "low";
 ```
 
 ## UniqueArrayStatsOptions
@@ -11176,21 +10252,5 @@ export interface WriteJSONOptions {
      * Options for the safe JSON replacer.
      */
     replacerOptions?: SafeJsonReplacerOptions;
-}
-```
-
-## toValidBigIntOptions
-```typescript
-export interface toValidBigIntOptions extends IsValidBigIntOptions {
-    /**
-     * 64-bit integer range bounds to validate against.
-     * @default "Int64"
-     */
-    range?: BigIntRange;
-    /**
-     * When `true`, truncates fractional numbers/strings toward zero before converting to `bigint`.
-     * @default false
-     */
-    truncate?: boolean;
 }
 ```

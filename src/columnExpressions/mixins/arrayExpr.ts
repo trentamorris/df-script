@@ -402,17 +402,6 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.len().alias("len_a"));
      */
     len() {
-        return this.lengths();
-    }
-
-    /**
-     * Returns the length of each list inside the column cell.
-     * @returns ColumnExpression
-     * @example
-     * <!-- doc:base_array_nested_2rows -->
-     * df.withColumns($df.col("a").arr.lengths().alias("len_a"));
-     */
-    lengths() {
         return this._deriveArray((arr) => arr.length);
     }
 

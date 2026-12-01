@@ -20,8 +20,6 @@ import "./gatherEvery.test.ts";
 import "./get.test.ts";
 import "./join.test.ts";
 import "./last.test.ts";
-import "./len.test.ts";
-import "./lengths.test.ts";
 import "./max.test.ts";
 import "./mean.test.ts";
 import "./median.test.ts";
