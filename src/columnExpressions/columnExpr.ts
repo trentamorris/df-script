@@ -69,7 +69,7 @@ export class ColumnExpr<T> extends ExprBase {
 }
 
 export interface ColumnExpr<T> extends
-    StandardExpr,
+    StandardExpr<T>,
     StringExpr,
     TemporalExpr,
     ArrayExpr,

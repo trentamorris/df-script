@@ -6,7 +6,6 @@ import type { IntoExprArg } from "../types";
  * Aggregates values of a column into a list within each group.
  *
  * @param {IntoExprArg} column The column or expression to implode.
- * @returns {ColumnExpr<T[]>} A column expression representing the list of values.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

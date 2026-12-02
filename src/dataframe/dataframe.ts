@@ -164,7 +164,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *
      * @param {CastTargetArg} dtypes Target data type for all columns, or mapping of column names to target data types.
      * @param {CastOptions} [options] Casting options (e.g. strict).
-     * @returns {DataFrame}
      *
      * @example
      * <!-- doc:base_numbers_3x2 -->
@@ -204,7 +203,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Creates a deep copy of the current DataFrame instance, duplicating all underlying column data arrays and schema metadata.
      * Modifying columns or values in the cloned DataFrame will not mutate the original.
-     * @returns {DataFrame<T>}
      * @example
      * <!-- doc:base_2x2 -->
      * const cloned = df.clone();
@@ -215,7 +213,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets array of column names in the DataFrame.
-     * @returns Array of column name strings.
      * @example
      * <!-- doc:base_2x2 -->
      * df.columns;
@@ -229,7 +226,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * 
      * @param {DataFrame | DataFrame[]} items Single DataFrame or array of DataFrames to concatenate.
      * @param {ConcatOptions} [options] Configuration options for concatenation layout and strictness.
-     * @returns {DataFrame}
      * 
      * @example
      * // 1. Vertical Concatenation (default):
@@ -258,7 +254,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Drops specified columns from the DataFrame.
      * @param {ColumnKeyArg<K>[]} args Column names or arrays of column names to remove.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_2x2 -->
      * df.drop("b");
@@ -270,7 +265,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Drops rows with null or undefined values.
      * @param {ColumnKeyArg<string>} [subset] Column name or array of column names to check for nulls.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.dropNulls("a");
@@ -281,7 +275,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets array of registered column DataTypes matching current schema order.
-     * @returns Array of RegisteredDataType definitions.
      * @example
      * <!-- doc:base_2x2 -->
      * df.dtypes;
@@ -301,7 +294,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Checks shape, column names, column order, schemas, and row values.
      * @param {DataFrame} other The other DataFrame to compare with.
      * @param {EqualsOptions} [options] Comparison configuration options.
-     * @returns {boolean} `true` if both DataFrames are equal, `false` otherwise.
      * @example
      * <!-- doc:base_2x2 -->
      * const df2 = df.clone();
@@ -360,7 +352,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Explodes an array column into multiple rows, replicating non-target row attributes.
      * @param {IntoExprArg} columns Target column expression or array column name to explode.
      * @param {ExplodeOptions} [options] Configuration options for empty array and null handling.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.explode("a");
@@ -391,10 +382,9 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     }
 
     /**
-     * Fills targeted values ("null", "nan", or "all") across columns using scalar values or statistical strategies.
-     * @param {FillTarget} target Target type ("null", "nan", "all").
+     * Fills targeted values ("null", "nan", "all", or a specific scalar) across columns using a replacement value or statistical strategy.
+     * @param {FillTarget} target Target type ("null", "nan", "all", or a specific scalar).
      * @param {FillOptions} [options={}] Configuration options specifying replacement value, strategy, and optional limit.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.fill("null", { value: 0 });
@@ -422,7 +412,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Filters rows matching boolean column expressions or predicate callbacks.
      * @param {FilterPredicateArg<T>[]} exprs Expressions or predicate functions evaluated per row.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.filter($df.col("a").gt(1));
@@ -431,14 +420,14 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * df.filter(
      *     $df.col("a")
      *         .between(1, 2)
-     *         .and($df.col("b").gt(4))
+     *         .and($df.col("b").gt(15))
      * );
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.filter(
      *     $df.col("a")
      *         .eq(1)
-     *         .or($df.col("b").eq(6))
+     *         .or($df.col("b").eq(20))
      * );
      */
     filter(...exprs: FilterPredicateArg<T>[]): DataFrame<T> {
@@ -521,7 +510,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Groups rows by key columns or column expressions to prepare for aggregations.
      * @param {ColumnKeyArg<K> | IExpr | (K | IExpr)[]} keys Column name, expression, or array of key column names/expressions.
-     * @returns {GroupedData}
      * @example
      * // 1. Group by single column with single aggregation:
      * <!-- doc:base_grouped_3x2 -->
@@ -597,7 +585,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *
      * @param indexColumn The time/integer column or column expression to group on.
      * @param options Dynamic grouping configuration options (`every`, `period`, `offset`, `truncate`, `includeBoundaries`, `closed`, `label`, `by`, `startBy`, `checkSorted`).
-     * @returns GroupedData
      * @example
      * <!-- doc:base_dataframe_dynamic -->
      * df.groupByDynamic("time", { every: "1d", period: "1d" }).agg($df.col("val").sum().alias("daily_sum"));
@@ -823,7 +810,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets height (total row count) of the DataFrame.
-     * @returns Number of rows.
      * @example
      * <!-- doc:base_2x2 -->
      * df.height;
@@ -837,7 +823,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {number} index Target column index position.
      * @param {string} name Name of the inserted column.
      * @param {InsertColumnArg} expr Value expression, column definition, or raw column values array.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_2x2 -->
      * df.insertColumn(1, "c", [10, 20]);
@@ -867,9 +852,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Retrieves a single scalar cell value by row and column position or name.
-     * @param {number} [row] Row index position.
-     * @param {ColumnIndexOrNameArg} [column] Column index or column name string.
-     * @returns {T[K]} Cell scalar value.
+     * @param {number} row Row index position.
+     * @param {ColumnIndexOrNameArg} column Column index or column name string.
      * @throws {DataFrameError} If shape is not (1, 1) when called without arguments.
      * @throws {ShapeError} If row or column index is out of bounds.
      * @example
@@ -898,7 +882,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Yields a generator iterating over raw column arrays.
-     * @returns Generator of ColumnData arrays.
      * @example
      * <!-- doc:base_2x2 -->
      * Array.from(df.iterColumns());
@@ -912,7 +895,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Yields a generator iterating over rows as tuples or named objects.
      * @param [config] Iteration format configuration.
-     * @returns Generator of rows.
      * @example
      * <!-- doc:base_2x2 -->
      * Array.from(df.iterRows({ named: true }));
@@ -945,7 +927,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Joins two DataFrames on key columns using a specified join strategy.
      * @param {DataFrame} other Right DataFrame to join with.
      * @param {JoinOptions} [options={}] Join configuration object.
-     * @returns {DataFrame}
      * @example
      * // 1. Inner join on matching key column:
      * <!-- doc:base_join_pair -->
@@ -1049,7 +1030,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *
      * @param {DataFrame} other The right DataFrame to join with.
      * @param {JoinAsofOptions} options Asof join configuration options.
-     * @returns A new DataFrame containing the joined results.
      * @example
      * <!-- doc:base_asof_pair -->
      * trades.joinAsof(quotes, { on: "time", by: "ticker" });
@@ -1145,7 +1125,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {DataFrame} other The right DataFrame to join with.
      * @param {...JoinWhereArg} args Predicate expression(s), arrays of expressions,
      *   and an optional configuration options object (`{ how, suffixes }`).
-     * @returns {DataFrame} A new DataFrame containing the joined results.
      * @example
      * <!-- doc:base_join_where_pair -->
      * east.joinWhere(
@@ -1213,7 +1192,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Limits the output to N rows starting from offset.
      * @param {number} n Maximum number of rows to take.
      * @param {LimitOptions} [options] Offset and slice direction options.
-     * @returns {DataFrame}
      * @example
      * // 1. First N rows:
      * <!-- doc:base_numbers_3x1 -->
@@ -1255,7 +1233,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *
      * @param {ColumnKeyArg<K>} by Key column(s) or column expressions to partition by.
      * @param {PartitionByOptions} [options={}] Partition configuration options.
-     * @returns {PartitionByResult<T>}
      * @example
      * <!-- doc:base_dataframe_partition -->
      * const [groupA, groupB] = df.partitionBy("category");
@@ -1282,7 +1259,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Pivots columns from long format to a wide datagrid structure.
      * @param config Pivot table configuration options.
-     * @returns DataFrame
      * @example
      * <!-- doc:base_pivot_table -->
      * df.pivot({ index: "year", columns: "month", values: "revenue" });
@@ -1346,7 +1322,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Renames columns based on a key-value mapping dictionary.
      * @param {RenameMappingArg<T>} [mapping] Dictionary mapping old column names to new names.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_2x2 -->
      * df.rename({ a: "id", b: "label" });
@@ -1367,7 +1342,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Reverses the row ordering of the DataFrame.
-     * @returns DataFrame
      * @example
      * <!-- doc:base_2x2 -->
      * df.reverse();
@@ -1378,7 +1352,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets current DataFrameSchema dictionary mapping column names to DataType.
-     * @returns DataFrameSchema mapping.
      * @example
      * <!-- doc:base_2x2 -->
      * df.schema;
@@ -1390,7 +1363,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Selects specific columns or evaluates column expressions.
      * @param {SelectArg[]} args Column names, column expressions, or object maps to evaluate.
-     * @returns {DataFrame}     
      * @example
      * // 1. Select and transform columns:
      * <!-- doc:base_2x2 -->
@@ -1504,7 +1476,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets DataFrame dimensions as [height, width] tuple.
-     * @returns Tuple [height, width].
      * @example
      * <!-- doc:base_2x2 -->
      * df.shape;
@@ -1517,7 +1488,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Slices a subset range of rows between start and end index.
      * @param {number} start Starting row index.
      * @param {number} [end] Optional ending row index (exclusive).
-     * @returns {DataFrame}
      * @example
      * // 1. Slice rows by start and offset count:
      * <!-- doc:base_numbers_3x1 -->
@@ -1542,7 +1512,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Sorts DataFrame rows by one or more column expressions or custom sorters.
      * @param {SortOptions<T>} [config] Sort configuration options.
-     * @returns {DataFrame}
      * @example
      * // 1. Sort ascending by column name:
      * <!-- doc:base_numbers_3x2 -->
@@ -1593,7 +1562,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Evaluates a column expression or retrieves column values as a raw JavaScript array.
      * @param {ColumnOrExprArg<K>} nameOrExpr Target column name or column expression.
-     * @returns {R[]} Array of column scalar values.
      * @example
      * <!-- doc:base_2x2 -->
      * df.toArray("a");
@@ -1604,7 +1572,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
-     * @returns Column dictionary map.
      * @example
      * <!-- doc:base_2x2 -->
      * df.toDict();
@@ -1615,7 +1582,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Converts rows into an array of JavaScript objects.
-     * @returns Array of row record objects.
      * @example
      * <!-- doc:base_2x2 -->
      * df.toDicts();
@@ -1627,7 +1593,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Transposes rows into columns and columns into rows.
      * @param {TransposeOptions} [options] Transpose layout options.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_pivot_table -->
      * df.transpose({ includeHeader: true, headerName: "metric" });
@@ -1693,7 +1658,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Filters distinct unique rows matching target key columns.
      * @param {ColumnKeyArg<K>} [columns] Target column or array of column names to evaluate uniqueness.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_2x2 -->
      * df.unique();
@@ -1706,7 +1670,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Unpivots a wide DataFrame into a long format structure.
      * @param {UnpivotOptions<T>} config Unpivot configuration options.
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_pivot_table -->
      * df.unpivot({ idVars: "year", valueVars: ["revenue"], varName: "variable", valueName: "revenue_amt" });
@@ -1766,7 +1729,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *
      * @param columns Column name(s) or selector(s) to unstack.
      * @param options Unstack configuration options (`step`, `how`, `fillValues`).
-     * @returns {DataFrame} A new wide DataFrame with unstacked columns.
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.unstack("a", { step: 2, how: "horizontal" });
@@ -1831,7 +1793,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Gets width (total column count) of the DataFrame.
-     * @returns Number of columns.
      * @example
      * <!-- doc:base_2x2 -->
      * df.width;
@@ -1843,7 +1804,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Adds new columns or updates existing ones using column expressions.
      * @param {SelectArg[]} args Expressions or field objects defining column calculations.
-     * @returns {DataFrame}
      * @example
      * // 1. Append a single calculated column:
      * <!-- doc:base_2x2 -->
@@ -1894,7 +1854,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Appends an incremental index column.
      * @param {string} [name] Name of index column (default "index").
      * @param {number} [offset] Starting numeric index offset (default 0).
-     * @returns {DataFrame}
      * @example
      * <!-- doc:base_2x2 -->
      * df.withRowIndex("idx");
@@ -1917,7 +1876,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object.
      * @param {WriteFileTargetArg} [file] Target file path or writable stream target (optional).
      * @param {WriteCSVOptions} [options] CSV formatting options.
-     * @returns {string} CSV string output.
      * @example
      * <!-- doc:base_2x2 -->
      * df.writeCsv();
@@ -1966,7 +1924,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object.
      * @param {WriteFileTargetArg} [file] Target file path or writable stream target (optional).
      * @param {WriteJSONOptions} [options] JSON formatting and replacer options.
-     * @returns {string} JSON string representation.
      * @example
      * <!-- doc:base_2x2 -->
      * df.writeJson();

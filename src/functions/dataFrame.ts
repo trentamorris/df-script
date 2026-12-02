@@ -7,7 +7,6 @@ import type { RowRecord, DataFrameSchema, DataFrameDataArg } from "../types";
  * @template T The row record type of the DataFrame.
  * @param {DataFrameDataArg<T>} data Array of row objects or column data dictionary.
  * @param {DataFrameSchema} [schema] Optional explicit column schema mapping.
- * @returns {DataFrame<T>} A new DataFrame instance.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

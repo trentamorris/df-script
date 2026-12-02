@@ -10,7 +10,6 @@ import { parseCSV, inferAndCoerceCSVColumn } from "../utils";
  * @syntax $df.{symbol}(...)
  * @param content The CSV content string.
  * @param [options] Parse and configuration options.
- * @returns DataFrame
  * @example
  * // 1. Parse standard comma-separated values:
  * $df.readCsv("a,b\n1,x\n2,y");

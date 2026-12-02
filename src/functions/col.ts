@@ -7,7 +7,6 @@ import type { ColumnSelector } from "../types";
  *
  * @template T The row record or value type of the column expression.
  * @param {ColumnSelector<T>} name Column name, array of names, RegExp pattern, or DataType selector.
- * @returns {ColumnExpr<T>} A column expression targeting the selected column(s).
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

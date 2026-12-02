@@ -25,7 +25,6 @@ function _isWrappedJsonComposite(str: string, options: { trim?: boolean } = {}):
  *
  * @param input - The value to check.
  * @param options - Configuration options for validation.
- * @returns `true` if the input is a valid JSON or NDJSON string; `false` otherwise.
  */
 export function isJsonString<T = unknown>(
     input: unknown,
@@ -47,7 +46,6 @@ export function isJsonString<T = unknown>(
  *
  * @param input - The value to parse.
  * @param options - Configuration options for parsing and validation.
- * @returns The parsed value, the fallback, or the original input.
  */
 export function safeJsonParse<T = unknown, F = unknown>(
     input: unknown,

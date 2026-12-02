@@ -8,7 +8,6 @@ import type { LitOptions } from "./types";
  *
  * @param value The literal value (number, string, boolean, etc.).
  * @param [options] Configuration options.
- * @returns {ColumnExpr<T>} A column expression with the literal value.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

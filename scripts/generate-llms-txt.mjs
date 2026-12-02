@@ -38,9 +38,14 @@ try {
 } catch { /* ignore */ }
 
 function _verifyExample(code) {
-  if (!_dfLib || !code) return false;
+  if (!code) return { ok: false, error: "Empty example" };
   try {
     const sf = ts.createSourceFile("example.ts", code, ts.ScriptTarget.Latest, true);
+    if (sf.parseDiagnostics && sf.parseDiagnostics.length > 0) {
+      const msg = ts.flattenDiagnosticMessageText(sf.parseDiagnostics[0].messageText, "\n");
+      return { ok: false, error: `TypeScript syntax error: ${msg}` };
+    }
+    if (!_dfLib) return { ok: true };
     const ctx = vm.createContext({ $df: _dfLib, console: { log: () => { } } });
     let lastVal;
     for (const stmt of sf.statements) {
@@ -48,11 +53,11 @@ function _verifyExample(code) {
       if (stmtCode) lastVal = vm.runInContext(stmtCode, ctx, { timeout: 500 });
     }
     if (lastVal && typeof lastVal === "object" && typeof lastVal.width === "number" && lastVal.width === 0) {
-      return false;
+      return { ok: false, error: "Example produced an empty (0-width) DataFrame" };
     }
-    return true;
-  } catch {
-    return false;
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || String(err) };
   }
 }
 
@@ -62,8 +67,10 @@ function _pruneExampleColumns(code) {
     const sf = ts.createSourceFile("example.ts", code, ts.ScriptTarget.Latest, true);
     if (sf.statements.length < 2) return code;
     const firstStmt = sf.statements[0];
-    const firstText = code.slice(firstStmt.getStart(sf), firstStmt.end);
     const restText = code.slice(firstStmt.end);
+    if (/\$df\.(?:all|numeric|string|temporal|dtype|cols)\s*\(|\.exclude\s*\(/.test(restText)) {
+      return code;
+    }
 
     let objLit = null;
     const visit = (node) => {
@@ -144,7 +151,7 @@ export function buildLlmsTxtFromReadme(readmeContent) {
 
 // ─── 2. Generate llms-full.txt ─────────────────────────────────────────────────
 
-export function buildLlmsFullTxt({ pkg, docs }) {
+export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
   const lines = [];
 
   lines.push(`# ${pkg.name} API Reference (v${pkg.version})`);
@@ -160,6 +167,16 @@ export function buildLlmsFullTxt({ pkg, docs }) {
   lines.push("- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json) *(includes full TypeScript source, internal utilities, and tests)*");
   lines.push("");
 
+  for (const heading of ["Installation", "Compatibility"]) {
+    const match = readme.match(new RegExp(`(## ${heading}[\\s\\S]*?)(?=\\n---\\s*\\n|\\n## |$)`));
+    if (match) {
+      lines.push(match[1].trim());
+      lines.push("");
+    }
+  }
+
+  const exampleErrors = [];
+
   const stripExampleComments = (example) => {
     const text = Array.isArray(example)
       ? example.map((s) => (typeof s === "object" && s !== null ? s.code : s)).join("\n")
@@ -171,7 +188,7 @@ export function buildLlmsFullTxt({ pkg, docs }) {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
     const pruned = _pruneExampleColumns(cleaned);
-    if (pruned !== cleaned && _verifyExample(pruned)) {
+    if (pruned !== cleaned && _verifyExample(pruned).ok) {
       return pruned;
     }
     return cleaned;
@@ -200,10 +217,14 @@ export function buildLlmsFullTxt({ pkg, docs }) {
       lines.push(op.desc);
       lines.push("");
     }
-    if (op.signatureDetailed || op.signature) {
+    if (op.signature || op.signatureDetailed) {
+      let sig = (op.signature || op.signatureDetailed).trim();
+      if (op.namespace === "$df.col" && sig.endsWith(")")) {
+        sig += ": ColumnExpr";
+      }
       lines.push(`${subHeading} Signature`);
       lines.push("```typescript");
-      lines.push(op.signatureDetailed || op.signature);
+      lines.push(sig);
       lines.push("```");
       lines.push("");
     }
@@ -216,18 +237,28 @@ export function buildLlmsFullTxt({ pkg, docs }) {
       }
       lines.push("");
     }
-    if (op.returns) {
-      lines.push(`${subHeading} Returns: \`${op.returns}\``);
+    if (op.notes && op.notes.length > 0) {
+      lines.push(`${subHeading} Notes`);
+      for (const note of op.notes) {
+        lines.push(`- ${note}`);
+      }
       lines.push("");
     }
     if (op.examples && op.examples.length > 0) {
       const cleanedExamples = op.examples.map(stripExampleComments).filter(Boolean);
       if (cleanedExamples.length > 0) {
         lines.push(`${subHeading} Examples`);
-        lines.push("```typescript");
-        lines.push(cleanedExamples.join("\n\n"));
-        lines.push("```");
-        lines.push("");
+        for (let i = 0; i < cleanedExamples.length; i++) {
+          const ex = cleanedExamples[i];
+          const check = _verifyExample(ex);
+          if (!check.ok) {
+            exampleErrors.push({ title, index: i, error: check.error, code: ex });
+          }
+          lines.push("```typescript");
+          lines.push(ex);
+          lines.push("```");
+          lines.push("");
+        }
       }
     }
     lines.push("---");
@@ -381,6 +412,14 @@ export function buildLlmsFullTxt({ pkg, docs }) {
     }
   }
 
+  if (exampleErrors.length > 0) {
+    console.error(`❌ llms-full.txt example validation failed (${exampleErrors.length} invalid example(s)):`);
+    for (const e of exampleErrors) {
+      console.error(`  - ${e.title}[${e.index}]: ${e.error}`);
+    }
+    throw new Error(`llms-full.txt generation aborted due to ${exampleErrors.length} invalid example(s).`);
+  }
+
   return lines.join("\n");
 }
 
@@ -404,7 +443,7 @@ function main() {
 
   // 1. Build llms.txt directly from README.md (shields stripped)
   const llmsTxt = buildLlmsTxtFromReadme(readmeContent);
-  const llmsFullTxt = buildLlmsFullTxt({ pkg, docs });
+  const llmsFullTxt = buildLlmsFullTxt({ pkg, docs, readme: readmeContent });
   // 2. Write to df-script root
   const llmsTxtDest = path.resolve(rootDir, "llms.txt");
   const llmsFullTxtDest = path.resolve(rootDir, "llms-full.txt");

@@ -7,7 +7,6 @@ import type { ColumnKeyArg } from "../types";
  * Creates an expression targeting all columns except the specified ones.
  *
  * @param {ColumnKeyArg} columns The name or names of columns to exclude.
- * @returns {ColumnExpr<unknown>} A column expression targeting all columns except the specified ones.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

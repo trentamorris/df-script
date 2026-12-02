@@ -78,6 +78,10 @@ function _runExample(code) {
   if (!cleaned) return [{ code }];
   try {
     const sf = ts.createSourceFile("example.ts", cleaned, ts.ScriptTarget.Latest, true);
+    if (sf.parseDiagnostics && sf.parseDiagnostics.length > 0) {
+      const msg = ts.flattenDiagnosticMessageText(sf.parseDiagnostics[0].messageText, "\n");
+      throw new Error(`TypeScript syntax error: ${msg}`);
+    }
     const ctx = vm.createContext({ $df: _dfLib, console: { log: () => { } } });
     const steps = [];
 
@@ -419,9 +423,9 @@ export function parseJSDocComment(comment) {
           return ex
             .replace(
               /<!-- @?doc:([a-zA-Z0-9_]+) -->([\s\S]*?)(?=(\n\s*(?:df\.|df1\.|df2\.|trades\.|quotes\.|east\.|west\.|\$df\.|\$col|const |let |var |Array\.|\/\/)|$))/g,
-                (_, key) => {
-                  return docExamples[key] ? docExamples[key].replace(/^ {5}\* /gm, "") : "";
-                }
+              (_, key) => {
+                return docExamples[key] ? docExamples[key].replace(/^ {5}\* /gm, "") : "";
+              }
             )
             .trim();
         })
@@ -1776,11 +1780,22 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
     }
     const signatureDetailed = buildDetailedSignature(parsed.signature, typeTree);
 
+    let resolvedReturns = parsed.returns;
+    if (!resolvedReturns && parsed.signature) {
+      const parenMatch = parsed.signature.match(/\):\s*(.+)$/);
+      if (parenMatch) {
+        resolvedReturns = parenMatch[1].trim();
+      } else if (!parsed.signature.includes("(")) {
+        const colonIdx = parsed.signature.indexOf(":");
+        if (colonIdx !== -1) resolvedReturns = parsed.signature.slice(colonIdx + 1).trim();
+      }
+    }
+
     const orderedParsed = {
       ...(parsed.desc ? { desc: parsed.desc } : {}),
       ...(parsed.examples ? { examples: parsed.examples } : {}),
       ...(parsed.params ? { params: parsed.params } : {}),
-      ...(parsed.returns ? { returns: parsed.returns } : {}),
+      ...(resolvedReturns ? { returns: resolvedReturns } : {}),
       ...(parsed.notes ? { notes: parsed.notes } : {}),
       ...(parsed.namespace ? { namespace: parsed.namespace } : {}),
       ...(parsed.accessor ? { accessor: parsed.accessor } : {}),

@@ -10,6 +10,48 @@
 - **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)
 - **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json) *(includes full TypeScript source, internal utilities, and tests)*
 
+## Installation
+
+```bash
+npm install df-script
+```
+
+Or with Yarn, PNPM, or Bun:
+
+```bash
+yarn add df-script
+pnpm add df-script
+bun add df-script
+```
+
+Import in TypeScript or JavaScript:
+
+```typescript
+// ES Module / TypeScript
+import { $df, DataFrame, ColumnExpr, DataType } from "df-script";
+```
+
+```javascript
+// CommonJS / Node.js
+const { $df, DataFrame, ColumnExpr, DataType } = require("df-script");
+```
+
+## Compatibility
+
+- **Supported Languages & Standards**:
+  - **Pure TypeScript/JavaScript** (0 dependencies, 0 native C++/Rust bindings, 0 WebAssembly).
+  - TypeScript (`.ts`, `.tsx`) with complete compile-time type safety.
+  - JavaScript (`.js`, `.jsx`) for Node.js and browser runtimes.
+  - Dual ESM (`dist/index.mjs`) & CommonJS (`dist/index.js`) distribution.
+  - Standards-compliant ES2020+.
+- **Target Platforms & Runtimes**:
+  - Node.js (14+), Bun, Deno, etc.
+  - Modern browsers (Chrome, Safari, Firefox, Edge, ...).
+  - Edge runtimes (Cloudflare Workers, Fastly Compute, AWS Lambda, ...) and Web Workers.
+- **UI Frameworks & Bundlers**:
+  - React, Next.js, Vue, Nuxt, Svelte, SolidJS, Astro, etc.
+  - Vite, Webpack, Rollup, esbuild, etc.
+
 # Top-Level Functions ($df)
 
 ## $df.all()
@@ -21,13 +63,13 @@ Creates an expression targeting all columns in the DataFrame.
 $df.all<T extends RowRecord = RowRecord>(): ColumnExpr<T>
 ```
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.all());
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.all().mul(10));
 ```
@@ -40,19 +82,19 @@ Returns the first non-null value among the specified expressions.
 
 ### Signature
 ```typescript
-$df.coalesce<T extends RowRecord = RowRecord>(...exprs: (ScalarArg | ScalarArg[])[]): ColumnExpr<T>
+$df.coalesce<T extends RowRecord = RowRecord>(...exprs: CoalesceArg[]): ColumnExpr<T>
 ```
 
 ### Parameters
 - `exprs` (...CoalesceArg): The list of expressions or columns to coalesce.
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
 df.select($df.coalesce($df.col("a"), $df.col("b")).alias("ab"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
 ```
@@ -65,22 +107,24 @@ Creates a column expression referencing one or more columns by name, regular exp
 
 ### Signature
 ```typescript
-$df.col<T = RowRecord>(name: keyof T | RegexPatternArg | (keyof T | RegexPatternArg)[] | DataType | Function | (DataType | Function)[]): ColumnExpr<T>
+$df.col<T = RowRecord>(name: ColumnSelector<T>): ColumnExpr<T>
 ```
 
 ### Parameters
 - `name` (ColumnSelector<T>): Column name, array of names, RegExp pattern, or DataType selector.
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2] });
 df.select($df.col("a"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.col(["a", "b"]));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.col(/^b$/));
 ```
@@ -95,12 +139,10 @@ Concatenates items vertically, horizontally, or diagonally.
 ```typescript
 $df.concat<U extends RowRecord = RowRecord>(
   rawItems: DataFrame | DataFrame[],
-  options: {
-    horizontal?: {
-      strict?: boolean = true
-    },
-    how?: "vertical" | "horizontal" | "diagonal" = "vertical"
-  } = {}
+  {
+    how = 'vertical',
+    horizontal
+  }: ConcatOptions = {}
 ): DataFrame<U>
 ```
 
@@ -108,19 +150,21 @@ $df.concat<U extends RowRecord = RowRecord>(
 - `rawItems` (DataFrame | DataFrame[]): Single DataFrame or array of DataFrames/rows to concatenate.
 - `[options]` (ConcatOptions): Configuration options for concatenation layout and strictness.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 $df.concat([df1, df2], { how: "vertical" });
+```
 
+```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 const dfB = $df.dataFrame({ b: [10, 20] });
 $df.concat([df1, dfB], { how: "horizontal" });
+```
 
+```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 $df.concat([df1, df2], { how: "diagonal" });
@@ -135,8 +179,8 @@ Constructs a new DataFrame from an array of row records or a column dictionary.
 ### Signature
 ```typescript
 $df.dataFrame<T extends RowRecord = RowRecord>(
-  data: T[] | ColumnDict,
-  schema?: Record<string, RegisteredDataType>
+  data: DataFrameDataArg<T>,
+  schema?: DataFrameSchema
 ): DataFrame<T>
 ```
 
@@ -144,12 +188,12 @@ $df.dataFrame<T extends RowRecord = RowRecord>(
 - `data` (DataFrameDataArg<T>): Array of row objects or column data dictionary.
 - `[schema]` (DataFrameSchema): Optional explicit column schema mapping.
 
-### Returns: `DataFrame<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
+```
 
+```typescript
 const df = $df.dataFrame([
 { a: 1, b: "x" },
 { a: 2, b: "y" }
@@ -164,19 +208,19 @@ Constructs a Duration expression column from numeric values, string intervals, c
 
 ### Signature
 ```typescript
-$df.duration(options: DurationOptions | string = {}): ColumnExpr<number>
+$df.duration(options: DurationArg = {}): ColumnExpr<number>
 ```
 
 ### Parameters
 - `[options]` (DurationArg): Duration component options or string interval (e.g. "1d 12h").
 
-### Returns: `ColumnExpr<number>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
 df.select($df.col("date").cast($df.Datetime).add($df.duration({ days: 1 })).alias("plus_1_day"));
+```
 
+```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
 df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plus_12h"));
 ```
@@ -192,13 +236,13 @@ Creates an expression referencing the current element(s) of an array during eval
 $df.element<T = unknown>(): ColumnExpr<T>
 ```
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.select($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.select($df.col("a").arr.eval($df.element().mul(10)).alias("scaled"));
 ```
@@ -211,19 +255,19 @@ Creates an expression targeting all columns except the specified ones.
 
 ### Signature
 ```typescript
-$df.exclude(columns: string | string[]): ColumnExpr<unknown>
+$df.exclude(columns: ColumnKeyArg): ColumnExpr<unknown>
 ```
 
 ### Parameters
 - `columns` (ColumnKeyArg): The name or names of columns to exclude.
 
-### Returns: `ColumnExpr<unknown>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.exclude("a"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.exclude("a"));
 ```
@@ -236,19 +280,19 @@ Combines multiple columns or expressions horizontally into an array per row, all
 
 ### Signature
 ```typescript
-$df.horizontal(...exprs: (IntoExpr | IntoExpr[])[]): HorizontalExpr
+$df.horizontal(...exprs: IntoExprArg[]): HorizontalExpr
 ```
 
 ### Parameters
 - `exprs` (...IntoExprArg): Column names, expressions, selectors (e.g. `$df.all()`), or arrays of them.
 
-### Returns: `HorizontalExpr`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.horizontal("a", "b").sum().alias("row_sum"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.horizontal("a", "b").min().alias("row_min"));
 ```
@@ -261,13 +305,11 @@ Aggregates values of a column into a list within each group.
 
 ### Signature
 ```typescript
-$df.implode<T = unknown>(column: IntoExpr | IntoExpr[]): ColumnExpr<T[]>
+$df.implode<T = unknown>(column: IntoExprArg): ColumnExpr<T[]>
 ```
 
 ### Parameters
 - `column` (IntoExprArg): The column or expression to implode.
-
-### Returns: `ColumnExpr<T[]>`
 
 ### Examples
 ```typescript
@@ -285,10 +327,7 @@ Creates a literal column expression that repeats the given value for all rows.
 ```typescript
 $df.lit<T = unknown>(
   value: T,
-  options: {
-    dtype?: Int8Type | Int16Type | Int32Type | Int64Type | UInt8Type | UInt16Type | UInt32Type | UInt64Type | Float32Type | Float64Type | DecimalType | BooleanType | Utf8Type | BinaryType | NullType | ObjectType | DateType | DatetimeType | TimeType | DurationType | ArrayType<unknown> | StructType<RowRecord>,
-    name?: string
-  } = {}
+  options: LitOptions = {}
 ): ColumnExpr<T>
 ```
 
@@ -296,13 +335,13 @@ $df.lit<T = unknown>(
 - `value` (T): The literal value (number, string, boolean, etc.).
 - `[options]` (LitOptions): Configuration options.
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.lit(42).alias("answer"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.withColumns($df.lit("active").alias("status"));
 ```
@@ -317,14 +356,7 @@ Reads a CSV string and constructs a DataFrame. Automatically infers column data 
 ```typescript
 $df.readCsv<T extends RowRecord = RowRecord>(
   content: string,
-  options: {
-    hasHeader?: boolean = true,
-    inferSchema?: boolean = true,
-    nullValues?: string[] = ["", "NA", "null", "NaN"],
-    quoteChar?: string = '"',
-    schema?: Record<string, RegisteredDataType>,
-    separator?: string = ","
-  } = {}
+  options: ReadCSVOptions = {}
 ): DataFrame<T>
 ```
 
@@ -332,12 +364,12 @@ $df.readCsv<T extends RowRecord = RowRecord>(
 - `content` (string): The CSV content string.
 - `[options]` (ReadCSVOptions): Parse and configuration options.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 $df.readCsv("a,b\n1,x\n2,y");
+```
 
+```typescript
 $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
 ```
 
@@ -351,26 +383,18 @@ Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame.
 ```typescript
 $df.readJson<T extends RowRecord = RowRecord>(
   content: string,
-  options: {
-    allowPrimitives?: boolean = false,
-    format?: "json" | "ndjson" = "json",
-    ndjson?: {
-      maxLines?: number,
-      skipInvalidLines?: boolean = false,
-      skipLines?: number = 0
-    },
-    reviver?: Parameters<typeof JSON.parse>[1],
-    schema?: Record<string, RegisteredDataType>,
-    trimBeforeParse?: boolean = false
-  } = {}
+  {
+    format = "json",
+    trimBeforeParse = true,
+    schema,
+    ...parseOpts
+  }: ReadJSONOptions = {}
 ): DataFrame<T>
 ```
 
 ### Parameters
 - `content` (string): The JSON or NDJSON content string.
 - `[options]` (ReadJSONOptions): Parse and configuration options.
-
-### Returns: `A new DataFrame instance populated with the parsed records.`
 
 ### Examples
 ```typescript
@@ -387,19 +411,7 @@ Creates a column expression that generates a range of values. If mode is "cumula
 ```typescript
 $df.seqRange<T = unknown>(
   value: T,
-  options: {
-    dtype?: Int8Type | Int16Type | Int32Type | Int64Type | UInt8Type | UInt16Type | UInt32Type | UInt64Type | Float32Type | Float64Type | DecimalType | BooleanType | Utf8Type | BinaryType | NullType | ObjectType | DateType | DatetimeType | TimeType | DurationType | ArrayType<unknown> | StructType<RowRecord>,
-    endIndex?: number,
-    mode?: "constant" | "cumulative" | "independent" = "cumulative",
-    n?: number = the slice or DataFrame height,
-    name?: string,
-    pad?: boolean = false,
-    padValue?: unknown = null,
-    startIndex?: number = 0,
-    step?: number | ((context: CumulativeStepContext & IndependentStepContext) => unknown) = 1,
-    strict?: boolean = true,
-    truncate?: boolean = false
-  } = { strict: true }
+  options: SeqRangeOptions = { strict: true }
 ): ColumnExpr<T>
 ```
 
@@ -407,13 +419,13 @@ $df.seqRange<T = unknown>(
 - `value` (T): The initial value to start the sequence or the constant value to repeat.
 - `[options]` (SeqRangeOptions): Configuration options.
 
-### Returns: `ColumnExpr<T>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.select($df.seqRange(1, { step: 2 }).alias("odd"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.select($df.seqRange(10, { step: -1 }).alias("countdown"));
 ```
@@ -427,8 +439,8 @@ Packages multiple expressions into a structured object column.
 ### Signature
 ```typescript
 $df.struct(
-  fields: StructFieldsArg | IntoExpr,
-  ...moreFields: (RegexPatternArg | IExpr)[]
+  fields: StructArg,
+  ...moreFields: IntoExpr[]
 ): ColumnExpr<Record<string, unknown>>
 ```
 
@@ -436,13 +448,13 @@ $df.struct(
 - `fields` (StructArg): An array of expressions, a record of field names to expressions, or a single expression.
 - `moreFields` (...IntoExpr[]): Additional fields when a single expression is passed as the first parameter.
 
-### Returns: `ColumnExpr<Record<string, unknown>>`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.struct({ x: "a", y: "b" }).alias("coord"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.struct($df.col("a"), $df.col("b")).alias("pair"));
 ```
@@ -455,13 +467,14 @@ Provides conditional branch evaluations inside column expressions.
 
 ### Signature
 ```typescript
-$df.when(predicate: ComparisonArg | RowRecord | unknown[]): WhenThenChain
+$df.when(predicate: WhenArg): WhenThenChain
 ```
 
 ### Parameters
 - `predicate` (WhenArg): The boolean condition or expression.
 
-### Returns: `WhenThenChain`
+### Notes
+- Use `.then(value)` for the matching result, chain `.when(predicate).then(value)` for extra branches, and finish with `.otherwise(fallback)` (omitting `.otherwise()` defaults unmatched rows to `null`).
 
 ### Examples
 ```typescript
@@ -470,7 +483,9 @@ df.select(
 $df.when($df.col("a").gt(2)).then("High")
 .otherwise("Low").alias("tier")
 )
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select(
 $df.when($df.col("a").eq(1)).then("One")
@@ -489,22 +504,24 @@ Aggregates grouped partitions using aggregation column expressions.
 
 ### Signature
 ```typescript
-df.groupBy(...exprs: (SelectItem | SelectItem[])[]).agg<U extends RowRecord = RowRecord>(...exprs: SelectArg[]): DataFrame<U>
+df.groupBy(...).agg<U extends RowRecord = RowRecord>(...exprs: SelectArg[]): DataFrame<U>
 ```
 
 ### Parameters
 - `exprs` (SelectArg[]): One or more aggregation column expressions.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
+```
 
-const df = $df.dataFrame({ group: ["A", "A", "B"] });
+```typescript
+const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.all().sum());
+```
 
+```typescript
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg(
   $df.col("val").sum().alias("total"),
@@ -522,10 +539,8 @@ Casts columns in the DataFrame to the specified data type(s).
 ### Signature
 ```typescript
 df.cast<U extends RowRecord = RowRecord>(
-  dtypes: RegisteredDataType | DataFrameSchema,
-  options: {
-    strict?: boolean = true
-  } = {}
+  dtypes: CastTargetArg,
+  options: CastOptions = {}
 ): DataFrame<U>
 ```
 
@@ -533,16 +548,18 @@ df.cast<U extends RowRecord = RowRecord>(
 - `dtypes` (CastTargetArg): Target data type for all columns, or mapping of column names to target data types.
 - `[options]` (CastOptions): Casting options (e.g. strict).
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.cast($df.Boolean);
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.cast({ a: $df.Utf8 });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.cast({ b: $df.Int64 }, { strict: false });
 ```
@@ -557,8 +574,6 @@ Creates a deep copy of the current DataFrame instance, duplicating all underlyin
 ```typescript
 df.clone(): DataFrame<T>
 ```
-
-### Returns: `DataFrame<T>`
 
 ### Examples
 ```typescript
@@ -577,8 +592,6 @@ Gets array of column names in the DataFrame.
 df.columns: Array<keyof T & string>
 ```
 
-### Returns: `Array of column name strings.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -595,12 +608,7 @@ Concatenates items vertically, horizontally, or diagonally.
 ```typescript
 df.concat<U extends RowRecord = T>(
   items: DataFrame | DataFrame[],
-  options: {
-    horizontal?: {
-      strict?: boolean = true
-    },
-    how?: "vertical" | "horizontal" | "diagonal" = "vertical"
-  } = {}
+  options: ConcatOptions = {}
 ): DataFrame<U>
 ```
 
@@ -608,19 +616,21 @@ df.concat<U extends RowRecord = T>(
 - `items` (DataFrame | DataFrame[]): Single DataFrame or array of DataFrames to concatenate.
 - `[options]` (ConcatOptions): Configuration options for concatenation layout and strictness.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 df1.concat(df2, { how: "vertical" });
+```
 
+```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 const dfB = $df.dataFrame({ b: [10, 20] });
 df1.concat(dfB, { how: "horizontal" });
+```
 
+```typescript
 const df1 = $df.dataFrame({ a: [1, 2] });
 const df2 = $df.dataFrame({ a: [3, 4] });
 df1.concat(df2, { how: "diagonal" });
@@ -634,13 +644,11 @@ Drops specified columns from the DataFrame.
 
 ### Signature
 ```typescript
-df.drop<K extends keyof T>(...args: (K | K[])[]): DataFrame<Omit<T, K>>
+df.drop<K extends keyof T>(...args: ColumnKeyArg<K>[]): DataFrame<Omit<T, K>>
 ```
 
 ### Parameters
 - `args` (ColumnKeyArg<K>[]): Column names or arrays of column names to remove.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -656,13 +664,11 @@ Drops rows with null or undefined values.
 
 ### Signature
 ```typescript
-df.dropNulls(subset?: string | string[]): DataFrame<T>
+df.dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T>
 ```
 
 ### Parameters
 - `[subset]` (ColumnKeyArg<string>): Column name or array of column names to check for nulls.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -681,8 +687,6 @@ Gets array of registered column DataTypes matching current schema order.
 df.dtypes: RegisteredDataType[]
 ```
 
-### Returns: `Array of RegisteredDataType definitions.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -699,9 +703,9 @@ Compares this DataFrame with another for equality. Checks shape, column names, c
 ```typescript
 df.equals<U extends RowRecord = RowRecord>(
   other: DataFrame<U>,
-  options: {
-    nullsEqual?: boolean = true
-  } = {}
+  {
+    nullsEqual = true
+  }: EqualsOptions = {}
 ): boolean
 ```
 
@@ -709,14 +713,14 @@ df.equals<U extends RowRecord = RowRecord>(
 - `other` (DataFrame): The other DataFrame to compare with.
 - `[options]` (EqualsOptions): Comparison configuration options.
 
-### Returns: `boolean`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 const df2 = df.clone();
 df.equals(df2);
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 const df2 = df.cast({ a: $df.Float64 });
 df.equals(df2);
@@ -731,11 +735,8 @@ Explodes an array column into multiple rows, replicating non-target row attribut
 ### Signature
 ```typescript
 df.explode<U extends RowRecord = RowRecord>(
-  columns: IntoExpr | IntoExpr[],
-  options?: {
-    emptyAsNull?: boolean = true,
-    keepNulls?: boolean = true
-  }
+  columns: IntoExprArg,
+  options?: ExplodeOptions
 ): DataFrame<U>
 ```
 
@@ -743,13 +744,13 @@ df.explode<U extends RowRecord = RowRecord>(
 - `columns` (IntoExprArg): Target column expression or array column name to explode.
 - `[options]` (ExplodeOptions): Configuration options for empty array and null handling.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.explode("a");
+```
 
+```typescript
 const df = $df.dataFrame({ a: [[10, 20], [30]], b: [["x", "y"], ["z"]] });
 df.explode(["a", "b"]);
 ```
@@ -758,37 +759,37 @@ df.explode(["a", "b"]);
 
 ## df.fill()
 
-Fills targeted values ("null", "nan", or "all") across columns using scalar values or statistical strategies.
+Fills targeted values ("null", "nan", "all", or a specific scalar) across columns using a replacement value or statistical strategy.
 
 ### Signature
 ```typescript
 df.fill(
-  target: "null" | "nan" | "all" | ScalarArg,
-  options: {
-    limit?: number,
-    strategy?: "forward" | "backward" | "min" | "max" | "mean" | "zero" | "one",
-    value?: IExpr | ValidScalarTypes
-  } = {}
+  target: FillTarget,
+  options: FillOptions = {}
 ): DataFrame<T>
 ```
 
 ### Parameters
-- `target` (FillTarget): Target type ("null", "nan", "all").
+- `target` (FillTarget): Target type ("null", "nan", "all", or a specific scalar).
 - `[options]` (FillOptions, default: {}): Configuration options specifying replacement value, strategy, and optional limit.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
 df.fill("null", { value: 0 });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, NaN, 3], b: [NaN, 2, 4] });
 df.fill("nan", { value: 0 });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, null, NaN] });
 df.fill("all", { value: 0 });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
 df.fill(1, { value: 99 });
 ```
@@ -801,31 +802,33 @@ Filters rows matching boolean column expressions or predicate callbacks.
 
 ### Signature
 ```typescript
-df.filter(...exprs: (IExpr | (row: T) => unknown | FilterPredicate<T>[])[]): DataFrame<T>
+df.filter(...exprs: FilterPredicateArg<T>[]): DataFrame<T>
 ```
 
 ### Parameters
 - `exprs` (FilterPredicateArg<T>[]): Expressions or predicate functions evaluated per row.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.filter($df.col("a").gt(1));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.filter(
     $df.col("a")
         .between(1, 2)
-        .and($df.col("b").gt(4))
+        .and($df.col("b").gt(15))
 );
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.filter(
     $df.col("a")
         .eq(1)
-        .or($df.col("b").eq(6))
+        .or($df.col("b").eq(20))
 );
 ```
 
@@ -837,25 +840,27 @@ Groups rows by key columns or column expressions to prepare for aggregations.
 
 ### Signature
 ```typescript
-df.groupBy<K extends keyof T>(keys: K | K[] | IExpr | (K | IExpr)[]): GroupedData<T, K>
+df.groupBy<K extends keyof T>(keys: ColumnKeyArg<K> | IExpr | (K | IExpr)[]): GroupedData<T, K>
 ```
 
 ### Parameters
 - `keys` (ColumnKeyArg<K> | IExpr | (K | IExpr)[]): Column name, expression, or array of key column names/expressions.
 
-### Returns: `GroupedData`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").sum().alias("sum"));
+```
 
+```typescript
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg(
 $df.col("val").mean().alias("avg"),
 $df.col("val").sum().alias("total")
 )
+```
 
+```typescript
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("total"))
 ```
@@ -869,28 +874,14 @@ Groups dynamically based on a time or integer index column over sliding / steppi
 ### Signature
 ```typescript
 df.groupByDynamic<K extends keyof T & string>(
-  indexColumn: K | IntoExpr,
-  options: {
-    by?: keyof RowRecord | keyof RowRecord[],
-    checkSorted?: boolean = true,
-    closed?: "both" | "left" | "right" | "none" = "left",
-    every: number | string,
-    groupBy?: keyof RowRecord | keyof RowRecord[],
-    includeBoundaries?: boolean = false,
-    label?: "left" | "right" | "datapoint" = "left",
-    offset?: number | string = 0,
-    period?: number | string = `every` if omitted,
-    startBy?: "window" | "datapoint" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" = "window",
-    truncate?: boolean = true
-  }
+  indexColumn: DynamicIndexColumnArg<K>,
+  options: GroupByDynamicOptions<T>
 ): GroupedData<T, K>
 ```
 
 ### Parameters
 - `indexColumn` (DynamicIndexColumnArg<K>): The time/integer column or column expression to group on.
 - `options` (GroupByDynamicOptions<T>): Dynamic grouping configuration options (`every`, `period`, `offset`, `truncate`, `includeBoundaries`, `closed`, `label`, `by`, `startBy`, `checkSorted`).
-
-### Returns: `GroupedData`
 
 ### Examples
 ```typescript
@@ -900,7 +891,9 @@ const df = $df.dataFrame([
   { time: new Date("2024-01-02T00:00:00Z"), val: 30 }
 ])
 df.groupByDynamic("time", { every: "1d", period: "1d" }).agg($df.col("val").sum().alias("daily_sum"));
+```
 
+```typescript
 const df = $df.dataFrame([
   { time: new Date("2024-01-01T00:00:00Z"), val: 10 },
   { time: new Date("2024-01-01T12:00:00Z"), val: 20 },
@@ -922,8 +915,6 @@ Gets height (total row count) of the DataFrame.
 df.height: number
 ```
 
-### Returns: `Number of rows.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -941,7 +932,7 @@ Inserts a new column at a specific ordinal index position.
 df.insertColumn<K extends string, U extends RowRecord = Record<K, unknown>>(
   index: number,
   name: K,
-  expr: IntoExpr | ArrayLike<unknown>
+  expr: InsertColumnArg
 ): DataFrame<T & U>
 ```
 
@@ -949,8 +940,6 @@ df.insertColumn<K extends string, U extends RowRecord = Record<K, unknown>>(
 - `index` (number): Target column index position.
 - `name` (string): Name of the inserted column.
 - `expr` (InsertColumnArg): Value expression, column definition, or raw column values array.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -967,16 +956,14 @@ Retrieves a single scalar cell value by row and column position or name.
 ### Signature
 ```typescript
 df.item<K extends keyof T = keyof T>(
-  row?: number,
-  column?: K | number
+  row: number,
+  column: K | number
 ): T[K]
 ```
 
 ### Parameters
-- `[row]` (number): Row index position.
-- `[column]` (ColumnIndexOrNameArg): Column index or column name string.
-
-### Returns: `T[K]`
+- `row` (number): Row index position.
+- `column` (ColumnIndexOrNameArg): Column index or column name string.
 
 ### Examples
 ```typescript
@@ -995,8 +982,6 @@ Yields a generator iterating over raw column arrays.
 df.iterColumns(): Generator<ColumnData>
 ```
 
-### Returns: `Generator of ColumnData arrays.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1012,16 +997,14 @@ Yields a generator iterating over rows as tuples or named objects.
 ### Signature
 ```typescript
 df.iterRows(
-  config: {
-    named?: boolean = false
-  } = {}
+  {
+    named = false
+  }: IterRowsOptions = {}
 ): Generator<IterRowResult<T>>
 ```
 
 ### Parameters
 - `[config]` (IterRowsOptions): Iteration format configuration.
-
-### Returns: `Generator of rows.`
 
 ### Examples
 ```typescript
@@ -1039,16 +1022,7 @@ Joins two DataFrames on key columns using a specified join strategy.
 ```typescript
 df.join<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
   other: DataFrame<U>,
-  options: {
-    coalesce?: boolean = true,
-    how?: "inner" | "outer" | "left" | "right" | "semi" | "anti" | "cross" = "inner",
-    joinNulls?: boolean = false,
-    leftOn?: keyof RowRecord | keyof RowRecord[],
-    maintainOrder?: JoinMaintainOrder | boolean = "none",
-    on?: keyof RowRecord & keyof RowRecord | (keyof RowRecord & keyof RowRecord)[],
-    rightOn?: keyof RowRecord | keyof RowRecord[],
-    suffixes?: [string, string] = ["", "_right"]
-  } = {}
+  options: JoinOptions<T, U> = {}
 ): DataFrame<R>
 ```
 
@@ -1056,14 +1030,14 @@ df.join<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
 - `other` (DataFrame): Right DataFrame to join with.
 - `[options]` (JoinOptions, default: {}): Join configuration object.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df1 = $df.dataFrame({ id: [1, 2] });
 const df2 = $df.dataFrame({ id: [1, 2], num: [100, 200] });
 df1.join(df2, { on: "id" });
+```
 
+```typescript
 const df1 = $df.dataFrame({ id: [1, 2] });
 const df2 = $df.dataFrame({ id: [1, 2], num: [100, 200] });
 df1.join(df2, { on: "id", how: "outer" });
@@ -1081,28 +1055,13 @@ Similar to a left join, but instead of exact key equality, matches the nearest k
 ```typescript
 df.joinAsof<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
   other: DataFrame<U>,
-  options: {
-    allowExactMatches?: boolean = true,
-    by?: keyof RowRecord & keyof RowRecord | (keyof RowRecord & keyof RowRecord)[],
-    checkSorted?: boolean = true,
-    coalesce?: boolean = true,
-    leftBy?: keyof RowRecord | keyof RowRecord[],
-    leftOn?: (keyof RowRecord),
-    on?: (keyof RowRecord & keyof RowRecord),
-    rightBy?: keyof RowRecord | keyof RowRecord[],
-    rightOn?: (keyof RowRecord),
-    strategy?: "backward" | "forward" | "nearest" = "backward",
-    suffixes?: [string, string] = ["", "_right"],
-    tolerance?: number | string
-  }
+  options: JoinAsofOptions<T, U>
 ): DataFrame<R>
 ```
 
 ### Parameters
 - `other` (DataFrame): The right DataFrame to join with.
 - `options` (JoinAsofOptions): Asof join configuration options.
-
-### Returns: `A new DataFrame containing the joined results.`
 
 ### Examples
 ```typescript
@@ -1131,15 +1090,13 @@ Evaluates one or more boolean expressions across combined rows from both DataFra
 ```typescript
 df.joinWhere<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
   other: DataFrame<U>,
-  ...args: (IntoExprArg | JoinWhereOptions)[]
+  ...args: JoinWhereArg[]
 ): DataFrame<R>
 ```
 
 ### Parameters
 - `other` (DataFrame): The right DataFrame to join with.
 - `args` (...JoinWhereArg): Predicate expression(s), arrays of expressions, and an optional configuration options object (`{ how, suffixes }`).
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1171,10 +1128,10 @@ Limits the output to N rows starting from offset.
 ```typescript
 df.limit(
   n: number,
-  options: {
-    from?: "start" | "end" = "start",
-    offset?: number = 0
-  } = {}
+  {
+    offset = 0,
+    from = "start"
+  }: LimitOptions = {}
 ): DataFrame<T>
 ```
 
@@ -1182,16 +1139,18 @@ df.limit(
 - `n` (number): Maximum number of rows to take.
 - `[options]` (LimitOptions): Offset and slice direction options.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.limit(2);
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.limit(2, { offset: 1 });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.limit(2, { from: "end" });
 ```
@@ -1205,19 +1164,14 @@ Splits a DataFrame into sub-DataFrames partitioned by column names or expression
 ### Signature
 ```typescript
 df.partitionBy<K extends PartitionByKey<T>>(
-  by: K | K[],
-  options: {
-    asDict?: boolean = false,
-    maintainOrder?: boolean = true
-  } = {}
+  by: ColumnKeyArg<K>,
+  options: PartitionByOptions = {}
 ): PartitionByResult<T>
 ```
 
 ### Parameters
 - `by` (ColumnKeyArg<K>): Key column(s) or column expressions to partition by.
 - `[options]` (PartitionByOptions, default: {}): Partition configuration options.
-
-### Returns: `PartitionByResult<T>`
 
 ### Examples
 ```typescript
@@ -1233,20 +1187,11 @@ Pivots columns from long format to a wide datagrid structure.
 
 ### Signature
 ```typescript
-df.pivot<U extends RowRecord = RowRecord>(
-  config: {
-    agg?: (values: unknown[]) => unknown | string,
-    columns: keyof T,
-    index: keyof T | keyof T[],
-    values: keyof T
-  }
-): DataFrame<U>
+df.pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U>
 ```
 
 ### Parameters
 - `config` (PivotOptions<T>): Pivot table configuration options.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1268,8 +1213,6 @@ df.rename<M extends RenameMappingArg<T> = RenameMappingArg<T>>(mapping: M = {} a
 ### Parameters
 - `[mapping]` (RenameMappingArg<T>): Dictionary mapping old column names to new names.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1286,8 +1229,6 @@ Reverses the row ordering of the DataFrame.
 ```typescript
 df.reverse(): DataFrame<T>
 ```
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1306,8 +1247,6 @@ Gets current DataFrameSchema dictionary mapping column names to DataType.
 df.schema: DataFrameSchema
 ```
 
-### Returns: `DataFrameSchema mapping.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1322,19 +1261,19 @@ Selects specific columns or evaluates column expressions.
 
 ### Signature
 ```typescript
-df.select<U extends RowRecord = RowRecord>(...args: (SelectItem | SelectItem[])[]): DataFrame<U>
+df.select<U extends RowRecord = RowRecord>(...args: SelectArg[]): DataFrame<U>
 ```
 
 ### Parameters
 - `args` (SelectArg[]): Column names, column expressions, or object maps to evaluate.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select("a", $df.col("b").alias("b_copy"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select("a", $df.col("b").mul(2).alias("b_double"));
 ```
@@ -1349,8 +1288,6 @@ Gets DataFrame dimensions as [height, width] tuple.
 ```typescript
 df.shape: DataFrameShape
 ```
-
-### Returns: `Tuple [height, width].`
 
 ### Examples
 ```typescript
@@ -1376,13 +1313,13 @@ df.slice(
 - `start` (number): Starting row index.
 - `[end]` (number): Optional ending row index (exclusive).
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.slice(1, 2);
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });
 df.slice(-2);
 ```
@@ -1395,26 +1332,19 @@ Sorts DataFrame rows by one or more column expressions or custom sorters.
 
 ### Signature
 ```typescript
-df.sort(
-  config?: {
-    by: keyof RowRecord | keyof RowRecord[] | IExpr | IExpr[],
-    customComp?: ((a: unknown, b: unknown) => number) | Partial<Record<keyof RowRecord, (a: unknown, b: unknown) => number>> | null,
-    descending?: boolean | boolean[] = false,
-    nullsLast?: boolean = true
-  }
-): DataFrame<T>
+df.sort(config?: SortOptions<T>): DataFrame<T>
 ```
 
 ### Parameters
 - `[config]` (SortOptions<T>): Sort configuration options.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.sort({ by: "a" });
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.sort({ by: "a", descending: true });
 ```
@@ -1427,13 +1357,11 @@ Evaluates a column expression or retrieves column values as a raw JavaScript arr
 
 ### Signature
 ```typescript
-df.toArray<K extends keyof T, R = T[K]>(nameOrExpr: K | IExpr): R[]
+df.toArray<K extends keyof T, R = T[K]>(nameOrExpr: ColumnOrExprArg<K>): R[]
 ```
 
 ### Parameters
 - `nameOrExpr` (ColumnOrExprArg<K>): Target column name or column expression.
-
-### Returns: `R[]`
 
 ### Examples
 ```typescript
@@ -1452,8 +1380,6 @@ Converts group keys back into a single distinct DataFrame without aggregations.
 df.groupBy(...).toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U>
 ```
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ group: ["A", "A", "B"] });
@@ -1470,8 +1396,6 @@ Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
 ```typescript
 df.toDict(): DataFrameColumns<T>
 ```
-
-### Returns: `Column dictionary map.`
 
 ### Examples
 ```typescript
@@ -1490,8 +1414,6 @@ Converts rows into an array of JavaScript objects.
 df.toDicts(): T[]
 ```
 
-### Returns: `Array of row record objects.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1507,18 +1429,16 @@ Transposes rows into columns and columns into rows.
 ### Signature
 ```typescript
 df.transpose<U extends RowRecord = RowRecord>(
-  options: {
-    columnNames?: string | Iterable<string>,
-    headerName?: string = "column",
-    includeHeader?: boolean = false
-  } = {}
+  {
+    includeHeader = false,
+    headerName = "column",
+    columnNames
+  }: TransposeOptions = {}
 ): DataFrame<U>
 ```
 
 ### Parameters
 - `[options]` (TransposeOptions): Transpose layout options.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1534,13 +1454,11 @@ Filters distinct unique rows matching target key columns.
 
 ### Signature
 ```typescript
-df.unique<K extends keyof T & string>(columns?: K | K[]): DataFrame<T>
+df.unique<K extends keyof T & string>(columns?: ColumnKeyArg<K>): DataFrame<T>
 ```
 
 ### Parameters
 - `[columns]` (ColumnKeyArg<K>): Target column or array of column names to evaluate uniqueness.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1556,20 +1474,11 @@ Unpivots a wide DataFrame into a long format structure.
 
 ### Signature
 ```typescript
-df.unpivot<U extends RowRecord = RowRecord>(
-  config: {
-    idVars: keyof T | keyof T[],
-    valueName?: string = "value",
-    valueVars: keyof T | keyof T[],
-    varName?: string = "variable"
-  }
-): DataFrame<U>
+df.unpivot<U extends RowRecord = RowRecord>(config: UnpivotOptions<T>): DataFrame<U>
 ```
 
 ### Parameters
 - `config` (UnpivotOptions<T>): Unpivot configuration options.
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1586,20 +1495,14 @@ Unstacks selected columns into multiple wide columns of size `step`. Reshapes da
 ### Signature
 ```typescript
 df.unstack<U extends RowRecord = RowRecord>(
-  columns: IntoExpr | IntoExpr[],
-  options: {
-    fillValues?: unknown = null,
-    how?: "vertical" | "horizontal" = "vertical",
-    step: number
-  }
+  columns: IntoExprArg,
+  options: UnstackOptions
 ): DataFrame<U>
 ```
 
 ### Parameters
 - `columns` (IntoExprArg): Column name(s) or selector(s) to unstack.
 - `options` (UnstackOptions): Unstack configuration options (`step`, `how`, `fillValues`).
-
-### Returns: `DataFrame`
 
 ### Examples
 ```typescript
@@ -1618,8 +1521,6 @@ Gets width (total column count) of the DataFrame.
 df.width: number
 ```
 
-### Returns: `Number of columns.`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1634,19 +1535,19 @@ Adds new columns or updates existing ones using column expressions.
 
 ### Signature
 ```typescript
-df.withColumns<NewCols extends RowRecord = RowRecord>(...args: (SelectItem | SelectItem[])[]): DataFrame<T & NewCols>
+df.withColumns<NewCols extends RowRecord = RowRecord>(...args: SelectArg[]): DataFrame<T & NewCols>
 ```
 
 ### Parameters
 - `args` (SelectArg[]): Expressions or field objects defining column calculations.
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2] });
 df.withColumns($df.col("a").mul(10).alias("a_x10"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.withColumns(
   $df.col("a").add(100).alias("a_plus"),
@@ -1672,8 +1573,6 @@ df.withRowIndex<K extends string = "index">(
 - `[name]` (string): Name of index column (default "index").
 - `[offset]` (number): Starting numeric index offset (default 0).
 
-### Returns: `DataFrame`
-
 ### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
@@ -1689,47 +1588,8 @@ Writes DataFrame to CSV format string or file/stream target.
 ### Signature
 ```typescript
 df.writeCsv(
-  file?: string | WritableStreamTarget,
-  options: {
-    dateFormat?: string,
-    datetimeFormat?: string,
-    includeBom?: boolean = false,
-    includeHeader?: boolean = true,
-    lineTerminator?: string = "\n",
-    nullValue?: string = "",
-    numericFormatOptions?: {
-      accountingNegatives?: boolean = false,
-      fallback?: string = "NaN",
-      formatNonFinite?: boolean = false,
-      locale?: string = "en-US"
-    },
-    quoteChar?: string = '"',
-    quoteStyle?: "necessary" | "always" | "never" | "non_numeric" = "necessary",
-    replacerOptions?: {
-      bigintStrategy?: "string" | "number" = "string",
-      formatDate?: (v: Date) => string,
-      handleCircular?: boolean = false,
-      onBigInt?: (v: bigint) => unknown,
-      onCircular?: (this: unknown, k: string, v: unknown) => unknown,
-      onCustom?: (this: unknown, k: string, v: unknown) => unknown,
-      onDate?: (v: Date) => unknown,
-      onError?: (v: Error) => unknown,
-      onMap?: (v: Map<unknown, unknown>) => unknown,
-      onRegExp?: (v: RegExp) => unknown,
-      onSet?: (v: Set<unknown>) => unknown,
-      onTypedArray?: (v: unknown) => unknown,
-      onURLSearchParams?: (v: URLSearchParams) => unknown,
-      replacer?: ((this: unknown, k: string, v: unknown) => unknown) | (string | number)[] | null,
-      voidBigIntReplacement?: boolean = false,
-      voidDateReplacement?: boolean = false,
-      voidMapReplacement?: boolean = false,
-      voidRegExpReplacement?: boolean = false,
-      voidSetReplacement?: boolean = false,
-      voidTypedArrayReplacement?: boolean = false
-    },
-    separator?: string = ",",
-    timeFormat?: string
-  } = {}
+  file?: WriteFileTargetArg,
+  options: WriteCSVOptions = {}
 ): string
 ```
 
@@ -1737,7 +1597,8 @@ df.writeCsv(
 - `[file]` (WriteFileTargetArg): Target file path or writable stream target (optional).
 - `[options]` (WriteCSVOptions): CSV formatting options.
 
-### Returns: `string`
+### Notes
+- [Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object.
 
 ### Examples
 ```typescript
@@ -1754,32 +1615,11 @@ Writes DataFrame rows to JSON format string or file/stream target.
 ### Signature
 ```typescript
 df.writeJson(
-  file?: string | WritableStreamTarget,
-  options: {
-    format?: "json" | "ndjson" = "json",
-    replacerOptions?: {
-      bigintStrategy?: "string" | "number" = "string",
-      formatDate?: (v: Date) => string,
-      handleCircular?: boolean = false,
-      onBigInt?: (v: bigint) => unknown,
-      onCircular?: (this: unknown, k: string, v: unknown) => unknown,
-      onCustom?: (this: unknown, k: string, v: unknown) => unknown,
-      onDate?: (v: Date) => unknown,
-      onError?: (v: Error) => unknown,
-      onMap?: (v: Map<unknown, unknown>) => unknown,
-      onRegExp?: (v: RegExp) => unknown,
-      onSet?: (v: Set<unknown>) => unknown,
-      onTypedArray?: (v: unknown) => unknown,
-      onURLSearchParams?: (v: URLSearchParams) => unknown,
-      replacer?: ((this: unknown, k: string, v: unknown) => unknown) | (string | number)[] | null,
-      voidBigIntReplacement?: boolean = false,
-      voidDateReplacement?: boolean = false,
-      voidMapReplacement?: boolean = false,
-      voidRegExpReplacement?: boolean = false,
-      voidSetReplacement?: boolean = false,
-      voidTypedArrayReplacement?: boolean = false
-    }
-  } = {}
+  file?: WriteFileTargetArg,
+  {
+    format = "json",
+    replacerOptions
+  }: WriteJSONOptions = {}
 ): string
 ```
 
@@ -1787,7 +1627,8 @@ df.writeJson(
 - `[file]` (WriteFileTargetArg): Target file path or writable stream target (optional).
 - `[options]` (WriteJSONOptions): JSON formatting and replacer options.
 
-### Returns: `string`
+### Notes
+- [Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object.
 
 ### Examples
 ```typescript
@@ -1807,10 +1648,8 @@ Computes the absolute value of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).abs()
+$df.col(<column_name>).abs(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1826,13 +1665,11 @@ Adds a scalar value or another column expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).add(val: number | bigint | IExpr | null)
+$df.col(<column_name>).add(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The number or column expression to add.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1848,13 +1685,11 @@ Renames the output expression column key.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).alias(name: string): this
+$df.col(<column_name>).alias(name: string): ColumnExpr<T>
 ```
 
 #### Parameters
 - `name` (string): Name of the output column.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1870,10 +1705,8 @@ Aggregation: Returns true if all values in the group are truthy.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).all()
+$df.col(<column_name>).all(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1889,10 +1722,8 @@ Aggregation: Checks if all values in the group are null.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).allNull()
+$df.col(<column_name>).allNull(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1910,13 +1741,11 @@ In Kleene 3-valued logic: - `false` AND anything is `false`. - `true` AND `true`
 
 #### Signature
 ```typescript
-$df.col(<column_name>).and(other: boolean | boolean[] | IExpr | null | undefined)
+$df.col(<column_name>).and(other: BooleanArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `other` (BooleanArg): The boolean column expression or literal value to compare.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1932,10 +1761,8 @@ Aggregation: Checks if any value in the group is truthy.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).any()
+$df.col(<column_name>).any(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1951,10 +1778,8 @@ Aggregation: Checks if any value in the group is null.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).anyNull()
+$df.col(<column_name>).anyNull(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1970,10 +1795,8 @@ Computes the mathematical arccosine (inverse cosine) of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arccos()
+$df.col(<column_name>).arccos(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -1989,10 +1812,8 @@ Computes the hyperbolic arccosine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arccosh()
+$df.col(<column_name>).arccosh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2008,10 +1829,8 @@ Computes the arcsine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arcsin()
+$df.col(<column_name>).arcsin(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2027,10 +1846,8 @@ Computes the hyperbolic arcsine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arcsinh()
+$df.col(<column_name>).arcsinh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2046,10 +1863,8 @@ Computes the arctangent of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arctan()
+$df.col(<column_name>).arctan(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2065,13 +1880,11 @@ Computes the quadrant-aware arctangent of two values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arctan2(val: number | bigint | IExpr | null)
+$df.col(<column_name>).arctan2(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The x denominator number or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2087,10 +1900,8 @@ Computes the hyperbolic arctangent of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arctanh()
+$df.col(<column_name>).arctanh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2106,10 +1917,8 @@ Aggregation: Finds the index of the maximum value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).argMax()
+$df.col(<column_name>).argMax(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2125,10 +1934,8 @@ Aggregation: Finds the index of the minimum value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).argMin()
+$df.col(<column_name>).argMin(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2145,20 +1952,16 @@ Checks if values fall inside lower and upper boundaries.
 #### Signature
 ```typescript
 $df.col(<column_name>).between(
-  lower: ScalarArg | ArrayArg,
-  upper: ScalarArg | ArrayArg,
-  options: {
-    closed?: "both" | "left" | "right" | "none" = "both"
-  } = {}
-)
+  lower: ComparisonArg,
+  upper: ComparisonArg,
+  options: BetweenOptions = {}
+): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `lower` (ComparisonArg): The lower boundary value or expression.
 - `upper` (ComparisonArg): The upper boundary value or expression.
 - `[options]` (BetweenOptions): Boundary configuration options (see `BetweenOptions`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2174,10 +1977,8 @@ Aggregation: Computes bitwise AND across all elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).bitwiseAnd()
+$df.col(<column_name>).bitwiseAnd(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2193,10 +1994,8 @@ Aggregation: Computes bitwise OR across all elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).bitwiseOr()
+$df.col(<column_name>).bitwiseOr(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2212,10 +2011,8 @@ Aggregation: Computes bitwise XOR across all elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).bitwiseXor()
+$df.col(<column_name>).bitwiseXor(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2232,18 +2029,14 @@ Coerces the column data type to another type.
 #### Signature
 ```typescript
 $df.col(<column_name>).cast(
-  dataType: Int8Type | Int16Type | Int32Type | Int64Type | UInt8Type | UInt16Type | UInt32Type | UInt64Type | Float32Type | Float64Type | DecimalType | BooleanType | Utf8Type | BinaryType | NullType | ObjectType | DateType | DatetimeType | TimeType | DurationType | ArrayType<unknown> | StructType<RowRecord>,
-  options: {
-    strict?: boolean = true
-  } = {}
-): this
+  dataType: RegisteredDataType,
+  options: CastOptions = {}
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `dataType` (RegisteredDataType): Registered target data type (e.g. `$df.Int32`, `$df.Utf8`).
 - `[options]` (CastOptions): Type casting options (e.g. `{ strict: false }` to produce nulls instead of throwing on invalid values).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2259,10 +2052,8 @@ Computes the cube root of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cbrt()
+$df.col(<column_name>).cbrt(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2278,10 +2069,8 @@ Rounds column values up to the nearest integer.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ceil()
+$df.col(<column_name>).ceil(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2300,14 +2089,12 @@ Clamps column values between lower and upper numeric thresholds.
 $df.col(<column_name>).clip(
   lower: number | null = null,
   upper: number | null = null
-)
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `lower` (number | null): The lower threshold value (default: null).
 - `upper` (number | null): The upper threshold value (default: null).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2323,13 +2110,11 @@ Returns absolute value of expr with the sign of other.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).copysign(val: number | bigint | IExpr | null)
+$df.col(<column_name>).copysign(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The sign source value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2347,13 +2132,11 @@ Computes the sample Pearson product-moment correlation coefficient $r \in [-1, 1
 
 #### Signature
 ```typescript
-$df.col(<column_name>).corr(other: NumericArg | number[] | AnyTypedArray)
+$df.col(<column_name>).corr(other: NumericSeriesArg): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `other` (NumericSeriesArg): The target column expression, numeric literal, or numeric array to correlate with.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2369,10 +2152,8 @@ Computes the cosine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cos()
+$df.col(<column_name>).cos(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2388,10 +2169,8 @@ Computes the hyperbolic cosine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cosh()
+$df.col(<column_name>).cosh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2407,10 +2186,8 @@ Computes the cotangent of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cot()
+$df.col(<column_name>).cot(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2426,17 +2203,11 @@ Aggregation: Returns the count of records inside the group or column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).count(
-  options: {
-    includeNulls?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).count(options: CountOptions = {}): ColumnExpr<number>
 ```
 
 #### Parameters
 - `[options]` (CountOptions, default: {}): Configuration options for counting.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2454,13 +2225,11 @@ Computes sample covariance with $N - 1$ degrees of freedom using a single-pass, 
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cov(other: NumericArg | number[] | AnyTypedArray)
+$df.col(<column_name>).cov(other: NumericSeriesArg): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `other` (NumericSeriesArg): The target column expression, numeric literal, or numeric array to compute covariance with.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2476,13 +2245,11 @@ Window: Computes cumulative count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cumCount(reverse: boolean = false)
+$df.col(<column_name>).cumCount(reverse: boolean = false): ColumnExpr<number>
 ```
 
 #### Parameters
 - `reverse` (boolean): Flag indicating whether to compute from reverse direction.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2498,13 +2265,11 @@ Window: Computes cumulative maximum value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cumMax(reverse: boolean = false)
+$df.col(<column_name>).cumMax(reverse: boolean = false): ColumnExpr<T>
 ```
 
 #### Parameters
 - `reverse` (boolean): Flag indicating whether to compute in reverse direction.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2520,13 +2285,11 @@ Window: Computes cumulative minimum value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cumMin(reverse: boolean = false)
+$df.col(<column_name>).cumMin(reverse: boolean = false): ColumnExpr<T>
 ```
 
 #### Parameters
 - `reverse` (boolean): Flag indicating whether to compute in reverse direction.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2542,13 +2305,11 @@ Window: Computes cumulative product of values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cumProd(reverse: boolean = false)
+$df.col(<column_name>).cumProd(reverse: boolean = false): ColumnExpr<number>
 ```
 
 #### Parameters
 - `reverse` (boolean): Flag indicating whether to compute in reverse direction.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2564,13 +2325,11 @@ Window: Computes cumulative sum of values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).cumSum(reverse: boolean = false)
+$df.col(<column_name>).cumSum(reverse: boolean = false): ColumnExpr<number>
 ```
 
 #### Parameters
 - `reverse` (boolean): Flag indicating whether to compute in reverse direction.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2586,10 +2345,8 @@ Converts angles from radians to degrees.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).degrees()
+$df.col(<column_name>).degrees(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2605,10 +2362,8 @@ Window: Computes dense rank (ranks without gaps) within group partition.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).denseRank()
+$df.col(<column_name>).denseRank(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2624,13 +2379,11 @@ Divides column values by a scalar or another column expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).div(val: number | bigint | IExpr | null)
+$df.col(<column_name>).div(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The denominator value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2648,13 +2401,11 @@ Computes $\mathbf{x} \cdot \mathbf{y} = \sum_{i} x_i y_i$. Pairs containing `nul
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dot(other: NumericArg | number[] | AnyTypedArray)
+$df.col(<column_name>).dot(other: NumericSeriesArg): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `other` (NumericSeriesArg): The other column expression, numeric literal, or numeric array to compute the dot product with.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2670,18 +2421,11 @@ Aggregation: Computes the Shannon entropy of a column or group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).entropy(
-  options: {
-    base?: number = Math.E,
-    normalize?: boolean = true
-  } = { base: Math.E, normalize: true }
-)
+$df.col(<column_name>).entropy(options: EntropyOptions = { base: Math.E, normalize: true }): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EntropyOptions): Entropy options ({ base?: number, normalize?: boolean }, default base=Math.E, normalize=true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2699,13 +2443,11 @@ Evaluates strict equality (`===`) between this column and `val`. Under standard 
 
 #### Signature
 ```typescript
-$df.col(<column_name>).eq(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).eq(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value, literal array, or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2723,13 +2465,11 @@ Returns `true` if both values are identical, or if both values are nullish (`nul
 
 #### Signature
 ```typescript
-$df.col(<column_name>).eqMissing(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).eqMissing(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value, literal array, or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2745,26 +2485,11 @@ Window: Computes exponentially weighted moving kurtosis.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmKurt(
-  options: {
-    adjust?: boolean = true,
-    alpha?: number,
-    bias?: boolean = false,
-    by?: string | IExpr,
-    com?: number,
-    fisher?: boolean = true,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmKurt(options: EwmKurtOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmKurtOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2780,24 +2505,11 @@ Window: Computes exponentially weighted moving average (mean).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmMean(
-  options: {
-    adjust?: boolean = true,
-    alpha?: number,
-    by?: string | IExpr,
-    com?: number,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmMean(options: EwmMeanOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmMeanOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2813,25 +2525,11 @@ Window: Computes exponentially weighted moving skewness.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmSkew(
-  options: {
-    adjust?: boolean = true,
-    alpha?: number,
-    bias?: boolean = false,
-    by?: string | IExpr,
-    com?: number,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmSkew(options: EwmSkewOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmSkewOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, optional `bias`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2847,24 +2545,11 @@ Window: Computes exponentially weighted moving standard deviation.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmStd(
-  options: {
-    adjust?: boolean = true,
-    alpha?: number,
-    by?: string | IExpr,
-    com?: number,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmStd(options: EwmStdOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmStdOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2880,23 +2565,11 @@ Window: Computes exponentially weighted moving sum.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmSum(
-  options: {
-    alpha?: number,
-    by?: string | IExpr,
-    com?: number,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmSum(options: EwmSumOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmSumOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `minSamples`, `ignoreNulls`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2912,24 +2585,11 @@ Window: Computes exponentially weighted moving variance.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ewmVar(
-  options: {
-    adjust?: boolean = true,
-    alpha?: number,
-    by?: string | IExpr,
-    com?: number,
-    halfLife?: number | string,
-    ignoreNulls?: boolean = false,
-    minSamples?: number = 1,
-    span?: number
-  }
-)
+$df.col(<column_name>).ewmVar(options: EwmVarOptions): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (EwmVarOptions): Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2945,10 +2605,8 @@ Computes natural exponent (e^x) of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).exp()
+$df.col(<column_name>).exp(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2964,10 +2622,8 @@ Computes e^x - 1 for each element in the column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).expm1()
+$df.col(<column_name>).expm1(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -2984,20 +2640,14 @@ Replaces targeted values ("null", "nan", or "all") with a specified value or str
 #### Signature
 ```typescript
 $df.col(<column_name>).fill(
-  target: "null" | "nan" | "all" | ScalarArg,
-  options: {
-    limit?: number,
-    strategy?: "forward" | "backward" | "min" | "max" | "mean" | "zero" | "one",
-    value?: IExpr | ValidScalarTypes
-  } = {}
-): this
+  target: FillTarget,
+  options: FillOptions = {}
+): ColumnExpr<T>
 ```
 
 #### Parameters
 - `target` (FillTarget): The target value type to replace: "null", "nan", or "all".
 - `[options]` (FillOptions, default: {}): Configuration options specifying replacement value, strategy, and optional limit.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3013,13 +2663,11 @@ Filters elements of the column expression where the predicate evaluates to truth
 
 #### Signature
 ```typescript
-$df.col(<column_name>).filter(predicate: IExpr): this
+$df.col(<column_name>).filter(predicate: IExpr): ColumnExpr<T>
 ```
 
 #### Parameters
 - `predicate` (IExpr): Boolean column expression used to filter values.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3035,10 +2683,8 @@ Aggregation: Finds the first value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).first()
+$df.col(<column_name>).first(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3054,10 +2700,8 @@ Rounds column values down to the nearest integer.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).floor()
+$df.col(<column_name>).floor(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3073,13 +2717,11 @@ Performs integer division floor(x / y) on column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).floordiv(val: number | bigint | IExpr | null)
+$df.col(<column_name>).floordiv(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The divisor value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3095,13 +2737,11 @@ Boolean comparison: Returns true if greater than or equal to argument.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ge(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).ge(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3117,13 +2757,11 @@ Boolean comparison: Returns true if column value is greater than argument.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).gt(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).gt(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3139,13 +2777,11 @@ Computes the hypotenuse sqrt(x^2 + y^2) of two values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).hypot(val: number | bigint | IExpr | null)
+$df.col(<column_name>).hypot(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The other numeric value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3161,10 +2797,8 @@ Aggregation: Combines all values in the group into a single array/list cell.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).implode()
+$df.col(<column_name>).implode(): ColumnExpr<T[]>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3182,19 +2816,17 @@ Determines if floating-point values are approximately equal within tolerances.
 ```typescript
 $df.col(<column_name>).isClose(
   other: unknown,
-  options: {
-    absTol?: number = 1e-8,
-    nansEqual?: boolean = false,
-    relTol?: number = 1e-8
-  } = {}
-)
+  {
+    absTol = 1e-8,
+    relTol = 1e-8,
+    nansEqual = false
+  }: IsCloseOptions = {}
+): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `other` (unknown): The value or expression to compare against.
 - `options` (IsCloseOptions): Tolerance values absolute (absTol) and relative (relTol), and NaN options.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3210,10 +2842,8 @@ Checks if values occur more than once in the column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isDuplicated()
+$df.col(<column_name>).isDuplicated(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3229,10 +2859,8 @@ Checks if values are finite numbers (not NaN or Infinity).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isFinite()
+$df.col(<column_name>).isFinite(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3248,13 +2876,11 @@ Checks if column values are members of a specified array or list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isIn(values: ScalarArg | ArrayArg)
+$df.col(<column_name>).isIn(values: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `values` (ComparisonArg): An array of candidate values or a single value to match against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3270,10 +2896,8 @@ Checks if values are positive or negative Infinity.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isInfinite()
+$df.col(<column_name>).isInfinite(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3291,17 +2915,13 @@ Checks if column values match the N-th distinct value by positive or negative in
 ```typescript
 $df.col(<column_name>).isNDistinct(
   index: number,
-  options: {
-    nullOnOob?: boolean = true
-  } = {}
-)
+  options: IsNDistinctOptions = {}
+): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `index` (number): The 0-based or negative index position into the ordered distinct values (e.g. 0 for first distinct, -1 for last distinct).
 - `options` (IsNDistinctOptions): Configuration options (`{ nullOnOob?: boolean }`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3317,10 +2937,8 @@ Checks if values are NaN.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isNan()
+$df.col(<column_name>).isNan(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3336,10 +2954,8 @@ Checks if values are not NaN.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isNotNan()
+$df.col(<column_name>).isNotNan(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3355,10 +2971,8 @@ Checks if column values are non-null and valid (not null, undefined, or missing)
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isNotNull()
+$df.col(<column_name>).isNotNull(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3374,10 +2988,8 @@ Checks if column values are null, undefined, or missing.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isNull()
+$df.col(<column_name>).isNull(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3393,10 +3005,8 @@ Checks if values occur exactly once in the column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).isUnique()
+$df.col(<column_name>).isUnique(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3412,18 +3022,11 @@ Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).kurtosis(
-  options: {
-    bias?: boolean = true,
-    fisher?: boolean = true
-  } = {}
-)
+$df.col(<column_name>).kurtosis(options: KurtosisOptions = {}): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (KurtosisOptions): Kurtosis calculation options ({ fisher?: boolean, bias?: boolean }, default fisher=true, bias=true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3441,17 +3044,13 @@ Window: Shifts values down by offset, filling missing slots with default value.
 ```typescript
 $df.col(<column_name>).lag(
   offset: number = 1,
-  options: {
-    fillValue?: unknown = null
-  } = {}
-)
+  options: ShiftOptions = {}
+): ColumnExpr<T>
 ```
 
 #### Parameters
 - `offset` (number): Number of rows to shift down (default 1).
 - `options` (ShiftOptions): Shift options configuring fallback fillValue (default null).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3467,10 +3066,8 @@ Aggregation: Finds the last value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).last()
+$df.col(<column_name>).last(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3486,13 +3083,11 @@ Boolean comparison: Returns true if less than or equal to argument.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).le(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).le(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3510,17 +3105,13 @@ Window: Shifts values up by offset, filling missing slots with default value.
 ```typescript
 $df.col(<column_name>).lead(
   offset: number = 1,
-  options: {
-    fillValue?: unknown = null
-  } = {}
-)
+  options: ShiftOptions = {}
+): ColumnExpr<T>
 ```
 
 #### Parameters
 - `offset` (number): Number of rows to shift up (default 1).
 - `options` (ShiftOptions): Shift options configuring fallback fillValue (default null).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3536,13 +3127,11 @@ Computes the logarithm of positive values with a specified base.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).log(base: number = Math.E)
+$df.col(<column_name>).log(base: number = Math.E): ColumnExpr<number>
 ```
 
 #### Parameters
 - `base` (number): The base of the logarithm (default: Math.E).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3558,10 +3147,8 @@ Computes natural logarithm of 1 + x.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).log1p()
+$df.col(<column_name>).log1p(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3577,13 +3164,11 @@ Boolean comparison: Returns true if less than argument.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).lt(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).lt(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3599,10 +3184,8 @@ Aggregation: Finds the maximum value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).max()
+$df.col(<column_name>).max(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3618,13 +3201,11 @@ Aggregation: Finds the value in this column corresponding to the maximum value i
 
 #### Signature
 ```typescript
-$df.col(<column_name>).maxBy(by: ScalarArg | ArrayArg)
+$df.col(<column_name>).maxBy(by: ComparisonArg): ColumnExpr<T>
 ```
 
 #### Parameters
 - `by` (ComparisonArg): Column or expression to order by.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3640,10 +3221,8 @@ Aggregation: Computes the arithmetic mean of elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).mean()
+$df.col(<column_name>).mean(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3659,10 +3238,8 @@ Aggregation: Computes the 50th percentile median.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).median()
+$df.col(<column_name>).median(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3678,10 +3255,8 @@ Aggregation: Finds the minimum value in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).min()
+$df.col(<column_name>).min(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3697,13 +3272,11 @@ Aggregation: Finds the value in this column corresponding to the minimum value i
 
 #### Signature
 ```typescript
-$df.col(<column_name>).minBy(by: ScalarArg | ArrayArg)
+$df.col(<column_name>).minBy(by: ComparisonArg): ColumnExpr<T>
 ```
 
 #### Parameters
 - `by` (ComparisonArg): Column or expression to order by.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3719,13 +3292,11 @@ Computes modulo remainder (x % y) of column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).mod(val: number | bigint | IExpr | null)
+$df.col(<column_name>).mod(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The divisor value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3741,10 +3312,8 @@ Aggregation: Finds the statistical mode (most frequent value).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).mode()
+$df.col(<column_name>).mode(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3760,13 +3329,11 @@ Multiplies column values by a scalar or another column expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).mul(val: number | bigint | IExpr | null)
+$df.col(<column_name>).mul(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The multiplier value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3782,18 +3349,11 @@ Aggregation: Computes number of unique elements.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).nUnique(
-  options: {
-    keySelector?: (val: unknown) => string,
-    strict?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number>
 ```
 
 #### Parameters
 - `options` (UniqueArrayStatsOptions): Uniqueness options.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3809,10 +3369,8 @@ Aggregation: Finds the maximum value in the group, taking NaN values into accoun
 
 #### Signature
 ```typescript
-$df.col(<column_name>).nanMax()
+$df.col(<column_name>).nanMax(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3828,10 +3386,8 @@ Aggregation: Finds the minimum value in the group, taking NaN values into accoun
 
 #### Signature
 ```typescript
-$df.col(<column_name>).nanMin()
+$df.col(<column_name>).nanMin(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3847,13 +3403,11 @@ Boolean comparison: Returns true if values do not match.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).ne(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).ne(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3869,13 +3423,11 @@ Difference check that treats null values as equal to each other.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).neMissing(val: ScalarArg | ArrayArg)
+$df.col(<column_name>).neMissing(val: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `val` (ComparisonArg): The value or column expression to compare against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3891,10 +3443,8 @@ Negates column values (-x).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).negate()
+$df.col(<column_name>).negate(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3910,10 +3460,8 @@ Logical negation.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).not()
+$df.col(<column_name>).not(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3929,13 +3477,11 @@ Checks if values are not elements of a specific array or set list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).notIn(values: ScalarArg | ArrayArg)
+$df.col(<column_name>).notIn(values: ComparisonArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `values` (ComparisonArg): An array of candidate values or a single value to match against.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3951,10 +3497,8 @@ Aggregation: Counts the number of null or missing records.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).nullCount()
+$df.col(<column_name>).nullCount(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3970,13 +3514,11 @@ Logical OR check supporting Kleene logic.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).or(other: boolean | boolean[] | IExpr | null | undefined)
+$df.col(<column_name>).or(other: BooleanArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `other` (BooleanArg): The other boolean column expression or literal value to compare.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -3992,13 +3534,11 @@ Executes a window aggregation partitioned by column keys.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).over(columns: string | IExpr | (string | IExpr)[])
+$df.col(<column_name>).over(columns: string | IExpr | (string | IExpr)[]): ColumnExpr<T>
 ```
 
 #### Parameters
 - `columns` (string | IExpr | (string | IExpr)[]): Column expression or array of columns to partition by.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4014,13 +3554,11 @@ Raises column values to the specified power.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).pow(val: number | bigint | IExpr | null)
+$df.col(<column_name>).pow(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The exponent power value or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4036,10 +3574,8 @@ Aggregation: Computes the product of all elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).product()
+$df.col(<column_name>).product(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4055,13 +3591,11 @@ Aggregation: Computes the specific quantile values (0.0 to 1.0).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).quantile(q: number)
+$df.col(<column_name>).quantile(q: number): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `q` (number): The quantile parameter value between 0.0 and 1.0.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4077,10 +3611,8 @@ Converts angles from degrees to radians.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).radians()
+$df.col(<column_name>).radians(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4098,19 +3630,17 @@ Fills sequence with pseudo-random generated floats or integers.
 ```typescript
 $df.col(<column_name>).rand(
   seed?: number,
-  options: {
-    integer?: boolean = false,
-    max?: number = 1,
-    min?: number = 0
-  } = {}
-)
+  {
+    min = 0,
+    max = 1,
+    integer = false
+  }: RandomOptions = {}
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `seed` (number): Optional seed to initialize the pseudo-random generator.
 - `options` (RandomOptions): Config options including min, max, and integer flag.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4126,14 +3656,8 @@ Window: Computes rank within group partition.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rank(
-  options: {
-    dense?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).rank(options: RankOptions = {}): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4149,10 +3673,8 @@ Reverses the order of values in the column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).reverse(): this
+$df.col(<column_name>).reverse(): ColumnExpr<T>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4168,17 +3690,15 @@ Window: Computes a rolling window reduction using a ColumnExpression or a custom
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rolling(
+$df.col(<column_name>).rolling<R = unknown>(
   optionsOrWindowSize: number | RollingOptions,
   exprOrFn: IExpr | ((vals: unknown[]) => unknown)
-)
+): ColumnExpr<R>
 ```
 
 #### Parameters
 - `optionsOrWindowSize` (number | RollingOptions): Window row count or RollingOptions configuration.
 - `exprOrFn` (IExpr | ((vals: unknown[]) => unknown)): ColumnExpression to evaluate over each window slice, or a custom reducer function.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4194,13 +3714,11 @@ Window: Computes rolling window maximum value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingMax(windowSize: number)
+$df.col(<column_name>).rollingMax(windowSize: number): ColumnExpr<T>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4216,13 +3734,11 @@ Window: Computes rolling window mean average.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingMean(windowSize: number)
+$df.col(<column_name>).rollingMean(windowSize: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4238,13 +3754,11 @@ Window: Computes rolling window median value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingMedian(windowSize: number)
+$df.col(<column_name>).rollingMedian(windowSize: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4260,13 +3774,11 @@ Window: Computes rolling window minimum value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingMin(windowSize: number)
+$df.col(<column_name>).rollingMin(windowSize: number): ColumnExpr<T>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4285,14 +3797,12 @@ Window: Computes rolling window quantile value.
 $df.col(<column_name>).rollingQuantile(
   quantile: number,
   windowSize: number
-)
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `quantile` (number): Quantile boundary between 0.0 and 1.0.
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4308,13 +3818,11 @@ Window: Computes rolling window rank.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingRank(windowSize: number)
+$df.col(<column_name>).rollingRank(windowSize: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4330,13 +3838,11 @@ Window: Computes rolling window standard deviation.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingStd(windowSize: number)
+$df.col(<column_name>).rollingStd(windowSize: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4352,13 +3858,11 @@ Window: Computes rolling window sum.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rollingSum(windowSize: number)
+$df.col(<column_name>).rollingSum(windowSize: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `windowSize` (number): Size of rolling window.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4374,13 +3878,11 @@ Rounds values to a specific scale of decimal digits.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).round(decimals: number = 0)
+$df.col(<column_name>).round(decimals: number = 0): ColumnExpr<number>
 ```
 
 #### Parameters
 - `decimals` (number): Number of decimal places to round to (default: 0).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4396,13 +3898,11 @@ Rounds values to a specific number of significant figures.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).roundSigFigs(sigFigs: number)
+$df.col(<column_name>).roundSigFigs(sigFigs: number): ColumnExpr<number>
 ```
 
 #### Parameters
 - `sigFigs` (number): Number of significant figures.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4418,10 +3918,8 @@ Window: Computes 1-indexed row number count within group partitions.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).rowNumber()
+$df.col(<column_name>).rowNumber(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4441,16 +3939,12 @@ Supports windowing and partition grouping via `.over(...)`.
 ```typescript
 $df.col(<column_name>).shift(
   n: number = 1,
-  options: {
-    fillValue?: unknown = null
-  } = {}
-)
+  options: ShiftOptions = {}
+): ColumnExpr<T>
 ```
 
 #### Parameters
 - `n` (number): Number of rows to shift (positive for down, negative for up). Default 1.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4466,10 +3960,8 @@ Returns sign indicator of column values (-1, 0, or 1).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sign()
+$df.col(<column_name>).sign(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4485,10 +3977,8 @@ Computes the sine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sin()
+$df.col(<column_name>).sin(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4504,10 +3994,8 @@ Computes the hyperbolic sine of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sinh()
+$df.col(<column_name>).sinh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4523,17 +4011,11 @@ Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of s
 
 #### Signature
 ```typescript
-$df.col(<column_name>).skew(
-  options: {
-    bias?: boolean = true
-  } = {}
-)
+$df.col(<column_name>).skew(options: SkewOptions = {}): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `options` (SkewOptions): Skew calculation options ({ bias?: boolean }, default bias=true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4549,13 +4031,11 @@ Aggregation: Computes the Spearman rank correlation coefficient.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).spearmanCorr(other: NumericArg | number[] | AnyTypedArray)
+$df.col(<column_name>).spearmanCorr(other: NumericSeriesArg): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `other` (NumericSeriesArg): The other column expression to correlate with.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4571,10 +4051,8 @@ Computes the square root of non-negative column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sqrt()
+$df.col(<column_name>).sqrt(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4590,10 +4068,8 @@ Aggregation: Computes sample standard deviation.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).std()
+$df.col(<column_name>).std(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4609,13 +4085,11 @@ Subtracts a scalar or another column expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sub(val: number | bigint | IExpr | null)
+$df.col(<column_name>).sub(val: NumericArg): ColumnExpr<number>
 ```
 
 #### Parameters
 - `val` (NumericArg): The value or column expression to subtract.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4631,10 +4105,8 @@ Aggregation: Computes the sum of elements in the group.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).sum()
+$df.col(<column_name>).sum(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4650,10 +4122,8 @@ Computes the tangent of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).tan()
+$df.col(<column_name>).tan(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4669,10 +4139,8 @@ Computes the hyperbolic tangent of the column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).tanh()
+$df.col(<column_name>).tanh(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4688,10 +4156,8 @@ Truncates fractional digits of column values.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).trunc()
+$df.col(<column_name>).trunc(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4707,10 +4173,8 @@ Aggregation: Computes sample variance.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).variance()
+$df.col(<column_name>).variance(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4726,13 +4190,11 @@ Aggregation: Computes weighted average.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).wAvg(weights: NumericArg | number[] | AnyTypedArray)
+$df.col(<column_name>).wAvg(weights: NumericSeriesArg): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `weights` (NumericSeriesArg): The weight values or column expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4748,13 +4210,11 @@ Logical XOR check.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).xor(other: boolean | boolean[] | IExpr | null | undefined)
+$df.col(<column_name>).xor(other: BooleanArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `other` (BooleanArg): The other boolean column expression or literal value to compare.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4772,13 +4232,11 @@ Concatenates string elements with another string value or expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.concat(other: string | IExpr)
+$df.col(<column_name>).str.concat(other: StringArg): ColumnExpr<string>
 ```
 
 #### Parameters
 - `other` (StringArg): The string value or column expression to concatenate.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4794,13 +4252,11 @@ Checks if a string contains the search substring pattern (supports Regex).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.contains(pattern: string | RegExp)
+$df.col(<column_name>).str.contains(pattern: RegexPatternArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): The search substring or regular expression pattern.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4816,13 +4272,11 @@ Checks if a string contains any of the search patterns.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.containsAny(patterns: (string | RegExp)[])
+$df.col(<column_name>).str.containsAny(patterns: RegexPatternSeriesArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `patterns` (RegexPatternSeriesArg): Array of substring or regular expression search patterns.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4839,17 +4293,13 @@ Counts occurrences of a substring or regular expression match in each string ele
 #### Signature
 ```typescript
 $df.col(<column_name>).str.countMatches(
-  pattern: string | RegExp,
-  options: {
-    literal?: boolean = false
-  } = {}
-)
+  pattern: RegexPatternArg,
+  options: CountMatchesOptions = {}
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): Search substring or regular expression.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4865,18 +4315,14 @@ Decodes hex or base64 encoded string column values into string.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.decode(
-  options: {
-    encoding: "hex" | "base64",
-    strict?: boolean = true
-  }
-)
+$df.col(<column_name>).str.decode(options: StringDecodeOptions): ColumnExpr<string>
 ```
 
 #### Parameters
 - `options` (StringDecodeOptions): Object containing encoding ("hex" | "base64") and optional strict flag
 
-#### Returns: `ColumnExpression`
+#### Notes
+- [Runtime Fallback]: Automatically leverages native `Uint8Array.fromBase64` / `Uint8Array.fromHex` when available in the runtime, with seamless automatic fallback to standard decoding across older environments.
 
 #### Examples
 ```typescript
@@ -4892,10 +4338,8 @@ Decodes Uniform Resource Identifier (URI) components.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.decodeUriComponent()
+$df.col(<column_name>).str.decodeUriComponent(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4911,17 +4355,14 @@ Encodes string column values into hex or base64.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.encode(
-  options: {
-    encoding: "hex" | "base64"
-  }
-)
+$df.col(<column_name>).str.encode(options: StringEncodeOptions): ColumnExpr<string>
 ```
 
 #### Parameters
 - `options` (StringEncodeOptions): Object containing encoding ("hex" | "base64")
 
-#### Returns: `ColumnExpression`
+#### Notes
+- [Runtime Fallback]: Automatically leverages native `Uint8Array.prototype.toBase64` / `Uint8Array.prototype.toHex` when available, with automatic fallback across standard environments.
 
 #### Examples
 ```typescript
@@ -4937,10 +4378,8 @@ Encodes Uniform Resource Identifier (URI) components.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.encodeUriComponent()
+$df.col(<column_name>).str.encodeUriComponent(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4956,13 +4395,11 @@ Checks if string ends with a suffix.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.endsWith(suffix: string)
+$df.col(<column_name>).str.endsWith(suffix: string): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `suffix` (string): The suffix substring.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -4978,14 +4415,8 @@ Escapes special regular expression characters in string elements.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.escapeRegex(
-  options: {
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39"
-  } = {}
-)
+$df.col(<column_name>).str.escapeRegex(options: EscapeRegexOptions = {}): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5001,10 +4432,8 @@ Splits strings into lists of single characters.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.explode()
+$df.col(<column_name>).str.explode(): ColumnExpr<string[]>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5021,20 +4450,14 @@ Extracts a captured group from the first regex match.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.extract(
-  pattern: string | RegExp,
-  options?: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 1
-  }
-)
+  pattern: RegexPatternArg,
+  options?: ExtractRegexEngineOptions
+): ColumnExpr<string | null>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): The regex pattern containing capture groups.
 - `options` (ExtractRegexEngineOptions): Options object. Use `groupIndex` to select the group (default 1).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5051,20 +4474,14 @@ Extracts all occurrences matching a regular expression pattern.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.extractAll(
-  pattern: string | RegExp,
-  options?: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 1
-  }
-)
+  pattern: RegexPatternArg,
+  options?: ExtractRegexEngineOptions
+): ColumnExpr<string[]>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): Search pattern (string or RegExp).
 - `options` (ExtractRegexEngineOptions): Options object. Use `groupIndex` to select the group (default 1).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5081,19 +4498,13 @@ Extracts all captured groups from the first regex match into a structured object
 #### Signature
 ```typescript
 $df.col(<column_name>).str.extractGroups(
-  pattern: string | RegExp,
-  options: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 1
-  } = {}
-)
+  pattern: RegexPatternArg,
+  options: ExtractRegexEngineOptions = {}
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): Search pattern containing capture groups.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5110,22 +4521,14 @@ Extracts the first regex match for each pattern in a list of patterns.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.extractMany(
-  patterns: (string | RegExp)[],
-  options: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 0,
-    leftmost?: boolean = false,
-    overlapping?: boolean = false
-  } = {}
-)
+  patterns: RegexPatternSeriesArg,
+  options: ExtractManyOptions = {}
+): ColumnExpr<string[]>
 ```
 
 #### Parameters
 - `patterns` (RegexPatternSeriesArg): Array of regular expression patterns or strings.
 - `options` (ExtractManyOptions): Named options object ({ asciiCaseInsensitive, overlapping }).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5142,22 +4545,14 @@ Return the byte offset of the first substring matching a pattern. Returns null i
 #### Signature
 ```typescript
 $df.col(<column_name>).str.find(
-  value: string | RegExp,
-  options: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 0,
-    literal?: boolean = false,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39"
-  } = {}
-)
+  value: RegexPatternArg,
+  options: FindOptions = {}
+): ColumnExpr<number | null>
 ```
 
 #### Parameters
 - `value` (RegexPatternArg): Search string or regular expression.
 - `options` (FindOptions): Configuration options ({ literal, asciiCaseInsensitive }).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5174,24 +4569,14 @@ Return the starting byte offset of each match for multiple patterns.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.findMany(
-  patterns: (string | RegExp)[],
-  options: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 0,
-    leftmost?: boolean = false,
-    literal?: boolean = false,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39",
-    overlapping?: boolean = false
-  } = {}
-)
+  patterns: RegexPatternSeriesArg,
+  options: FindManyOptions = {}
+): ColumnExpr<number[]>
 ```
 
 #### Parameters
 - `patterns` (RegexPatternSeriesArg): Array of regular expressions or literal search strings.
 - `options` (FindManyOptions): Configuration options ({ literal, asciiCaseInsensitive, overlapping, leftmost }).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5207,13 +4592,11 @@ Extracts the first n characters of each string element.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.head(n: number = 1)
+$df.col(<column_name>).str.head(n: number = 1): ColumnExpr<string>
 ```
 
 #### Parameters
 - `n` (number): Number of characters to extract from the start of the string (default 1).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5231,23 +4614,13 @@ Joins a list of string elements into a single string using a delimiter. Accepts 
 ```typescript
 $df.col(<column_name>).str.join(
   delimiter: string = "",
-  options: {
-    ignoreNulls?: boolean = false,
-    limit?: number,
-    nullValue?: string = "",
-    prefix?: string = "",
-    suffix?: string = "",
-    truncationMarker?: string = "...",
-    valueFormatter?: (val: unknown, index: number) => string
-  } = {}
-)
+  options: JoinArrayOptions = {}
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `delimiter` (string): The string delimiter to join elements with.
 - `options` (JoinArrayOptions): Formatting configuration options (`JoinArrayOptions`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5263,28 +4636,11 @@ Decodes JSON string elements into parsed objects or arrays. Reuses safeJsonParse
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.jsonDecode(
-  options: {
-    allowPrimitives?: boolean = false,
-    fallback?: unknown,
-    format?: "json" | "ndjson" = "json",
-    guard?: ((value: unknown) => value is unknown) | ((value: unknown) => boolean),
-    ndjson?: {
-      maxLines?: number,
-      skipInvalidLines?: boolean = false,
-      skipLines?: number = 0
-    },
-    onError?: (err: unknown) => void,
-    reviver?: Parameters<typeof JSON.parse>[1],
-    trimBeforeParse?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).str.jsonDecode(options: SafeJsonParseOptions = {}): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (SafeJsonParseOptions): Configuration options for parsing (`SafeJsonParseOptions`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5300,13 +4656,11 @@ Extracts fields or array elements from JSON strings using JSONPath syntax.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.jsonPathMatch(jsonPath: string)
+$df.col(<column_name>).str.jsonPathMatch(jsonPath: string): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `jsonPath` (string): The JSONPath expression (e.g. `"$.store.book[0].title"` or `"$.a.b"`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5322,10 +4676,8 @@ Returns string length in UTF-8 encoded bytes.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.lenBytes()
+$df.col(<column_name>).str.lenBytes(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5341,10 +4693,8 @@ Returns string length in character count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.lenChars()
+$df.col(<column_name>).str.lenChars(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5360,13 +4710,11 @@ Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, N
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.normalize(form: "NFC" | "NFD" | "NFKC" | "NFKD" = "NFC")
+$df.col(<column_name>).str.normalize(form: UnicodeNormalizeForm = "NFC"): ColumnExpr<string>
 ```
 
 #### Parameters
 - `form` (UnicodeNormalizeForm): The Unicode normalization form to apply ("NFC", "NFD", "NFKC", or "NFKD"). Default is "NFC".
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5385,14 +4733,12 @@ Pads end of strings to specified width.
 $df.col(<column_name>).str.padEnd(
   width: number,
   fill: string = " "
-)
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `width` (number): Target string length.
 - `fill` (string): Character sequence used for padding.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5411,14 +4757,12 @@ Pads start of strings to specified width.
 $df.col(<column_name>).str.padStart(
   width: number,
   fill: string = " "
-)
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `width` (number): Target string length.
 - `fill` (string): Character sequence used for padding.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5435,24 +4779,16 @@ Replaces the first occurrence matching a string pattern.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.replace(
-  pattern: string | RegExp,
-  replacement: string | StringReplacerFn,
-  options?: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    literal?: boolean = false,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39",
-    n?: number = 1
-  }
-)
+  pattern: RegexPatternArg,
+  replacement: StringReplacementArg,
+  options?: ReplaceOptions
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): The search pattern string or regular expression.
 - `replacement` (StringReplacementArg): The string value or match replacement function.
 - `options` (ReplaceOptions): Optional replace options (literal, asciiCaseInsensitive, n).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5469,23 +4805,16 @@ Replaces all occurrences matching a string pattern or global regular expression.
 #### Signature
 ```typescript
 $df.col(<column_name>).str.replaceAll(
-  pattern: string | RegExp,
-  replacement: string | StringReplacerFn,
-  options: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    literal?: boolean = false,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39"
-  } = {}
-)
+  pattern: RegexPatternArg,
+  replacement: StringReplacementArg,
+  options: ReplaceAllOptions = {}
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `pattern` (RegexPatternArg): The search pattern string or regular expression.
 - `replacement` (StringReplacementArg): The replacement value.
 - `options` (ReplaceAllOptions): Optional replace options (literal, asciiCaseInsensitive).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5503,25 +4832,15 @@ Replaces multiple string patterns simultaneously or sequentially with their resp
 ```typescript
 $df.col(<column_name>).str.replaceMany(
   patterns: RegexPatternSeriesArg | Record<string, string>,
-  replacements?: (string | StringReplacerFn)[],
-  options?: {
-    asciiCaseInsensitive?: boolean = false,
-    global?: boolean = false,
-    groupIndex?: number | string = 0,
-    leftmost?: boolean = false,
-    literal?: boolean = false,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39",
-    overlapping?: boolean = false
-  }
-)
+  replacements?: StringReplacementSeriesArg,
+  options?: ReplaceManyOptions
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `patterns` (RegexPatternSeriesArg | Record<string, string>): Array of patterns or an object mapping target patterns to replacements.
 - `replacements` (StringReplacementSeriesArg): Array of replacement strings/callbacks (when patterns is an array).
 - `options` (ReplaceManyOptions): Configuration options ({ literal, asciiCaseInsensitive, mode }).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5537,10 +4856,8 @@ Reverses characters in each string element.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.reverse()
+$df.col(<column_name>).str.reverse(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5559,14 +4876,12 @@ Extracts a substring slice using start offset and length.
 $df.col(<column_name>).str.slice(
   offset: number,
   length?: number
-)
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `offset` (number): Starting position index.
 - `length` (number): Number of characters to include.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5584,24 +4899,13 @@ Splits strings into lists by delimiter with optional limit and exact padding.
 ```typescript
 $df.col(<column_name>).str.split(
   delimiter: string,
-  options?: {
-    asciiCaseInsensitive?: boolean = false,
-    exact?: boolean = false,
-    global?: boolean = false,
-    inclusive?: boolean = false,
-    limit?: number,
-    literal?: boolean = true,
-    mode?: "tc39" | "nonAlphanumericAscii" = "tc39",
-    strict?: boolean = false
-  }
-)
+  options?: SplitOptions
+): ColumnExpr<string[]>
 ```
 
 #### Parameters
 - `delimiter` (string): Substring delimiter.
 - `options` (SplitOptions): Options for controlling limit and exact padding.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5617,13 +4921,11 @@ Checks if string starts with a prefix.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.startsWith(prefix: string)
+$df.col(<column_name>).str.startsWith(prefix: string): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `prefix` (string): The prefix substring.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5639,13 +4941,11 @@ Strips matching prefix substring from start of string.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.stripPrefix(prefix: string)
+$df.col(<column_name>).str.stripPrefix(prefix: string): ColumnExpr<string>
 ```
 
 #### Parameters
 - `prefix` (string): Prefix substring to remove.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5661,13 +4961,11 @@ Strips matching suffix substring from end of string.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.stripSuffix(suffix: string)
+$df.col(<column_name>).str.stripSuffix(suffix: string): ColumnExpr<string>
 ```
 
 #### Parameters
 - `suffix` (string): Suffix substring to remove.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5683,19 +4981,14 @@ Parses date/time string into Datetime.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.strptime(
-  options: {
-    defaultTimeZone?: string = "UTC",
-    format: string,
-    strict?: boolean = true
-  }
-)
+$df.col(<column_name>).str.strptime(options: StrptimeOptions): ColumnExpr<Date | null>
 ```
 
 #### Parameters
 - `options` (StrptimeOptions): Parsing configuration options.
 
-#### Returns: `ColumnExpression`
+#### Notes
+- [Timezone Compatibility]: Direct string parsing with timezone offsets relies on native `Intl.DateTimeFormat` and `Date.UTC`. Unrecognized timezone identifiers safely default to `"UTC"`.
 
 #### Examples
 ```typescript
@@ -5711,13 +5004,11 @@ Extracts the last n characters of each string element.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.tail(n: number = 1)
+$df.col(<column_name>).str.tail(n: number = 1): ColumnExpr<string>
 ```
 
 #### Parameters
 - `n` (number): Number of characters to extract from the end of the string (default 1).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5733,14 +5024,12 @@ Converts string casing to camelCase.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toCamelCase()
+$df.col(<column_name>).str.toCamelCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
+const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 ```
 
@@ -5752,10 +5041,8 @@ Parses string into Date object.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toDate()
+$df.col(<column_name>).str.toDate(): ColumnExpr<Date | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5771,10 +5058,8 @@ Parses string into Datetime value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toDatetime()
+$df.col(<column_name>).str.toDatetime(): ColumnExpr<Date | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5793,14 +5078,12 @@ Converts string into numeric decimal representation.
 $df.col(<column_name>).str.toDecimal(
   precision?: number,
   scale?: number
-)
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `precision` (number): Optional precision limit.
 - `scale` (number): Optional scale limit.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5816,10 +5099,8 @@ Parses string into integer number.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toInteger()
+$df.col(<column_name>).str.toInteger(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5835,14 +5116,12 @@ Converts string casing to kebab-case.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toKebabCase()
+$df.col(<column_name>).str.toKebabCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
+const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
 ```
 
@@ -5854,10 +5133,8 @@ Converts all string elements in the column to lowercase.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toLowerCase()
+$df.col(<column_name>).str.toLowerCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5873,14 +5150,12 @@ Converts string casing to PascalCase.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toPascalCase()
+$df.col(<column_name>).str.toPascalCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
+const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
 ```
 
@@ -5892,14 +5167,12 @@ Converts string casing to snake_case.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toSnakeCase()
+$df.col(<column_name>).str.toSnakeCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
+const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
 ```
 
@@ -5911,10 +5184,8 @@ Parses string into time component representation.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toTime()
+$df.col(<column_name>).str.toTime(): ColumnExpr<string | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5930,10 +5201,8 @@ Converts string casing to Title Case.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toTitleCase()
+$df.col(<column_name>).str.toTitleCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5949,10 +5218,8 @@ Converts all string elements in the column to uppercase.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).str.toUpperCase()
+$df.col(<column_name>).str.toUpperCase(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -5969,28 +5236,14 @@ Trims leading and trailing characters (whitespace by default) from each string e
 #### Signature
 ```typescript
 $df.col(<column_name>).str.trim(
-  characters?: string | RegExp,
-  options?: {
-    maxMatchesEnd?: number | null,
-    maxMatchesStart?: number | null,
-    maxScanEnd?: number | null,
-    maxScanStart?: number | null,
-    mode?: "both" | "start" | "end" = "both",
-    returnStringOnNull?: boolean = false,
-    stringOptions?: {
-      caseInsensitive?: boolean = false,
-      literal?: boolean = false
-    },
-    trimFirst?: boolean = false
-  }
-)
+  characters?: RegexPatternArg,
+  options?: TrimOptions
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `characters` (RegexPatternArg): Characters or regex pattern to trim.
 - `options` (TrimOptions): Configuration options for trim operation.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6008,13 +5261,11 @@ Casts the schema time unit of a Datetime column (`"ms"`, `"us"`, `"ns"`). This i
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.castTimeUnit(unit: "ms" | "us" | "ns")
+$df.col(<column_name>).dt.castTimeUnit(unit: DatetimeTimeUnit): ColumnExpr<Date>
 ```
 
 #### Parameters
 - `unit` (DatetimeTimeUnit): Target time unit: `"ms"` (milliseconds), `"us"` (microseconds), or `"ns"` (nanoseconds).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6030,13 +5281,11 @@ Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime colu
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.century(timeZone?: string)
+$df.col(<column_name>).dt.century(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6052,13 +5301,14 @@ Converts a Datetime column to a different IANA timezone. Preserves the exact UTC
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.convertTimeZone(timeZone: string)
+$df.col(<column_name>).dt.convertTimeZone(timeZone: string): ColumnExpr<Date>
 ```
 
 #### Parameters
 - `timeZone` (string): Target IANA timezone identifier (e.g. `"UTC"`, `"America/New_York"`, `"Europe/London"`).
 
-#### Returns: `ColumnExpression`
+#### Notes
+- [Timezone Compatibility]: Converting across named timezones relies on native `Intl.DateTimeFormat` IANA database resolution. Unrecognized timezones safely fallback to `"UTC"`.
 
 #### Examples
 ```typescript
@@ -6074,10 +5324,8 @@ Extracts the Date object component from a Datetime column, truncating time to 00
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.date()
+$df.col(<column_name>).dt.date(): ColumnExpr<Date>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6093,13 +5341,11 @@ Extracts the calendar day component (1-31) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.day(timeZone?: string)
+$df.col(<column_name>).dt.day(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6115,13 +5361,11 @@ Extracts the total number of days in the month (28-31) for each Datetime value.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.daysInMonth(timeZone?: string)
+$df.col(<column_name>).dt.daysInMonth(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6137,13 +5381,11 @@ Extracts the local hour component (0-23) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.hour(timeZone?: string)
+$df.col(<column_name>).dt.hour(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6159,18 +5401,11 @@ Evaluates whether each Datetime value falls on a business day. Supports custom w
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.isBusinessDay(
-  options: {
-    excludeWeekdays?: number[] = [6, 7],
-    holidays?: (Date | string | number)[] | Set<number>
-  } = {}
-)
+$df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `options` (IsBusinessDayOptions): Business day rules and custom holiday configuration options.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6186,13 +5421,11 @@ Checks if the calendar year of a Datetime value is a leap year (366 days).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.isLeapYear(timeZone?: string)
+$df.col(<column_name>).dt.isLeapYear(timeZone?: string): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6208,13 +5441,11 @@ Extracts the ISO 8601 week-numbering year from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.isoYear(timeZone?: string)
+$df.col(<column_name>).dt.isoYear(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6230,13 +5461,11 @@ Extracts the microsecond component (0-999,000) scaled from Datetime millisecond 
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.microsecond(timeZone?: string)
+$df.col(<column_name>).dt.microsecond(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6252,13 +5481,11 @@ Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) fro
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.millennium(timeZone?: string)
+$df.col(<column_name>).dt.millennium(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6274,13 +5501,11 @@ Extracts the millisecond component (0-999) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.millisecond(timeZone?: string)
+$df.col(<column_name>).dt.millisecond(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6296,13 +5521,11 @@ Extracts the minute component (0-59) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.minute(timeZone?: string)
+$df.col(<column_name>).dt.minute(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6318,13 +5541,11 @@ Extracts the calendar month component (1-12) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.month(timeZone?: string)
+$df.col(<column_name>).dt.month(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6340,10 +5561,8 @@ Returns a Datetime column shifted to the last calendar day of the month at 00:00
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.monthEnd()
+$df.col(<column_name>).dt.monthEnd(): ColumnExpr<Date>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6359,10 +5578,8 @@ Returns a Datetime column shifted to the first calendar day of the month at 00:0
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.monthStart()
+$df.col(<column_name>).dt.monthStart(): ColumnExpr<Date>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6378,13 +5595,11 @@ Extracts the nanosecond component (0-999,000,000) scaled from Datetime milliseco
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.nanosecond(timeZone?: string)
+$df.col(<column_name>).dt.nanosecond(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6401,20 +5616,14 @@ Offsets a Datetime column by N calendar days (numeric constant, column reference
 #### Signature
 ```typescript
 $df.col(<column_name>).dt.offsetDay(
-  n: number | bigint | IExpr | null,
-  options: {
-    excludeWeekdays?: number[] = [6, 7],
-    holidays?: (Date | string | number)[] | Set<number>,
-    roll?: "raise" | "forward" | "backward" = "raise"
-  } = {}
-)
+  n: NumericArg,
+  options: DayOffsetOptions = {}
+): ColumnExpr<Date>
 ```
 
 #### Parameters
 - `n` (NumericArg): Number of calendar days to offset (positive or negative).
 - `options` (DayOffsetOptions): Day offset configuration options.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6430,13 +5639,11 @@ Extracts the day of the year (1-366) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.ordinalDay(timeZone?: string)
+$df.col(<column_name>).dt.ordinalDay(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6452,13 +5659,11 @@ Extracts the calendar quarter of the year (1-4) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.quarter(timeZone?: string)
+$df.col(<column_name>).dt.quarter(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6474,24 +5679,11 @@ Replaces specific date and time components (`year`, `month`, `day`, `hour`, `min
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.replace(
-  options: {
-    day?: number,
-    hour?: number,
-    minute?: number,
-    month?: number,
-    ms?: number,
-    second?: number,
-    timeZone?: string | null,
-    year?: number
-  }
-)
+$df.col(<column_name>).dt.replace(options: ReplaceDateOptions): ColumnExpr<Date>
 ```
 
 #### Parameters
 - `options` (ReplaceDateOptions): Object specifying which components to replace.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6507,10 +5699,8 @@ Extracts the second component (0-59) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.second()
+$df.col(<column_name>).dt.second(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6526,19 +5716,14 @@ Formats Datetime values into custom formatted strings using strftime directive p
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.strftime(
-  options: {
-    format: string,
-    locale?: string = "en-US",
-    timeZone?: string = "UTC"
-  }
-)
+$df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr<string>
 ```
 
 #### Parameters
 - `options` (StrftimeOptions): Formatting pattern string (e.g. `"%Y-%m-%d %H:%M:%S"`) or configuration object.
 
-#### Returns: `ColumnExpression`
+#### Notes
+- [Timezone Compatibility]: Timezone-aware formatting relies on native `Intl.DateTimeFormat` timezone resolution. If an invalid or unsupported IANA timezone is provided, formatting safely defaults to `"UTC"`.
 
 #### Examples
 ```typescript
@@ -6554,10 +5739,8 @@ Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime 
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.time()
+$df.col(<column_name>).dt.time(): ColumnExpr<string>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6573,13 +5756,11 @@ Returns the epoch duration timestamp offset in the specified time resolution uni
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.timestamp(unit: "s" | "ms" | "us" | "ns" = "ms")
+$df.col(<column_name>).dt.timestamp(unit: TimeUnit = "ms"): ColumnExpr<number>
 ```
 
 #### Parameters
 - `unit` (TimeUnit): Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6595,10 +5776,8 @@ Converts a Duration value (in milliseconds) to total days count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalDays()
+$df.col(<column_name>).dt.totalDays(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6614,10 +5793,8 @@ Converts a Duration value (in milliseconds) to total hours count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalHours()
+$df.col(<column_name>).dt.totalHours(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6633,10 +5810,8 @@ Converts Duration to microsecond count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMicroseconds()
+$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6652,10 +5827,8 @@ Converts Duration to millisecond count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMilliseconds()
+$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6671,10 +5844,8 @@ Converts Duration to floating point minutes.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMinutes()
+$df.col(<column_name>).dt.totalMinutes(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6690,10 +5861,8 @@ Converts Duration to nanosecond count.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalNanoseconds()
+$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6709,10 +5878,8 @@ Converts Duration to floating point seconds.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.totalSeconds()
+$df.col(<column_name>).dt.totalSeconds(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6730,18 +5897,13 @@ Returns the UTC offset of a timezone for a given Datetime value. Supports return
 ```typescript
 $df.col(<column_name>).dt.utcOffset(
   timeZone?: string,
-  options: {
-    format?: "milliseconds" | "minutes" | "hours" | "iso" | "basic" = "milliseconds",
-    type?: "base" | "total" | "daylightSavingTime" = "total"
-  } = {}
-)
+  options: UtcOffsetOptions = {}
+): ColumnExpr<number | string>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the system local timezone.
 - `options` (UtcOffsetOptions): Output configuration: `type` selects which offset component to return (`"total"` | `"base"` | `"daylightSavingTime"`), and `format` controls the output unit (`"milliseconds"` | `"minutes"` | `"hours"` | `"iso"` | `"basic"`).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6757,13 +5919,11 @@ Extracts the ISO 8601 week number (1-53) from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.week(timeZone?: string)
+$df.col(<column_name>).dt.week(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to the column timezone or UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6779,13 +5939,11 @@ Extracts weekday component (1=Monday, 7=Sunday).
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.weekday(timeZone?: string)
+$df.col(<column_name>).dt.weekday(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6801,13 +5959,11 @@ Extracts the year component from a Datetime column.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).dt.year(timeZone?: string)
+$df.col(<column_name>).dt.year(timeZone?: string): ColumnExpr<number>
 ```
 
 #### Parameters
 - `timeZone` (string): Optional IANA timezone identifier. Defaults to UTC.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6825,13 +5981,11 @@ Applies an aggregation expression or element-wise calculation over each array ce
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.agg(expr: IExpr)
+$df.col(<column_name>).arr.agg(expr: IExpr): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `expr` (IExpr): Aggregation expression (e.g. $df.element().sum() or $df.element().max())
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6847,10 +6001,8 @@ Returns true if all items in nested list cells are truthy.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.all()
+$df.col(<column_name>).arr.all(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6866,10 +6018,8 @@ Returns true if any item in nested list cells is truthy.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.any()
+$df.col(<column_name>).arr.any(): ColumnExpr<boolean>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6885,10 +6035,8 @@ Finds the index of the maximum value in each array.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.argMax()
+$df.col(<column_name>).arr.argMax(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6904,10 +6052,8 @@ Finds the index of the minimum value in each array.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.argMin()
+$df.col(<column_name>).arr.argMin(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6923,13 +6069,11 @@ Checks if nested lists contain item.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.contains(item: IExpr | ValidScalarTypes)
+$df.col(<column_name>).arr.contains(item: ScalarArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `item` (ScalarArg): The element to search for.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6945,13 +6089,11 @@ Checks if nested lists contain all elements in items.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.containsAll(items: IExpr | ValidScalarTypes[] | AnyTypedArray)
+$df.col(<column_name>).arr.containsAll(items: ArrayArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `items` (ArrayArg): Array of elements or column expression that must all be present.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6967,13 +6109,11 @@ Checks if nested lists contain any element in items.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.containsAny(items: IExpr | ValidScalarTypes[] | AnyTypedArray)
+$df.col(<column_name>).arr.containsAny(items: ArrayArg): ColumnExpr<boolean>
 ```
 
 #### Parameters
 - `items` (ArrayArg): Array of elements or column expression where at least one must be present.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -6990,19 +6130,14 @@ Counts occurrence frequency of item inside nested lists.
 #### Signature
 ```typescript
 $df.col(<column_name>).arr.countMatches(
-  item: IExpr | ValidScalarTypes,
-  options: {
-    keySelector?: (val: unknown) => string,
-    strict?: boolean = false
-  } = {}
-)
+  item: ScalarArg,
+  options: UniqueArrayStatsOptions = {}
+): ColumnExpr<number>
 ```
 
 #### Parameters
 - `item` (ScalarArg): The value to count occurrences of.
 - `options` (UniqueArrayStatsOptions): Statistics and matching options.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7018,13 +6153,11 @@ Evaluates subExpr element-wise across array lists.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.eval(expr: IExpr)
+$df.col(<column_name>).arr.eval(expr: IExpr): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `expr` (IExpr): The sub-expression to evaluate inside each nested list.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7041,17 +6174,15 @@ Expands lists into row-wise elements and produces an index mapping for DataFrame
 #### Signature
 ```typescript
 $df.col(<column_name>).arr.explode(
-  options: {
-    emptyAsNull?: boolean = true,
-    keepNulls?: boolean = true
-  } = {}
-)
+  {
+    emptyAsNull = true,
+    keepNulls = true
+  }: ExplodeOptions = {}
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (ExplodeOptions): Config options including handling of empty arrays and nulls.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7067,13 +6198,11 @@ Filters elements of list columns matching a boolean sub-expression.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.filter(expr: IExpr)
+$df.col(<column_name>).arr.filter(expr: IExpr): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `expr` (IExpr): The boolean column expression to filter by.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7089,13 +6218,11 @@ Returns the first element of each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.first(nullOnOob: boolean = true)
+$df.col(<column_name>).arr.first(nullOnOob: boolean = true): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `nullOnOob` (boolean): If true, returns null if the list is empty (default: true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7112,16 +6239,14 @@ Gathers specific indices from each nested list.
 #### Signature
 ```typescript
 $df.col(<column_name>).arr.gather(
-  indices: NumericArg | number[] | AnyTypedArray,
+  indices: NumericSeriesArg,
   nullOnOob: boolean = true
-)
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `indices` (NumericSeriesArg): Index or array of indices to extract.
 - `nullOnOob` (boolean): If true, returns null for indices out of bounds (default: true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7137,21 +6262,11 @@ Gather element slices with custom steps.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.gatherEvery(
-  options: {
-    maxItemsGathered?: number,
-    nullOnOob?: boolean = true,
-    offsetEnd?: number,
-    offsetStart?: number = 0,
-    step?: number = 1
-  } = {}
-)
+$df.col(<column_name>).arr.gatherEvery(options: StepSliceArrayOptions = {}): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (StepSliceArrayOptions): Config options including offset, limit, and step size.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7168,22 +6283,22 @@ Extracts a single list element by its index position.
 #### Signature
 ```typescript
 $df.col(<column_name>).arr.get(
-  index: number | bigint | IExpr | null,
+  index: NumericArg,
   nullOnOob: boolean = true
-)
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `index` (NumericArg): The 0-based or negative index position to extract.
 - `nullOnOob` (boolean): If true, returns null if index is out of bounds (default: true).
 
-#### Returns: `ColumnExpression`
-
 #### Examples
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.get(1).alias("second"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
 ```
@@ -7198,29 +6313,21 @@ Joins elements of list columns into a single string column.
 ```typescript
 $df.col(<column_name>).arr.join(
   separator: string = ",",
-  options: {
-    ignoreNulls?: boolean = false,
-    limit?: number,
-    nullValue?: string = "",
-    prefix?: string = "",
-    suffix?: string = "",
-    truncationMarker?: string = "...",
-    valueFormatter?: (val: unknown, index: number) => string
-  } = {}
-)
+  options: JoinArrayOptions = {}
+): ColumnExpr<string>
 ```
 
 #### Parameters
 - `separator` (string): The character sequence separating list elements.
 - `options` (JoinArrayOptions): String conversion options.
 
-#### Returns: `ColumnExpression`
-
 #### Examples
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.join("-").alias("joined"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias("joined"));
 ```
@@ -7233,13 +6340,11 @@ Returns the last element of each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.last(nullOnOob: boolean = true)
+$df.col(<column_name>).arr.last(nullOnOob: boolean = true): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `nullOnOob` (boolean): If true, returns null if the list is empty (default: true).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7255,10 +6360,8 @@ Returns the length of each list inside the column cell.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.len()
+$df.col(<column_name>).arr.len(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7274,10 +6377,8 @@ Returns the maximum value of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.max()
+$df.col(<column_name>).arr.max(): ColumnExpr<unknown>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7293,10 +6394,8 @@ Returns average of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.mean()
+$df.col(<column_name>).arr.mean(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7312,10 +6411,8 @@ Returns statistical median inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.median()
+$df.col(<column_name>).arr.median(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7331,10 +6428,8 @@ Returns minimum of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.min()
+$df.col(<column_name>).arr.min(): ColumnExpr<unknown>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7350,10 +6445,8 @@ Returns the mode value inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.mode()
+$df.col(<column_name>).arr.mode(): ColumnExpr<unknown>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7369,18 +6462,11 @@ Returns the unique count of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.nUnique(
-  options: {
-    keySelector?: (val: unknown) => string,
-    strict?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).arr.nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number>
 ```
 
 #### Parameters
 - `options` (UniqueArrayStatsOptions): Formatting/statistics parameters.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7396,10 +6482,8 @@ Reverses elements of list columns.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.reverse()
+$df.col(<column_name>).arr.reverse(): ColumnExpr<unknown>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7417,16 +6501,12 @@ Shifts elements of list columns by N offsets.
 ```typescript
 $df.col(<column_name>).arr.shift(
   n: number = 1,
-  options: {
-    fillValue?: unknown = null
-  } = {}
-)
+  options: ShiftOptions = {}
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `n` (number): Positive or negative offsets shift amount (default: 1).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7445,20 +6525,20 @@ Slices nested list arrays.
 $df.col(<column_name>).arr.slice(
   start?: number,
   end?: number
-)
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `start` (number): The slice starting index.
 - `end` (number): The slice ending index.
 
-#### Returns: `ColumnExpression`
-
 #### Examples
 ```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.slice(1, 3).alias("sliced"));
+```
 
+```typescript
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
 ```
@@ -7471,19 +6551,11 @@ Sorts elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.sort(
-  options?: {
-    customComp?: ((a: unknown, b: unknown) => number) | Partial<Record<keyof unknown, (a: unknown, b: unknown) => number>> | null,
-    descending?: boolean | boolean[] = false,
-    nullsLast?: boolean = true
-  }
-)
+$df.col(<column_name>).arr.sort(options?: SortArrayOptions): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (SortArrayOptions): Sort customization parameters (e.g. descending flag).
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7502,16 +6574,14 @@ Splices elements in list cells.
 $df.col(<column_name>).arr.splice(
   start: number,
   deleteCount?: number,
-  ...items: (Exclude<ValidPrimitiveTypes, symbol> | Date | AnyTypedArray)[]
-)
+  ...items: ValidScalarTypes[]
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `start` (number): The index where array modifications begin.
 - `deleteCount` (number): The number of elements to remove.
 - `items` (ValidScalarTypes[]): The elements to insert.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7527,10 +6597,8 @@ Returns sample standard deviation of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.std()
+$df.col(<column_name>).arr.std(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7546,10 +6614,8 @@ Returns sum of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.sum()
+$df.col(<column_name>).arr.sum(): ColumnExpr<number>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7566,17 +6632,15 @@ Converts list column elements to struct columns.
 #### Signature
 ```typescript
 $df.col(<column_name>).arr.toStruct(
-  options: {
-    fields?: string[] | ((idx: number) => string),
-    upperBound?: number
-  } = {}
-)
+  {
+    upperBound,
+    fields
+  }: ToStructOptions = {}
+): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (ToStructOptions): Config flags including custom field names or upper bound size.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7592,18 +6656,11 @@ Returns each list with unique elements only.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.unique(
-  options: {
-    keySelector?: (val: unknown) => string,
-    strict?: boolean = false
-  } = {}
-)
+$df.col(<column_name>).arr.unique(options: UniqueArrayStatsOptions = {}): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `options` (UniqueArrayStatsOptions): Custom uniqueness matching configuration.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7619,10 +6676,8 @@ Returns sample variance of elements inside each list.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).arr.variance()
+$df.col(<column_name>).arr.variance(): ColumnExpr<number | null>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7640,13 +6695,11 @@ Extracts a sub-field property value from nested objects/struct columns.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).struct.field(name: string)
+$df.col(<column_name>).struct.field(name: string): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `name` (string): Name of the field key to extract.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7662,13 +6715,11 @@ Renames existing field keys inside structured object columns.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).struct.renameFields(mapping: RenameMappingArg)
+$df.col(<column_name>).struct.renameFields(mapping: RenameMappingArg): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `mapping` (RenameMappingArg): Key-value map of current field names to new field names.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7684,10 +6735,8 @@ Expands nested struct attributes into distinct columns in the DataFrame schema.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).struct.unnest()
+$df.col(<column_name>).struct.unnest(): ColumnExpr<unknown>
 ```
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7703,13 +6752,11 @@ Inserts or updates fields inside structured object columns.
 
 #### Signature
 ```typescript
-$df.col(<column_name>).struct.withFields(fields: IntoExprSeriesArg | ExprDict)
+$df.col(<column_name>).struct.withFields(fields: StructFieldsArg): ColumnExpr<unknown>
 ```
 
 #### Parameters
 - `fields` (StructFieldsArg): Expressions or field map defining new or updated fields.
-
-#### Returns: `ColumnExpression`
 
 #### Examples
 ```typescript
@@ -7766,10 +6813,14 @@ Date and time type (year, month, day, hour, minute, second, millisecond) with ti
 ### Signature
 ```typescript
 new DatetimeType(
-  timeUnit: "ms" | "us" | "ns" = "ms",
+  timeUnit: DatetimeTimeUnit = "ms",
   timeZone: string | null = null
 )
 ```
+
+### Parameters
+- `timeUnit` (DatetimeTimeUnit): Precision unit for the datetime (`"ms"`, `"us"`, or `"ns"`).
+- `timeZone` (string | null): Optional IANA timezone string or `null` for naive datetimes.
 
 ---
 
@@ -7830,7 +6881,7 @@ Keyed struct object datatype wrapping sub-field schemas.
 
 ### Signature
 ```typescript
-new StructType(fields: object)
+new StructType(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })
 ```
 
 ### Parameters
@@ -8075,7 +7126,7 @@ export type ColumnDict = Record<string, ColumnData>;
 ## ColumnExpr
 ```typescript
 export interface ColumnExpr<T> extends
-    StandardExpr,
+    StandardExpr<T>,
     StringExpr,
     TemporalExpr,
     ArrayExpr,

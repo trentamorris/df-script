@@ -11,7 +11,6 @@ import type { DurationArg, DurationComponentArg } from "./types";
  * Constructs a Duration expression column from numeric values, string intervals, column references, or expressions.
  *
  * @param {DurationArg} [options] Duration component options or string interval (e.g. "1d 12h").
- * @returns {ColumnExpr<number>} A column expression with the calculated duration values.
  * @namespace $df
  * @syntax $df.duration(options)
  * @example

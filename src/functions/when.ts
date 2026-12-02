@@ -87,9 +87,11 @@ export class WhenThen extends ColumnExpr<unknown> {
  * Provides conditional branch evaluations inside column expressions.
  *
  * @param {WhenArg} predicate The boolean condition or expression.
- * @returns {WhenThenChain} A When object builder to chain `.then()` and `.otherwise()`/`.when()`.
  * @namespace $df
  * @syntax $df.{symbol}(...)
+ * @note Use `.then(value)` for the matching result, chain `.when(predicate).then(value)`
+ * for extra branches, and finish with `.otherwise(fallback)` (omitting `.otherwise()`
+ * defaults unmatched rows to `null`).
  * @example
  * // 1. Binary condition with otherwise fallback:
  * <!-- doc:base_numbers_3x1 -->

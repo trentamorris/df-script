@@ -1,3 +1,4 @@
+import type { ColumnExpr } from "../columnExpr";
 import type {
     IExpr,
     AggFn,
@@ -51,32 +52,32 @@ import {
  * @namespace $df.col
  * @syntax $df.col(<column_name>).{symbol}(...)
  */
-export class StandardExpr extends ExprBase {
+export class StandardExpr<T = unknown> extends ExprBase {
 
-    _deriveAgg(fn: AggFn<unknown>) {
-        const newInst = this._derive();
+    _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>): R {
+        const newInst = this._derive<this>();
         newInst._aggFn = fn;
         newInst._groupingOpsIndex = this._ops.length;
         newInst._partitionOpsIndex = this._ops.length;
-        return newInst;
+        return newInst as unknown as R;
     }
 
-    _deriveAggBinary(other: unknown, fn: AggFn<[unknown, unknown]>) {
-        const result = (this._deriveBinary(other, (x, y) => [x, y]) as unknown as { _deriveAgg(fn: AggFn<[unknown, unknown]>): StandardExpr })._deriveAgg(fn);
+    _deriveAggBinary<R = ColumnExpr<unknown>>(other: unknown, fn: AggFn<[unknown, unknown]>): R {
+        const result = this._deriveBinary<unknown, unknown, [unknown, unknown], this>(other, (x, y) => [x, y])._deriveAgg<this>(fn as unknown as AggFn<unknown>);
         result._binaryMeta = undefined;
-        return result;
+        return result as unknown as R;
     }
 
     get _isWindow(): boolean {
         return this._partitionBy !== null || this._evaluateWindow !== undefined || this._aggFn !== null;
     }
 
-    _window(evaluateWindow: (groupPreValues: unknown[], partitionIndices: number[], currentIndex: number) => unknown) {
-        const newInst = this._derive();
+    _window<R = ColumnExpr<unknown>>(evaluateWindow: (groupPreValues: unknown[], partitionIndices: number[], currentIndex: number) => unknown): R {
+        const newInst = this._derive<this>();
         newInst._partitionOpsIndex = this._ops.length;
         newInst._groupingOpsIndex = this._ops.length;
         newInst._evaluateWindow = evaluateWindow;
-        return newInst;
+        return newInst as unknown as R;
     }
 
     _cum<Acc = number, Val = number>(
@@ -164,24 +165,22 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Computes the absolute value of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_signed_numbers_3x1 -->
      * df.withColumns($df.col("a").abs().alias("abs_a"));
      */
-    abs() {
+    abs(): ColumnExpr<number> {
         return this._deriveUnary(Math.abs);
     }
 
     /**
      * Adds a scalar value or another column expression.
      * @param val The number or column expression to add.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").add(10).alias("added"));
      */
-    add(val: NumericArg) {
+    add(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => v + r);
     }
 
@@ -189,12 +188,11 @@ export class StandardExpr extends ExprBase {
      * Renames the output expression column key.
      *
      * @param name Name of the output column.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").alias("renamed_a"));
      */
-    alias(name: string): this {
+    alias(name: string): ColumnExpr<T> {
         const newInst = this._derive();
         newInst._outputName = name;
         return newInst;
@@ -202,23 +200,21 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Aggregation: Returns true if all values in the group are truthy.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.select($df.col("a").all().alias("all_true"));
      */
-    all() {
+    all(): ColumnExpr<boolean> {
         return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "every" }));
     }
 
     /**
      * Aggregation: Checks if all values in the group are null.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.select($df.col("a").allNull().alias("all_null"));
      */
-    allNull() {
+    allNull(): ColumnExpr<boolean> {
         return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "every" }));
     }
 
@@ -233,12 +229,11 @@ export class StandardExpr extends ExprBase {
      * - `null` AND `null` is `null` (unknown).
      *
      * @param other The boolean column expression or literal value to compare.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
      */
-    and(other: BooleanArg) {
+    and(other: BooleanArg): ColumnExpr<boolean> {
         return this._derive((vArray, columns) => {
             const height = vArray.length;
             const otherVal = this._resolve(other, columns, height);
@@ -257,123 +252,112 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Aggregation: Checks if any value in the group is truthy.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.select($df.col("a").any().alias("any_true"));
      */
-    any() {
+    any(): ColumnExpr<boolean> {
         return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "some" }));
     }
 
     /**
      * Aggregation: Checks if any value in the group is null.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.select($df.col("a").anyNull().alias("has_null"));
      */
-    anyNull() {
+    anyNull(): ColumnExpr<boolean> {
         return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "some" }));
     }
 
     /**
      * Computes the mathematical arccosine (inverse cosine) of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arccos().alias("arccos_a"));
      */
-    arccos() {
+    arccos(): ColumnExpr<number> {
         return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.acos(v));
     }
 
     /**
      * Computes the hyperbolic arccosine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
      */
-    arccosh() {
+    arccosh(): ColumnExpr<number> {
         return this._deriveUnary((v) => v < 1 ? null : Math.acosh(v));
     }
 
     /**
      * Computes the arcsine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
      */
-    arcsin() {
+    arcsin(): ColumnExpr<number> {
         return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.asin(v));
     }
 
     /**
      * Computes the hyperbolic arcsine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
      */
-    arcsinh() {
+    arcsinh(): ColumnExpr<number> {
         return this._deriveUnary(Math.asinh);
     }
 
     /**
      * Computes the arctangent of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").arctan().alias("arctan_a"));
      */
-    arctan() {
+    arctan(): ColumnExpr<number> {
         return this._deriveUnary(Math.atan);
     }
 
     /**
      * Computes the quadrant-aware arctangent of two values.
      * @param val The x denominator number or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
      */
-    arctan2(val: NumericArg) {
+    arctan2(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, Math.atan2);
     }
 
     /**
      * Computes the hyperbolic arctangent of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_unit_interval_3x1 -->
      * df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
      */
-    arctanh() {
+    arctanh(): ColumnExpr<number> {
         return this._deriveUnary((v) => Math.abs(v) >= 1 ? null : Math.atanh(v));
     }
 
     /**
      * Aggregation: Finds the index of the maximum value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").argMax().alias("max_idx"));
      */
-    argMax() {
+    argMax(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).maxIdx);
     }
 
     /**
      * Aggregation: Finds the index of the minimum value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").argMin().alias("min_idx"));
      */
-    argMin() {
+    argMin(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).minIdx);
     }
 
@@ -383,12 +367,11 @@ export class StandardExpr extends ExprBase {
      * @param lower The lower boundary value or expression.
      * @param upper The upper boundary value or expression.
      * @param [options] Boundary configuration options (see `BetweenOptions`).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.withColumns($df.col("a").between(1, 2).alias("in_range"));
      */
-    between(lower: ComparisonArg, upper: ComparisonArg, options: BetweenOptions = {}) {
+    between(lower: ComparisonArg, upper: ComparisonArg, options: BetweenOptions = {}): ColumnExpr<boolean> {
         const closed = options.closed ?? "both";
         const lowerBound = (closed === "both" || closed === "left") ? this.ge(lower) : this.gt(lower);
         const upperBound = (closed === "both" || closed === "right") ? this.le(upper) : this.lt(upper);
@@ -398,34 +381,31 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Aggregation: Computes bitwise AND across all elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").bitwiseAnd().alias("res"));
      */
-    bitwiseAnd() {
+    bitwiseAnd(): ColumnExpr<number> {
         return this._deriveAgg(v => reduceBitwise(v, (a, b) => a & b));
     }
 
     /**
      * Aggregation: Computes bitwise OR across all elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").bitwiseOr().alias("res"));
      */
-    bitwiseOr() {
+    bitwiseOr(): ColumnExpr<number> {
         return this._deriveAgg(v => reduceBitwise(v, (a, b) => a | b));
     }
 
     /**
      * Aggregation: Computes bitwise XOR across all elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").bitwiseXor().alias("res"));
      */
-    bitwiseXor() {
+    bitwiseXor(): ColumnExpr<number> {
         return this._deriveAgg(v => reduceBitwise(v, (a, b) => a ^ b));
     }
 
@@ -434,39 +414,36 @@ export class StandardExpr extends ExprBase {
      *
      * @param dataType Registered target data type (e.g. `$df.Int32`, `$df.Utf8`).
      * @param [options] Type casting options (e.g. `{ strict: false }` to produce nulls instead of throwing on invalid values).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
      */
-    cast(dataType: RegisteredDataType, options: CastOptions = {}): this {
+    cast(dataType: RegisteredDataType, options: CastOptions = {}): ColumnExpr<unknown> {
         const strict = options.strict ?? true;
         const derivedInst = this._deriveUnary((v) => strict ? dataType.coerce(v) : (() => {
             try { return dataType.coerce(v); } catch { return null; }
         })());
         derivedInst._castType = dataType;
-        return derivedInst as this;
+        return derivedInst;
     }
 
     /**
      * Computes the cube root of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
      */
-    cbrt() {
+    cbrt(): ColumnExpr<number> {
         return this._deriveUnary(Math.cbrt);
     }
 
     /**
      * Rounds column values up to the nearest integer.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ceil().alias("ceil_a"));
      */
-    ceil() {
+    ceil(): ColumnExpr<number> {
         return this._deriveUnary(Math.ceil);
     }
 
@@ -474,24 +451,22 @@ export class StandardExpr extends ExprBase {
      * Clamps column values between lower and upper numeric thresholds.
      * @param lower The lower threshold value (default: null).
      * @param upper The upper threshold value (default: null).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").clip(2, 3).alias("clipped"));
      */
-    clip(lower: number | null = null, upper: number | null = null) {
+    clip(lower: number | null = null, upper: number | null = null): ColumnExpr<number> {
         return this._deriveUnary((v) => clamp(v, { min: lower, max: upper }));
     }
 
     /**
      * Returns absolute value of expr with the sign of other.
      * @param val The sign source value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
      */
-    copysign(val: NumericArg) {
+    copysign(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => Math.abs(v) * (Math.sign(r) || 1));
     }
 
@@ -503,45 +478,41 @@ export class StandardExpr extends ExprBase {
      * dropped (pairwise deletion). Returns `null` if fewer than 2 valid pairs exist or if either column has zero variance.
      *
      * @param {NumericSeriesArg} other The target column expression, numeric literal, or numeric array to correlate with.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.select($df.col("a").corr($df.col("b")).alias("correlation"));
      */
-    corr(other: NumericSeriesArg) {
+    corr(other: NumericSeriesArg): ColumnExpr<number | null> {
         return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.correlation ?? null);
     }
 
     /**
      * Computes the cosine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cos().alias("cos_a"));
      */
-    cos() {
+    cos(): ColumnExpr<number> {
         return this._deriveUnary(Math.cos);
     }
 
     /**
      * Computes the hyperbolic cosine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cosh().alias("cosh_a"));
      */
-    cosh() {
+    cosh(): ColumnExpr<number> {
         return this._deriveUnary(Math.cosh);
     }
 
     /**
      * Computes the cotangent of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cot().alias("cot_a"));
      */
-    cot() {
+    cot(): ColumnExpr<number> {
         return this._deriveUnary((v) => {
             if (Number.isNaN(v)) return NaN;
             if (!isValidNumber(v)) return null;
@@ -553,12 +524,11 @@ export class StandardExpr extends ExprBase {
     /**
      * Aggregation: Returns the count of records inside the group or column.
      * @param {CountOptions} [options={}] Configuration options for counting.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").count().alias("cnt"));
      */
-    count(options: CountOptions = {}) {
+    count(options: CountOptions = {}): ColumnExpr<number> {
         if (options.includeNulls) return this._deriveAgg(v => v.length);
         return this._deriveAgg(v => getArrayStats(v).count);
     }
@@ -571,106 +541,97 @@ export class StandardExpr extends ExprBase {
      * are automatically dropped (pairwise deletion). Returns `null` if fewer than 2 valid pairs exist.
      *
      * @param {NumericSeriesArg} other The target column expression, numeric literal, or numeric array to compute covariance with.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.select($df.col("a").cov($df.col("b")).alias("covariance"));
      */
-    cov(other: NumericSeriesArg) {
+    cov(other: NumericSeriesArg): ColumnExpr<number | null> {
         return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.covariance ?? null);
     }
 
     /**
      * Window: Computes cumulative count.
      * @param reverse Flag indicating whether to compute from reverse direction.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").cumCount().alias("c_count"));
      */
-    cumCount(reverse: boolean = false) {
+    cumCount(reverse: boolean = false): ColumnExpr<number> {
         return this._cum(reverse, 0, (acc: number) => acc + 1);
     }
 
     /**
      * Window: Computes cumulative maximum value.
      * @param reverse Flag indicating whether to compute in reverse direction.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").cumMax().alias("c_max"));
      */
-    cumMax(reverse: boolean = false) {
+    cumMax(reverse: boolean = false): ColumnExpr<T> {
         return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val > acc ? val : acc));
     }
 
     /**
      * Window: Computes cumulative minimum value.
      * @param reverse Flag indicating whether to compute in reverse direction.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").cumMin().alias("c_min"));
      */
-    cumMin(reverse: boolean = false) {
+    cumMin(reverse: boolean = false): ColumnExpr<T> {
         return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val < acc ? val : acc));
     }
 
     /**
      * Window: Computes cumulative product of values.
      * @param reverse Flag indicating whether to compute in reverse direction.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").cumProd().alias("c_prod"));
      */
-    cumProd(reverse: boolean = false) {
+    cumProd(reverse: boolean = false): ColumnExpr<number> {
         return this._cum(reverse, 1, (acc: number, val: number) => acc * val, (acc, hasValid) => (hasValid ? acc : null));
     }
 
     /**
      * Window: Computes cumulative sum of values.
      * @param reverse Flag indicating whether to compute in reverse direction.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").cumSum().alias("c_sum"));
      */
-    cumSum(reverse: boolean = false) {
+    cumSum(reverse: boolean = false): ColumnExpr<number> {
         return this._cum(reverse, 0, (acc: number, val: number) => acc + val);
     }
 
     /**
      * Converts angles from radians to degrees.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").degrees().alias("deg"));
      */
-    degrees() {
+    degrees(): ColumnExpr<number> {
         return this._deriveUnary((v) => v * (180 / Math.PI));
     }
 
     /**
      * Window: Computes dense rank (ranks without gaps) within group partition.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("score").denseRank().alias("dr"));
      */
-    denseRank() {
+    denseRank(): ColumnExpr<number> {
         return this.rank({ dense: true });
     }
 
     /**
      * Divides column values by a scalar or another column expression.
      * @param val The denominator value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").div(2).alias("div_a"));
      */
-    div(val: NumericArg) {
+    div(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => r === 0 ? null : v / r);
     }
 
@@ -681,24 +642,22 @@ export class StandardExpr extends ExprBase {
      * (`NaN`, `Infinity`) are automatically dropped. Returns `null` if no valid pairs exist or if the DataFrame is empty.
      *
      * @param {NumericSeriesArg} other The other column expression, numeric literal, or numeric array to compute the dot product with.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
      */
-    dot(other: NumericSeriesArg) {
+    dot(other: NumericSeriesArg): ColumnExpr<number | null> {
         return this._deriveAggBinary(other, pairs => computeDotProduct(pairs));
     }
 
     /**
      * Aggregation: Computes the Shannon entropy of a column or group.
      * @param options Entropy options ({ base?: number, normalize?: boolean }, default base=Math.E, normalize=true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").entropy().alias("h"));
      */
-    entropy(options: EntropyOptions = { base: Math.E, normalize: true }) {
+    entropy(options: EntropyOptions = { base: Math.E, normalize: true }): ColumnExpr<number | null> {
         return this._deriveAgg(v => computeEntropy(v, options));
     }
 
@@ -709,12 +668,11 @@ export class StandardExpr extends ExprBase {
      * comparing any value to `null` or `undefined` yields `null` (unknown). In IEEE-754 arithmetic, `NaN === NaN` yields `false`.
      *
      * @param {ComparisonArg} val The value, literal array, or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").eq(2).alias("is_two"));
      */
-    eq(val: ComparisonArg) {
+    eq(val: ComparisonArg): ColumnExpr<boolean> {
         return this._deriveBinary(val, (v, r) => v === r);
     }
 
@@ -725,12 +683,11 @@ export class StandardExpr extends ExprBase {
      * Returns `false` if one value is nullish while the other is non-null. Non-null values follow standard equality.
      *
      * @param {ComparisonArg} val The value, literal array, or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
      */
-    eqMissing(val: ComparisonArg) {
+    eqMissing(val: ComparisonArg): ColumnExpr<boolean> {
         return this._derive((vArray, columns) => {
             const rResolved = this._resolve(val, columns, vArray.length);
             return compareMissing(vArray, rResolved);
@@ -740,12 +697,11 @@ export class StandardExpr extends ExprBase {
     /**
      * Window: Computes exponentially weighted moving kurtosis.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
      */
-    ewmKurt(options: EwmKurtOptions) {
+    ewmKurt(options: EwmKurtOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => {
             if (s.count < 2 || !s.m2Sum || s.m2Sum <= 0) return null;
             const m2 = s.m2Sum / s.count;
@@ -758,24 +714,22 @@ export class StandardExpr extends ExprBase {
     /**
      * Window: Computes exponentially weighted moving average (mean).
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
      */
-    ewmMean(options: EwmMeanOptions) {
+    ewmMean(options: EwmMeanOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => s.mean);
     }
 
     /**
      * Window: Computes exponentially weighted moving skewness.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, optional `bias`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
      */
-    ewmSkew(options: EwmSkewOptions) {
+    ewmSkew(options: EwmSkewOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => {
             if (s.count < 2 || !s.m2Sum || s.m2Sum <= 0) return null;
             const m2 = s.m2Sum / s.count;
@@ -788,58 +742,53 @@ export class StandardExpr extends ExprBase {
     /**
      * Window: Computes exponentially weighted moving standard deviation.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
      */
-    ewmStd(options: EwmStdOptions) {
+    ewmStd(options: EwmStdOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => s.count < 2 ? null : s.std);
     }
 
     /**
      * Window: Computes exponentially weighted moving sum.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `minSamples`, `ignoreNulls`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
      */
-    ewmSum(options: EwmSumOptions) {
+    ewmSum(options: EwmSumOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => s.weightedSum);
     }
 
     /**
      * Window: Computes exponentially weighted moving variance.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
      */
-    ewmVar(options: EwmVarOptions) {
+    ewmVar(options: EwmVarOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => s.count < 2 ? null : s.variance);
     }
 
     /**
      * Computes natural exponent (e^x) of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").exp().alias("exp_a"));
      */
-    exp() {
+    exp(): ColumnExpr<number> {
         return this._deriveUnary(Math.exp);
     }
 
     /**
      * Computes e^x - 1 for each element in the column.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").expm1().alias("expm1_a"));
      */
-    expm1() {
+    expm1(): ColumnExpr<number> {
         return this._deriveUnary(Math.expm1);
     }
 
@@ -847,7 +796,6 @@ export class StandardExpr extends ExprBase {
      * Replaces targeted values ("null", "nan", or "all") with a specified value or strategy.
      * @param {FillTarget} target The target value type to replace: "null", "nan", or "all".
      * @param {FillOptions} [options={}] Configuration options specifying replacement value, strategy, and optional limit.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
@@ -855,7 +803,7 @@ export class StandardExpr extends ExprBase {
     fill(
         target: FillTarget,
         options: FillOptions = {}
-    ): this {
+    ): ColumnExpr<T> {
         let {
             value = undefined,
             strategy = undefined,
@@ -919,18 +867,17 @@ export class StandardExpr extends ExprBase {
             });
 
             return result;
-        }) as this;
+        });
     }
 
     /**
      * Filters elements of the column expression where the predicate evaluates to truthy.
      * @param predicate Boolean column expression used to filter values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
      */
-    filter(predicate: IExpr): this {
+    filter(predicate: IExpr): ColumnExpr<T> {
         return this._derive((vArray, columns) => {
             const mask = evaluateExpression(predicate, columns, vArray.length);
             return filterByMask(vArray, mask, { nullify: true });
@@ -939,82 +886,75 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Aggregation: Finds the first value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").first().alias("first_val"));
      */
-    first() {
+    first(): ColumnExpr<T> {
         return this._deriveAgg(v => v[0] ?? null);
     }
 
     /**
      * Rounds column values down to the nearest integer.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").floor().alias("floor_a"));
      */
-    floor() {
+    floor(): ColumnExpr<number> {
         return this._deriveUnary(Math.floor);
     }
 
     /**
      * Performs integer division floor(x / y) on column values.
      * @param val The divisor value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
      */
-    floordiv(val: NumericArg) {
+    floordiv(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => r === 0 ? null : Math.floor(v / r));
     }
 
     /**
      * Boolean comparison: Returns true if greater than or equal to argument.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ge(2).alias("ge_two"));
      */
-    ge(val: ComparisonArg) {
+    ge(val: ComparisonArg): ColumnExpr<boolean> {
         return this._deriveBinary(val, (v, r) => v >= r);
     }
 
     /**
      * Boolean comparison: Returns true if column value is greater than argument.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").gt(2).alias("gt_two"));
      */
-    gt(val: ComparisonArg) {
+    gt(val: ComparisonArg): ColumnExpr<boolean> {
         return this._deriveBinary(val, (v, r) => v > r);
     }
 
     /**
      * Computes the hypotenuse sqrt(x^2 + y^2) of two values.
      * @param val The other numeric value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
      */
-    hypot(val: NumericArg) {
+    hypot(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, Math.hypot);
     }
 
     /**
      * Aggregation: Combines all values in the group into a single array/list cell.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
      */
-    implode() {
+    implode(): ColumnExpr<T[]> {
         return this._deriveAgg(v => v.slice());
     }
 
@@ -1022,7 +962,6 @@ export class StandardExpr extends ExprBase {
      * Determines if floating-point values are approximately equal within tolerances.
      * @param other The value or expression to compare against.
      * @param options Tolerance values absolute (absTol) and relative (relTol), and NaN options.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isClose(1.0).alias("close"));
@@ -1034,7 +973,7 @@ export class StandardExpr extends ExprBase {
             relTol = 1e-8,
             nansEqual = false
         }: IsCloseOptions = {}
-    ) {
+    ): ColumnExpr<boolean> {
         return this._deriveBinary(other, (v, o) => {
             if (isValidNumber(v) && isValidNumber(o)) {
                 const absDiff = Math.abs(v - o);
@@ -1048,12 +987,11 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Checks if values occur more than once in the column.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isDuplicated().alias("dup"));
      */
-    isDuplicated() {
+    isDuplicated(): ColumnExpr<boolean> {
         return this._derive((vArray) => {
             const { frequencies } = getUniqueArrayStats(vArray, { strict: true });
             const height = vArray.length;
@@ -1068,46 +1006,42 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Checks if values are finite numbers (not NaN or Infinity).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isFinite().alias("finite"));
      */
-    isFinite() {
+    isFinite(): ColumnExpr<boolean> {
         return this._deriveUnary(Number.isFinite);
     }
 
     /**
      * Checks if column values are members of a specified array or list.
      * @param values An array of candidate values or a single value to match against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
      */
-    isIn(values: ComparisonArg) {
+    isIn(values: ComparisonArg): ColumnExpr<boolean> {
         return this._derive((vArray, columns) => computeIsIn(vArray, columns, values));
     }
 
     /**
      * Checks if values are positive or negative Infinity.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isInfinite().alias("inf"));
      */
-    isInfinite() {
+    isInfinite(): ColumnExpr<boolean> {
         return this._deriveUnary((v) => v === Infinity || v === -Infinity);
     }
 
     /**
      * Checks if values are NaN.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isNan().alias("nan"));
      */
-    isNan() {
+    isNan(): ColumnExpr<boolean> {
         return this._deriveUnary(Number.isNaN);
     }
 
@@ -1115,12 +1049,11 @@ export class StandardExpr extends ExprBase {
      * Checks if column values match the N-th distinct value by positive or negative index position.
      * @param index The 0-based or negative index position into the ordered distinct values (e.g. 0 for first distinct, -1 for last distinct).
      * @param options Configuration options (`{ nullOnOob?: boolean }`).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
      */
-    isNDistinct(index: number, options: IsNDistinctOptions = {}) {
+    isNDistinct(index: number, options: IsNDistinctOptions = {}): ColumnExpr<boolean> {
         const { nullOnOob = true } = options;
         return this._derive((vArray, columns) => {
             const { values } = getUniqueArrayStats(vArray, { strict: true });
@@ -1131,57 +1064,52 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Checks if values are not NaN.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isNotNan().alias("not_nan"));
      */
-    isNotNan() {
+    isNotNan(): ColumnExpr<boolean> {
         return this.isNan().not();
     }
 
     /**
      * Checks if column values are non-null and valid (not null, undefined, or missing).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.withColumns($df.col("a").isNotNull().alias("valid"));
      */
-    isNotNull() {
+    isNotNull(): ColumnExpr<boolean> {
         return this.isNull().not();
     }
 
     /**
      * Checks if column values are null, undefined, or missing.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.withColumns($df.col("a").isNull().alias("missing"));
      */
-    isNull() {
+    isNull(): ColumnExpr<boolean> {
         return this.eqMissing(null);
     }
 
     /**
      * Checks if values occur exactly once in the column.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").isUnique().alias("uniq"));
      */
-    isUnique() {
+    isUnique(): ColumnExpr<boolean> {
         return this.isDuplicated().not();
     }
 
     /**
      * Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
      * @param options Kurtosis calculation options ({ fisher?: boolean, bias?: boolean }, default fisher=true, bias=true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").kurtosis().alias("kurt"));
      */
-    kurtosis(options: KurtosisOptions = {}) {
+    kurtosis(options: KurtosisOptions = {}): ColumnExpr<number | null> {
         return this._deriveAgg(v => computeKurtosis(v, options));
     }
 
@@ -1189,12 +1117,11 @@ export class StandardExpr extends ExprBase {
      * Window: Shifts values down by offset, filling missing slots with default value.
      * @param offset Number of rows to shift down (default 1).
      * @param options Shift options configuring fallback fillValue (default null).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
      */
-    lag(offset: number = 1, options: ShiftOptions = {}) {
+    lag(offset: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
         const fillValue = options.fillValue ?? null;
 
         return this._window((vals, _, currIdx) => {
@@ -1209,24 +1136,22 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Aggregation: Finds the last value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").last().alias("last_val"));
      */
-    last() {
+    last(): ColumnExpr<T> {
         return this._deriveAgg(v => v[v.length - 1] ?? null);
     }
 
     /**
      * Boolean comparison: Returns true if less than or equal to argument.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").le(2).alias("le_two"));
      */
-    le(val: ComparisonArg) {
+    le(val: ComparisonArg): ColumnExpr<boolean> {
         return this._deriveBinary(val, (v, r) => v <= r);
     }
 
@@ -1234,265 +1159,242 @@ export class StandardExpr extends ExprBase {
      * Window: Shifts values up by offset, filling missing slots with default value.
      * @param offset Number of rows to shift up (default 1).
      * @param options Shift options configuring fallback fillValue (default null).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
      */
-    lead(offset: number = 1, options: ShiftOptions = {}) {
+    lead(offset: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
         return this.lag(-offset, options);
     }
 
     /**
      * Computes the logarithm of positive values with a specified base.
      * @param base The base of the logarithm (default: Math.E).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").log(10).alias("log_a"));
      */
-    log(base: number = Math.E) {
+    log(base: number = Math.E): ColumnExpr<number> {
         return this._deriveUnary((v) => v <= 0 ? null : Math.log(v) / Math.log(base));
     }
 
     /**
      * Computes natural logarithm of 1 + x.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").log1p().alias("log1p_a"));
      */
-    log1p() {
+    log1p(): ColumnExpr<number> {
         return this._deriveUnary((v) => v <= -1 ? null : Math.log1p(v));
     }
 
     /**
      * Boolean comparison: Returns true if less than argument.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").lt(2).alias("lt_two"));
      */
-    lt(val: ComparisonArg) {
+    lt(val: ComparisonArg): ColumnExpr<boolean> {
         return this._deriveBinary(val, (v, r) => v < r);
     }
 
     /**
      * Aggregation: Finds the maximum value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").max().alias("max_val"));
      */
-    max() {
+    max(): ColumnExpr<T> {
         return this._deriveAgg(v => getArrayStats(v).max);
     }
 
     /**
      * Aggregation: Finds the value in this column corresponding to the maximum value in the `by` expression.
      * @param by Column or expression to order by.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
      */
-    maxBy(by: ComparisonArg) {
+    maxBy(by: ComparisonArg): ColumnExpr<T> {
         return this._deriveAggBinary(by, p => computeBy(p, "maxIdx"));
     }
 
     /**
      * Aggregation: Computes the arithmetic mean of elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
      */
-    mean() {
+    mean(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).mean);
     }
 
     /**
      * Aggregation: Computes the 50th percentile median.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").median().alias("med"));
      */
-    median() {
+    median(): ColumnExpr<number | null> {
         return this.quantile(0.5);
     }
 
     /**
      * Aggregation: Finds the minimum value in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").min().alias("min_val"));
      */
-    min() {
+    min(): ColumnExpr<T> {
         return this._deriveAgg(v => getArrayStats(v).min);
     }
 
     /**
      * Aggregation: Finds the value in this column corresponding to the minimum value in the `by` expression.
      * @param by Column or expression to order by.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
      */
-    minBy(by: ComparisonArg) {
+    minBy(by: ComparisonArg): ColumnExpr<T> {
         return this._deriveAggBinary(by, p => computeBy(p, "minIdx"));
     }
 
     /**
      * Computes modulo remainder (x % y) of column values.
      * @param val The divisor value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").mod(2).alias("mod_a"));
      */
-    mod(val: NumericArg) {
+    mod(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => r === 0 ? null : v % r);
     }
 
     /**
      * Aggregation: Finds the statistical mode (most frequent value).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.select($df.col("group").mode().alias("mode_group"));
      */
-    mode() {
+    mode(): ColumnExpr<T> {
         return this._deriveAgg(v => computeMode(v));
     }
 
     /**
      * Multiplies column values by a scalar or another column expression.
      * @param val The multiplier value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").mul(5).alias("multiplied"));
      */
-    mul(val: NumericArg) {
+    mul(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => v * r);
     }
 
     /**
      * Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").nanMax().alias("nan_max_val"));
      */
-    nanMax() {
+    nanMax(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).nanMax);
     }
 
     /**
      * Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").nanMin().alias("nan_min_val"));
      */
-    nanMin() {
+    nanMin(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).nanMin);
     }
 
     /**
      * Boolean comparison: Returns true if values do not match.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").ne(2).alias("not_two"));
      */
-    ne(val: ComparisonArg) {
+    ne(val: ComparisonArg): ColumnExpr<boolean> {
         return this.eq(val).not();
     }
 
     /**
      * Negates column values (-x).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").negate().alias("negated"));
      */
-    negate() {
+    negate(): ColumnExpr<number> {
         return this._deriveUnary((v) => -v);
     }
 
     /**
      * Difference check that treats null values as equal to each other.
      * @param val The value or column expression to compare against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
      */
-    neMissing(val: ComparisonArg) {
+    neMissing(val: ComparisonArg): ColumnExpr<boolean> {
         return this.eqMissing(val).not();
     }
 
     /**
      * Logical negation.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.withColumns($df.col("a").not().alias("not_a"));
      */
-    not() {
+    not(): ColumnExpr<boolean> {
         return this._deriveUnary((v) => !v);
     }
 
     /**
      * Checks if values are not elements of a specific array or set list.
      * @param values An array of candidate values or a single value to match against.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
      */
-    notIn(values: ComparisonArg) {
+    notIn(values: ComparisonArg): ColumnExpr<boolean> {
         return this.isIn(values).not();
     }
 
     /**
      * Aggregation: Counts the number of null or missing records.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_nulls_3x2 -->
      * df.select($df.col("a").nullCount().alias("nulls"));
      */
-    nullCount() {
+    nullCount(): ColumnExpr<number> {
         return this._deriveAgg(v => getArrayStats(v).nullCount);
     }
 
     /**
      * Aggregation: Computes number of unique elements.
      * @param options Uniqueness options.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.select($df.col("group").nUnique().alias("unique_cnt"));
      */
-    nUnique(options: UniqueArrayStatsOptions = {}) {
+    nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
         return this._deriveAgg(v => getUniqueArrayStats(v, options).count);
     }
 
     /**
      * Logical OR check supporting Kleene logic.
      * @param other The other boolean column expression or literal value to compare.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
      */
-    or(other: BooleanArg) {
+    or(other: BooleanArg): ColumnExpr<boolean> {
         return this._derive((vArray, columns) => {
             const height = vArray.length;
             const otherVal = this._resolve(other, columns, height);
@@ -1512,13 +1414,12 @@ export class StandardExpr extends ExprBase {
     /**
      * Executes a window aggregation partitioned by column keys.
      * @param columns Column expression or array of columns to partition by.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
      */
-    over(columns: string | IExpr | (string | IExpr)[]) {
-        const newInst = this._derive();
+    over(columns: string | IExpr | (string | IExpr)[]): ColumnExpr<T> {
+        const newInst = this._derive<ColumnExpr<T>>();
         const cols = toValidArray(columns, { clone: false });
         newInst._partitionBy = cols;
         return newInst;
@@ -1527,47 +1428,43 @@ export class StandardExpr extends ExprBase {
     /**
      * Raises column values to the specified power.
      * @param val The exponent power value or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").pow(2).alias("pow_a"));
      */
-    pow(val: NumericArg) {
+    pow(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, Math.pow);
     }
 
     /**
      * Aggregation: Computes the product of all elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").product().alias("p"));
      */
-    product() {
+    product(): ColumnExpr<number> {
         return this._deriveAgg(v => getArrayStats(v).product);
     }
 
     /**
      * Aggregation: Computes the specific quantile values (0.0 to 1.0).
      * @param q The quantile parameter value between 0.0 and 1.0.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").quantile(0.75).alias("q75"));
      */
-    quantile(q: number) {
+    quantile(q: number): ColumnExpr<number | null> {
         if (q < 0 || q > 1) throw new ComputeError("Quantile q must be between 0 and 1");
         return this._deriveAgg(v => computeQuantile(v, q));
     }
 
     /**
      * Converts angles from degrees to radians.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").radians().alias("rad"));
      */
-    radians() {
+    radians(): ColumnExpr<number> {
         return this._deriveUnary((v) => v * (Math.PI / 180));
     }
 
@@ -1575,12 +1472,11 @@ export class StandardExpr extends ExprBase {
      * Fills sequence with pseudo-random generated floats or integers.
      * @param seed Optional seed to initialize the pseudo-random generator.
      * @param options Config options including min, max, and integer flag.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("random"));
      */
-    rand(seed?: number, { min = 0, max = 1, integer = false }: RandomOptions = {}) {
+    rand(seed?: number, { min = 0, max = 1, integer = false }: RandomOptions = {}): ColumnExpr<number> {
         return this._derive((vArray) => {
             const len = vArray.length;
             const out = new Float64Array(len);
@@ -1597,39 +1493,36 @@ export class StandardExpr extends ExprBase {
 
     /**
      * Window: Computes rank within group partition.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("score").rank().alias("rank"));
      */
-    rank(options: RankOptions = {}) {
+    rank(options: RankOptions = {}): ColumnExpr<number> {
         return this._window((vals, _, currIdx) => computeRank(vals, vals[currIdx], options));
     }
 
     /**
      * Reverses the order of values in the column.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").reverse().alias("reversed"));
      */
-    reverse(): this {
-        return this._derive((vArray) => (vArray as unknown[]).slice().reverse()) as this;
+    reverse(): ColumnExpr<T> {
+        return this._derive((vArray) => (vArray as unknown[]).slice().reverse());
     }
 
     /**
      * Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function.
      * @param optionsOrWindowSize Window row count or RollingOptions configuration.
      * @param exprOrFn ColumnExpression to evaluate over each window slice, or a custom reducer function.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
      */
-    rolling(
+    rolling<R = unknown>(
         optionsOrWindowSize: number | RollingOptions,
         exprOrFn: IExpr | ((vals: unknown[]) => unknown)
-    ) {
+    ): ColumnExpr<R> {
         const win = Math.floor(typeof optionsOrWindowSize === "number" ? optionsOrWindowSize : optionsOrWindowSize?.windowSize);
         if (!(win >= 1)) {
             throw new InvalidArgumentError("rolling: windowSize must be a positive number >= 1");
@@ -1652,48 +1545,44 @@ export class StandardExpr extends ExprBase {
     /**
      * Window: Computes rolling window maximum value.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
      */
-    rollingMax(windowSize: number) {
+    rollingMax(windowSize: number): ColumnExpr<T> {
         return this.rolling(windowSize, v => getArrayStats(v).max);
     }
 
     /**
      * Window: Computes rolling window mean average.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
      */
-    rollingMean(windowSize: number) {
+    rollingMean(windowSize: number): ColumnExpr<number> {
         return this.rolling(windowSize, v => getArrayStats(v).mean);
     }
 
     /**
      * Window: Computes rolling window median value.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
      */
-    rollingMedian(windowSize: number) {
+    rollingMedian(windowSize: number): ColumnExpr<number> {
         return this.rollingQuantile(0.5, windowSize);
     }
 
     /**
      * Window: Computes rolling window minimum value.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
      */
-    rollingMin(windowSize: number) {
+    rollingMin(windowSize: number): ColumnExpr<T> {
         return this.rolling(windowSize, v => getArrayStats(v).min);
     }
 
@@ -1701,24 +1590,22 @@ export class StandardExpr extends ExprBase {
      * Window: Computes rolling window quantile value.
      * @param quantile Quantile boundary between 0.0 and 1.0.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
      */
-    rollingQuantile(quantile: number, windowSize: number) {
+    rollingQuantile(quantile: number, windowSize: number): ColumnExpr<number> {
         return this.rolling(windowSize, v => computeQuantile(v, quantile));
     }
 
     /**
      * Window: Computes rolling window rank.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
      */
-    rollingRank(windowSize: number) {
+    rollingRank(windowSize: number): ColumnExpr<number> {
         return this.rolling(windowSize, (vals) => {
             return computeRank(vals, vals[vals.length - 1], { ignoreNulls: true });
         });
@@ -1727,59 +1614,54 @@ export class StandardExpr extends ExprBase {
     /**
      * Window: Computes rolling window standard deviation.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
      */
-    rollingStd(windowSize: number) {
+    rollingStd(windowSize: number): ColumnExpr<number> {
         return this.rolling(windowSize, v => getArrayStats(v).std);
     }
 
     /**
      * Window: Computes rolling window sum.
      * @param windowSize Size of rolling window.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
      */
-    rollingSum(windowSize: number) {
+    rollingSum(windowSize: number): ColumnExpr<number> {
         return this.rolling(windowSize, v => getArrayStats(v).sum);
     }
 
     /**
      * Rounds values to a specific scale of decimal digits.
      * @param decimals Number of decimal places to round to (default: 0).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").round(1).alias("rounded"));
      */
-    round(decimals: number = 0) {
+    round(decimals: number = 0): ColumnExpr<number> {
         return this._deriveUnary((v) => roundToScale(v, decimals));
     }
 
     /**
      * Rounds values to a specific number of significant figures.
      * @param sigFigs Number of significant figures.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
      */
-    roundSigFigs(sigFigs: number) {
+    roundSigFigs(sigFigs: number): ColumnExpr<number> {
         return this._deriveUnary((v) => isValidNumber(v) ? Number(v.toPrecision(sigFigs)) : v);
     }
 
     /**
      * Window: Computes 1-indexed row number count within group partitions.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.withColumns($df.col("val").rowNumber().over("group").alias("rn"));
      */
-    rowNumber() {
+    rowNumber(): ColumnExpr<number> {
         const inst = this._window((_, __, idx) => idx + 1);
         inst._outputName = "row_number";
         return inst;
@@ -1792,182 +1674,166 @@ export class StandardExpr extends ExprBase {
      * Supports windowing and partition grouping via `.over(...)`.
      * 
      * @param n Number of rows to shift (positive for down, negative for up). Default 1.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").shift(1).alias("shifted"));
      */
-    shift(n: number = 1, options: ShiftOptions = {}) {
+    shift(n: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
         return this.lag(Math.trunc(n) || 0, options);
     }
 
     /**
      * Returns sign indicator of column values (-1, 0, or 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").sign().alias("sign_a"));
      */
-    sign() {
+    sign(): ColumnExpr<number> {
         return this._deriveUnary(Math.sign);
     }
 
     /**
      * Computes the sine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").sin().alias("sin_a"));
      */
-    sin() {
+    sin(): ColumnExpr<number> {
         return this._deriveUnary(Math.sin);
     }
 
     /**
      * Computes the hyperbolic sine of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").sinh().alias("sinh_a"));
      */
-    sinh() {
+    sinh(): ColumnExpr<number> {
         return this._deriveUnary(Math.sinh);
     }
 
     /**
      * Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of skewness.
      * @param options Skew calculation options ({ bias?: boolean }, default bias=true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("a").skew().alias("skewness"));
      */
-    skew(options: SkewOptions = {}) {
+    skew(options: SkewOptions = {}): ColumnExpr<number | null> {
         return this._deriveAgg(v => computeSkewness(v, options));
     }
 
     /**
      * Aggregation: Computes the Spearman rank correlation coefficient.
      * @param other The other column expression to correlate with.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
      */
-    spearmanCorr(other: NumericSeriesArg) {
+    spearmanCorr(other: NumericSeriesArg): ColumnExpr<number | null> {
         return this._deriveAggBinary(other, pairs => computeSpearmanCorrelation(pairs));
     }
 
     /**
      * Computes the square root of non-negative column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
      */
-    sqrt() {
+    sqrt(): ColumnExpr<number> {
         return this._deriveUnary((v) => v < 0 ? null : Math.sqrt(v));
     }
 
     /**
      * Aggregation: Computes sample standard deviation.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").std().alias("std_dev"));
      */
-    std() {
+    std(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).std);
     }
 
     /**
      * Subtracts a scalar or another column expression.
      * @param val The value or column expression to subtract.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").sub(5).alias("sub_a"));
      */
-    sub(val: NumericArg) {
+    sub(val: NumericArg): ColumnExpr<number> {
         return this._deriveBinary(val, (v, r) => v - r);
     }
 
     /**
      * Aggregation: Computes the sum of elements in the group.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_grouped_3x2 -->
      * df.groupBy("group").agg($df.col("val").sum().alias("total"));
      */
-    sum() {
+    sum(): ColumnExpr<number> {
         return this._deriveAgg(v => getArrayStats(v).sum);
     }
 
     /**
      * Computes the tangent of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").tan().alias("tan_a"));
      */
-    tan() {
+    tan(): ColumnExpr<number> {
         return this._deriveUnary(Math.tan);
     }
 
     /**
      * Computes the hyperbolic tangent of the column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").tanh().alias("tanh_a"));
      */
-    tanh() {
+    tanh(): ColumnExpr<number> {
         return this._deriveUnary(Math.tanh);
     }
 
     /**
      * Truncates fractional digits of column values.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("a").trunc().alias("trunc_a"));
      */
-    trunc() {
+    trunc(): ColumnExpr<number> {
         return this._deriveUnary(Math.trunc);
     }
 
     /**
      * Aggregation: Computes sample variance.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.select($df.col("val").variance().alias("v"));
      */
-    variance() {
+    variance(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).variance);
     }
 
     /**
      * Aggregation: Computes weighted average.
      * @param weights The weight values or column expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numbers_3x2 -->
      * df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
      */
-    wAvg(weights: NumericSeriesArg) {
+    wAvg(weights: NumericSeriesArg): ColumnExpr<number | null> {
         return this._deriveAggBinary(weights, pairs => computeWeightedAverage(pairs));
     }
 
     /**
      * Logical XOR check.
      * @param other The other boolean column expression or literal value to compare.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_bool_4x2 -->
      * df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
      */
-    xor(other: BooleanArg) {
+    xor(other: BooleanArg): ColumnExpr<boolean> {
         return this._deriveBinary(other, (v, w) => !!v !== !!w);
     }
 }

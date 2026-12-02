@@ -1,4 +1,5 @@
 /** @internalfile */
+import type { ColumnExpr } from "./columnExpr"
 import type { BinaryMeta } from "./types"
 import type { IExpr, OpFn, AggFn, ColumnData, ColumnDict, ColumnExprInternal } from "../types"
 import type { RegisteredDataType } from "../datatypes"
@@ -66,16 +67,16 @@ export class ExprBase implements IExpr {
         });
     }
 
-    _derive(op?: OpFn): this {
-        return _derive(this, op) as this;
+    _derive<R = ColumnExpr<unknown>>(op?: OpFn): R {
+        return _derive(this, op) as unknown as R;
     }
 
-    _deriveBinary<L = number, R = number, Out = unknown>(other: unknown, fn: (v: L, r: R) => Out) {
-        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown));
+    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out): Res {
+        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown)) as unknown as Res;
     }
 
-    _deriveUnary<V = number, Out = unknown>(fn: (v: V) => Out) {
-        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown));
+    _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out): Res {
+        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown)) as unknown as Res;
     }
 
     _evaluate(columns: ColumnDict, height: number): ColumnData {

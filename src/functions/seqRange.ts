@@ -13,7 +13,6 @@ import type { SeqRangeOptions } from "./types";
  *
  * @param value The initial value to start the sequence or the constant value to repeat.
  * @param [options] Configuration options.
- * @returns {ColumnExpr<T>} A column expression generating the sequence.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

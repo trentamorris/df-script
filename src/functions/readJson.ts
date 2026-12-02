@@ -9,7 +9,6 @@ import { DataFrameError } from "../exceptions";
  * @syntax $df.{symbol}(...)
  * @param content The JSON or NDJSON content string.
  * @param [options] Parse and configuration options.
- * @returns A new DataFrame instance populated with the parsed records.
  * @example
  * $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
  */

@@ -6,7 +6,6 @@ import { ELEMENT_MARKER } from "../columnExpressions/constants";
  * Primarily used inside array operations like `filter`, `map`, or `eval`.
  *
  * @template T The type of the element.
- * @returns {ColumnExpr<T>} A column expression referencing the array element.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

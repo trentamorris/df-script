@@ -11,7 +11,6 @@ import { HORIZONTAL_MARKER } from "../columnExpressions/constants";
  * aggregations (`.sum()`, `.min()`, `.max()`, `.mean()`), or `.arr` operations across columns.
  *
  * @param {...IntoExprArg} exprs Column names, expressions, selectors (e.g. `$df.all()`), or arrays of them.
- * @returns {HorizontalExpr} A column expression representing the horizontal row arrays.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

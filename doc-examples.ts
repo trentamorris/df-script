@@ -50,6 +50,11 @@ export const DOC_EXAMPLES: Record<string, string> = {
         "const df = $df.dataFrame({ s: [\"apple\", \"banana\", \"cherry\"], email: [\"user@example.com\", \"admin@test.org\", \"info@site.io\"], json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })], d: [\"2026-05-20\", \"2026-05-21\", \"2026-05-22\"] });"
     ].join('\n'),
 
+    // 7a. Multi-word case string 3-row list - { s: ["hello_world", "foo bar", "MyVar-Name"] }
+    base_case_strings_3x1: [
+        "const df = $df.dataFrame({ s: [\"hello_world\", \"foo bar\", \"MyVar-Name\"] });"
+    ].join('\n'),
+
     // 7b. Numeric string 3-row list - { s: ["42", "12.345", "-7"] }
     base_numeric_strings_3x1: [
         "const df = $df.dataFrame({ s: [\"42\", \"12.345\", \"-7\"] });"

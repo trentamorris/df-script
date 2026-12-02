@@ -79,36 +79,33 @@ export class StringExprNamespace {
     /**
      * Concatenates string elements with another string value or expression.
      * @param other The string value or column expression to concatenate.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
      */
-    concat(other: StringArg) {
+    concat(other: StringArg): ColumnExpr<string> {
         return this._expr._deriveBinary(other, (v: unknown, o: unknown) => String(v) + String(o));
     }
 
     /**
      * Checks if a string contains the search substring pattern (supports Regex).
      * @param pattern The search substring or regular expression pattern.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
      */
-    contains(pattern: RegexPatternArg) {
+    contains(pattern: RegexPatternArg): ColumnExpr<boolean> {
         return this._derivePattern(pattern, (str) => this._matchPattern(str, pattern));
     }
 
     /**
      * Checks if a string contains any of the search patterns.
      * @param patterns Array of substring or regular expression search patterns.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).alias("is_target"))
      */
-    containsAny(patterns: RegexPatternSeriesArg) {
+    containsAny(patterns: RegexPatternSeriesArg): ColumnExpr<boolean> {
         return this._derivePattern(patterns, (str) => {
             for (let i = 0; i < patterns.length; i++) {
                 if (this._matchPattern(str, patterns[i])) return true;
@@ -120,12 +117,11 @@ export class StringExprNamespace {
     /**
      * Counts occurrences of a substring or regular expression match in each string element.
      * @param pattern Search substring or regular expression.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
      */
-    countMatches(pattern: RegexPatternArg, options: CountMatchesOptions = {}) {
+    countMatches(pattern: RegexPatternArg, options: CountMatchesOptions = {}): ColumnExpr<number> {
         const literal = options.literal ?? false;
         return this._derivePattern(pattern, (str) => {
             const patStr = literal ? escapeRegExp(pattern) : pattern;
@@ -143,23 +139,21 @@ export class StringExprNamespace {
      * @note [Runtime Fallback]: Automatically leverages native `Uint8Array.fromBase64` / `Uint8Array.fromHex`
      * when available in the runtime, with seamless automatic fallback to standard decoding across older environments.
      * @param options Object containing encoding ("hex" | "base64") and optional strict flag
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encoding: "hex" }).alias("decoded"));
      */
-    decode(options: StringDecodeOptions) {
+    decode(options: StringDecodeOptions): ColumnExpr<string> {
         return this._deriveString((str) => decodeString(str, options.encoding, options));
     }
 
     /**
      * Decodes Uniform Resource Identifier (URI) components.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().alias("decoded"));
      */
-    decodeUriComponent() {
+    decodeUriComponent(): ColumnExpr<string> {
         return this._deriveString((str) => {
             try { return decodeURIComponent(str); } catch { return str; }
         });
@@ -170,23 +164,21 @@ export class StringExprNamespace {
      * @note [Runtime Fallback]: Automatically leverages native `Uint8Array.prototype.toBase64` / `Uint8Array.prototype.toHex`
      * when available, with automatic fallback across standard environments.
      * @param options Object containing encoding ("hex" | "base64")
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
      */
-    encode(options: StringEncodeOptions) {
+    encode(options: StringEncodeOptions): ColumnExpr<string> {
         return this._deriveString((str) => encodeString(str, options.encoding));
     }
 
     /**
      * Encodes Uniform Resource Identifier (URI) components.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
      */
-    encodeUriComponent() {
+    encodeUriComponent(): ColumnExpr<string> {
         return this._deriveString((str) => {
             try { return encodeURIComponent(str); } catch { return str; }
         });
@@ -195,34 +187,31 @@ export class StringExprNamespace {
     /**
      * Checks if string ends with a suffix.
      * @param suffix The suffix substring.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
      */
-    endsWith(suffix: string) {
+    endsWith(suffix: string): ColumnExpr<boolean> {
         return this._deriveString((str) => str.endsWith(suffix));
     }
 
     /**
      * Escapes special regular expression characters in string elements.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
      */
-    escapeRegex(options: EscapeRegexOptions = {}) {
+    escapeRegex(options: EscapeRegexOptions = {}): ColumnExpr<string> {
         return this._deriveString((str) => escapeRegExp(str, options));
     }
 
     /**
      * Splits strings into lists of single characters.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.explode().alias("chars"));
      */
-    explode() {
+    explode(): ColumnExpr<string[]> {
         return this._deriveString((str) => str.split(""));
     }
 
@@ -230,12 +219,11 @@ export class StringExprNamespace {
      * Extracts a captured group from the first regex match.
      * @param pattern The regex pattern containing capture groups.
      * @param options Options object. Use `groupIndex` to select the group (default 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
      */
-    extract(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions) {
+    extract(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string | null> {
         return this._derivePattern(pattern, (str) => extractRegex(str, pattern, options));
     }
 
@@ -243,24 +231,22 @@ export class StringExprNamespace {
      * Extracts all occurrences matching a regular expression pattern.
      * @param pattern Search pattern (string or RegExp).
      * @param options Options object. Use `groupIndex` to select the group (default 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.extractAll(/[aeiou]/).alias("vowels"));
      */
-    extractAll(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions) {
+    extractAll(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string[]> {
         return this._derivePattern(pattern, (str) => extractRegexAll(str, pattern, options) ?? []);
     }
 
     /**
      * Extracts all captured groups from the first regex match into a structured object (struct).
      * @param pattern Search pattern containing capture groups.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/).alias("parsed"));
      */
-    extractGroups(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}) {
+    extractGroups(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}): ColumnExpr<unknown> {
         return this._derivePattern(pattern, (str) => extractRegexEngine(str, pattern, options)?.[0] ?? null);
     }
 
@@ -268,12 +254,11 @@ export class StringExprNamespace {
      * Extracts the first regex match for each pattern in a list of patterns.
      * @param patterns Array of regular expression patterns or strings.
      * @param options Named options object ({ asciiCaseInsensitive, overlapping }).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extracted"));
      */
-    extractMany(patterns: RegexPatternSeriesArg, options: ExtractManyOptions = {}) {
+    extractMany(patterns: RegexPatternSeriesArg, options: ExtractManyOptions = {}): ColumnExpr<string[]> {
         return this._derivePattern(patterns, (str) => extractRegexMany(str, patterns, options));
     }
 
@@ -282,12 +267,11 @@ export class StringExprNamespace {
      * Returns null if pattern is not found.
      * @param value Search string or regular expression.
      * @param options Configuration options ({ literal, asciiCaseInsensitive }).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.find("a").alias("pos"));
      */
-    find(value: RegexPatternArg, options: FindOptions = {}) {
+    find(value: RegexPatternArg, options: FindOptions = {}): ColumnExpr<number | null> {
         return this._derivePattern(value, (str) => findRegex(str, value, options));
     }
 
@@ -295,24 +279,22 @@ export class StringExprNamespace {
      * Return the starting byte offset of each match for multiple patterns.
      * @param patterns Array of regular expressions or literal search strings.
      * @param options Configuration options ({ literal, asciiCaseInsensitive, overlapping, leftmost }).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
      */
-    findMany(patterns: RegexPatternSeriesArg, options: FindManyOptions = {}) {
+    findMany(patterns: RegexPatternSeriesArg, options: FindManyOptions = {}): ColumnExpr<number[]> {
         return this._derivePattern(patterns, (str) => findManyRegex(str, patterns, options));
     }
 
     /**
      * Extracts the first n characters of each string element.
      * @param n Number of characters to extract from the start of the string (default 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.head(3).alias("prefix"));
      */
-    head(n: number = 1) {
+    head(n: number = 1): ColumnExpr<string> {
         return this.slice(0, n);
     }
 
@@ -321,12 +303,11 @@ export class StringExprNamespace {
      * Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`).
      * @param delimiter The string delimiter to join elements with.
      * @param options Formatting configuration options (`JoinArrayOptions`).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").str.join("-").alias("joined"));
      */
-    join(delimiter: string = "", options: JoinArrayOptions = {}) {
+    join(delimiter: string = "", options: JoinArrayOptions = {}): ColumnExpr<string> {
         return this._expr._deriveUnary((v: unknown) =>
             isArrayOrTypedArray(v) ? joinArray(v, delimiter, options) : null
         );
@@ -336,59 +317,54 @@ export class StringExprNamespace {
      * Decodes JSON string elements into parsed objects or arrays.
      * Reuses safeJsonParse utility.
      * @param options Configuration options for parsing (`SafeJsonParseOptions`).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
      */
-    jsonDecode(options: SafeJsonParseOptions = {}) {
+    jsonDecode(options: SafeJsonParseOptions = {}): ColumnExpr<unknown> {
         return this._deriveString((str) => safeJsonParse(str, options));
     }
 
     /**
      * Extracts fields or array elements from JSON strings using JSONPath syntax.
      * @param jsonPath The JSONPath expression (e.g. `"$.store.book[0].title"` or `"$.a.b"`).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
      */
-    jsonPathMatch(jsonPath: string) {
+    jsonPathMatch(jsonPath: string): ColumnExpr<unknown> {
         return this._deriveString((str) => jsonPathMatch(str, jsonPath));
     }
 
     /**
      * Returns string length in UTF-8 encoded bytes.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
      */
-    lenBytes() {
+    lenBytes(): ColumnExpr<number> {
         return this._deriveString((str) => TEXT_ENCODER.encode(str).length);
     }
 
     /**
      * Returns string length in character count.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.lenChars().alias("length"));
      */
-    lenChars() {
+    lenChars(): ColumnExpr<number> {
         return this._deriveString((str) => str.length);
     }
 
     /**
      * Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, NFKD).
      * @param form The Unicode normalization form to apply ("NFC", "NFD", "NFKC", or "NFKD"). Default is "NFC".
-     * @returns ColumnExpression
      * @throws InvalidArgumentError If an invalid normalization form is provided.
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
      */
-    normalize(form: UnicodeNormalizeForm = "NFC") {
+    normalize(form: UnicodeNormalizeForm = "NFC"): ColumnExpr<string> {
         return this._deriveString((str) => str.normalize(form));
     }
 
@@ -396,12 +372,11 @@ export class StringExprNamespace {
      * Pads end of strings to specified width.
      * @param width Target string length.
      * @param fill Character sequence used for padding.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
      */
-    padEnd(width: number, fill: string = " ") {
+    padEnd(width: number, fill: string = " "): ColumnExpr<string> {
         return this._deriveString((str) => str.padEnd(width, fill));
     }
 
@@ -409,12 +384,11 @@ export class StringExprNamespace {
      * Pads start of strings to specified width.
      * @param width Target string length.
      * @param fill Character sequence used for padding.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
      */
-    padStart(width: number, fill: string = " ") {
+    padStart(width: number, fill: string = " "): ColumnExpr<string> {
         return this._deriveString((str) => str.padStart(width, fill));
     }
 
@@ -423,7 +397,6 @@ export class StringExprNamespace {
      * @param pattern The search pattern string or regular expression.
      * @param replacement The string value or match replacement function.
      * @param options Optional replace options (literal, asciiCaseInsensitive, n).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.replace("example", "test").alias("updated"));
@@ -432,7 +405,7 @@ export class StringExprNamespace {
         pattern: RegexPatternArg,
         replacement: StringReplacementArg,
         options?: ReplaceOptions
-    ) {
+    ): ColumnExpr<string> {
         return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { n: 1, ...options }) ?? str);
     }
 
@@ -441,7 +414,6 @@ export class StringExprNamespace {
      * @param pattern The search pattern string or regular expression.
      * @param replacement The replacement value.
      * @param options Optional replace options (literal, asciiCaseInsensitive).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
@@ -450,7 +422,7 @@ export class StringExprNamespace {
         pattern: RegexPatternArg,
         replacement: StringReplacementArg,
         options: ReplaceAllOptions = {}
-    ) {
+    ): ColumnExpr<string> {
         return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { ...options, n: -1 }) ?? str);
     }
 
@@ -460,7 +432,6 @@ export class StringExprNamespace {
      * @param patterns Array of patterns or an object mapping target patterns to replacements.
      * @param replacements Array of replacement strings/callbacks (when patterns is an array).
      * @param options Configuration options ({ literal, asciiCaseInsensitive, mode }).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).alias("res"));
@@ -469,18 +440,17 @@ export class StringExprNamespace {
         patterns: RegexPatternSeriesArg | Record<string, string>,
         replacements?: StringReplacementSeriesArg,
         options?: ReplaceManyOptions
-    ) {
+    ): ColumnExpr<string> {
         return this._derivePattern(patterns, (str) => replaceManyString(str, patterns, replacements, options) ?? str);
     }
 
     /**
      * Reverses characters in each string element.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.reverse().alias("rev"));
      */
-    reverse() {
+    reverse(): ColumnExpr<string> {
         return this._deriveString((str) => str.split("").reverse().join(""));
     }
 
@@ -488,12 +458,11 @@ export class StringExprNamespace {
      * Extracts a substring slice using start offset and length.
      * @param offset Starting position index.
      * @param length Number of characters to include.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
      */
-    slice(offset: number, length?: number) {
+    slice(offset: number, length?: number): ColumnExpr<string> {
         return this._deriveString((str) => {
             const start = offset < 0 ? str.length + offset : offset;
             const end = length !== undefined ? start + length : undefined;
@@ -505,36 +474,33 @@ export class StringExprNamespace {
      * Splits strings into lists by delimiter with optional limit and exact padding.
      * @param delimiter Substring delimiter.
      * @param options Options for controlling limit and exact padding.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.split("@").alias("parts"));
      */
-    split(delimiter: string, options?: SplitOptions) {
+    split(delimiter: string, options?: SplitOptions): ColumnExpr<string[]> {
         return this._deriveString((str) => splitString(str, delimiter, options));
     }
 
     /**
      * Checks if string starts with a prefix.
      * @param prefix The prefix substring.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
      */
-    startsWith(prefix: string) {
+    startsWith(prefix: string): ColumnExpr<boolean> {
         return this._deriveString((str) => str.startsWith(prefix));
     }
 
     /**
      * Strips matching prefix substring from start of string.
      * @param prefix Prefix substring to remove.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_prefixed_strings_3x1 -->
      * df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
      */
-    stripPrefix(prefix: string) {
+    stripPrefix(prefix: string): ColumnExpr<string> {
         return this._deriveString((str) => {
             return stripChars(str, prefix, {
                 mode: "start",
@@ -549,12 +515,11 @@ export class StringExprNamespace {
     /**
      * Strips matching suffix substring from end of string.
      * @param suffix Suffix substring to remove.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
      */
-    stripSuffix(suffix: string) {
+    stripSuffix(suffix: string): ColumnExpr<string> {
         return this._deriveString((str) => {
             return stripChars(str, suffix, {
                 mode: "end",
@@ -571,57 +536,52 @@ export class StringExprNamespace {
      * @note [Timezone Compatibility]: Direct string parsing with timezone offsets relies on native `Intl.DateTimeFormat`
      * and `Date.UTC`. Unrecognized timezone identifiers safely default to `"UTC"`.
      * @param options Parsing configuration options.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
      * df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
      */
-    strptime(options: StrptimeOptions) {
+    strptime(options: StrptimeOptions): ColumnExpr<Date | null> {
         return this._deriveString((str) => strptime(str, options));
     }
 
     /**
      * Extracts the last n characters of each string element.
      * @param n Number of characters to extract from the end of the string (default 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.tail(3).alias("suffix"));
      */
-    tail(n: number = 1) {
+    tail(n: number = 1): ColumnExpr<string> {
         return this.slice(-n);
     }
 
     /**
      * Converts string casing to camelCase.
-     * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * <!-- doc:base_case_strings_3x1 -->
      * df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
      */
-    toCamelCase() {
+    toCamelCase(): ColumnExpr<string> {
         return this._deriveString((str) => changeCase(str, { format: "camel" }));
     }
 
     /**
      * Parses string into Date object.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
      * df.withColumns($df.col("d").str.toDate().alias("date"));
      */
-    toDate() {
+    toDate(): ColumnExpr<Date | null> {
         return this._deriveString((str) => toValidDate(str, { dateOnly: true }));
     }
 
     /**
      * Parses string into Datetime value.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_temporal_single -->
      * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
      */
-    toDatetime() {
+    toDatetime(): ColumnExpr<Date | null> {
         return this._deriveString(toValidDate);
     }
 
@@ -629,100 +589,91 @@ export class StringExprNamespace {
      * Converts string into numeric decimal representation.
      * @param precision Optional precision limit.
      * @param scale Optional scale limit.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numeric_strings_3x1 -->
      * df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
      */
-    toDecimal(precision?: number, scale?: number) {
+    toDecimal(precision?: number, scale?: number): ColumnExpr<number> {
         return this._deriveString((str) => toValidDecimal(str, { precision, scale }));
     }
 
     /**
      * Parses string into integer number.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_numeric_strings_3x1 -->
      * df.withColumns($df.col("s").str.toInteger().alias("num"));
      */
-    toInteger() {
+    toInteger(): ColumnExpr<number> {
         return this._deriveString(toValidInt);
     }
 
     /**
      * Converts string casing to kebab-case.
-     * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * <!-- doc:base_case_strings_3x1 -->
      * df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
      */
-    toKebabCase() {
+    toKebabCase(): ColumnExpr<string> {
         return this._deriveString((str) => changeCase(str, { format: "kebab" }));
     }
 
     /**
      * Converts all string elements in the column to lowercase.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
      */
-    toLowerCase() {
+    toLowerCase(): ColumnExpr<string> {
         return this._deriveString((str) => str.toLowerCase());
     }
 
     /**
      * Converts string casing to PascalCase.
-     * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * <!-- doc:base_case_strings_3x1 -->
      * df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
      */
-    toPascalCase() {
+    toPascalCase(): ColumnExpr<string> {
         return this._deriveString((str) => changeCase(str, { format: "pascal" }));
     }
 
     /**
      * Converts string casing to snake_case.
-     * @returns ColumnExpression
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * <!-- doc:base_case_strings_3x1 -->
      * df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
      */
-    toSnakeCase() {
+    toSnakeCase(): ColumnExpr<string> {
         return this._deriveString((str) => changeCase(str, { format: "snake" }));
     }
 
     /**
      * Parses string into time component representation.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_time_strings_2x1 -->
      * df.withColumns($df.col("s").str.toTime().alias("time"));
      */
-    toTime() {
+    toTime(): ColumnExpr<string | null> {
         return this._deriveString(toValidTime);
     }
 
     /**
      * Converts string casing to Title Case.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.toTitleCase().alias("title"));
      */
-    toTitleCase() {
+    toTitleCase(): ColumnExpr<string> {
         return this._deriveString((str) => changeCase(str, { format: "title" }));
     }
 
     /**
      * Converts all string elements in the column to uppercase.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
      */
-    toUpperCase() {
+    toUpperCase(): ColumnExpr<string> {
         return this._deriveString((str) => str.toUpperCase());
     }
 
@@ -730,12 +681,11 @@ export class StringExprNamespace {
      * Trims leading and trailing characters (whitespace by default) from each string element.
      * @param characters Characters or regex pattern to trim.
      * @param options Configuration options for trim operation.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_padded_strings_3x1 -->
      * df.withColumns($df.col("s").str.trim().alias("clean"));
      */
-    trim(characters?: RegexPatternArg, options?: TrimOptions) {
+    trim(characters?: RegexPatternArg, options?: TrimOptions): ColumnExpr<string> {
         return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }));
     }
 }
@@ -746,12 +696,11 @@ export class StringExpr extends ExprBase {
      * String namespace accessor for text operations.
      * @namespace $df.col
      * @syntax $df.col(<column_name>).str
-     * @returns StringExprNamespace
      * @example
      * <!-- doc:base_strings_3x1 -->
      * df.select($df.col("s").str.lenChars());
      */
-    get str() {
+    get str(): StringExprNamespace {
         return new StringExprNamespace(this as unknown as ColumnExpr<unknown>);
     }
 }

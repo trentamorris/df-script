@@ -22,12 +22,11 @@ export class StructExprNamespace {
     /**
      * Extracts a sub-field property value from nested objects/struct columns.
      * @param name Name of the field key to extract.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_struct_single -->
      * df.withColumns($df.col("user").struct.field("name").alias("user_name"));
      */
-    field(name: string) {
+    field(name: string): ColumnExpr<unknown> {
         const derived = this._expr._deriveUnary((v: unknown) => (v != null && typeof v === "object" ? (v as Record<string, unknown>)[name] : null));
         derived._baseExpr = this._expr;
         derived._fieldName = name;
@@ -37,12 +36,11 @@ export class StructExprNamespace {
     /**
      * Renames existing field keys inside structured object columns.
      * @param mapping Key-value map of current field names to new field names.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_struct_single -->
      * df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias("user_renamed"));
      */
-    renameFields(mapping: RenameMappingArg) {
+    renameFields(mapping: RenameMappingArg): ColumnExpr<unknown> {
         return this._expr._deriveUnary((v: unknown) => {
             if (v == null || typeof v !== "object") return null;
             const newObj: Record<string, unknown> = {};
@@ -60,13 +58,12 @@ export class StructExprNamespace {
     /**
      * Inserts or updates fields inside structured object columns.
      * @param fields Expressions or field map defining new or updated fields.
-     * @returns ColumnExpression
      * @throws {Error} If expressions passed without an alias or name.
      * @example
      * <!-- doc:base_struct_single -->
      * df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).alias("updated_user"));
      */
-    withFields(fields: StructFieldsArg) {
+    withFields(fields: StructFieldsArg): ColumnExpr<unknown> {
         return this._expr._derive((vArray: ColumnData, columns: unknown) => {
             const height = vArray.length;
             const result = new Array(height);
@@ -115,12 +112,11 @@ export class StructExprNamespace {
 
     /**
      * Expands nested struct attributes into distinct columns in the DataFrame schema.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_struct_single -->
      * df.select($df.col("user").struct.unnest());
      */
-    unnest() {
+    unnest(): ColumnExpr<unknown> {
         const newInst = this._expr._derive();
         newInst._isUnnest = true;
         newInst._baseExpr = this._expr;
@@ -142,12 +138,11 @@ export class StructExpr extends ExprBase {
      * Struct namespace accessor for operating on nested object/struct columns.
      * @namespace $df.col
      * @syntax $df.col(<column_name>).struct
-     * @returns StructExprNamespace
      * @example
      * <!-- doc:base_struct_single -->
      * df.select($df.col("user").struct.field("name"));
      */
-    get struct() {
+    get struct(): StructExprNamespace {
         return new StructExprNamespace(this as unknown as ColumnExpr<unknown>);
     }
 }

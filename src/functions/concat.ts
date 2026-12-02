@@ -64,7 +64,6 @@ function _blitStackedColumns<U extends RowRecord>(
  * @syntax $df.{symbol}(...)
  * @param rawItems Single DataFrame or array of DataFrames/rows to concatenate.
  * @param [options] Configuration options for concatenation layout and strictness.
- * @returns DataFrame
  * 
  * @example
  * // 1. Vertical Concatenation (default):

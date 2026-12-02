@@ -284,6 +284,8 @@ export const DateDataType = new DateType();
 /**
  * Date and time type (year, month, day, hour, minute, second, millisecond)
  * with timeUnit precision and optional timezone awareness.
+ * @param timeUnit Precision unit for the datetime (`"ms"`, `"us"`, or `"ns"`).
+ * @param timeZone Optional IANA timezone string or `null` for naive datetimes.
  */
 export class DatetimeType extends TemporalDataType<Date | null> {
     readonly name = "Datetime";

@@ -85,80 +85,73 @@ export class ArrayExprNamespace {
     /**
      * Applies an aggregation expression or element-wise calculation over each array cell.
      * @param expr Aggregation expression (e.g. $df.element().sum() or $df.element().max())
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
      */
-    agg(expr: IExpr) {
+    agg(expr: IExpr): ColumnExpr<unknown> {
         return this._evalSubExpr(expr, (_val, evaluated) => isArrayOrTypedArray(evaluated) ? evaluated[0] ?? null : evaluated);
     }
 
     /**
      * Returns true if all items in nested list cells are truthy.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_bool_2rows -->
      * df.withColumns($df.col("a").arr.all().alias("all_true"));
      */
-    all() {
+    all(): ColumnExpr<boolean> {
         return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "every" }));
     }
 
     /**
      * Returns true if any item in nested list cells is truthy.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_bool_2rows -->
      * df.withColumns($df.col("a").arr.any().alias("any_true"));
      */
-    any() {
+    any(): ColumnExpr<boolean> {
         return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "some" }));
     }
 
     /**
      * Finds the index of the maximum value in each array.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
      */
-    argMax() {
+    argMax(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => getArrayStats(arr).maxIdx);
     }
 
     /**
      * Finds the index of the minimum value in each array.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
      */
-    argMin() {
+    argMin(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => getArrayStats(arr).minIdx);
     }
 
     /**
      * Checks if nested lists contain item.
      * @param item The element to search for.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
      */
-    contains(item: ScalarArg) {
+    contains(item: ScalarArg): ColumnExpr<boolean> {
         return this._deriveArrayBinary(item, (arr, val) => Array.prototype.includes.call(arr, val));
     }
 
     /**
      * Checks if nested lists contain all elements in items.
      * @param items Array of elements or column expression that must all be present.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.containsAll([1, 2]).alias("has_all"));
      */
-    containsAll(items: ArrayArg) {
+    containsAll(items: ArrayArg): ColumnExpr<boolean> {
         return this._deriveArrayBinary(items, (arr, val) => {
             if (!isArrayOrTypedArray(val)) return false;
             return isArrayOfType(val, (x) => Array.prototype.includes.call(arr, x), { mode: "every" });
@@ -168,12 +161,11 @@ export class ArrayExprNamespace {
     /**
      * Checks if nested lists contain any element in items.
      * @param items Array of elements or column expression where at least one must be present.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.containsAny([2, 3]).alias("has_any"));
      */
-    containsAny(items: ArrayArg) {
+    containsAny(items: ArrayArg): ColumnExpr<boolean> {
         return this._deriveArrayBinary(items, (arr, val) => {
             if (!isArrayOrTypedArray(val)) return false;
             return isArrayOfType(val, (x) => Array.prototype.includes.call(arr, x), { mode: "some" });
@@ -184,24 +176,22 @@ export class ArrayExprNamespace {
      * Counts occurrence frequency of item inside nested lists.
      * @param item The value to count occurrences of.
      * @param options Statistics and matching options.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
      */
-    countMatches(item: ScalarArg, options: UniqueArrayStatsOptions = {}) {
+    countMatches(item: ScalarArg, options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
         return this._deriveArrayBinary(item, (arr, val) => getUniqueArrayStats(arr, options).frequencies.get(val) ?? 0);
     }
 
     /**
      * Evaluates subExpr element-wise across array lists.
      * @param expr The sub-expression to evaluate inside each nested list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.eval($df.element().mul(10)).alias("multiplied"));
      */
-    eval(expr: IExpr) {
+    eval(expr: IExpr): ColumnExpr<unknown> {
         return this._evalSubExpr(expr, (_val, res) => res, (subExpr, subColumns, subHeight) => {
             if (subExpr._isGlobalAgg?.()) {
                 const preOpsIdx = subExpr._groupingOpsIndex !== undefined ? subExpr._groupingOpsIndex : subExpr._ops.length;
@@ -216,12 +206,11 @@ export class ArrayExprNamespace {
     /**
      * Expands lists into row-wise elements and produces an index mapping for DataFrame unnesting.
      * @param options Config options including handling of empty arrays and nulls.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.select($df.col("a").arr.explode());
      */
-    explode({ emptyAsNull = true, keepNulls = true }: ExplodeOptions = {}) {
+    explode({ emptyAsNull = true, keepNulls = true }: ExplodeOptions = {}): ColumnExpr<unknown> {
         return this._expr._derive((vArray: ColumnData) => {
             const height = vArray.length;
             let newHeight = 0;
@@ -282,24 +271,22 @@ export class ArrayExprNamespace {
     /**
      * Filters elements of list columns matching a boolean sub-expression.
      * @param expr The boolean column expression to filter by.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
      */
-    filter(expr: IExpr) {
+    filter(expr: IExpr): ColumnExpr<unknown> {
         return this._evalSubExpr(expr, (val, mask) => filterByMask(val, mask));
     }
 
     /**
      * Returns the first element of each list.
      * @param nullOnOob If true, returns null if the list is empty (default: true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.first().alias("first_a"));
      */
-    first(nullOnOob: boolean = true) {
+    first(nullOnOob: boolean = true): ColumnExpr<unknown> {
         return this.get(0, nullOnOob);
     }
 
@@ -307,7 +294,6 @@ export class ArrayExprNamespace {
      * Gathers specific indices from each nested list.
      * @param indices Index or array of indices to extract.
      * @param nullOnOob If true, returns null for indices out of bounds (default: true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.gather([0, 2]).alias("g"));
@@ -315,7 +301,7 @@ export class ArrayExprNamespace {
     gather(
         indices: NumericSeriesArg,
         nullOnOob: boolean = true
-    ) {
+    ): ColumnExpr<unknown> {
         return this._deriveArrayBinary(indices, (arr, val) => {
             if (val == null) return null;
             const idxs = typeof val === "number" || typeof val === "bigint" ? [Number(val)] : val;
@@ -332,12 +318,11 @@ export class ArrayExprNamespace {
     /**
      * Gather element slices with custom steps.
      * @param options Config options including offset, limit, and step size.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
      */
-    gatherEvery(options: StepSliceArrayOptions = {}) {
+    gatherEvery(options: StepSliceArrayOptions = {}): ColumnExpr<unknown> {
         return this._deriveArray((arr) => stepSliceArray(arr, options));
     }
 
@@ -345,7 +330,6 @@ export class ArrayExprNamespace {
      * Extracts a single list element by its index position.
      * @param index The 0-based or negative index position to extract.
      * @param nullOnOob If true, returns null if index is out of bounds (default: true).
-     * @returns ColumnExpression
      * @example
      * // 1. Positive 0-based index:
      * <!-- doc:base_array_nested_2rows -->
@@ -356,7 +340,7 @@ export class ArrayExprNamespace {
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
      */
-    get(index: NumericArg, nullOnOob: boolean = true) {
+    get(index: NumericArg, nullOnOob: boolean = true): ColumnExpr<unknown> {
         return this._deriveArrayBinary(index, (arr, val) => {
             if (val == null) return null;
             return getArrayElement(arr, Number(val), nullOnOob);
@@ -367,7 +351,6 @@ export class ArrayExprNamespace {
      * Joins elements of list columns into a single string column.
      * @param separator The character sequence separating list elements.
      * @param options String conversion options.
-     * @returns ColumnExpression
      * @example
      * // 1. Default delimiter join:
      * <!-- doc:base_array_nested_2rows -->
@@ -378,120 +361,110 @@ export class ArrayExprNamespace {
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias("joined"));
      */
-    join(separator: string = ",", options: JoinArrayOptions = {}) {
+    join(separator: string = ",", options: JoinArrayOptions = {}): ColumnExpr<string> {
         return this._deriveArray((arr) => joinArray(arr, separator, options));
     }
 
     /**
      * Returns the last element of each list.
      * @param nullOnOob If true, returns null if the list is empty (default: true).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.last().alias("last_a"));
      */
-    last(nullOnOob: boolean = true) {
+    last(nullOnOob: boolean = true): ColumnExpr<unknown> {
         return this.get(-1, nullOnOob);
     }
 
     /**
      * Returns the length of each list inside the column cell.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.len().alias("len_a"));
      */
-    len() {
+    len(): ColumnExpr<number> {
         return this._deriveArray((arr) => arr.length);
     }
 
     /**
      * Returns the maximum value of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.max().alias("max_a"));
      */
-    max() {
+    max(): ColumnExpr<unknown> {
         return this._deriveArray((arr) => getArrayStats(arr).max);
     }
 
     /**
      * Returns average of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.mean().alias("mean_a"));
      */
-    mean() {
+    mean(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => getArrayStats(arr).mean);
     }
 
     /**
      * Returns statistical median inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.median().alias("med"));
      */
-    median() {
+    median(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => computeQuantile(arr, 0.5));
     }
 
     /**
      * Returns minimum of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.min().alias("min_a"));
      */
-    min() {
+    min(): ColumnExpr<unknown> {
         return this._deriveArray((arr) => getArrayStats(arr).min);
     }
 
     /**
      * Returns the mode value inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.mode().alias("mode_a"));
      */
-    mode() {
+    mode(): ColumnExpr<unknown> {
         return this._deriveArray((arr) => computeMode(arr));
     }
 
     /**
      * Returns the unique count of elements inside each list.
      * @param options Formatting/statistics parameters.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
      */
-    nUnique(options: UniqueArrayStatsOptions = {}) {
+    nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
         return this._deriveArray((arr) => getUniqueArrayStats(arr, options).count);
     }
 
     /**
      * Reverses elements of list columns.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.reverse().alias("reversed"));
      */
-    reverse() {
+    reverse(): ColumnExpr<unknown> {
         return this._deriveArray((arr) => arr.slice().reverse());
     }
 
     /**
      * Shifts elements of list columns by N offsets.
      * @param n Positive or negative offsets shift amount (default: 1).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
      */
-    shift(n: number = 1, options: ShiftOptions = {}) {
+    shift(n: number = 1, options: ShiftOptions = {}): ColumnExpr<unknown> {
         return this._deriveArray((arr) => shiftArray(arr, n, options.fillValue));
     }
 
@@ -499,7 +472,6 @@ export class ArrayExprNamespace {
      * Slices nested list arrays.
      * @param start The slice starting index.
      * @param end The slice ending index.
-     * @returns ColumnExpression
      * @example
      * // 1. Positive slice with start and end offsets:
      * <!-- doc:base_array_nested_2rows -->
@@ -510,19 +482,18 @@ export class ArrayExprNamespace {
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
      */
-    slice(start?: number, end?: number) {
+    slice(start?: number, end?: number): ColumnExpr<unknown> {
         return this._deriveArray((arr) => arr.slice(start, end));
     }
 
     /**
      * Sorts elements inside each list.
      * @param options Sort customization parameters (e.g. descending flag).
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.sort().alias("sorted"));
      */
-    sort(options?: SortArrayOptions) {
+    sort(options?: SortArrayOptions): ColumnExpr<unknown> {
         return this._deriveArray((arr) => sortArray(arr, options));
     }
 
@@ -531,12 +502,11 @@ export class ArrayExprNamespace {
      * @param start The index where array modifications begin.
      * @param deleteCount The number of elements to remove.
      * @param items The elements to insert.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.splice(1, 1, 10, 20).alias("spliced"));
      */
-    splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]) {
+    splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]): ColumnExpr<unknown> {
         return this._deriveArray((arr) => {
             const copy = Array.from(arr);
             const count = deleteCount !== undefined ? deleteCount : copy.length;
@@ -547,35 +517,32 @@ export class ArrayExprNamespace {
 
     /**
      * Returns sample standard deviation of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.std().alias("std_dev"));
      */
-    std() {
+    std(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => getArrayStats(arr).std);
     }
 
     /**
      * Returns sum of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.sum().alias("sum_a"));
      */
-    sum() {
+    sum(): ColumnExpr<number> {
         return this._deriveArray((arr) => getArrayStats(arr).sum);
     }
 
     /**
      * Converts list column elements to struct columns.
      * @param options Config flags including custom field names or upper bound size.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a"));
      */
-    toStruct({ upperBound, fields }: ToStructOptions = {}) {
+    toStruct({ upperBound, fields }: ToStructOptions = {}): ColumnExpr<unknown> {
         return this._expr._derive((vArray: ColumnData) => {
             const height = vArray.length;
             const result = new Array(height);
@@ -626,23 +593,21 @@ export class ArrayExprNamespace {
     /**
      * Returns each list with unique elements only.
      * @param options Custom uniqueness matching configuration.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.unique().alias("unique_a"));
      */
-    unique(options: UniqueArrayStatsOptions = {}) {
+    unique(options: UniqueArrayStatsOptions = {}): ColumnExpr<unknown> {
         return this._deriveArray((arr) => getUniqueArrayStats(arr, options).values);
     }
 
     /**
      * Returns sample variance of elements inside each list.
-     * @returns ColumnExpression
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.withColumns($df.col("a").arr.variance().alias("var_a"));
      */
-    variance() {
+    variance(): ColumnExpr<number | null> {
         return this._deriveArray((arr) => getArrayStats(arr).variance);
     }
 }
@@ -653,12 +618,11 @@ export class ArrayExpr extends ExprBase {
      * Array namespace accessor for list-based column operations.
      * @namespace $df.col
      * @syntax $df.col(<column_name>).arr
-     * @returns ArrayExprNamespace
      * @example
      * <!-- doc:base_array_nested_2rows -->
      * df.select($df.col("a").arr.len());
      */
-    get arr() {
+    get arr(): ArrayExprNamespace {
         return new ArrayExprNamespace(this as unknown as ColumnExpr<unknown>);
     }
 }

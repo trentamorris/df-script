@@ -9,7 +9,6 @@ import { COALESCE_MARKER } from "../columnExpressions/constants";
  * Returns the first non-null value among the specified expressions.
  *
  * @param {...CoalesceArg} exprs The list of expressions or columns to coalesce.
- * @returns {ColumnExpr<T>} A column expression resolving to the first non-null value.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

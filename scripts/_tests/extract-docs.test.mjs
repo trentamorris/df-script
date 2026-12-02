@@ -364,7 +364,7 @@ test("Top-level functions (docs.functions): category, namespace, syntax, and sig
     concat: {
       filePath: "functions/concat.ts",
       signature: "$df.concat<U extends RowRecord = RowRecord>(\n  rawItems: DataFrame | DataFrame[],\n  {\n    how = 'vertical',\n    horizontal\n  }: ConcatOptions = {}\n): DataFrame<U>",
-      returns: "DataFrame"
+      returns: "DataFrame<U>"
     },
     dataFrame: {
       filePath: "functions/dataFrame.ts",
@@ -404,12 +404,12 @@ test("Top-level functions (docs.functions): category, namespace, syntax, and sig
     readCsv: {
       filePath: "functions/readCsv.ts",
       signature: "$df.readCsv<T extends RowRecord = RowRecord>(\n  content: string,\n  options: ReadCSVOptions = {}\n): DataFrame<T>",
-      returns: "DataFrame"
+      returns: "DataFrame<T>"
     },
     readJson: {
       filePath: "functions/readJson.ts",
       signature: '$df.readJson<T extends RowRecord = RowRecord>(\n  content: string,\n  {\n    format = "json",\n    trimBeforeParse = true,\n    schema,\n    ...parseOpts\n  }: ReadJSONOptions = {}\n): DataFrame<T>',
-      returns: "A new DataFrame instance populated with the parsed records."
+      returns: "DataFrame<T>"
     },
     seqRange: {
       filePath: "functions/seqRange.ts",
@@ -1165,7 +1165,7 @@ test("buildDetailedSignature: expands 1-level and multi-level nested option prop
   const arrJoin = allDocs.functions["ArrayExpr.join"];
   assert.strictEqual(
     arrJoin.signature,
-    '$df.col(<column_name>).arr.join(\n  separator: string = ",",\n  options: JoinArrayOptions = {}\n)'
+    '$df.col(<column_name>).arr.join(\n  separator: string = ",",\n  options: JoinArrayOptions = {}\n): ColumnExpr<string>'
   );
   assert.strictEqual(
     arrJoin.signatureDetailed,
@@ -1181,7 +1181,7 @@ test("buildDetailedSignature: expands 1-level and multi-level nested option prop
       '    truncationMarker?: string = "...",',
       "    valueFormatter?: (val: unknown, index: number) => string",
       "  } = {}",
-      ")"
+      "): ColumnExpr<string>"
     ].join("\n")
   );
 
@@ -1189,7 +1189,7 @@ test("buildDetailedSignature: expands 1-level and multi-level nested option prop
   const ewmKurt = allDocs.functions["StandardExpr.ewmKurt"];
   assert.strictEqual(
     ewmKurt.signature,
-    "$df.col(<column_name>).ewmKurt(options: EwmKurtOptions)"
+    "$df.col(<column_name>).ewmKurt(options: EwmKurtOptions): ColumnExpr<number | null>"
   );
   assert.strictEqual(
     ewmKurt.signatureDetailed,
@@ -1207,7 +1207,7 @@ test("buildDetailedSignature: expands 1-level and multi-level nested option prop
       "    minSamples?: number = 1,",
       "    span?: number",
       "  }",
-      ")"
+      "): ColumnExpr<number | null>"
     ].join("\n")
   );
 

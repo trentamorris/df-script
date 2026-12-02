@@ -5,7 +5,6 @@ import { ALL_COLUMNS_MARKER } from "../columnExpressions/constants";
 /**
  * Creates an expression targeting all columns in the DataFrame.
  *
- * @returns {ColumnExpr<T>} A column expression targeting all columns.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example

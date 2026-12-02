@@ -10,7 +10,6 @@ import { STRUCT_MARKER } from "../columnExpressions/constants";
  *
  * @param {StructArg} fields An array of expressions, a record of field names to expressions, or a single expression.
  * @param {...IntoExpr[]} moreFields Additional fields when a single expression is passed as the first parameter.
- * @returns {ColumnExpr<Record<string, unknown>>} A column expression packaging the specified fields.
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example
