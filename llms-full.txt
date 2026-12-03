@@ -498,40 +498,6 @@ $df.when($df.col("a").eq(1)).then("One")
 
 # DataFrame API (df)
 
-## df.agg()
-
-Aggregates grouped partitions using aggregation column expressions.
-
-### Signature
-```typescript
-df.groupBy(...).agg<U extends RowRecord = RowRecord>(...exprs: SelectArg[]): DataFrame<U>
-```
-
-### Parameters
-- `exprs` (SelectArg[]): One or more aggregation column expressions.
-
-### Examples
-```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
-df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
-```
-
-```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
-df.groupBy("group").agg($df.all().sum());
-```
-
-```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
-df.groupBy("group").agg(
-  $df.col("val").sum().alias("total"),
-  $df.col("val").mean().alias("avg"),
-  $df.col("val").count().alias("n")
-);
-```
-
----
-
 ## df.cast()
 
 Casts columns in the DataFrame to the specified data type(s).
@@ -1371,23 +1337,6 @@ df.toArray("a");
 
 ---
 
-## df.toDataframe()
-
-Converts group keys back into a single distinct DataFrame without aggregations.
-
-### Signature
-```typescript
-df.groupBy(...).toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U>
-```
-
-### Examples
-```typescript
-const df = $df.dataFrame({ group: ["A", "A", "B"] });
-df.groupBy("group").toDataframe();
-```
-
----
-
 ## df.toDict()
 
 Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
@@ -1634,6 +1583,61 @@ df.writeJson(
 ```typescript
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.writeJson();
+```
+
+---
+
+# GroupedData API (df.groupBy(...))
+
+> Returned by `df.groupBy(...)` and `df.groupByDynamic(...)`. Also exposes delegated aggregation shorthands (`sum`, `mean`, `min`, `max`, `count`, `first`, `last`, `std`, `variance`, `median`, `nUnique`, etc.).
+
+## .agg()
+
+Aggregates grouped partitions using aggregation column expressions.
+
+### Signature
+```typescript
+df.groupBy(...).agg<U extends RowRecord = RowRecord>(...exprs: SelectArg[]): DataFrame<U>
+```
+
+### Parameters
+- `exprs` (SelectArg[]): One or more aggregation column expressions.
+
+### Examples
+```typescript
+const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
+```
+
+```typescript
+const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+df.groupBy("group").agg($df.all().sum());
+```
+
+```typescript
+const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
+df.groupBy("group").agg(
+  $df.col("val").sum().alias("total"),
+  $df.col("val").mean().alias("avg"),
+  $df.col("val").count().alias("n")
+);
+```
+
+---
+
+## .toDataframe()
+
+Converts group keys back into a single distinct DataFrame without aggregations.
+
+### Signature
+```typescript
+df.groupBy(...).toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U>
+```
+
+### Examples
+```typescript
+const df = $df.dataFrame({ group: ["A", "A", "B"] });
+df.groupBy("group").toDataframe();
 ```
 
 ---
@@ -4624,7 +4628,7 @@ $df.col(<column_name>).str.join(
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
+const df = $df.dataFrame({ a: [["a", "b"], ["c", "d"]] });
 df.withColumns($df.col("a").str.join("-").alias("joined"));
 ```
 
@@ -6769,10 +6773,11 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 # Data Types
 
 > Shorthand constants/factories on `$df`: `$df.Int8`, `$df.Int16`, `$df.Int32`, `$df.Int64`, `$df.UInt8`, `$df.UInt16`, `$df.UInt32`, `$df.UInt64`, `$df.Float32`, `$df.Float64`, `$df.Boolean`, `$df.Utf8`, `$df.Binary`, `$df.Date`, `$df.Datetime`, `$df.Time`, `$df.Duration`, `$df.Decimal`, `$df.Array`, `$df.Struct`, `$df.Object`, `$df.Null`.
+> Category selectors on `$df` (for `$df.col(...)` / `df.select(...)`): `$df.Numeric`, `$df.Integer`, `$df.SignedInteger`, `$df.UnsignedInteger`, `$df.Float`, `$df.Temporal`, `$df.Nested`.
 
 ## ArrayType
 
-Nested array list datatype wrapping an inner element type.
+`$df.Array(innerType)`: Nested array list datatype wrapping an inner element type.
 
 ### Signature
 ```typescript
@@ -6784,9 +6789,20 @@ new ArrayType(innerType: RegisteredDataType & DataType<TInner>)
 
 ---
 
+## BinaryType
+
+`$df.Binary`: Binary datatype storing raw byte buffers (Uint8Array).
+
+### Signature
+```typescript
+new BinaryType()
+```
+
+---
+
 ## BooleanType
 
-Boolean datatype representing binary values (true or false).
+`$df.Boolean`: Boolean datatype representing binary values (true or false).
 
 ### Signature
 ```typescript
@@ -6797,7 +6813,7 @@ new BooleanType()
 
 ## DateType
 
-Calendar date type storing UTC year, month, and day.
+`$df.Date`: Calendar date type storing UTC year, month, and day.
 
 ### Signature
 ```typescript
@@ -6808,7 +6824,7 @@ new DateType()
 
 ## DatetimeType
 
-Date and time type (year, month, day, hour, minute, second, millisecond) with timeUnit precision and optional timezone awareness.
+`$df.Datetime`: Default naive millisecond datetime instance; use `new DatetimeType(timeUnit, timeZone)` for custom precision or timezone.
 
 ### Signature
 ```typescript
@@ -6826,7 +6842,7 @@ new DatetimeType(
 
 ## DecimalType
 
-Fixed point decimal type with optional precision and scale arguments.
+`$df.Decimal(precision?, scale?)`: Fixed point decimal type with optional precision and scale arguments.
 
 ### Signature
 ```typescript
@@ -6842,9 +6858,34 @@ new DecimalType(
 
 ---
 
+## DurationType
+
+`$df.Duration`: Default millisecond duration instance; use `new DurationType(timeUnit)` for custom precision.
+
+### Signature
+```typescript
+new DurationType(timeUnit: DatetimeTimeUnit = "ms")
+```
+
+### Parameters
+- `timeUnit` (DatetimeTimeUnit): Precision unit for the duration (`"ms"`, `"us"`, or `"ns"`).
+
+---
+
+## Float32Type
+
+`$df.Float32`: 32-bit single precision floating point number type.
+
+### Signature
+```typescript
+new Float32Type()
+```
+
+---
+
 ## Float64Type
 
-64-bit double precision floating point number type.
+`$df.Float64`: 64-bit double precision floating point number type.
 
 ### Signature
 ```typescript
@@ -6853,9 +6894,31 @@ new Float64Type()
 
 ---
 
+## FloatDataType
+
+`$df.Float`: Abstract base class for floating-point data types (`Float32`, `Float64`), usable as a column selector.
+
+### Signature
+```typescript
+new FloatDataType()
+```
+
+---
+
+## Int16Type
+
+`$df.Int16`: 16-bit signed integer type (values from -32,768 to 32,767).
+
+### Signature
+```typescript
+new Int16Type()
+```
+
+---
+
 ## Int32Type
 
-32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
+`$df.Int32`: 32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
 
 ### Signature
 ```typescript
@@ -6866,7 +6929,7 @@ new Int32Type()
 
 ## Int64Type
 
-64-bit signed integer type (represented as JavaScript BigInt).
+`$df.Int64`: 64-bit signed integer type (represented as JavaScript BigInt).
 
 ### Signature
 ```typescript
@@ -6875,9 +6938,86 @@ new Int64Type()
 
 ---
 
+## Int8Type
+
+`$df.Int8`: 8-bit signed integer type (values from -128 to 127).
+
+### Signature
+```typescript
+new Int8Type()
+```
+
+---
+
+## IntegerDataType
+
+`$df.Integer`: Abstract base class for all signed and unsigned integer data types, usable as a column selector.
+
+### Signature
+```typescript
+new IntegerDataType()
+```
+
+---
+
+## NestedDataType
+
+`$df.Nested`: Abstract base class for nested data types (`Array`, `Struct`), usable as a column selector.
+
+### Signature
+```typescript
+new NestedDataType()
+```
+
+---
+
+## NullType
+
+`$df.Null`: Null datatype representing columns containing only null values.
+
+### Signature
+```typescript
+new NullType()
+```
+
+---
+
+## NumericDataType
+
+`$df.Numeric`: Abstract base class for all numeric data types (integers, floats, decimals), usable as a column selector.
+
+### Signature
+```typescript
+new NumericDataType()
+```
+
+---
+
+## ObjectType
+
+`$df.Object`: Arbitrary JavaScript object datatype without a fixed schema.
+
+### Signature
+```typescript
+new ObjectType()
+```
+
+---
+
+## SignedIntegerType
+
+`$df.SignedInteger`: Abstract base class for signed integer data types (`Int8`–`Int64`), usable as a column selector.
+
+### Signature
+```typescript
+new SignedIntegerType()
+```
+
+---
+
 ## StructType
 
-Keyed struct object datatype wrapping sub-field schemas.
+`$df.Struct(fields)`: Keyed struct object datatype wrapping sub-field schemas.
 
 ### Signature
 ```typescript
@@ -6889,9 +7029,86 @@ new StructType(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFi
 
 ---
 
+## TemporalDataType
+
+`$df.Temporal`: Abstract base class for date, datetime, time, and duration data types, usable as a column selector.
+
+### Signature
+```typescript
+new TemporalDataType()
+```
+
+---
+
+## TimeType
+
+`$df.Time`: Time-of-day datatype storing time strings (e.g. "HH:MM:SS").
+
+### Signature
+```typescript
+new TimeType()
+```
+
+---
+
+## UInt16Type
+
+`$df.UInt16`: 16-bit unsigned integer type (values from 0 to 65,535).
+
+### Signature
+```typescript
+new UInt16Type()
+```
+
+---
+
+## UInt32Type
+
+`$df.UInt32`: 32-bit unsigned integer type (values from 0 to 4,294,967,295).
+
+### Signature
+```typescript
+new UInt32Type()
+```
+
+---
+
+## UInt64Type
+
+`$df.UInt64`: 64-bit unsigned integer type (represented as JavaScript BigInt).
+
+### Signature
+```typescript
+new UInt64Type()
+```
+
+---
+
+## UInt8Type
+
+`$df.UInt8`: 8-bit unsigned integer type (values from 0 to 255).
+
+### Signature
+```typescript
+new UInt8Type()
+```
+
+---
+
+## UnsignedIntegerType
+
+`$df.UnsignedInteger`: Abstract base class for unsigned integer data types (`UInt8`–`UInt64`), usable as a column selector.
+
+### Signature
+```typescript
+new UnsignedIntegerType()
+```
+
+---
+
 ## Utf8Type
 
-Unicode UTF-8 string datatype.
+`$df.Utf8`: Unicode UTF-8 string datatype.
 
 ### Signature
 ```typescript
@@ -7768,56 +7985,7 @@ export type HorizontalExpr = ColumnExpr<unknown[]> & ArrayExprNamespace;
 
 ## IExpr
 ```typescript
-export interface IExpr {
-    /** Aggregation reducer function registered on the expression, or `null`. */
-    _aggFn?: AggFn<unknown> | null;
-    /** Parent base expression for struct field extraction or unnesting. */
-    _baseExpr?: IExpr;
-    /** Left and right operand metadata for binary expressions. */
-    _binaryMeta?: { _left: unknown; _right: unknown };
-    /** Branch operands collected by `$df.when().then().otherwise()` chains. */
-    _branchOperands?: unknown[];
-    /** Target `RegisteredDataType` registered via `.cast()`. */
-    _castType?: RegisteredDataType;
-    /** Source column name or expression selector marker. */
-    _colName?: string;
-    /** Logs intermediate column state during expression evaluation and returns `this`. */
-    _debug(label?: string): this;
-    /** Evaluates the full expression pipeline against `columns`. */
-    _evaluate(columns: ColumnDict, height: number): ColumnData;
-    /** Evaluates post-aggregation or post-partition operations starting after `opsIndex`. */
-    _evaluatePost(opsIndex: number | undefined, aggregatedArray: unknown[], columns: ColumnDict): ColumnData;
-    /** Evaluates pre-aggregation or pre-partition operations up to `opsIndex`. */
-    _evaluatePre(opsIndex: number | undefined, columns: ColumnDict, height: number): ColumnData;
-    /** Evaluates a row-wise window operation over a partition slice. */
-    _evaluateWindow?(groupPreValues: unknown[], partitionIndices: number[], currentIndex: number): unknown;
-    /** Struct field name targeted by `.struct.field()`. */
-    _fieldName?: string;
-    /** Pipeline index marking the boundary of an `.agg()` reduction. */
-    _groupingOpsIndex?: number;
-    /** Returns `true` if the expression performs a full-column reduction without window partitioning. */
-    _isGlobalAgg?(): boolean;
-    /** Flag indicating whether the expression represents a constant literal value. */
-    _isLiteral?: boolean;
-    /** Flag indicating whether the expression expands struct fields via `.struct.unnest()`. */
-    _isUnnest?: boolean;
-    /** Flag indicating whether the expression requires window-function evaluation. */
-    _isWindow?: boolean;
-    /** Raw literal value when `_isLiteral` is `true`. */
-    _literalValue?: unknown;
-    /** Ordered pipeline of vectorized transformation functions. */
-    _ops: OpFn[];
-    /** Explicit output alias name assigned via `.alias()`. */
-    _outputName?: string;
-    /** Partitioning column keys or expressions supplied to `.over()`. */
-    _partitionBy?: ColumnOrExprArg[] | null;
-    /** Pipeline index marking the boundary of an `.over()` window partition. */
-    _partitionOpsIndex?: number;
-    /** Resolves an operand into an evaluated column array or scalar value. */
-    _resolve(val: unknown, columns: ColumnDict, height: number): ColumnData | unknown;
-    /** Window operation metadata descriptor when `_isWindow` is `true`. */
-    _windowOp?: { type: string;[key: string]: unknown } | null;
-}
+export interface IExpr { /* internal */ }
 ```
 
 ## IndependentStepContext
@@ -8251,11 +8419,6 @@ export interface NumericFormatOptions extends Intl.NumberFormatOptions {
 ## NumericSeriesArg
 ```typescript
 export type NumericSeriesArg = NumericArg | number[] | AnyTypedArray;
-```
-
-## OpFn
-```typescript
-export type OpFn = (vals: ColumnData, columns: ColumnDict) => ColumnData;
 ```
 
 ## PartitionByKey

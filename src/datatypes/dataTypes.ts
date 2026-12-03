@@ -67,30 +67,51 @@ export abstract class DataType<T = unknown> {
     get isBinary(): boolean { return false; }
 }
 
+/**
+ * `$df.Numeric`: Abstract base class for all numeric data types (integers, floats, decimals), usable as a column selector.
+ */
 export abstract class NumericDataType<T = number | null> extends DataType<T> {
     override get isNumeric(): boolean { return true; }
 }
 
+/**
+ * `$df.Integer`: Abstract base class for all signed and unsigned integer data types, usable as a column selector.
+ */
 export abstract class IntegerDataType<T = number | null> extends NumericDataType<T> {
     override get isInteger(): boolean { return true; }
 }
 
+/**
+ * `$df.SignedInteger`: Abstract base class for signed integer data types (`Int8`–`Int64`), usable as a column selector.
+ */
 export abstract class SignedIntegerType<T = number | null> extends IntegerDataType<T> {
     override get isSigned(): boolean { return true; }
 }
 
+/**
+ * `$df.UnsignedInteger`: Abstract base class for unsigned integer data types (`UInt8`–`UInt64`), usable as a column selector.
+ */
 export abstract class UnsignedIntegerType<T = number | null> extends IntegerDataType<T> {
     override get isUnsigned(): boolean { return true; }
 }
 
+/**
+ * `$df.Float`: Abstract base class for floating-point data types (`Float32`, `Float64`), usable as a column selector.
+ */
 export abstract class FloatDataType<T = number | null> extends NumericDataType<T> {
     override get isFloat(): boolean { return true; }
 }
 
+/**
+ * `$df.Temporal`: Abstract base class for date, datetime, time, and duration data types, usable as a column selector.
+ */
 export abstract class TemporalDataType<T = unknown> extends DataType<T> {
     override get isTemporal(): boolean { return true; }
 }
 
+/**
+ * `$df.Nested`: Abstract base class for nested data types (`Array`, `Struct`), usable as a column selector.
+ */
 export abstract class NestedDataType<T = unknown> extends DataType<T> {
     override get isNested(): boolean { return true; }
 }
@@ -100,6 +121,9 @@ export abstract class NestedDataType<T = unknown> extends DataType<T> {
 // Numeric Types
 // ============================================================================
 
+/**
+ * `$df.Int8`: 8-bit signed integer type (values from -128 to 127).
+ */
 export class Int8Type extends SignedIntegerType {
     readonly name = "Int8";
     coerce(val: unknown): number | null { return toValidInt(val, { range: "Int8" }); }
@@ -107,6 +131,9 @@ export class Int8Type extends SignedIntegerType {
 }
 export const Int8 = new Int8Type();
 
+/**
+ * `$df.Int16`: 16-bit signed integer type (values from -32,768 to 32,767).
+ */
 export class Int16Type extends SignedIntegerType {
     readonly name = "Int16";
     coerce(val: unknown): number | null { return toValidInt(val, { range: "Int16" }); }
@@ -115,7 +142,7 @@ export class Int16Type extends SignedIntegerType {
 export const Int16 = new Int16Type();
 
 /**
- * 32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
+ * `$df.Int32`: 32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
  * 
  */
 export class Int32Type extends SignedIntegerType {
@@ -126,7 +153,7 @@ export class Int32Type extends SignedIntegerType {
 export const Int32 = new Int32Type();
 
 /**
- * 64-bit signed integer type (represented as JavaScript BigInt).
+ * `$df.Int64`: 64-bit signed integer type (represented as JavaScript BigInt).
  * 
  */
 export class Int64Type extends SignedIntegerType<bigint | null> {
@@ -136,6 +163,9 @@ export class Int64Type extends SignedIntegerType<bigint | null> {
 }
 export const Int64 = new Int64Type();
 
+/**
+ * `$df.UInt8`: 8-bit unsigned integer type (values from 0 to 255).
+ */
 export class UInt8Type extends UnsignedIntegerType {
     readonly name = "UInt8";
     coerce(val: unknown): number | null { return toValidInt(val, { range: "UInt8" }); }
@@ -143,6 +173,9 @@ export class UInt8Type extends UnsignedIntegerType {
 }
 export const UInt8 = new UInt8Type();
 
+/**
+ * `$df.UInt16`: 16-bit unsigned integer type (values from 0 to 65,535).
+ */
 export class UInt16Type extends UnsignedIntegerType {
     readonly name = "UInt16";
     coerce(val: unknown): number | null { return toValidInt(val, { range: "UInt16" }); }
@@ -150,6 +183,9 @@ export class UInt16Type extends UnsignedIntegerType {
 }
 export const UInt16 = new UInt16Type();
 
+/**
+ * `$df.UInt32`: 32-bit unsigned integer type (values from 0 to 4,294,967,295).
+ */
 export class UInt32Type extends UnsignedIntegerType {
     readonly name = "UInt32";
     coerce(val: unknown): number | null { return toValidInt(val, { range: "UInt32" }); }
@@ -157,6 +193,9 @@ export class UInt32Type extends UnsignedIntegerType {
 }
 export const UInt32 = new UInt32Type();
 
+/**
+ * `$df.UInt64`: 64-bit unsigned integer type (represented as JavaScript BigInt).
+ */
 export class UInt64Type extends UnsignedIntegerType<bigint | null> {
     readonly name = "UInt64";
     coerce(val: unknown): bigint | null { return toValidBigInt(val, { range: "UInt64" }); }
@@ -164,6 +203,9 @@ export class UInt64Type extends UnsignedIntegerType<bigint | null> {
 }
 export const UInt64 = new UInt64Type();
 
+/**
+ * `$df.Float32`: 32-bit single precision floating point number type.
+ */
 export class Float32Type extends FloatDataType {
     readonly name = "Float32";
     coerce(val: unknown): number | null { return toValidFloat(val, { floatPrecision: "Float32" }); }
@@ -172,7 +214,7 @@ export class Float32Type extends FloatDataType {
 export const Float32 = new Float32Type();
 
 /**
- * 64-bit double precision floating point number type.
+ * `$df.Float64`: 64-bit double precision floating point number type.
  * 
  */
 export class Float64Type extends FloatDataType {
@@ -183,7 +225,7 @@ export class Float64Type extends FloatDataType {
 export const Float64 = new Float64Type();
 
 /**
- * Fixed point decimal type with optional precision and scale arguments.
+ * `$df.Decimal(precision?, scale?)`: Fixed point decimal type with optional precision and scale arguments.
  * 
  * @param precision Precision level (total number of digits)
  * @param scale Scale level (number of decimal place digits)
@@ -212,7 +254,7 @@ export class DecimalType extends NumericDataType {
 // ============================================================================
 
 /**
- * Boolean datatype representing binary values (true or false).
+ * `$df.Boolean`: Boolean datatype representing binary values (true or false).
  * 
  */
 export class BooleanType extends DataType<boolean | null> {
@@ -227,7 +269,7 @@ export class BooleanType extends DataType<boolean | null> {
 export const BooleanDataType = new BooleanType();
 
 /**
- * Unicode UTF-8 string datatype.
+ * `$df.Utf8`: Unicode UTF-8 string datatype.
  * 
  */
 export class Utf8Type extends DataType<string | null> {
@@ -242,6 +284,9 @@ export class Utf8Type extends DataType<string | null> {
 }
 export const Utf8 = new Utf8Type();
 
+/**
+ * `$df.Binary`: Binary datatype storing raw byte buffers (Uint8Array).
+ */
 export class BinaryType extends DataType<Uint8Array | null> {
     readonly name = "Binary";
     override get isBinary(): boolean { return true; }
@@ -250,6 +295,9 @@ export class BinaryType extends DataType<Uint8Array | null> {
 }
 export const Binary = new BinaryType();
 
+/**
+ * `$df.Null`: Null datatype representing columns containing only null values.
+ */
 export class NullType extends DataType<null> {
     readonly name = "Null";
     override get isNull(): boolean { return true; }
@@ -258,6 +306,9 @@ export class NullType extends DataType<null> {
 }
 export const Null = new NullType();
 
+/**
+ * `$df.Object`: Arbitrary JavaScript object datatype without a fixed schema.
+ */
 export class ObjectType extends DataType<unknown> {
     readonly name = "Object";
     override get isObject(): boolean { return true; }
@@ -271,7 +322,7 @@ export const ObjectDataType = new ObjectType();
 // ============================================================================
 
 /**
- * Calendar date type storing UTC year, month, and day.
+ * `$df.Date`: Calendar date type storing UTC year, month, and day.
  * 
  */
 export class DateType extends TemporalDataType<Date | null> {
@@ -282,8 +333,7 @@ export class DateType extends TemporalDataType<Date | null> {
 export const DateDataType = new DateType();
 
 /**
- * Date and time type (year, month, day, hour, minute, second, millisecond)
- * with timeUnit precision and optional timezone awareness.
+ * `$df.Datetime`: Default naive millisecond datetime instance; use `new DatetimeType(timeUnit, timeZone)` for custom precision or timezone.
  * @param timeUnit Precision unit for the datetime (`"ms"`, `"us"`, or `"ns"`).
  * @param timeZone Optional IANA timezone string or `null` for naive datetimes.
  */
@@ -310,6 +360,9 @@ export class DatetimeType extends TemporalDataType<Date | null> {
 }
 export const Datetime = new DatetimeType();
 
+/**
+ * `$df.Time`: Time-of-day datatype storing time strings (e.g. "HH:MM:SS").
+ */
 export class TimeType extends TemporalDataType<string | null> {
     readonly name = "Time";
     coerce(val: unknown): string | null { return toValidTime(val); }
@@ -317,6 +370,10 @@ export class TimeType extends TemporalDataType<string | null> {
 }
 export const Time = new TimeType();
 
+/**
+ * `$df.Duration`: Default millisecond duration instance; use `new DurationType(timeUnit)` for custom precision.
+ * @param timeUnit Precision unit for the duration (`"ms"`, `"us"`, or `"ns"`).
+ */
 export class DurationType extends TemporalDataType<number | null> {
     readonly name = "Duration";
     constructor(public readonly timeUnit: DatetimeTimeUnit = "ms") {
@@ -341,7 +398,7 @@ export const Duration = new DurationType();
 // ============================================================================
 
 /**
- * Nested array list datatype wrapping an inner element type.
+ * `$df.Array(innerType)`: Nested array list datatype wrapping an inner element type.
  * 
  * @param innerType The child elements datatype
  */
@@ -368,7 +425,7 @@ export function ArrayDataType<TInner>(inner: RegisteredDataType & DataType<TInne
 }
 
 /**
- * Keyed struct object datatype wrapping sub-field schemas.
+ * `$df.Struct(fields)`: Keyed struct object datatype wrapping sub-field schemas.
  * 
  * @param fields Schema mapping of field names to Datatypes
  */

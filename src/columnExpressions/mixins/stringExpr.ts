@@ -304,7 +304,7 @@ export class StringExprNamespace {
      * @param delimiter The string delimiter to join elements with.
      * @param options Formatting configuration options (`JoinArrayOptions`).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * <!-- doc:base_array_nested_str_2rows -->
      * df.withColumns($df.col("a").str.join("-").alias("joined"));
      */
     join(delimiter: string = "", options: JoinArrayOptions = {}): ColumnExpr<string> {

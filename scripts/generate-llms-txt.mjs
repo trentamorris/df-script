@@ -219,6 +219,18 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
     }
     if (op.signature || op.signatureDetailed) {
       let sig = (op.signature || op.signatureDetailed).trim();
+      const abstractSelectors = {
+        FloatDataType: "$df.Float",
+        IntegerDataType: "$df.Integer",
+        NestedDataType: "$df.Nested",
+        NumericDataType: "$df.Numeric",
+        SignedIntegerType: "$df.SignedInteger",
+        TemporalDataType: "$df.Temporal",
+        UnsignedIntegerType: "$df.UnsignedInteger",
+      };
+      if (op.owner === "DataTypes" && abstractSelectors[op.symbol]) {
+        sig = `abstract class ${op.symbol} // Selector: $df.col(${abstractSelectors[op.symbol]})`;
+      }
       if (op.namespace === "$df.col" && sig.endsWith(")")) {
         sig += ": ColumnExpr";
       }
@@ -318,7 +330,7 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
   if (groupedData.length > 0) {
     lines.push("# GroupedData API (df.groupBy(...))");
     lines.push("");
-    lines.push("> Returned by `df.groupBy(...)` and `df.groupByDynamic(...)`. Also exposes delegated aggregation shorthands (`sum`, `mean`, `min`, `max`, `count`, `first`, `last`, `std`, `var`, `median`, `nUnique`, etc.).");
+    lines.push("> Returned by `df.groupBy(...)` and `df.groupByDynamic(...)`. Also exposes delegated aggregation shorthands (`sum`, `mean`, `min`, `max`, `count`, `first`, `last`, `std`, `variance`, `median`, `nUnique`, etc.).");
     lines.push("");
     for (const op of groupedData) formatOperation(op, "##");
   }
@@ -348,6 +360,7 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
     lines.push("# Data Types");
     lines.push("");
     lines.push("> Shorthand constants/factories on `$df`: `$df.Int8`, `$df.Int16`, `$df.Int32`, `$df.Int64`, `$df.UInt8`, `$df.UInt16`, `$df.UInt32`, `$df.UInt64`, `$df.Float32`, `$df.Float64`, `$df.Boolean`, `$df.Utf8`, `$df.Binary`, `$df.Date`, `$df.Datetime`, `$df.Time`, `$df.Duration`, `$df.Decimal`, `$df.Array`, `$df.Struct`, `$df.Object`, `$df.Null`.");
+    lines.push("> Category selectors on `$df` (for `$df.col(...)` / `df.select(...)`): `$df.Numeric`, `$df.Integer`, `$df.SignedInteger`, `$df.UnsignedInteger`, `$df.Float`, `$df.Temporal`, `$df.Nested`.");
     lines.push("");
     for (const op of dataTypes) formatOperation(op, "##");
   }
@@ -383,10 +396,20 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
       }
     }
 
+    const _isAllInternalInterface = (sig) => {
+      const m = sig?.match(/^(export\s+interface\s+[^{]+)\{([\s\S]*)\}$/);
+      if (!m) return null;
+      const memberLines = m[2]
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith("/**") && !l.startsWith("*") && !l.startsWith("*/") && !l.startsWith("//"));
+      return memberLines.length > 0 && memberLines.every(l => /^_/.test(l)) ? m[1] : null;
+    };
+
     while (queue.length > 0) {
       const curr = queue.shift();
       const entry = docs.types[curr];
-      if (!entry) continue;
+      if (!entry || _isAllInternalInterface(entry.signature)) continue;
       const deps = entry.dependencies?.types || [];
       for (const dep of deps) {
         if (docs.types[dep] && !reachableTypes.has(dep)) {
@@ -405,7 +428,12 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
       for (const [typeName, typeDef] of publicTypes) {
         lines.push(`## ${typeName}`);
         lines.push("```typescript");
-        lines.push(typeDef.signature);
+        let sig = typeDef.signature;
+        const internalPrefix = _isAllInternalInterface(sig);
+        if (internalPrefix) {
+          sig = `${internalPrefix}{ /* internal */ }`;
+        }
+        lines.push(sig);
         lines.push("```");
         lines.push("");
       }

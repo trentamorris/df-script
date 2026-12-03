@@ -80,6 +80,11 @@ export const DOC_EXAMPLES: Record<string, string> = {
         "const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });"
     ].join('\n'),
 
+    // 8a. Array 2-row nested string DataFrame - { a: [["a", "b"], ["c", "d"]] }
+    base_array_nested_str_2rows: [
+        'const df = $df.dataFrame({ a: [["a", "b"], ["c", "d"]] });'
+    ].join('\n'),
+
     // 8b. Array 2-row multi-column nested DataFrame
     base_array_nested_multi: [
         "const df = $df.dataFrame({ id: [1, 2], a: [[10, 20], [30]], b: [[\"x\", \"y\"], [\"z\"]] });"

@@ -33,6 +33,27 @@ function _isDataFrame(val) {
   return val !== null && typeof val === "object" && typeof val.toDicts === "function" && Array.isArray(val.columns);
 }
 
+function _formatRawOutput(val) {
+  if (val === undefined) return undefined;
+  const normalize = (v) => {
+    if (_isDataFrame(v)) return v.toDict();
+    if (Array.isArray(v)) return v.map(normalize);
+    if (v instanceof Date) return v.toISOString();
+    if (typeof v === "bigint") return v.toString();
+    if (v && typeof v === "object") {
+      const out = {};
+      for (const [k, item] of Object.entries(v)) out[k] = normalize(item);
+      return out;
+    }
+    return v;
+  };
+  try {
+    return JSON.stringify(normalize(val), (_, v) => (typeof v === "bigint" ? v.toString() : v));
+  } catch {
+    return String(val);
+  }
+}
+
 function _formatOutput(val) {
   if (_isDataFrame(val)) {
     return formatDataFrameTable({ _columns: val.toDict(), height: val.height });
@@ -109,7 +130,11 @@ function _runExample(code) {
       }
 
       const output = _formatOutput(val);
-      steps.push(output !== undefined ? { code: stmtCode, output } : { code: stmtCode });
+      const rawOutput = _formatRawOutput(val);
+      const step = { code: stmtCode };
+      if (output !== undefined) step.output = output;
+      if (rawOutput !== undefined) step.rawOutput = rawOutput;
+      steps.push(step);
     }
     return steps.length > 0 ? steps : [{ code }];
   } catch (err) {
@@ -1792,6 +1817,7 @@ export function extractRawDocsFromContent(rawContent, relativePath = "", typesMa
     }
 
     const orderedParsed = {
+      url: `https://df-script.js.org/docs/${symbolName}`,
       ...(parsed.desc ? { desc: parsed.desc } : {}),
       ...(parsed.examples ? { examples: parsed.examples } : {}),
       ...(parsed.params ? { params: parsed.params } : {}),
@@ -2108,7 +2134,8 @@ export function extractRawDocs() {
     addFlat(`$df.${fnName}`, doc, "$df", "public");
   }
   for (const [fnName, doc] of Object.entries(docs.dataframe)) {
-    addFlat(`DataFrame.${fnName}`, doc, "DataFrame", "public");
+    const owner = doc.namespace === "GroupedData" ? "GroupedData" : "DataFrame";
+    addFlat(`${owner}.${fnName}`, doc, owner, "public");
   }
   for (const [sub, subMap] of Object.entries(docs.columnExpressions)) {
     const owner = sub.charAt(0).toUpperCase() + sub.slice(1);
@@ -2407,7 +2434,11 @@ if (isMain) {
 
   await validateExtractedDocExamples(docs);
 
-  fs.writeFileSync(outPath, JSON.stringify(docs, null, 2).replace(/\\r\\n/g, "\\n") + "\n", "utf-8");
+  fs.writeFileSync(
+    outPath,
+    JSON.stringify(docs, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2).replace(/\\r\\n/g, "\\n") + "\n",
+    "utf-8"
+  );
   console.log(`  Written to: ${outPath}`);
 
   const distDir = path.resolve(__dirname, "../dist");

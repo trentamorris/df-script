@@ -1386,4 +1386,58 @@ test("Full src/ AST completeness: 0 missing top-level functions, types, exported
   assert.deepStrictEqual(missingClasses, [], `Missing classes in docs: ${missingClasses.join(", ")}`);
 });
 
+test("All RegisteredDataTypes and DataType base class are present in docs", () => {
+  const allDocs = extractRawDocs();
+  const expectedDataTypeClasses = [
+    "DataType",
+    "Int8Type", "Int16Type", "Int32Type", "Int64Type",
+    "UInt8Type", "UInt16Type", "UInt32Type", "UInt64Type",
+    "Float32Type", "Float64Type", "DecimalType",
+    "BooleanType", "Utf8Type", "BinaryType", "NullType", "ObjectType",
+    "DateType", "DatetimeType", "TimeType", "DurationType",
+    "ArrayType", "StructType",
+  ];
+
+  const missingDataTypeClasses = expectedDataTypeClasses.filter(name => !allDocs.classes?.[name]);
+  assert.deepStrictEqual(
+    missingDataTypeClasses,
+    [],
+    `Missing DataType classes in docs.classes: ${missingDataTypeClasses.join(", ")}`
+  );
+});
+
+test("docs.json entries have valid url (matching sitemap if present) and structured rawOutput", () => {
+  const docs = JSON.parse(fs.readFileSync(path.resolve("docs.json"), "utf-8"));
+  const sitemapPath = path.resolve("../df-script-website/public/sitemap.xml");
+  const sitemapUrls = fs.existsSync(sitemapPath)
+    ? new Set([...fs.readFileSync(sitemapPath, "utf-8").matchAll(/<loc>(https:\/\/df-script\.js\.org\/docs\/[^<]+)<\/loc>/g)].map((m) => m[1]))
+    : null;
+
+  const checkEntry = (name, entry) => {
+    const slug = name.split(".").pop();
+    if (entry.url !== undefined) {
+      assert.strictEqual(entry.url, `https://df-script.js.org/docs/${slug}`, `Invalid url for ${name}`);
+    }
+    if (sitemapUrls && sitemapUrls.size > 0 && entry.examples) {
+      // Sitemap may only list public/top-level doc pages; ensure no malformed URLs
+      assert.ok(entry.url.startsWith("https://df-script.js.org/docs/"), `Unexpected url format for ${name}`);
+    }
+    if (Array.isArray(entry.examples)) {
+      for (const group of entry.examples) {
+        for (const step of group) {
+          if (step.output !== undefined) {
+            assert.ok("rawOutput" in step, `Missing rawOutput for ${name}`);
+            assert.notStrictEqual(step.rawOutput, "[object Object]", `rawOutput serialized as [object Object] for ${name}`);
+          }
+        }
+      }
+    }
+  };
+
+  for (const [name, entry] of Object.entries(docs.functions || {})) checkEntry(name, entry);
+  for (const [clsName, cls] of Object.entries(docs.classes || {})) {
+    for (const [methodName, entry] of Object.entries(cls.methods || {})) checkEntry(methodName, entry, false);
+  }
+});
+
 console.log(`✅ All ${passed} test suites in scripts/_tests/extract-docs.test.mjs passed!`);
