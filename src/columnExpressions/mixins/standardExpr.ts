@@ -615,16 +615,6 @@ export class StandardExpr<T = unknown> extends ExprBase {
     }
 
     /**
-     * Window: Computes dense rank (ranks without gaps) within group partition.
-     * @example
-     * <!-- doc:base_numbers_3x1 -->
-     * df.withColumns($df.col("score").denseRank().alias("dr"));
-     */
-    denseRank(): ColumnExpr<number> {
-        return this.rank({ dense: true });
-    }
-
-    /**
      * Divides column values by a scalar or another column expression.
      * @param val The denominator value or column expression.
      * @example
@@ -1496,6 +1486,9 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @example
      * <!-- doc:base_numbers_3x1 -->
      * df.withColumns($df.col("score").rank().alias("rank"));
+     * @example
+     * <!-- doc:base_numbers_3x1 -->
+     * df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
      */
     rank(options: RankOptions = {}): ColumnExpr<number> {
         return this._window((vals, _, currIdx) => computeRank(vals, vals[currIdx], options));

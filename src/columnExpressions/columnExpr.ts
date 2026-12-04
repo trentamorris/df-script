@@ -122,7 +122,7 @@ function _getTargetKeys(
     }
 
     if (numTypes > 0 && !schema) {
-        throw new SchemaError("Cannot resolve DataType without DataFrame schema.");
+        throw new SchemaError("Cannot resolve DataType without a schema");
     }
 
     const excluded = isAll && expr._excludedCols ? new Set(expr._excludedCols) : null;

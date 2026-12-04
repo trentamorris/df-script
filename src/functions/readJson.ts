@@ -23,7 +23,7 @@ export function readJson<T extends RowRecord = RowRecord>(
 ): DataFrame<T> {
     const parsed = safeJsonParse(content, { format, trimBeforeParse, ...parseOpts });
     if (parsed === content) {
-        throw new DataFrameError(`Invalid JSON input: must be a valid, non-empty JSON ${format} string.`);
+        throw new DataFrameError(`Invalid JSON: expected a non-empty JSON ${format} string.`);
     }
     const parsedData = Array.isArray(parsed) ? parsed : (isObj(parsed) ? [parsed] : []);
     return new DataFrame<T>(parsedData as T[], schema);

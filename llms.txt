@@ -426,7 +426,6 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | **`.cumProd`** | Window: Computes cumulative product of values. |
 | **`.cumSum`** | Window: Computes cumulative sum of values. |
 | **`.degrees`** | Converts angles from radians to degrees. |
-| **`.denseRank`** | Window: Computes dense rank (ranks without gaps) within group partition. |
 | **`.div`** | Divides column values by a scalar or another column expression. |
 | **`.dot`** | Aggregation: Computes the dot product between this column and another column expression, numeric scalar, or array. |
 | **`.entropy`** | Aggregation: Computes the Shannon entropy of a column or group. |

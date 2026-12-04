@@ -2360,23 +2360,6 @@ df.withColumns($df.col("a").degrees().alias("deg"));
 
 ---
 
-### $df.col().denseRank()
-
-Window: Computes dense rank (ranks without gaps) within group partition.
-
-#### Signature
-```typescript
-$df.col(<column_name>).denseRank(): ColumnExpr<number>
-```
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ score: [75, 85, 95] });
-df.withColumns($df.col("score").denseRank().alias("dr"));
-```
-
----
-
 ### $df.col().div()
 
 Divides column values by a scalar or another column expression.
@@ -3667,6 +3650,11 @@ $df.col(<column_name>).rank(options: RankOptions = {}): ColumnExpr<number>
 ```typescript
 const df = $df.dataFrame({ score: [75, 85, 95] });
 df.withColumns($df.col("score").rank().alias("rank"));
+```
+
+```typescript
+const df = $df.dataFrame({ score: [75, 85, 95] });
+df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
 ```
 
 ---

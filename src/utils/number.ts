@@ -11,11 +11,24 @@ import type {
     DecimalOptions
 } from "./types";
 import {
-    INT8_MIN, INT8_MAX, UINT8_MIN, UINT8_MAX,
-    INT16_MIN, INT16_MAX, UINT16_MIN, UINT16_MAX,
-    INT32_MIN, INT32_MAX, UINT32_MIN, UINT32_MAX,
-    INT64_MIN, INT64_MAX, UINT64_MIN, UINT64_MAX,
-    SAFE_BIGINT_MIN, SAFE_BIGINT_MAX
+    INT8_MIN,
+    INT8_MAX,
+    UINT8_MIN,
+    UINT8_MAX,
+    INT16_MIN,
+    INT16_MAX,
+    UINT16_MIN,
+    UINT16_MAX,
+    INT32_MIN,
+    INT32_MAX,
+    UINT32_MIN,
+    UINT32_MAX,
+    INT64_MIN,
+    INT64_MAX,
+    UINT64_MIN,
+    UINT64_MAX,
+    SAFE_BIGINT_MIN,
+    SAFE_BIGINT_MAX
 } from "../constants";
 
 const _STRICT_SCIENTIFIC_REGEX = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -320,62 +333,41 @@ export function toValidBigInt(
     if (typeof v === "bigint") {
         bigintVal = v;
     } else if (typeof v === "string") {
-        let clean = _cleanNumericString(v, false);
+        const clean = _cleanNumericString(v, false);
         if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;
 
-        if (_EXPONENT_INDICATOR_REGEX.test(clean)) {
-            const eIdx = clean.search(/[eE]/);
-            let mantissaStr = clean.slice(0, eIdx);
-            const expStr = clean.slice(eIdx + 1);
+        const [mantissaRaw, expStr] = clean.split(_EXPONENT_INDICATOR_REGEX);
+        const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;
+        if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;
 
-            const exp = parseInt(expStr, 10);
-            if (Number.isNaN(exp) || exp > 100000 || exp < -100000) return null;
+        let mantissaStr = mantissaRaw;
+        const isNegative = mantissaStr.startsWith("-");
+        if (isNegative || mantissaStr.startsWith("+")) {
+            mantissaStr = mantissaStr.slice(1);
+        }
 
-            const isNegative = mantissaStr.startsWith("-");
-            if (isNegative || mantissaStr.startsWith("+")) {
-                mantissaStr = mantissaStr.slice(1);
-            }
+        const dotIdx = mantissaStr.indexOf(".");
+        const decPlaces = dotIdx !== -1 ? mantissaStr.length - dotIdx - 1 : 0;
+        const baseIntStr = (dotIdx !== -1
+            ? mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1)
+            : mantissaStr) || "0";
 
-            const dotIdx = mantissaStr.indexOf(".");
-            let baseIntStr = mantissaStr;
-            let decPlaces = 0;
+        let baseBI: bigint;
+        try {
+            baseBI = BigInt(baseIntStr);
+        } catch {
+            return null;
+        }
 
-            if (dotIdx !== -1) {
-                decPlaces = mantissaStr.length - dotIdx - 1;
-                baseIntStr = mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1);
-            }
-
-            baseIntStr = baseIntStr.replace(/^0+/, "") || "0";
-
-            try {
-                let baseBI = BigInt(baseIntStr);
-                if (isNegative) baseBI = -baseBI;
-
-                const shift = exp - decPlaces;
-
-                if (shift >= 0) {
-                    bigintVal = baseBI * (10n ** BigInt(shift));
-                } else {
-                    const divisor = 10n ** BigInt(-shift);
-                    const remainder = baseBI % divisor;
-                    if (!truncate && remainder !== 0n) return null;
-                    bigintVal = baseBI / divisor;
-                }
-            } catch {
-                return null;
-            }
+        const shift = exp - decPlaces;
+        if (baseBI === 0n) {
+            bigintVal = 0n;
+        } else if (shift >= 0) {
+            bigintVal = (isNegative ? -baseBI : baseBI) * (10n ** BigInt(shift));
         } else {
-            const dotIdx = clean.indexOf(".");
-            if (dotIdx !== -1) {
-                if (!truncate && /[^0]/.test(clean.slice(dotIdx + 1))) return null;
-                clean = clean.slice(0, dotIdx);
-                if (clean === "" || clean === "-" || clean === "+") clean = "0";
-            }
-            try {
-                bigintVal = BigInt(clean);
-            } catch {
-                return null;
-            }
+            const divisor = 10n ** BigInt(-shift);
+            if (!truncate && baseBI % divisor !== 0n) return null;
+            bigintVal = (isNegative ? -baseBI : baseBI) / divisor;
         }
     } else {
         const num = toValidNumber(v);

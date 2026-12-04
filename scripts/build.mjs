@@ -1,5 +1,6 @@
 import esbuild from "esbuild";
 import fs from "fs";
+import { minify } from "terser";
 
 const sharedMangleCache = {};
 
@@ -35,6 +36,15 @@ for (const cfg of builds) {
     const result = await esbuild.build({ ...cfg, mangleCache: sharedMangleCache });
     if (result.mangleCache) {
         Object.assign(sharedMangleCache, result.mangleCache);
+    }
+    const raw = fs.readFileSync(cfg.outfile, "utf8");
+    const terserResult = await minify(raw, {
+        module: cfg.format === "esm",
+        compress: { passes: 2, hoist_funs: true, unsafe_arrows: true },
+        mangle: true
+    });
+    if (terserResult.code) {
+        fs.writeFileSync(cfg.outfile, terserResult.code, "utf8");
     }
 }
 console.log("Build complete! Mangle cache entries:", Object.keys(sharedMangleCache).length);

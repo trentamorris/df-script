@@ -40,7 +40,6 @@ import "./cumMin.test.ts";
 import "./cumProd.test.ts";
 import "./cumSum.test.ts";
 import "./degrees.test.ts";
-import "./denseRank.test.ts";
 import "./div.test.ts";
 import "./dot.test.ts";
 import "./entropy.test.ts";

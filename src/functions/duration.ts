@@ -54,7 +54,7 @@ export function duration(options: DurationArg = {}): ColumnExpr<number> {
     }
 
     if (!hasComponent) {
-        throw new InvalidArgumentError("At least one duration component must be specified for $df.duration().");
+        throw new InvalidArgumentError("one duration component must be specified");
     }
 
     const out = !exprTotal

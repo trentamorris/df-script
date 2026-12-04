@@ -63,7 +63,7 @@ try {
         $df.readJson("not a json string");
     } catch (err: any) {
         parseErrorThrown = true;
-        if (!err.message.includes("Invalid JSON input")) {
+        if (!err.message.includes("Invalid JSON:")) {
             throw new Error("Wrong error message for invalid JSON string");
         }
     }

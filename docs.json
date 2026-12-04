@@ -928,7 +928,7 @@
       "getters": [
         "_isWindow"
       ],
-      "lineEnd": 1839,
+      "lineEnd": 1832,
       "lineStart": 55,
       "methods": [
         "_deriveAgg",
@@ -974,7 +974,6 @@
         "cumProd",
         "cumSum",
         "degrees",
-        "denseRank",
         "div",
         "dot",
         "entropy",
@@ -1467,8 +1466,8 @@
     "BIGINT_RANGES": {
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 291,
-      "lineStart": 288,
+      "lineEnd": 304,
+      "lineStart": 301,
       "name": "BIGINT_RANGES",
       "value": "{\n    Int64: { min: INT64_MIN, max: INT64_MAX },\n    UInt64: { min: UINT64_MIN, max: UINT64_MAX }\n} as const",
       "visibility": "public"
@@ -1704,8 +1703,8 @@
     "INT_RANGES": {
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 244,
-      "lineStart": 237,
+      "lineEnd": 257,
+      "lineStart": 250,
       "name": "INT_RANGES",
       "value": "{\n    Int8: { min: INT8_MIN, max: INT8_MAX },\n    Int16: { min: INT16_MIN, max: INT16_MAX },\n    Int32: { min: INT32_MIN, max: INT32_MAX },\n    UInt8: { min: UINT8_MIN, max: UINT8_MAX },\n    UInt16: { min: UINT16_MIN, max: UINT16_MAX },\n    UInt32: { min: UINT32_MIN, max: UINT32_MAX }\n} as const",
       "visibility": "public"
@@ -1957,8 +1956,8 @@
     "SAFE_BIGINT_RANGE": {
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 298,
-      "lineStart": 293,
+      "lineEnd": 311,
+      "lineStart": 306,
       "name": "SAFE_BIGINT_RANGE",
       "value": "{\n    range: {\n        min: SAFE_BIGINT_MIN,\n        max: SAFE_BIGINT_MAX\n    }\n} as const",
       "visibility": "public"
@@ -2449,8 +2448,8 @@
     "utils/number.ts:_ALL_COMMAS_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 52,
-      "lineStart": 52,
+      "lineEnd": 65,
+      "lineStart": 65,
       "name": "_ALL_COMMAS_REGEX",
       "value": "/,/g",
       "visibility": "internal"
@@ -2458,8 +2457,8 @@
     "utils/number.ts:_ALL_DOTS_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 51,
-      "lineStart": 51,
+      "lineEnd": 64,
+      "lineStart": 64,
       "name": "_ALL_DOTS_REGEX",
       "value": "/\\./g",
       "visibility": "internal"
@@ -2467,8 +2466,8 @@
     "utils/number.ts:_EXPONENT_INDICATOR_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 24,
-      "lineStart": 24,
+      "lineEnd": 37,
+      "lineStart": 37,
       "name": "_EXPONENT_INDICATOR_REGEX",
       "value": "/[eE]/",
       "visibility": "internal"
@@ -2476,8 +2475,8 @@
     "utils/number.ts:_LEADING_SIGN_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 50,
-      "lineStart": 50,
+      "lineEnd": 63,
+      "lineStart": 63,
       "name": "_LEADING_SIGN_REGEX",
       "value": "/^[+-]/",
       "visibility": "internal"
@@ -2485,8 +2484,8 @@
     "utils/number.ts:_NON_BASE10_INJECTION_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 22,
-      "lineStart": 22,
+      "lineEnd": 35,
+      "lineStart": 35,
       "name": "_NON_BASE10_INJECTION_REGEX",
       "value": "/0[xobXOB]/",
       "visibility": "internal"
@@ -2494,8 +2493,8 @@
     "utils/number.ts:_STRICT_SCIENTIFIC_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 21,
-      "lineStart": 21,
+      "lineEnd": 34,
+      "lineStart": 34,
       "name": "_STRICT_SCIENTIFIC_REGEX",
       "value": "/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/",
       "visibility": "internal"
@@ -2503,8 +2502,8 @@
     "utils/number.ts:_WHITESPACE_UNDERSCORE_REGEX": {
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 23,
-      "lineStart": 23,
+      "lineEnd": 36,
+      "lineStart": 36,
       "name": "_WHITESPACE_UNDERSCORE_REGEX",
       "value": "/[\\s_\\u200B-\\u200D\\uFEFF]/g",
       "visibility": "internal"
@@ -3302,7 +3301,7 @@
     },
     "$df.concat": {
       "callExpression": "concat()",
-      "code": "export function concat<U extends RowRecord = RowRecord>(\n    rawItems: DataFrame | DataFrame[],\n    { how = 'vertical', horizontal }: ConcatOptions = {}\n): DataFrame<U> {\n    if (rawItems == null) {\n        throw new DataFrameError(\"Invalid input to concat: rawItems cannot be null or undefined.\");\n    }\n    const items = Array.isArray(rawItems) ? rawItems : [rawItems];\n    for (let i = 0, len = items.length; i < len; i++) {\n        if (!(items[i] instanceof DataFrame)) {\n            throw new DataFrameError(`Invalid input to concat at index ${i}: expected DataFrame.`);\n        }\n    }\n\n    if (items.length === 0) return DataFrame._createDirect<U>({}, {}, 0);\n    if (items.length === 1 && how !== 'horizontal') return items[0] as DataFrame<U>;\n\n    switch (how) {\n        case 'vertical': {\n            let firstDF: DataFrame<RowRecord> | null = null;\n            let totalHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                totalHeight += items[i].height;\n                if (!firstDF && items[i].height > 0) firstDF = items[i];\n            }\n            if (!firstDF) return DataFrame._createDirect<U>({}, {}, 0);\n\n            const firstKeys = Object.keys(firstDF._columns);\n\n            for (let i = 0; i < items.length; i++) {\n                const df = items[i];\n                if (df.height === 0) continue;\n\n                const keys = Object.keys(df._columns);\n                if (firstKeys.length !== keys.length) {\n                    throw new DataFrameError(`[Strict Vertical] Column count mismatch at index ${i}`);\n                }\n                for (let j = 0; j < firstKeys.length; j++) {\n                    const key = firstKeys[j];\n                    if (key !== keys[j]) {\n                        throw new DataFrameError(`[Strict Vertical] Schema mismatch at ${j} in DF ${i}: expected \"${key}\", found \"${keys[j]}\"`);\n                    }\n                    const typeA = firstDF.schema[key];\n                    const typeB = df.schema[key];\n                    if (typeA && typeB && !typeA.equals(typeB)) {\n                        throw new SchemaError(`Schema type mismatch for column \"${key}\": expected ${typeA.name}, found ${typeB.name}`);\n                    }\n                }\n            }\n\n            return _blitStackedColumns<U>(items, firstKeys, firstDF.schema, totalHeight, true);\n        }\n\n        case 'horizontal': {\n            const strict = horizontal?.strict ?? true;\n            let maxHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                if (items[i].height > maxHeight) maxHeight = items[i].height;\n            }\n\n            const allColNames = new Set<string>();\n            const newColumns: Record<string, ArrayLike<unknown>> = {};\n            const outSchema: DataFrameSchema = {};\n\n            for (let i = 0; i < items.length; i++) {\n                const df = items[i];\n                const h = df.height;\n                if (strict && h !== maxHeight) {\n                    throw new ShapeError(`[Horizontal] Row count mismatch at index ${i}: expected ${maxHeight}, got ${h}`);\n                }\n                Object.assign(outSchema, df.schema);\n\n                const keys = Object.keys(df._columns);\n                for (let k = 0; k < keys.length; k++) {\n                    const key = keys[k];\n                    if (allColNames.has(key)) {\n                        throw new DataFrameError(`[Horizontal] Duplicate column name \"${key}\"`);\n                    }\n                    allColNames.add(key);\n\n                    const col = df._columns[key];\n                    if (h === maxHeight) {\n                        newColumns[key] = isTypedArray(col) ? Array.from(col as Iterable<unknown> | ArrayLike<unknown>) : col;\n                    } else {\n                        const padded = new Array(maxHeight).fill(null);\n                        _copyElements(col, padded, 0, h);\n                        newColumns[key] = padded;\n                    }\n                }\n            }\n\n            return DataFrame._createDirect<U>(newColumns as ColumnDict, outSchema, maxHeight);\n        }\n\n        case 'diagonal': {\n            const allColumnsSet = new Set<string>();\n            let totalHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                totalHeight += items[i].height;\n                for (const key of Object.keys(items[i]._columns)) {\n                    allColumnsSet.add(key);\n                }\n            }\n\n            const allColumns = Array.from(allColumnsSet);\n            const outSchema: DataFrameSchema = {};\n\n            for (let c = 0; c < allColumns.length; c++) {\n                const key = allColumns[c];\n                let colType: RegisteredDataType | null = null;\n                for (let i = 0; i < items.length; i++) {\n                    const itemType = items[i].schema[key];\n                    if (itemType) {\n                        if (colType === null) {\n                            colType = itemType;\n                        } else if (!colType.equals(itemType)) {\n                            throw new SchemaError(`Schema type mismatch for column \"${key}\": expected ${colType.name}, found ${itemType.name}`);\n                        }\n                    }\n                }\n                outSchema[key] = colType || DataTypeRegistry.Utf8;\n            }\n\n            return _blitStackedColumns<U>(items, allColumns, outSchema, totalHeight, false);\n        }\n    }\n}",
+      "code": "export function concat<U extends RowRecord = RowRecord>(\n    rawItems: DataFrame | DataFrame[],\n    { how = 'vertical', horizontal }: ConcatOptions = {}\n): DataFrame<U> {\n    if (rawItems == null) {\n        throw new DataFrameError(\"Invalid input: rawItems cannot be null or undefined.\");\n    }\n    const items = Array.isArray(rawItems) ? rawItems : [rawItems];\n    for (let i = 0, len = items.length; i < len; i++) {\n        if (!(items[i] instanceof DataFrame)) {\n            throw new DataFrameError(`Invalid input at index ${i}: expected DataFrame.`);\n        }\n    }\n\n    if (items.length === 0) return DataFrame._createDirect<U>({}, {}, 0);\n    if (items.length === 1 && how !== 'horizontal') return items[0] as DataFrame<U>;\n\n    switch (how) {\n        case 'vertical': {\n            let firstDF: DataFrame<RowRecord> | null = null;\n            let totalHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                totalHeight += items[i].height;\n                if (!firstDF && items[i].height > 0) firstDF = items[i];\n            }\n            if (!firstDF) return DataFrame._createDirect<U>({}, {}, 0);\n\n            const firstKeys = Object.keys(firstDF._columns);\n\n            for (let i = 0; i < items.length; i++) {\n                const df = items[i];\n                if (df.height === 0) continue;\n\n                const keys = Object.keys(df._columns);\n                if (firstKeys.length !== keys.length) {\n                    throw new DataFrameError(`[Strict Vertical] Column count mismatch at index ${i}`);\n                }\n                for (let j = 0; j < firstKeys.length; j++) {\n                    const key = firstKeys[j];\n                    if (key !== keys[j]) {\n                        throw new DataFrameError(`[Strict Vertical] Schema mismatch at ${j} in DF ${i}: expected \"${key}\", found \"${keys[j]}\"`);\n                    }\n                    const typeA = firstDF.schema[key];\n                    const typeB = df.schema[key];\n                    if (typeA && typeB && !typeA.equals(typeB)) {\n                        throw new SchemaError(`Schema type mismatch for column \"${key}\": expected ${typeA.name}, found ${typeB.name}`);\n                    }\n                }\n            }\n\n            return _blitStackedColumns<U>(items, firstKeys, firstDF.schema, totalHeight, true);\n        }\n\n        case 'horizontal': {\n            const strict = horizontal?.strict ?? true;\n            let maxHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                if (items[i].height > maxHeight) maxHeight = items[i].height;\n            }\n\n            const allColNames = new Set<string>();\n            const newColumns: Record<string, ArrayLike<unknown>> = {};\n            const outSchema: DataFrameSchema = {};\n\n            for (let i = 0; i < items.length; i++) {\n                const df = items[i];\n                const h = df.height;\n                if (strict && h !== maxHeight) {\n                    throw new ShapeError(`[Horizontal] Row count mismatch at index ${i}: expected ${maxHeight}, got ${h}`);\n                }\n                Object.assign(outSchema, df.schema);\n\n                const keys = Object.keys(df._columns);\n                for (let k = 0; k < keys.length; k++) {\n                    const key = keys[k];\n                    if (allColNames.has(key)) {\n                        throw new DataFrameError(`[Horizontal] Duplicate column name \"${key}\"`);\n                    }\n                    allColNames.add(key);\n\n                    const col = df._columns[key];\n                    if (h === maxHeight) {\n                        newColumns[key] = isTypedArray(col) ? Array.from(col as Iterable<unknown> | ArrayLike<unknown>) : col;\n                    } else {\n                        const padded = new Array(maxHeight).fill(null);\n                        _copyElements(col, padded, 0, h);\n                        newColumns[key] = padded;\n                    }\n                }\n            }\n\n            return DataFrame._createDirect<U>(newColumns as ColumnDict, outSchema, maxHeight);\n        }\n\n        case 'diagonal': {\n            const allColumnsSet = new Set<string>();\n            let totalHeight = 0;\n            for (let i = 0; i < items.length; i++) {\n                totalHeight += items[i].height;\n                for (const key of Object.keys(items[i]._columns)) {\n                    allColumnsSet.add(key);\n                }\n            }\n\n            const allColumns = Array.from(allColumnsSet);\n            const outSchema: DataFrameSchema = {};\n\n            for (let c = 0; c < allColumns.length; c++) {\n                const key = allColumns[c];\n                let colType: RegisteredDataType | null = null;\n                for (let i = 0; i < items.length; i++) {\n                    const itemType = items[i].schema[key];\n                    if (itemType) {\n                        if (colType === null) {\n                            colType = itemType;\n                        } else if (!colType.equals(itemType)) {\n                            throw new SchemaError(`Schema type mismatch for column \"${key}\": expected ${colType.name}, found ${itemType.name}`);\n                        }\n                    }\n                }\n                outSchema[key] = colType || DataTypeRegistry.Utf8;\n            }\n\n            return _blitStackedColumns<U>(items, allColumns, outSchema, totalHeight, false);\n        }\n    }\n}",
       "dependencies": {
         "classes": [
           "DataFrame",
@@ -3528,7 +3527,7 @@
     },
     "$df.duration": {
       "callExpression": "duration()",
-      "code": "export function duration(options: DurationArg = {}): ColumnExpr<number> {\n    if (typeof options === \"string\") {\n        const ms = parseDurationString(options, { to: \"ms\" });\n        const expr = lit(ms).alias(\"duration\");\n        expr._castType = new DurationType(\"ms\");\n        return expr;\n    }\n\n    let constantMs = 0;\n    let exprTotal: ColumnExpr<number> | null = null;\n    let hasComponent = false;\n    const opts = options as Record<string, DurationComponentArg | undefined>;\n\n    for (const key in opts) {\n        const mult = FIXED_DURATION_UNITS[key];\n        if (mult === undefined) continue;\n\n        const val = opts[key];\n        if (val == null) continue;\n\n        hasComponent = true;\n        if (isValidNumber(val)) {\n            constantMs += (val as number) * mult;\n            continue;\n        }\n\n        const part = toColExpr<ColumnExpr<number>>(val as IntoExpr, ColumnExpr).mul(mult);\n        exprTotal = exprTotal ? exprTotal.add(part) : part;\n    }\n\n    if (!hasComponent) {\n        throw new InvalidArgumentError(\"At least one duration component must be specified for $df.duration().\");\n    }\n\n    const out = !exprTotal\n        ? lit(constantMs)\n        : constantMs !== 0\n            ? exprTotal.add(lit(constantMs))\n            : exprTotal;\n\n    out._castType = new DurationType(\"ms\");\n    return out.alias(\"duration\");\n}",
+      "code": "export function duration(options: DurationArg = {}): ColumnExpr<number> {\n    if (typeof options === \"string\") {\n        const ms = parseDurationString(options, { to: \"ms\" });\n        const expr = lit(ms).alias(\"duration\");\n        expr._castType = new DurationType(\"ms\");\n        return expr;\n    }\n\n    let constantMs = 0;\n    let exprTotal: ColumnExpr<number> | null = null;\n    let hasComponent = false;\n    const opts = options as Record<string, DurationComponentArg | undefined>;\n\n    for (const key in opts) {\n        const mult = FIXED_DURATION_UNITS[key];\n        if (mult === undefined) continue;\n\n        const val = opts[key];\n        if (val == null) continue;\n\n        hasComponent = true;\n        if (isValidNumber(val)) {\n            constantMs += (val as number) * mult;\n            continue;\n        }\n\n        const part = toColExpr<ColumnExpr<number>>(val as IntoExpr, ColumnExpr).mul(mult);\n        exprTotal = exprTotal ? exprTotal.add(part) : part;\n    }\n\n    if (!hasComponent) {\n        throw new InvalidArgumentError(\"one duration component must be specified\");\n    }\n\n    const out = !exprTotal\n        ? lit(constantMs)\n        : constantMs !== 0\n            ? exprTotal.add(lit(constantMs))\n            : exprTotal;\n\n    out._castType = new DurationType(\"ms\");\n    return out.alias(\"duration\");\n}",
       "dependencies": {
         "classes": [
           "ColumnExpr",
@@ -4152,7 +4151,7 @@
     },
     "$df.readJson": {
       "callExpression": "readJson()",
-      "code": "export function readJson<T extends RowRecord = RowRecord>(\n    content: string,\n    {\n        format = \"json\",\n        trimBeforeParse = true,\n        schema,\n        ...parseOpts\n    }: ReadJSONOptions = {}\n): DataFrame<T> {\n    const parsed = safeJsonParse(content, { format, trimBeforeParse, ...parseOpts });\n    if (parsed === content) {\n        throw new DataFrameError(`Invalid JSON input: must be a valid, non-empty JSON ${format} string.`);\n    }\n    const parsedData = Array.isArray(parsed) ? parsed : (isObj(parsed) ? [parsed] : []);\n    return new DataFrame<T>(parsedData as T[], schema);\n}",
+      "code": "export function readJson<T extends RowRecord = RowRecord>(\n    content: string,\n    {\n        format = \"json\",\n        trimBeforeParse = true,\n        schema,\n        ...parseOpts\n    }: ReadJSONOptions = {}\n): DataFrame<T> {\n    const parsed = safeJsonParse(content, { format, trimBeforeParse, ...parseOpts });\n    if (parsed === content) {\n        throw new DataFrameError(`Invalid JSON: expected a non-empty JSON ${format} string.`);\n    }\n    const parsedData = Array.isArray(parsed) ? parsed : (isObj(parsed) ? [parsed] : []);\n    return new DataFrame<T>(parsedData as T[], schema);\n}",
       "dependencies": {
         "classes": [
           "DataFrame",
@@ -4200,7 +4199,7 @@
       "signature": "$df.readJson<T extends RowRecord = RowRecord>(\n  content: string,\n  {\n    format = \"json\",\n    trimBeforeParse = true,\n    schema,\n    ...parseOpts\n  }: ReadJSONOptions = {}\n): DataFrame<T>",
       "signatureDetailed": "$df.readJson<T extends RowRecord = RowRecord>(\n  content: string,\n  options: {\n    allowPrimitives?: boolean = false,\n    format?: \"json\" | \"ndjson\" = \"json\",\n    ndjson?: {\n      maxLines?: number,\n      skipInvalidLines?: boolean = false,\n      skipLines?: number = 0\n    },\n    reviver?: Parameters<typeof JSON.parse>[1],\n    schema?: Record<string, RegisteredDataType>,\n    trimBeforeParse?: boolean = false\n  } = {}\n): DataFrame<T>",
       "tests": {
-        "test": "declare const process: any;\nimport { $df } from \"df-script\";\nimport { Int64, Utf8 } from \"df-script\";\n\nconsole.log(\"=========================================\");\nconsole.log(\"STARTING $df.readJson FUNCTION TESTS...\");\nconsole.log(\"=========================================\");\n\ntry {\n    // 1. Test JSON Array reading\n    const jsonContent = JSON.stringify([\n        { id: 1, name: \"Alice\" },\n        { id: 2, name: \"Bob\" }\n    ]);\n    const dfJson = $df.readJson(jsonContent);\n    if (dfJson.height !== 2) throw new Error(\"readJson length mismatch\");\n    if (dfJson.toDicts()[0].name !== \"Alice\") throw new Error(\"readJson data mismatch\");\n\n    // 2. Test single JSON object reading\n    const singleObjContent = JSON.stringify({ id: 10, name: \"Charlie\" });\n    const dfSingle = $df.readJson(singleObjContent);\n    if (dfSingle.height !== 1 || dfSingle.toDicts()[0].name !== \"Charlie\") {\n        throw new Error(\"readJson single object mismatch\");\n    }\n\n    // 3. Test NDJSON reading\n    const ndjsonContent = \n`{\"id\":1,\"name\":\"Alice\"}\n{\"id\":2,\"name\":\"Bob\"}`;\n    const dfNdjson = $df.readJson(ndjsonContent, { format: \"ndjson\" });\n    if (dfNdjson.height !== 2) throw new Error(\"readJson ndjson length mismatch\");\n    if (dfNdjson.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson data mismatch\");\n\n    // 4. Test NDJSON with legacy CR line endings (\\r)\n    const ndjsonCrContent = '{\"id\":1,\"name\":\"Alice\"}\\r{\"id\":2,\"name\":\"Bob\"}';\n    const dfNdjsonCr = $df.readJson(ndjsonCrContent, { format: \"ndjson\" });\n    if (dfNdjsonCr.height !== 2) throw new Error(\"readJson ndjson CR length mismatch\");\n    if (dfNdjsonCr.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson CR data mismatch\");\n\n    // 5. Test passing down skipInvalidLines option\n    const readJsonMixedNdjson = '{\"id\":1,\"name\":\"Alice\"}\\ninvalid-json\\n{\"id\":2,\"name\":\"Bob\"}';\n    const dfMixedNdjson = $df.readJson(readJsonMixedNdjson, {\n        format: \"ndjson\",\n        ndjson: { skipInvalidLines: true }\n    });\n    if (dfMixedNdjson.height !== 2) throw new Error(\"readJson failed to pass skipInvalidLines to safeJsonParse\");\n    if (dfMixedNdjson.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson skipInvalidLines data mismatch\");\n\n    // 6. Test with explicit schema coercion\n    const schemaCoerced = $df.readJson(jsonContent, {\n        schema: {\n            id: Int64,\n            name: Utf8\n        }\n    });\n    if (schemaCoerced.schema.id !== Int64 || schemaCoerced.schema.name !== Utf8) {\n        throw new Error(\"readJson schema coercion failed\");\n    }\n\n    // 7. Test invalid JSON error handling\n    let parseErrorThrown = false;\n    try {\n        $df.readJson(\"not a json string\");\n    } catch (err: any) {\n        parseErrorThrown = true;\n        if (!err.message.includes(\"Invalid JSON input\")) {\n            throw new Error(\"Wrong error message for invalid JSON string\");\n        }\n    }\n    if (!parseErrorThrown) throw new Error(\"readJson failed to throw error on invalid JSON input\");\n\n    // 8. Empty JSON array returns 0x0 DataFrame\n    const dfEmptyArr = $df.readJson(\"[]\");\n    if (dfEmptyArr.height !== 0 || dfEmptyArr.width !== 0) {\n        throw new Error(\"8: Empty JSON array should be 0x0\");\n    }\n\n    // 9. Empty / whitespace-only string throws\n    let threwEmpty = false;\n    try {\n        $df.readJson(\"   \");\n    } catch {\n        threwEmpty = true;\n    }\n    if (!threwEmpty) throw new Error(\"9: Whitespace-only JSON should throw\");\n\n    // 10. NDJSON with blank lines and CRLF (\\r\\n)\n    const dfNdjsonCrlf = $df.readJson('{\"a\":1}\\r\\n\\r\\n{\"a\":2}\\r\\n', { format: \"ndjson\" });\n    if (dfNdjsonCrlf.height !== 2 || dfNdjsonCrlf.toDicts()[1].a !== 2) {\n        throw new Error(\"10: NDJSON with blank lines & CRLF failed\");\n    }\n\n    // 11. Ragged/missing keys across JSON objects fill with null\n    const dfRagged = $df.readJson('[{\"a\":1},{\"a\":2,\"b\":\"x\"}]');\n    if ((dfRagged.toDicts()[0] as any).b !== null) {\n        throw new Error(\"11: Ragged JSON keys should fill missing with null\");\n    }\n\n    // 12. Nested objects and arrays preserved\n    const dfNested = $df.readJson('[{\"arr\":[1,2],\"obj\":{\"k\":\"v\"}}]');\n    const nestedRow = dfNested.toDicts()[0] as any;\n    if (!Array.isArray(nestedRow.arr) || nestedRow.obj.k !== \"v\") {\n        throw new Error(\"12: Nested objects/arrays failed\");\n    }\n\n    // 13. Special values (0, false, \"\", null) preserved\n    const dfSpecial = $df.readJson('[{\"z\":0,\"f\":false,\"s\":\"\",\"n\":null}]');\n    const spRow = dfSpecial.toDicts()[0] as any;\n    if (spRow.z !== 0 || spRow.f !== false || spRow.s !== \"\" || spRow.n !== null) {\n        throw new Error(\"13: Special values failed\");\n    }\n\n    // 14. Leading/trailing whitespace with default trimBeforeParse: true\n    const dfTrimmed = $df.readJson('  \\n [{\"a\": 42}] \\t ');\n    if (dfTrimmed.height !== 1 || dfTrimmed.toDicts()[0].a !== 42) {\n        throw new Error(\"14: trimBeforeParse failed\");\n    }\n\n    // 15. NDJSON with invalid line and skipInvalidLines: false throws\n    let threwNdjson = false;\n    try {\n        $df.readJson('{\"a\":1}\\nbad_line', { format: \"ndjson\", ndjson: { skipInvalidLines: false } });\n    } catch {\n        threwNdjson = true;\n    }\n    if (!threwNdjson) throw new Error(\"15: NDJSON skipInvalidLines: false should throw\");\n\n    console.log(\"✓ $df.readJson tests passed successfully!\");\n} catch (e: any) {\n    console.error(`❌ $df.readJson test failed: ${e.message}`);\n    process.exit(1);\n}\n",
+        "test": "declare const process: any;\nimport { $df } from \"df-script\";\nimport { Int64, Utf8 } from \"df-script\";\n\nconsole.log(\"=========================================\");\nconsole.log(\"STARTING $df.readJson FUNCTION TESTS...\");\nconsole.log(\"=========================================\");\n\ntry {\n    // 1. Test JSON Array reading\n    const jsonContent = JSON.stringify([\n        { id: 1, name: \"Alice\" },\n        { id: 2, name: \"Bob\" }\n    ]);\n    const dfJson = $df.readJson(jsonContent);\n    if (dfJson.height !== 2) throw new Error(\"readJson length mismatch\");\n    if (dfJson.toDicts()[0].name !== \"Alice\") throw new Error(\"readJson data mismatch\");\n\n    // 2. Test single JSON object reading\n    const singleObjContent = JSON.stringify({ id: 10, name: \"Charlie\" });\n    const dfSingle = $df.readJson(singleObjContent);\n    if (dfSingle.height !== 1 || dfSingle.toDicts()[0].name !== \"Charlie\") {\n        throw new Error(\"readJson single object mismatch\");\n    }\n\n    // 3. Test NDJSON reading\n    const ndjsonContent = \n`{\"id\":1,\"name\":\"Alice\"}\n{\"id\":2,\"name\":\"Bob\"}`;\n    const dfNdjson = $df.readJson(ndjsonContent, { format: \"ndjson\" });\n    if (dfNdjson.height !== 2) throw new Error(\"readJson ndjson length mismatch\");\n    if (dfNdjson.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson data mismatch\");\n\n    // 4. Test NDJSON with legacy CR line endings (\\r)\n    const ndjsonCrContent = '{\"id\":1,\"name\":\"Alice\"}\\r{\"id\":2,\"name\":\"Bob\"}';\n    const dfNdjsonCr = $df.readJson(ndjsonCrContent, { format: \"ndjson\" });\n    if (dfNdjsonCr.height !== 2) throw new Error(\"readJson ndjson CR length mismatch\");\n    if (dfNdjsonCr.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson CR data mismatch\");\n\n    // 5. Test passing down skipInvalidLines option\n    const readJsonMixedNdjson = '{\"id\":1,\"name\":\"Alice\"}\\ninvalid-json\\n{\"id\":2,\"name\":\"Bob\"}';\n    const dfMixedNdjson = $df.readJson(readJsonMixedNdjson, {\n        format: \"ndjson\",\n        ndjson: { skipInvalidLines: true }\n    });\n    if (dfMixedNdjson.height !== 2) throw new Error(\"readJson failed to pass skipInvalidLines to safeJsonParse\");\n    if (dfMixedNdjson.toDicts()[1].name !== \"Bob\") throw new Error(\"readJson ndjson skipInvalidLines data mismatch\");\n\n    // 6. Test with explicit schema coercion\n    const schemaCoerced = $df.readJson(jsonContent, {\n        schema: {\n            id: Int64,\n            name: Utf8\n        }\n    });\n    if (schemaCoerced.schema.id !== Int64 || schemaCoerced.schema.name !== Utf8) {\n        throw new Error(\"readJson schema coercion failed\");\n    }\n\n    // 7. Test invalid JSON error handling\n    let parseErrorThrown = false;\n    try {\n        $df.readJson(\"not a json string\");\n    } catch (err: any) {\n        parseErrorThrown = true;\n        if (!err.message.includes(\"Invalid JSON:\")) {\n            throw new Error(\"Wrong error message for invalid JSON string\");\n        }\n    }\n    if (!parseErrorThrown) throw new Error(\"readJson failed to throw error on invalid JSON input\");\n\n    // 8. Empty JSON array returns 0x0 DataFrame\n    const dfEmptyArr = $df.readJson(\"[]\");\n    if (dfEmptyArr.height !== 0 || dfEmptyArr.width !== 0) {\n        throw new Error(\"8: Empty JSON array should be 0x0\");\n    }\n\n    // 9. Empty / whitespace-only string throws\n    let threwEmpty = false;\n    try {\n        $df.readJson(\"   \");\n    } catch {\n        threwEmpty = true;\n    }\n    if (!threwEmpty) throw new Error(\"9: Whitespace-only JSON should throw\");\n\n    // 10. NDJSON with blank lines and CRLF (\\r\\n)\n    const dfNdjsonCrlf = $df.readJson('{\"a\":1}\\r\\n\\r\\n{\"a\":2}\\r\\n', { format: \"ndjson\" });\n    if (dfNdjsonCrlf.height !== 2 || dfNdjsonCrlf.toDicts()[1].a !== 2) {\n        throw new Error(\"10: NDJSON with blank lines & CRLF failed\");\n    }\n\n    // 11. Ragged/missing keys across JSON objects fill with null\n    const dfRagged = $df.readJson('[{\"a\":1},{\"a\":2,\"b\":\"x\"}]');\n    if ((dfRagged.toDicts()[0] as any).b !== null) {\n        throw new Error(\"11: Ragged JSON keys should fill missing with null\");\n    }\n\n    // 12. Nested objects and arrays preserved\n    const dfNested = $df.readJson('[{\"arr\":[1,2],\"obj\":{\"k\":\"v\"}}]');\n    const nestedRow = dfNested.toDicts()[0] as any;\n    if (!Array.isArray(nestedRow.arr) || nestedRow.obj.k !== \"v\") {\n        throw new Error(\"12: Nested objects/arrays failed\");\n    }\n\n    // 13. Special values (0, false, \"\", null) preserved\n    const dfSpecial = $df.readJson('[{\"z\":0,\"f\":false,\"s\":\"\",\"n\":null}]');\n    const spRow = dfSpecial.toDicts()[0] as any;\n    if (spRow.z !== 0 || spRow.f !== false || spRow.s !== \"\" || spRow.n !== null) {\n        throw new Error(\"13: Special values failed\");\n    }\n\n    // 14. Leading/trailing whitespace with default trimBeforeParse: true\n    const dfTrimmed = $df.readJson('  \\n [{\"a\": 42}] \\t ');\n    if (dfTrimmed.height !== 1 || dfTrimmed.toDicts()[0].a !== 42) {\n        throw new Error(\"14: trimBeforeParse failed\");\n    }\n\n    // 15. NDJSON with invalid line and skipInvalidLines: false throws\n    let threwNdjson = false;\n    try {\n        $df.readJson('{\"a\":1}\\nbad_line', { format: \"ndjson\", ndjson: { skipInvalidLines: false } });\n    } catch {\n        threwNdjson = true;\n    }\n    if (!threwNdjson) throw new Error(\"15: NDJSON skipInvalidLines: false should throw\");\n\n    console.log(\"✓ $df.readJson tests passed successfully!\");\n} catch (e: any) {\n    console.error(`❌ $df.readJson test failed: ${e.message}`);\n    process.exit(1);\n}\n",
         "test-d": "import type { DataFrame } from \"df-script\";\nimport type { RowRecord } from \"df-script\";\nimport type { Expect, Equal } from \"../testTypeHelper\";\nimport { $df } from \"df-script\";\n\ninterface UserRecord {\n    id: number;\n    name: string;\n}\n\ndeclare const jsonStr: string;\n\n// 1. readJson preserves explicit generic record type\nconst typedDf = $df.readJson<UserRecord>(jsonStr);\nexport type _TestReadJsonTyped = Expect<Equal<typeof typedDf, DataFrame<UserRecord>>>;\n\n// 2. Default readJson falls back to DataFrame<RowRecord>\nconst defaultDf = $df.readJson(jsonStr);\nexport type _TestReadJsonDefault = Expect<Equal<typeof defaultDf, DataFrame<RowRecord>>>;\n\n// 3. NDJSON options\nconst ndjsonDf = $df.readJson<UserRecord>(jsonStr, {\n    format: \"ndjson\",\n    trimBeforeParse: false,\n    ndjson: { skipInvalidLines: true }\n});\nexport type _TestReadJsonNdjson = Expect<Equal<typeof ndjsonDf, DataFrame<UserRecord>>>;\n\n// 4. Negative type tests\n// @ts-expect-error - content must be string\n$df.readJson(123);\n\n// @ts-expect-error - invalid format option\n$df.readJson(jsonStr, { format: \"yaml\" });\n\n// @ts-expect-error - invalid trimBeforeParse type\n$df.readJson(jsonStr, { trimBeforeParse: \"yes\" });\n"
       },
       "typeTree": {
@@ -14024,51 +14023,6 @@
       "url": "https://df-script.js.org/docs/degrees",
       "visibility": "public"
     },
-    "StandardExpr.denseRank": {
-      "callExpression": ".denseRank()",
-      "code": "    denseRank(): ColumnExpr<number> {\n        return this.rank({ dense: true });\n    }",
-      "dependencies": {
-        "classes": [
-          "ColumnExpr"
-        ],
-        "functions": [
-          "rank"
-        ],
-        "types": [
-          "ColumnExpr"
-        ]
-      },
-      "desc": "Window: Computes dense rank (ranks without gaps) within group partition.",
-      "examples": [
-        [
-          {
-            "code": "const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });",
-            "output": "shape: (3, 3)\n+---+-----+-------+\n| a | val | score |\n+---+-----+-------+\n| 1 | 10  | 75    |\n| 2 | 20  | 85    |\n| 3 | 30  | 95    |\n+---+-----+-------+",
-            "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"val\":{\"0\":10,\"1\":20,\"2\":30},\"score\":{\"0\":75,\"1\":85,\"2\":95}}"
-          },
-          {
-            "code": "df.withColumns($df.col(\"score\").denseRank().alias(\"dr\"));",
-            "output": "shape: (3, 4)\n+---+-----+-------+----+\n| a | val | score | dr |\n+---+-----+-------+----+\n| 1 | 10  | 75    | 1  |\n| 2 | 20  | 85    | 2  |\n| 3 | 30  | 95    | 3  |\n+---+-----+-------+----+",
-            "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"val\":{\"0\":10,\"1\":20,\"2\":30},\"score\":{\"0\":75,\"1\":85,\"2\":95},\"dr\":[1,2,3]}"
-          }
-        ]
-      ],
-      "exported": false,
-      "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 625,
-      "lineStart": 623,
-      "namespace": "$df.col",
-      "propertyAccess": "denseRank",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).denseRank(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).denseRank(): ColumnExpr<number>",
-      "tests": {
-        "test": "declare const process: any;\nimport { $df } from \"df-script\";\n\nconsole.log(\"Running StandardExpr.denseRank tests...\");\n\nconst df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 20 }, { val: 30 }]);\nconst res = df.withColumns([$df.col(\"val\").denseRank().alias(\"r\")]).toDicts() as any[];\nif (res[0].r !== 1 || res[1].r !== 2 || res[2].r !== 2 || res[3].r !== 3) throw new Error(\"denseRank failed: \" + JSON.stringify(res));\n\nconsole.log(\"✓ StandardExpr.denseRank tests passed!\");\n",
-        "test-d": "import { $df } from \"df-script\";\nimport type { ColumnExpr, DataFrame, RowRecord } from \"df-script\";\nimport type { Expect, Equal } from \"../../../testTypeHelper\";\n\nconst df = $df.dataFrame({ a: [1, 2], b: [true, false] });\nconst numCol = $df.col<number>(\"a\");\nconst boolCol = $df.col<boolean>(\"b\");\n\n// 1. Method exists on ColumnExpr\nconst fn = numCol.denseRank;\nexport type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.denseRank>>;\n"
-      },
-      "url": "https://df-script.js.org/docs/denseRank",
-      "visibility": "public"
-    },
     "StandardExpr.div": {
       "callExpression": ".div()",
       "code": "    div(val: NumericArg): ColumnExpr<number> {\n        return this._deriveBinary(val, (v, r) => r === 0 ? null : v / r);\n    }",
@@ -14098,8 +14052,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 636,
-      "lineStart": 634,
+      "lineEnd": 626,
+      "lineStart": 624,
       "namespace": "$df.col",
       "params": [
         {
@@ -14159,8 +14113,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 651,
-      "lineStart": 649,
+      "lineEnd": 641,
+      "lineStart": 639,
       "namespace": "$df.col",
       "params": [
         {
@@ -14220,8 +14174,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 662,
-      "lineStart": 660,
+      "lineEnd": 652,
+      "lineStart": 650,
       "namespace": "$df.col",
       "params": [
         {
@@ -14292,8 +14246,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 677,
-      "lineStart": 675,
+      "lineEnd": 667,
+      "lineStart": 665,
       "namespace": "$df.col",
       "params": [
         {
@@ -14354,8 +14308,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 695,
-      "lineStart": 690,
+      "lineEnd": 685,
+      "lineStart": 680,
       "namespace": "$df.col",
       "params": [
         {
@@ -14415,8 +14369,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 712,
-      "lineStart": 704,
+      "lineEnd": 702,
+      "lineStart": 694,
       "namespace": "$df.col",
       "params": [
         {
@@ -14531,8 +14485,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 723,
-      "lineStart": 721,
+      "lineEnd": 713,
+      "lineStart": 711,
       "namespace": "$df.col",
       "params": [
         {
@@ -14639,8 +14593,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 740,
-      "lineStart": 732,
+      "lineEnd": 730,
+      "lineStart": 722,
       "namespace": "$df.col",
       "params": [
         {
@@ -14749,8 +14703,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 751,
-      "lineStart": 749,
+      "lineEnd": 741,
+      "lineStart": 739,
       "namespace": "$df.col",
       "params": [
         {
@@ -14853,8 +14807,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 762,
-      "lineStart": 760,
+      "lineEnd": 752,
+      "lineStart": 750,
       "namespace": "$df.col",
       "params": [
         {
@@ -14951,8 +14905,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 773,
-      "lineStart": 771,
+      "lineEnd": 763,
+      "lineStart": 761,
       "namespace": "$df.col",
       "params": [
         {
@@ -15054,8 +15008,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 783,
-      "lineStart": 781,
+      "lineEnd": 773,
+      "lineStart": 771,
       "namespace": "$df.col",
       "propertyAccess": "exp",
       "returns": "ColumnExpr<number>",
@@ -15096,8 +15050,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 793,
-      "lineStart": 791,
+      "lineEnd": 783,
+      "lineStart": 781,
       "namespace": "$df.col",
       "propertyAccess": "expm1",
       "returns": "ColumnExpr<number>",
@@ -15148,8 +15102,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 871,
-      "lineStart": 803,
+      "lineEnd": 861,
+      "lineStart": 793,
       "namespace": "$df.col",
       "params": [
         {
@@ -15242,8 +15196,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 885,
-      "lineStart": 880,
+      "lineEnd": 875,
+      "lineStart": 870,
       "namespace": "$df.col",
       "params": [
         {
@@ -15298,8 +15252,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 895,
-      "lineStart": 893,
+      "lineEnd": 885,
+      "lineStart": 883,
       "namespace": "$df.col",
       "propertyAccess": "first",
       "returns": "ColumnExpr<T>",
@@ -15340,8 +15294,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 905,
-      "lineStart": 903,
+      "lineEnd": 895,
+      "lineStart": 893,
       "namespace": "$df.col",
       "propertyAccess": "floor",
       "returns": "ColumnExpr<number>",
@@ -15386,8 +15340,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 916,
-      "lineStart": 914,
+      "lineEnd": 906,
+      "lineStart": 904,
       "namespace": "$df.col",
       "params": [
         {
@@ -15444,8 +15398,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 927,
-      "lineStart": 925,
+      "lineEnd": 917,
+      "lineStart": 915,
       "namespace": "$df.col",
       "params": [
         {
@@ -15502,8 +15456,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 938,
-      "lineStart": 936,
+      "lineEnd": 928,
+      "lineStart": 926,
       "namespace": "$df.col",
       "params": [
         {
@@ -15560,8 +15514,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 949,
-      "lineStart": 947,
+      "lineEnd": 939,
+      "lineStart": 937,
       "namespace": "$df.col",
       "params": [
         {
@@ -15620,8 +15574,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 959,
-      "lineStart": 957,
+      "lineEnd": 949,
+      "lineStart": 947,
       "namespace": "$df.col",
       "propertyAccess": "implode",
       "returns": "ColumnExpr<T[]>",
@@ -15668,8 +15622,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 986,
-      "lineStart": 969,
+      "lineEnd": 976,
+      "lineStart": 959,
       "namespace": "$df.col",
       "params": [
         {
@@ -15760,8 +15714,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1004,
-      "lineStart": 994,
+      "lineEnd": 994,
+      "lineStart": 984,
       "namespace": "$df.col",
       "propertyAccess": "isDuplicated",
       "returns": "ColumnExpr<boolean>",
@@ -15802,8 +15756,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1015,
-      "lineStart": 1013,
+      "lineEnd": 1005,
+      "lineStart": 1003,
       "namespace": "$df.col",
       "propertyAccess": "isFinite",
       "returns": "ColumnExpr<boolean>",
@@ -15849,8 +15803,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1026,
-      "lineStart": 1024,
+      "lineEnd": 1016,
+      "lineStart": 1014,
       "namespace": "$df.col",
       "params": [
         {
@@ -15906,8 +15860,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1036,
-      "lineStart": 1034,
+      "lineEnd": 1026,
+      "lineStart": 1024,
       "namespace": "$df.col",
       "propertyAccess": "isInfinite",
       "returns": "ColumnExpr<boolean>",
@@ -15956,8 +15910,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1063,
-      "lineStart": 1056,
+      "lineEnd": 1053,
+      "lineStart": 1046,
       "namespace": "$df.col",
       "params": [
         {
@@ -16031,8 +15985,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1046,
-      "lineStart": 1044,
+      "lineEnd": 1036,
+      "lineStart": 1034,
       "namespace": "$df.col",
       "propertyAccess": "isNan",
       "returns": "ColumnExpr<boolean>",
@@ -16077,8 +16031,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1073,
-      "lineStart": 1071,
+      "lineEnd": 1063,
+      "lineStart": 1061,
       "namespace": "$df.col",
       "propertyAccess": "isNotNan",
       "returns": "ColumnExpr<boolean>",
@@ -16123,8 +16077,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1083,
-      "lineStart": 1081,
+      "lineEnd": 1073,
+      "lineStart": 1071,
       "namespace": "$df.col",
       "propertyAccess": "isNotNull",
       "returns": "ColumnExpr<boolean>",
@@ -16168,8 +16122,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1093,
-      "lineStart": 1091,
+      "lineEnd": 1083,
+      "lineStart": 1081,
       "namespace": "$df.col",
       "propertyAccess": "isNull",
       "returns": "ColumnExpr<boolean>",
@@ -16214,8 +16168,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1103,
-      "lineStart": 1101,
+      "lineEnd": 1093,
+      "lineStart": 1091,
       "namespace": "$df.col",
       "propertyAccess": "isUnique",
       "returns": "ColumnExpr<boolean>",
@@ -16260,8 +16214,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1114,
-      "lineStart": 1112,
+      "lineEnd": 1104,
+      "lineStart": 1102,
       "namespace": "$df.col",
       "params": [
         {
@@ -16332,8 +16286,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1135,
-      "lineStart": 1124,
+      "lineEnd": 1125,
+      "lineStart": 1114,
       "namespace": "$df.col",
       "params": [
         {
@@ -16408,8 +16362,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1145,
-      "lineStart": 1143,
+      "lineEnd": 1135,
+      "lineStart": 1133,
       "namespace": "$df.col",
       "propertyAccess": "last",
       "returns": "ColumnExpr<T>",
@@ -16451,8 +16405,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1156,
-      "lineStart": 1154,
+      "lineEnd": 1146,
+      "lineStart": 1144,
       "namespace": "$df.col",
       "params": [
         {
@@ -16512,8 +16466,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1168,
-      "lineStart": 1166,
+      "lineEnd": 1158,
+      "lineStart": 1156,
       "namespace": "$df.col",
       "params": [
         {
@@ -16588,8 +16542,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1179,
-      "lineStart": 1177,
+      "lineEnd": 1169,
+      "lineStart": 1167,
       "namespace": "$df.col",
       "params": [
         {
@@ -16645,8 +16599,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1189,
-      "lineStart": 1187,
+      "lineEnd": 1179,
+      "lineStart": 1177,
       "namespace": "$df.col",
       "propertyAccess": "log1p",
       "returns": "ColumnExpr<number>",
@@ -16688,8 +16642,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1200,
-      "lineStart": 1198,
+      "lineEnd": 1190,
+      "lineStart": 1188,
       "namespace": "$df.col",
       "params": [
         {
@@ -16748,8 +16702,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1210,
-      "lineStart": 1208,
+      "lineEnd": 1200,
+      "lineStart": 1198,
       "namespace": "$df.col",
       "propertyAccess": "max",
       "returns": "ColumnExpr<T>",
@@ -16794,8 +16748,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1221,
-      "lineStart": 1219,
+      "lineEnd": 1211,
+      "lineStart": 1209,
       "namespace": "$df.col",
       "params": [
         {
@@ -16854,8 +16808,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1231,
-      "lineStart": 1229,
+      "lineEnd": 1221,
+      "lineStart": 1219,
       "namespace": "$df.col",
       "propertyAccess": "mean",
       "returns": "ColumnExpr<number | null>",
@@ -16899,8 +16853,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1241,
-      "lineStart": 1239,
+      "lineEnd": 1231,
+      "lineStart": 1229,
       "namespace": "$df.col",
       "propertyAccess": "median",
       "returns": "ColumnExpr<number | null>",
@@ -16944,8 +16898,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1251,
-      "lineStart": 1249,
+      "lineEnd": 1241,
+      "lineStart": 1239,
       "namespace": "$df.col",
       "propertyAccess": "min",
       "returns": "ColumnExpr<T>",
@@ -16990,8 +16944,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1262,
-      "lineStart": 1260,
+      "lineEnd": 1252,
+      "lineStart": 1250,
       "namespace": "$df.col",
       "params": [
         {
@@ -17048,8 +17002,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1273,
-      "lineStart": 1271,
+      "lineEnd": 1263,
+      "lineStart": 1261,
       "namespace": "$df.col",
       "params": [
         {
@@ -17108,8 +17062,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1283,
-      "lineStart": 1281,
+      "lineEnd": 1273,
+      "lineStart": 1271,
       "namespace": "$df.col",
       "propertyAccess": "mode",
       "returns": "ColumnExpr<T>",
@@ -17151,8 +17105,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1294,
-      "lineStart": 1292,
+      "lineEnd": 1284,
+      "lineStart": 1282,
       "namespace": "$df.col",
       "params": [
         {
@@ -17212,8 +17166,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1388,
-      "lineStart": 1386,
+      "lineEnd": 1378,
+      "lineStart": 1376,
       "namespace": "$df.col",
       "params": [
         {
@@ -17285,8 +17239,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1304,
-      "lineStart": 1302,
+      "lineEnd": 1294,
+      "lineStart": 1292,
       "namespace": "$df.col",
       "propertyAccess": "nanMax",
       "returns": "ColumnExpr<number | null>",
@@ -17330,8 +17284,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1314,
-      "lineStart": 1312,
+      "lineEnd": 1304,
+      "lineStart": 1302,
       "namespace": "$df.col",
       "propertyAccess": "nanMin",
       "returns": "ColumnExpr<number | null>",
@@ -17377,8 +17331,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1325,
-      "lineStart": 1323,
+      "lineEnd": 1315,
+      "lineStart": 1313,
       "namespace": "$df.col",
       "params": [
         {
@@ -17439,8 +17393,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1346,
-      "lineStart": 1344,
+      "lineEnd": 1336,
+      "lineStart": 1334,
       "namespace": "$df.col",
       "params": [
         {
@@ -17496,8 +17450,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1335,
-      "lineStart": 1333,
+      "lineEnd": 1325,
+      "lineStart": 1323,
       "namespace": "$df.col",
       "propertyAccess": "negate",
       "returns": "ColumnExpr<number>",
@@ -17538,8 +17492,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1356,
-      "lineStart": 1354,
+      "lineEnd": 1346,
+      "lineStart": 1344,
       "namespace": "$df.col",
       "propertyAccess": "not",
       "returns": "ColumnExpr<boolean>",
@@ -17585,8 +17539,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1367,
-      "lineStart": 1365,
+      "lineEnd": 1357,
+      "lineStart": 1355,
       "namespace": "$df.col",
       "params": [
         {
@@ -17645,8 +17599,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1377,
-      "lineStart": 1375,
+      "lineEnd": 1367,
+      "lineStart": 1365,
       "namespace": "$df.col",
       "propertyAccess": "nullCount",
       "returns": "ColumnExpr<number>",
@@ -17692,8 +17646,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1412,
-      "lineStart": 1397,
+      "lineEnd": 1402,
+      "lineStart": 1387,
       "namespace": "$df.col",
       "params": [
         {
@@ -17753,8 +17707,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1426,
-      "lineStart": 1421,
+      "lineEnd": 1416,
+      "lineStart": 1411,
       "namespace": "$df.col",
       "params": [
         {
@@ -17810,8 +17764,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1437,
-      "lineStart": 1435,
+      "lineEnd": 1427,
+      "lineStart": 1425,
       "namespace": "$df.col",
       "params": [
         {
@@ -17870,8 +17824,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1447,
-      "lineStart": 1445,
+      "lineEnd": 1437,
+      "lineStart": 1435,
       "namespace": "$df.col",
       "propertyAccess": "product",
       "returns": "ColumnExpr<number>",
@@ -17917,8 +17871,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1459,
-      "lineStart": 1456,
+      "lineEnd": 1449,
+      "lineStart": 1446,
       "namespace": "$df.col",
       "params": [
         {
@@ -17973,8 +17927,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1469,
-      "lineStart": 1467,
+      "lineEnd": 1459,
+      "lineStart": 1457,
       "namespace": "$df.col",
       "propertyAccess": "radians",
       "returns": "ColumnExpr<number>",
@@ -18021,8 +17975,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1492,
-      "lineStart": 1479,
+      "lineEnd": 1482,
+      "lineStart": 1469,
       "namespace": "$df.col",
       "params": [
         {
@@ -18108,12 +18062,24 @@
             "output": "shape: (3, 4)\n+---+-----+-------+------+\n| a | val | score | rank |\n+---+-----+-------+------+\n| 1 | 10  | 75    | 1    |\n| 2 | 20  | 85    | 2    |\n| 3 | 30  | 95    | 3    |\n+---+-----+-------+------+",
             "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"val\":{\"0\":10,\"1\":20,\"2\":30},\"score\":{\"0\":75,\"1\":85,\"2\":95},\"rank\":[1,2,3]}"
           }
+        ],
+        [
+          {
+            "code": "const df = $df.dataFrame({ a: [1, 2, 3], val: [10, 20, 30], score: [75, 85, 95] });",
+            "output": "shape: (3, 3)\n+---+-----+-------+\n| a | val | score |\n+---+-----+-------+\n| 1 | 10  | 75    |\n| 2 | 20  | 85    |\n| 3 | 30  | 95    |\n+---+-----+-------+",
+            "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"val\":{\"0\":10,\"1\":20,\"2\":30},\"score\":{\"0\":75,\"1\":85,\"2\":95}}"
+          },
+          {
+            "code": "df.withColumns($df.col(\"score\").rank({ dense: true }).alias(\"dense_rank\"));",
+            "output": "shape: (3, 4)\n+---+-----+-------+------------+\n| a | val | score | dense_rank |\n+---+-----+-------+------------+\n| 1 | 10  | 75    | 1          |\n| 2 | 20  | 85    | 2          |\n| 3 | 30  | 95    | 3          |\n+---+-----+-------+------------+",
+            "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"val\":{\"0\":10,\"1\":20,\"2\":30},\"score\":{\"0\":75,\"1\":85,\"2\":95},\"dense_rank\":[1,2,3]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1502,
-      "lineStart": 1500,
+      "lineEnd": 1495,
+      "lineStart": 1493,
       "namespace": "$df.col",
       "propertyAccess": "rank",
       "returns": "ColumnExpr<number>",
@@ -18174,8 +18140,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1512,
-      "lineStart": 1510,
+      "lineEnd": 1505,
+      "lineStart": 1503,
       "namespace": "$df.col",
       "propertyAccess": "reverse",
       "returns": "ColumnExpr<T>",
@@ -18226,8 +18192,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1543,
-      "lineStart": 1522,
+      "lineEnd": 1536,
+      "lineStart": 1515,
       "namespace": "$df.col",
       "params": [
         {
@@ -18303,8 +18269,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1554,
-      "lineStart": 1552,
+      "lineEnd": 1547,
+      "lineStart": 1545,
       "namespace": "$df.col",
       "params": [
         {
@@ -18363,8 +18329,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1565,
-      "lineStart": 1563,
+      "lineEnd": 1558,
+      "lineStart": 1556,
       "namespace": "$df.col",
       "params": [
         {
@@ -18422,8 +18388,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1576,
-      "lineStart": 1574,
+      "lineEnd": 1569,
+      "lineStart": 1567,
       "namespace": "$df.col",
       "params": [
         {
@@ -18482,8 +18448,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1587,
-      "lineStart": 1585,
+      "lineEnd": 1580,
+      "lineStart": 1578,
       "namespace": "$df.col",
       "params": [
         {
@@ -18542,8 +18508,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1599,
-      "lineStart": 1597,
+      "lineEnd": 1592,
+      "lineStart": 1590,
       "namespace": "$df.col",
       "params": [
         {
@@ -18612,8 +18578,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1612,
-      "lineStart": 1608,
+      "lineEnd": 1605,
+      "lineStart": 1601,
       "namespace": "$df.col",
       "params": [
         {
@@ -18672,8 +18638,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1623,
-      "lineStart": 1621,
+      "lineEnd": 1616,
+      "lineStart": 1614,
       "namespace": "$df.col",
       "params": [
         {
@@ -18732,8 +18698,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1634,
-      "lineStart": 1632,
+      "lineEnd": 1627,
+      "lineStart": 1625,
       "namespace": "$df.col",
       "params": [
         {
@@ -18791,8 +18757,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1645,
-      "lineStart": 1643,
+      "lineEnd": 1638,
+      "lineStart": 1636,
       "namespace": "$df.col",
       "params": [
         {
@@ -18851,8 +18817,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1656,
-      "lineStart": 1654,
+      "lineEnd": 1649,
+      "lineStart": 1647,
       "namespace": "$df.col",
       "params": [
         {
@@ -18907,8 +18873,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1668,
-      "lineStart": 1664,
+      "lineEnd": 1661,
+      "lineStart": 1657,
       "namespace": "$df.col",
       "propertyAccess": "rowNumber",
       "returns": "ColumnExpr<number>",
@@ -18954,8 +18920,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1683,
-      "lineStart": 1681,
+      "lineEnd": 1676,
+      "lineStart": 1674,
       "namespace": "$df.col",
       "params": [
         {
@@ -19025,8 +18991,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1693,
-      "lineStart": 1691,
+      "lineEnd": 1686,
+      "lineStart": 1684,
       "namespace": "$df.col",
       "propertyAccess": "sign",
       "returns": "ColumnExpr<number>",
@@ -19067,8 +19033,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1703,
-      "lineStart": 1701,
+      "lineEnd": 1696,
+      "lineStart": 1694,
       "namespace": "$df.col",
       "propertyAccess": "sin",
       "returns": "ColumnExpr<number>",
@@ -19109,8 +19075,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1713,
-      "lineStart": 1711,
+      "lineEnd": 1706,
+      "lineStart": 1704,
       "namespace": "$df.col",
       "propertyAccess": "sinh",
       "returns": "ColumnExpr<number>",
@@ -19155,8 +19121,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1724,
-      "lineStart": 1722,
+      "lineEnd": 1717,
+      "lineStart": 1715,
       "namespace": "$df.col",
       "params": [
         {
@@ -19224,8 +19190,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1735,
-      "lineStart": 1733,
+      "lineEnd": 1728,
+      "lineStart": 1726,
       "namespace": "$df.col",
       "params": [
         {
@@ -19281,8 +19247,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1745,
-      "lineStart": 1743,
+      "lineEnd": 1738,
+      "lineStart": 1736,
       "namespace": "$df.col",
       "propertyAccess": "sqrt",
       "returns": "ColumnExpr<number>",
@@ -19326,8 +19292,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1755,
-      "lineStart": 1753,
+      "lineEnd": 1748,
+      "lineStart": 1746,
       "namespace": "$df.col",
       "propertyAccess": "std",
       "returns": "ColumnExpr<number | null>",
@@ -19369,8 +19335,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1766,
-      "lineStart": 1764,
+      "lineEnd": 1759,
+      "lineStart": 1757,
       "namespace": "$df.col",
       "params": [
         {
@@ -19429,8 +19395,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1776,
-      "lineStart": 1774,
+      "lineEnd": 1769,
+      "lineStart": 1767,
       "namespace": "$df.col",
       "propertyAccess": "sum",
       "returns": "ColumnExpr<number>",
@@ -19471,8 +19437,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1786,
-      "lineStart": 1784,
+      "lineEnd": 1779,
+      "lineStart": 1777,
       "namespace": "$df.col",
       "propertyAccess": "tan",
       "returns": "ColumnExpr<number>",
@@ -19513,8 +19479,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1796,
-      "lineStart": 1794,
+      "lineEnd": 1789,
+      "lineStart": 1787,
       "namespace": "$df.col",
       "propertyAccess": "tanh",
       "returns": "ColumnExpr<number>",
@@ -19555,8 +19521,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1806,
-      "lineStart": 1804,
+      "lineEnd": 1799,
+      "lineStart": 1797,
       "namespace": "$df.col",
       "propertyAccess": "trunc",
       "returns": "ColumnExpr<number>",
@@ -19600,8 +19566,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1816,
-      "lineStart": 1814,
+      "lineEnd": 1809,
+      "lineStart": 1807,
       "namespace": "$df.col",
       "propertyAccess": "variance",
       "returns": "ColumnExpr<number | null>",
@@ -19646,8 +19612,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1827,
-      "lineStart": 1825,
+      "lineEnd": 1820,
+      "lineStart": 1818,
       "namespace": "$df.col",
       "params": [
         {
@@ -19704,8 +19670,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "lineEnd": 1838,
-      "lineStart": 1836,
+      "lineEnd": 1831,
+      "lineStart": 1829,
       "namespace": "$df.col",
       "params": [
         {
@@ -25954,8 +25920,8 @@
       },
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 116,
-      "lineStart": 54,
+      "lineEnd": 129,
+      "lineStart": 67,
       "returns": "string | null",
       "signature": "_cleanNumericString(str: string, strict: boolean): string | null",
       "visibility": "internal"
@@ -26276,8 +26242,8 @@
       },
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 402,
-      "lineStart": 392,
+      "lineEnd": 394,
+      "lineStart": 384,
       "returns": "number | null",
       "signature": "_getDecimalMaxVal(precision: number, scale: number): number | null",
       "visibility": "internal"
@@ -26337,11 +26303,10 @@
       "visibility": "internal"
     },
     "_getTargetKeys": {
-      "code": "function _getTargetKeys(\n    expr: unknown,\n    allKeys: string[],\n    excludeSet: Set<string>,\n    schema?: DataFrameSchema\n): string[] | null {\n    const multiExpr = expr as ColumnExprInternal | undefined;\n    if (multiExpr?._colNames?.length && !multiExpr._patterns?.length) {\n        return multiExpr._colNames;\n    }\n\n    const isExpr = expr instanceof ColumnExpr;\n    const isAll = isExpr && expr._colName === ALL_COLUMNS_MARKER;\n    const patterns = isExpr && expr._patterns ? expr._patterns : [];\n    const exactNames = isExpr && expr._colNames ? expr._colNames : [];\n    const types = isExpr && expr._targetTypes ? expr._targetTypes : [];\n    const numPatterns = patterns.length;\n    const numTypes = types.length;\n\n    if (!isAll && numPatterns === 0 && numTypes === 0) {\n        if (isExpr || !isObj(expr) || !(\"_evaluate\" in expr) || expr._colName) {\n            return null;\n        }\n    }\n\n    if (numTypes > 0 && !schema) {\n        throw new SchemaError(\"Cannot resolve DataType without DataFrame schema.\");\n    }\n\n    const excluded = isAll && expr._excludedCols ? new Set(expr._excludedCols) : null;\n    const exactSet = exactNames.length > 0 ? new Set(exactNames) : null;\n    const targets: string[] = [];\n    const allLen = allKeys.length;\n\n    keyLoop: for (let i = 0; i < allLen; i++) {\n        const key = allKeys[i];\n        if (excludeSet.has(key)) continue;\n\n        if (isAll) {\n            if (!excluded?.has(key)) targets.push(key);\n            continue;\n        }\n\n        if (exactSet?.has(key)) {\n            targets.push(key);\n            continue;\n        }\n\n        for (let p = 0; p < numPatterns; p++) {\n            patterns[p].lastIndex = 0;\n            if (patterns[p].test(key)) {\n                targets.push(key);\n                continue keyLoop;\n            }\n        }\n\n        if (numTypes > 0 && schema![key]) {\n            const colType = schema![key];\n            for (let t = 0; t < numTypes; t++) {\n                if (colType.matches(types[t])) {\n                    targets.push(key);\n                    continue keyLoop;\n                }\n            }\n        }\n\n        if (!numPatterns && !numTypes) {\n            targets.push(key);\n        }\n    }\n\n    return targets;\n}",
+      "code": "function _getTargetKeys(\n    expr: unknown,\n    allKeys: string[],\n    excludeSet: Set<string>,\n    schema?: DataFrameSchema\n): string[] | null {\n    const multiExpr = expr as ColumnExprInternal | undefined;\n    if (multiExpr?._colNames?.length && !multiExpr._patterns?.length) {\n        return multiExpr._colNames;\n    }\n\n    const isExpr = expr instanceof ColumnExpr;\n    const isAll = isExpr && expr._colName === ALL_COLUMNS_MARKER;\n    const patterns = isExpr && expr._patterns ? expr._patterns : [];\n    const exactNames = isExpr && expr._colNames ? expr._colNames : [];\n    const types = isExpr && expr._targetTypes ? expr._targetTypes : [];\n    const numPatterns = patterns.length;\n    const numTypes = types.length;\n\n    if (!isAll && numPatterns === 0 && numTypes === 0) {\n        if (isExpr || !isObj(expr) || !(\"_evaluate\" in expr) || expr._colName) {\n            return null;\n        }\n    }\n\n    if (numTypes > 0 && !schema) {\n        throw new SchemaError(\"Cannot resolve DataType without a schema\");\n    }\n\n    const excluded = isAll && expr._excludedCols ? new Set(expr._excludedCols) : null;\n    const exactSet = exactNames.length > 0 ? new Set(exactNames) : null;\n    const targets: string[] = [];\n    const allLen = allKeys.length;\n\n    keyLoop: for (let i = 0; i < allLen; i++) {\n        const key = allKeys[i];\n        if (excludeSet.has(key)) continue;\n\n        if (isAll) {\n            if (!excluded?.has(key)) targets.push(key);\n            continue;\n        }\n\n        if (exactSet?.has(key)) {\n            targets.push(key);\n            continue;\n        }\n\n        for (let p = 0; p < numPatterns; p++) {\n            patterns[p].lastIndex = 0;\n            if (patterns[p].test(key)) {\n                targets.push(key);\n                continue keyLoop;\n            }\n        }\n\n        if (numTypes > 0 && schema![key]) {\n            const colType = schema![key];\n            for (let t = 0; t < numTypes; t++) {\n                if (colType.matches(types[t])) {\n                    targets.push(key);\n                    continue keyLoop;\n                }\n            }\n        }\n\n        if (!numPatterns && !numTypes) {\n            targets.push(key);\n        }\n    }\n\n    return targets;\n}",
       "dependencies": {
         "classes": [
           "ColumnExpr",
-          "DataFrame",
           "DataType",
           "SchemaError"
         ],
@@ -26766,8 +26731,8 @@
       "code": "function _resolveRangeLimits<T extends number | bigint>(\n    range: string | { min: T; max: T } | undefined,\n    predefined: Record<string, { min: T; max: T }>,\n    expectedType: \"number\" | \"bigint\"\n): { min: T; max: T } | null {\n    if (!range) return null;\n    const limits = typeof range === \"string\" ? predefined[range] : range;\n    return limits && typeof limits.min === expectedType && typeof limits.max === expectedType ? limits : null;\n}",
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 254,
-      "lineStart": 246,
+      "lineEnd": 267,
+      "lineStart": 259,
       "returns": "{ min: T; max: T } | null",
       "signature": "_resolveRangeLimits(range: string | { min: T; max: T } | undefined, predefined: Record<string, { min: T; max: T }>, expectedType: \"number\" | \"bigint\"): { min: T; max: T } | null",
       "visibility": "internal"
@@ -26889,8 +26854,8 @@
       "code": "function _validateGroupLengths(parts: string[]): boolean {\n    for (let i = 1; i < parts.length; i++) {\n        if (parts[i].length !== 3) return false;\n    }\n    return true;\n}",
       "exported": false,
       "filePath": "utils/number.ts",
-      "lineEnd": 48,
-      "lineStart": 43,
+      "lineEnd": 61,
+      "lineStart": 56,
       "returns": "boolean",
       "signature": "_validateGroupLengths(parts: string[]): boolean",
       "visibility": "internal"
@@ -27184,8 +27149,8 @@
       "code": "export function clamp<T extends number | bigint>(\n    val: T,\n    options?: { min?: T | null; max?: T | null; safe?: boolean }\n): T {\n    if (!options) return val;\n    const { min = null, max = null, safe = true } = options;\n\n    if (min !== null && max !== null && (min as number) > (max as number)) return min as T;\n    if (safe && typeof val === \"number\" && Number.isNaN(val)) return min ?? max ?? val;\n    if (min !== null && val < (min as T)) return min as T;\n    if (max !== null && val > (max as T)) return max as T;\n    return val;\n}",
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 451,
-      "lineStart": 439,
+      "lineEnd": 443,
+      "lineStart": 431,
       "returns": "T",
       "signature": "clamp(val: T, options?: { min?: T | null; max?: T | null; safe?: boolean }): T",
       "tests": {
@@ -27381,8 +27346,8 @@
       "code": "export function computeExponentialWeights(length: number, alpha: number): number[] {\n    const weights = new Array<number>(length);\n    const decay = 1 - alpha;\n    let w = 1;\n    for (let k = length - 1; k >= 0; k--) {\n        weights[k] = w;\n        w *= decay;\n    }\n    return weights;\n}",
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 473,
-      "lineStart": 464,
+      "lineEnd": 465,
+      "lineStart": 456,
       "returns": "number[]",
       "signature": "computeExponentialWeights(length: number, alpha: number): number[]",
       "tests": {
@@ -27400,8 +27365,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 478,
-      "lineStart": 476,
+      "lineEnd": 470,
+      "lineStart": 468,
       "returns": "number",
       "signature": "computeHalfLifeDecay(delta: number, halfLife: number): number",
       "tests": {
@@ -28064,8 +28029,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 200,
-      "lineStart": 169,
+      "lineEnd": 213,
+      "lineStart": 182,
       "returns": "(value: unknown) => string",
       "signature": "formatNumber({\n    locale = \"en-US\",\n    accountingNegatives = false,\n    fallback = \"NaN\",\n    formatNonFinite = false,\n    ...intlOpts\n}: NumericFormatOptions = {}): (value: unknown) => string",
       "tests": {
@@ -28998,8 +28963,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 309,
-      "lineStart": 300,
+      "lineEnd": 322,
+      "lineStart": 313,
       "returns": "v is bigint",
       "signature": "isValidBigInt(v: unknown, { range = \"Int64\" }: IsValidBigIntOptions = {}): v is bigint",
       "tests": {
@@ -29068,8 +29033,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 211,
-      "lineStart": 202,
+      "lineEnd": 224,
+      "lineStart": 215,
       "returns": "v is number",
       "signature": "isValidFloat(v: unknown, { floatPrecision, allowNonFiniteNumbers = false }: FloatOptions = {}): v is number",
       "tests": {
@@ -29094,8 +29059,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 265,
-      "lineStart": 256,
+      "lineEnd": 278,
+      "lineStart": 269,
       "returns": "v is number",
       "signature": "isValidInt(v: unknown, {\n        range = \"Int32\"\n    }: IntOptions = {}): v is number",
       "tests": {
@@ -29115,8 +29080,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 41,
-      "lineStart": 26,
+      "lineEnd": 54,
+      "lineStart": 39,
       "returns": "v is number",
       "signature": "isValidNumber(v: unknown, options?: NumericValidationOptions): v is number",
       "tests": {
@@ -29249,8 +29214,8 @@
       "code": "export function mulberry32(seed: number): () => number {\n    let s = seed | 0;\n    return function (): number {\n        let t = s = (s + 0x6D2B79F5) | 0;\n        t = Math.imul(t ^ (t >>> 15), t | 1);\n        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);\n        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n    };\n}",
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 461,
-      "lineStart": 453,
+      "lineEnd": 453,
+      "lineStart": 445,
       "returns": "() => number",
       "signature": "mulberry32(seed: number): () => number",
       "tests": {
@@ -29595,8 +29560,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 413,
-      "lineStart": 404,
+      "lineEnd": 405,
+      "lineStart": 396,
       "returns": "number",
       "signature": "roundToScale(v: number, scale: number): number",
       "tests": {
@@ -30093,7 +30058,7 @@
       "visibility": "internal"
     },
     "toValidBigInt": {
-      "code": "export function toValidBigInt(\n    v: unknown,\n    { range = \"Int64\", truncate = false }: toValidBigIntOptions = {}\n): bigint | null {\n    if (v == null || typeof v === \"symbol\") return null;\n    v = unboxPrimitiveObj(v);\n\n    let bigintVal: bigint | null = null;\n\n    if (typeof v === \"bigint\") {\n        bigintVal = v;\n    } else if (typeof v === \"string\") {\n        let clean = _cleanNumericString(v, false);\n        if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;\n\n        if (_EXPONENT_INDICATOR_REGEX.test(clean)) {\n            const eIdx = clean.search(/[eE]/);\n            let mantissaStr = clean.slice(0, eIdx);\n            const expStr = clean.slice(eIdx + 1);\n\n            const exp = parseInt(expStr, 10);\n            if (Number.isNaN(exp) || exp > 100000 || exp < -100000) return null;\n\n            const isNegative = mantissaStr.startsWith(\"-\");\n            if (isNegative || mantissaStr.startsWith(\"+\")) {\n                mantissaStr = mantissaStr.slice(1);\n            }\n\n            const dotIdx = mantissaStr.indexOf(\".\");\n            let baseIntStr = mantissaStr;\n            let decPlaces = 0;\n\n            if (dotIdx !== -1) {\n                decPlaces = mantissaStr.length - dotIdx - 1;\n                baseIntStr = mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1);\n            }\n\n            baseIntStr = baseIntStr.replace(/^0+/, \"\") || \"0\";\n\n            try {\n                let baseBI = BigInt(baseIntStr);\n                if (isNegative) baseBI = -baseBI;\n\n                const shift = exp - decPlaces;\n\n                if (shift >= 0) {\n                    bigintVal = baseBI * (10n ** BigInt(shift));\n                } else {\n                    const divisor = 10n ** BigInt(-shift);\n                    const remainder = baseBI % divisor;\n                    if (!truncate && remainder !== 0n) return null;\n                    bigintVal = baseBI / divisor;\n                }\n            } catch {\n                return null;\n            }\n        } else {\n            const dotIdx = clean.indexOf(\".\");\n            if (dotIdx !== -1) {\n                if (!truncate && /[^0]/.test(clean.slice(dotIdx + 1))) return null;\n                clean = clean.slice(0, dotIdx);\n                if (clean === \"\" || clean === \"-\" || clean === \"+\") clean = \"0\";\n            }\n            try {\n                bigintVal = BigInt(clean);\n            } catch {\n                return null;\n            }\n        }\n    } else {\n        const num = toValidNumber(v);\n        if (num === null) return null;\n        if (!truncate && !Number.isInteger(num)) return null;\n        bigintVal = BigInt(Math.trunc(num));\n    }\n\n    const limits = _resolveRangeLimits(range, BIGINT_RANGES, \"bigint\");\n    if (!limits || bigintVal < limits.min || bigintVal > limits.max) return null;\n    return bigintVal;\n}",
+      "code": "export function toValidBigInt(\n    v: unknown,\n    { range = \"Int64\", truncate = false }: toValidBigIntOptions = {}\n): bigint | null {\n    if (v == null || typeof v === \"symbol\") return null;\n    v = unboxPrimitiveObj(v);\n\n    let bigintVal: bigint | null = null;\n\n    if (typeof v === \"bigint\") {\n        bigintVal = v;\n    } else if (typeof v === \"string\") {\n        const clean = _cleanNumericString(v, false);\n        if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;\n\n        const [mantissaRaw, expStr] = clean.split(_EXPONENT_INDICATOR_REGEX);\n        const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;\n        if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;\n\n        let mantissaStr = mantissaRaw;\n        const isNegative = mantissaStr.startsWith(\"-\");\n        if (isNegative || mantissaStr.startsWith(\"+\")) {\n            mantissaStr = mantissaStr.slice(1);\n        }\n\n        const dotIdx = mantissaStr.indexOf(\".\");\n        const decPlaces = dotIdx !== -1 ? mantissaStr.length - dotIdx - 1 : 0;\n        const baseIntStr = (dotIdx !== -1\n            ? mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1)\n            : mantissaStr) || \"0\";\n\n        let baseBI: bigint;\n        try {\n            baseBI = BigInt(baseIntStr);\n        } catch {\n            return null;\n        }\n\n        const shift = exp - decPlaces;\n        if (baseBI === 0n) {\n            bigintVal = 0n;\n        } else if (shift >= 0) {\n            bigintVal = (isNegative ? -baseBI : baseBI) * (10n ** BigInt(shift));\n        } else {\n            const divisor = 10n ** BigInt(-shift);\n            if (!truncate && baseBI % divisor !== 0n) return null;\n            bigintVal = (isNegative ? -baseBI : baseBI) / divisor;\n        }\n    } else {\n        const num = toValidNumber(v);\n        if (num === null) return null;\n        if (!truncate && !Number.isInteger(num)) return null;\n        bigintVal = BigInt(Math.trunc(num));\n    }\n\n    const limits = _resolveRangeLimits(range, BIGINT_RANGES, \"bigint\");\n    if (!limits || bigintVal < limits.min || bigintVal > limits.max) return null;\n    return bigintVal;\n}",
       "dependencies": {
         "constants": [
           "BIGINT_RANGES",
@@ -30104,8 +30069,9 @@
         "functions": [
           "_cleanNumericString",
           "_resolveRangeLimits",
-          "replace",
+          "abs",
           "slice",
+          "split",
           "startsWith",
           "toValidNumber",
           "trunc",
@@ -30117,12 +30083,12 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 390,
-      "lineStart": 311,
+      "lineEnd": 382,
+      "lineStart": 324,
       "returns": "bigint | null",
       "signature": "toValidBigInt(v: unknown, { range = \"Int64\", truncate = false }: toValidBigIntOptions = {}): bigint | null",
       "tests": {
-        "test": "declare const process: any;\nimport { toValidBigInt } from \"../../../src/utils/number\";\n\nconsole.log(\"=========================================\");\nconsole.log(\"STARTING TOVALIDBIGINT TESTS...\");\nconsole.log(\"=========================================\");\n\nlet testsPassed = 0;\n\nfunction assert(condition: boolean, msg: string) {\n    if (!condition) throw new Error(`Assertion failed: ${msg}`);\n    testsPassed++;\n}\n\nfunction assertEqual(actual: any, expected: any, msg: string) {\n    if (typeof actual === \"bigint\" || typeof expected === \"bigint\") {\n        if (actual !== expected) {\n            throw new Error(`Assertion failed: ${msg}\\n  Expected: ${expected}\\n  Actual:   ${actual}`);\n        }\n    } else {\n        const a = JSON.stringify(actual);\n        const e = JSON.stringify(expected);\n        if (a !== e) {\n            throw new Error(`Assertion failed: ${msg}\\n  Expected: ${e}\\n  Actual:   ${a}`);\n        }\n    }\n    testsPassed++;\n}\n\ntry {\n    assertEqual(toValidBigInt(9223372036854775807n), 9223372036854775807n, \"BigInt: native bigint failed\");\n    assertEqual(toValidBigInt(true), 1n, \"BigInt: boolean true failed\");\n    assertEqual(toValidBigInt(\"9223372036854775807\"), 9223372036854775807n, \"BigInt: string parsing precision failed\");\n    assertEqual(toValidBigInt(\"1.234,56\", { truncate: true }), 1234n, \"BigInt: European mixed truncate failed\");\n    assertEqual(toValidBigInt(\"1.234,56\", { truncate: false }), null, \"BigInt: European mixed strict float check failed\");\n    assertEqual(toValidBigInt(\"1.234,00\", { truncate: false }), 1234n, \"BigInt: European mixed trailing zero float check failed\");\n    assertEqual(toValidBigInt(\"(1,234.00)\"), -1234n, \"BigInt: accounting layout parsing failed\");\n    assertEqual(toValidBigInt(\"1_000_000\"), 1000000n, \"BigInt: underscores failed\");\n    assertEqual(toValidBigInt(\"-.5\", { truncate: true }), 0n, \"BigInt: -.5 with truncate\");\n    assertEqual(toValidBigInt(\"+.5\", { truncate: true }), 0n, \"BigInt: +.5 with truncate\");\n\n\n    console.log(`SUCCESS: All toValidBigInt tests passed! (${testsPassed} assertions)`);\n} catch (err) {\n    console.error(`FAILURE: toValidBigInt test failed!`, err);\n    process.exit(1);\n}\n"
+        "test": "declare const process: any;\ndeclare const require: any;\nconst vm = require(\"node:vm\");\nimport { toValidBigInt } from \"../../../src/utils/number\";\nimport { assertEqual } from \"../../testHelper\";\n\nconsole.log(\"=========================================\");\nconsole.log(\"STARTING TOVALIDBIGINT TESTS...\");\nconsole.log(\"=========================================\");\n\ntry {\n    /** 1. native bigint failed */\n    assertEqual(toValidBigInt(9223372036854775807n), 9223372036854775807n, \"BigInt: native bigint failed\");\n    /** 2. boolean true failed */\n    assertEqual(toValidBigInt(true), 1n, \"BigInt: boolean true failed\");\n    /** 3. string parsing precision failed */\n    assertEqual(toValidBigInt(\"9223372036854775807\"), 9223372036854775807n, \"BigInt: string parsing precision failed\");\n    /** 4. European mixed truncate failed */\n    assertEqual(toValidBigInt(\"1.234,56\", { truncate: true }), 1234n, \"BigInt: European mixed truncate failed\");\n    /** 5. European mixed strict float check failed */\n    assertEqual(toValidBigInt(\"1.234,56\", { truncate: false }), null, \"BigInt: European mixed strict float check failed\");\n    /** 6. European mixed trailing zero float check failed */\n    assertEqual(toValidBigInt(\"1.234,00\", { truncate: false }), 1234n, \"BigInt: European mixed trailing zero float check failed\");\n    /** 7. accounting layout parsing failed */\n    assertEqual(toValidBigInt(\"(1,234.00)\"), -1234n, \"BigInt: accounting layout parsing failed\");\n    /** 8. underscores failed */\n    assertEqual(toValidBigInt(\"1_000_000\"), 1000000n, \"BigInt: underscores failed\");\n    /** 9. -.5 with truncate */\n    assertEqual(toValidBigInt(\"-.5\", { truncate: true }), 0n, \"BigInt: -.5 with truncate\");\n    /** 10. +.5 with truncate */\n    assertEqual(toValidBigInt(\"+.5\", { truncate: true }), 0n, \"BigInt: +.5 with truncate\");\n    /** 11. .5 strict should fail */\n    assertEqual(toValidBigInt(\".5\", { truncate: false }), null, \"BigInt: .5 strict should fail\");\n    /** 12. -0.00 should be 0n */\n    assertEqual(toValidBigInt(\"-0.00\"), 0n, \"BigInt: -0.00 should be 0n\");\n    /** 13. +42.0 should be 42n */\n    assertEqual(toValidBigInt(\"+42.0\"), 42n, \"BigInt: +42.0 should be 42n\");\n    /** 14. 1.5e2 scientific notation */\n    assertEqual(toValidBigInt(\"1.5e2\"), 150n, \"BigInt: 1.5e2 scientific notation\");\n    /** 15. 1.5e0 strict should fail */\n    assertEqual(toValidBigInt(\"1.5e0\", { truncate: false }), null, \"BigInt: 1.5e0 strict should fail\");\n    /** 16. 1.5e0 with truncate */\n    assertEqual(toValidBigInt(\"1.5e0\", { truncate: true }), 1n, \"BigInt: 1.5e0 with truncate\");\n    /** 17. 1e-2 strict should fail */\n    assertEqual(toValidBigInt(\"1e-2\", { truncate: false }), null, \"BigInt: 1e-2 strict should fail\");\n    /** 18. 1e-2 with truncate */\n    assertEqual(toValidBigInt(\"1e-2\", { truncate: true }), 0n, \"BigInt: 1e-2 with truncate\");\n    /** 19. Max Int64 string */\n    assertEqual(toValidBigInt(\"9223372036854775807\"), 9223372036854775807n, \"Max Int64 string\");\n    /** 20. Max Int64 + 1 overflow */\n    assertEqual(toValidBigInt(\"9223372036854775808\"), null, \"Max Int64 + 1 overflow\");\n    /** 21. Min Int64 string */\n    assertEqual(toValidBigInt(\"-9223372036854775808\"), -9223372036854775808n, \"Min Int64 string\");\n    /** 22. Min Int64 - 1 underflow */\n    assertEqual(toValidBigInt(\"-9223372036854775809\"), null, \"Min Int64 - 1 underflow\");\n    /** 23. Max UInt64 */\n    assertEqual(toValidBigInt(\"18446744073709551615\", { range: \"UInt64\" }), 18446744073709551615n, \"Max UInt64\");\n    /** 24. Max UInt64 + 1 overflow */\n    assertEqual(toValidBigInt(\"18446744073709551616\", { range: \"UInt64\" }), null, \"Max UInt64 + 1 overflow\");\n    /** 25. Negative in UInt64 */\n    assertEqual(toValidBigInt(\"-1\", { range: \"UInt64\" }), null, \"Negative in UInt64\");\n    /** 26. Negative fraction truncating to 0 in UInt64 */\n    assertEqual(toValidBigInt(\"-0.5\", { range: \"UInt64\", truncate: true }), 0n, \"Negative fraction truncating to 0 in UInt64\");\n    /** 27. Exact Max Int64 in scientific notation */\n    assertEqual(toValidBigInt(\"9.223372036854775807e18\"), 9223372036854775807n, \"Exact Max Int64 in scientific notation\");\n    /** 28. Max Int64 + 1 in scientific notation */\n    assertEqual(toValidBigInt(\"9.223372036854775808e18\"), null, \"Max Int64 + 1 in scientific notation\");\n    /** 29. Negative sci-notation truncates toward zero */\n    assertEqual(toValidBigInt(\"-1.99e0\", { truncate: true }), -1n, \"Negative sci-notation truncates toward zero\");\n    /** 30. Negative sci-notation under 1 truncates to 0n */\n    assertEqual(toValidBigInt(\"-1.5e-1\", { truncate: true }), 0n, \"Negative sci-notation under 1 truncates to 0n\");\n    /** 31. Negative sci-notation under 1 strict fails */\n    assertEqual(toValidBigInt(\"-1.5e-1\", { truncate: false }), null, \"Negative sci-notation under 1 strict fails\");\n    /** 32. Sci-notation trailing zeros still exact integer */\n    assertEqual(toValidBigInt(\"120.00e-1\", { truncate: false }), 12n, \"Sci-notation trailing zeros still exact integer\");\n    /** 33. Zero mantissa with huge negative exponent */\n    assertEqual(toValidBigInt(\"0.000e-500\", { truncate: false }), 0n, \"Zero mantissa with huge negative exponent\");\n    /** 34. Zero mantissa with huge positive exponent */\n    assertEqual(toValidBigInt(\"0e99999\"), 0n, \"Zero mantissa with huge positive exponent\");\n    /** 35. Zero mantissa with huge negative exponent (0.00e-99999) */\n    assertEqual(toValidBigInt(\"0.00e-99999\"), 0n, \"Zero mantissa with huge negative exponent (0.00e-99999)\");\n    /** 36. Exponent exceeding upper cap */\n    assertEqual(toValidBigInt(\"1e100001\"), null, \"Exponent exceeding upper cap\");\n    /** 37. Exponent exceeding lower cap */\n    assertEqual(toValidBigInt(\"1e-100001\", { truncate: true }), null, \"Exponent exceeding lower cap\");\n    /** 38. Boxed Number object */\n    assertEqual(toValidBigInt(new Number(42)), 42n, \"Boxed Number object\");\n    /** 39. Boxed String object */\n    assertEqual(toValidBigInt(new String(\"12345\")), 12345n, \"Boxed String object\");\n    /** 40. Boxed Boolean object */\n    assertEqual(toValidBigInt(new Boolean(true)), 1n, \"Boxed Boolean object\");\n    /** 41. Boxed BigInt object */\n    assertEqual(toValidBigInt(Object(99n)), 99n, \"Boxed BigInt object\");\n    /** 42. NaN returns null */\n    assertEqual(toValidBigInt(NaN), null, \"NaN returns null\");\n    /** 43. Infinity returns null */\n    assertEqual(toValidBigInt(Infinity), null, \"Infinity returns null\");\n    /** 44. -Infinity returns null */\n    assertEqual(toValidBigInt(-Infinity), null, \"-Infinity returns null\");\n    /** 45. Negative zero number normalizes to 0n */\n    assertEqual(toValidBigInt(-0), 0n, \"Negative zero number normalizes to 0n\");\n    /** 46. Symbol returns null without throwing */\n    assertEqual(toValidBigInt(Symbol(\"1\")), null, \"Symbol returns null without throwing\");\n    /** 47. Plain object with valueOf should not coerce */\n    assertEqual(toValidBigInt({ valueOf: () => 77 }), null, \"Plain object with valueOf should not coerce\");\n    /** 48. JS number 2^63-1 rounds to 2^63 and overflows Int64 */\n    assertEqual(toValidBigInt(9223372036854775807), null, \"JS number 2^63-1 rounds to 2^63 and overflows Int64\");\n    /** 49. JS number -2^63 is exact in IEEE 754 */\n    assertEqual(toValidBigInt(-9223372036854775808), -9223372036854775808n, \"JS number -2^63 is exact in IEEE 754\");\n    /** 50. Number.MIN_VALUE (5e-324) strict fails */\n    assertEqual(toValidBigInt(Number.MIN_VALUE, { truncate: false }), null, \"Number.MIN_VALUE (5e-324) strict fails\");\n    /** 51. Number.MIN_VALUE truncates to 0n */\n    assertEqual(toValidBigInt(Number.MIN_VALUE, { truncate: true }), 0n, \"Number.MIN_VALUE truncates to 0n\");\n    /** 52. -Number.MIN_VALUE truncates to 0n */\n    assertEqual(toValidBigInt(-Number.MIN_VALUE, { truncate: true }), 0n, \"-Number.MIN_VALUE truncates to 0n\");\n    /** 53. Number.MAX_VALUE overflows Int64 */\n    assertEqual(toValidBigInt(Number.MAX_VALUE), null, \"Number.MAX_VALUE overflows Int64\");\n    /** 54. Boolean false -> 0n */\n    assertEqual(toValidBigInt(false), 0n, \"Boolean false -> 0n\");\n    /** 55. Boxed Symbol must not throw after unboxing */\n    assertEqual(toValidBigInt(Object(Symbol(\"1\"))), null, \"Boxed Symbol must not throw after unboxing\");\n    /** 56. Object.create(null) must not throw */\n    assertEqual(toValidBigInt(Object.create(null)), null, \"Object.create(null) must not throw\");\n    const fakeBoxedNum = Object.create(Number.prototype);\n    /** 57. Fake boxed Number without internal slot */\n    assertEqual(toValidBigInt(fakeBoxedNum), null, \"Fake boxed Number without internal slot\");\n    const hostileProxy = new Proxy({}, {\n        get() { throw new Error(\"Proxy trap triggered\"); },\n        getPrototypeOf() { throw new Error(\"Proxy proto trap triggered\"); }\n    });\n    /** 58. Hostile Proxy must not throw */\n    assertEqual(toValidBigInt(hostileProxy), null, \"Hostile Proxy must not throw\");\n    const tamperedBox = new Number(42);\n    tamperedBox.valueOf = () => { throw new Error(\"tampered\"); };\n    /** 59. Tampered boxed Number still unboxes via internal slot */\n    assertEqual(toValidBigInt(tamperedBox), 42n, \"Tampered boxed Number still unboxes via internal slot\");\n    /** 60. Trailing dot before exponent: 1.e2 */\n    assertEqual(toValidBigInt(\"1.e2\"), 100n, \"Trailing dot before exponent: 1.e2\");\n    /** 61. Trailing dot negative exp strict fails */\n    assertEqual(toValidBigInt(\"1.e-1\", { truncate: false }), null, \"Trailing dot negative exp strict fails\");\n    /** 62. Trailing dot negative exp truncates */\n    assertEqual(toValidBigInt(\"1.e-1\", { truncate: true }), 0n, \"Trailing dot negative exp truncates\");\n    /** 63. Leading dot scientific notation: .5e1 */\n    assertEqual(toValidBigInt(\".5e1\"), 5n, \"Leading dot scientific notation: .5e1\");\n    /** 64. Negative leading dot scientific notation: -.5e1 */\n    assertEqual(toValidBigInt(\"-.5e1\"), -5n, \"Negative leading dot scientific notation: -.5e1\");\n    /** 65. Explicit + sign on both mantissa and exponent */\n    assertEqual(toValidBigInt(\"+1.5e+02\"), 150n, \"Explicit + sign on both mantissa and exponent\");\n    /** 66. Negative zero in scientific notation */\n    assertEqual(toValidBigInt(\"-0.0e-5\"), 0n, \"Negative zero in scientific notation\");\n    const tinyMantissa = \"0.\" + \"0\".repeat(5000) + \"1e5001\";\n    /** 67. Huge decimal places cancelling huge positive exponent */\n    assertEqual(toValidBigInt(tinyMantissa), 1n, \"Huge decimal places cancelling huge positive exponent\");\n    const hugeMantissa = \"1\" + \"0\".repeat(5000) + \"e-5000\";\n    /** 68. Huge trailing zeros cancelling huge negative exponent */\n    assertEqual(toValidBigInt(hugeMantissa), 1n, \"Huge trailing zeros cancelling huge negative exponent\");\n    /** 69. 1e5000 overflows Int64 cleanly */\n    assertEqual(toValidBigInt(\"1e5000\"), null, \"1e5000 overflows Int64 cleanly\");\n    /** 70. Hex string must be rejected */\n    assertEqual(toValidBigInt(\"0x10\"), null, \"Hex string must be rejected\");\n    /** 71. Uppercase hex string must be rejected */\n    assertEqual(toValidBigInt(\"0XFF\"), null, \"Uppercase hex string must be rejected\");\n    /** 72. Binary string must be rejected */\n    assertEqual(toValidBigInt(\"0b1010\"), null, \"Binary string must be rejected\");\n    /** 73. Octal string must be rejected */\n    assertEqual(toValidBigInt(\"0o77\"), null, \"Octal string must be rejected\");\n    /** 74. BigInt literal suffix 'n' must be rejected */\n    assertEqual(toValidBigInt(\"123n\"), null, \"BigInt literal suffix 'n' must be rejected\");\n    /** 75. Leading zeros parse as base-10 */\n    assertEqual(toValidBigInt(\"000000000000000000000042\"), 42n, \"Leading zeros parse as base-10\");\n    /** 76. BOM and zero-width spaces stripped */\n    assertEqual(toValidBigInt(\"\\uFEFF1\\u200B000\\u200C\"), 1000n, \"BOM and zero-width spaces stripped\");\n    /** 77. Unicode minus sign U+2212 rejected */\n    assertEqual(toValidBigInt(\"\\u221242\"), null, \"Unicode minus sign U+2212 rejected\");\n    /** 78. Fullwidth digits rejected */\n    assertEqual(toValidBigInt(\"１２３\"), null, \"Fullwidth digits rejected\");\n    /** 79. Null byte injection rejected */\n    assertEqual(toValidBigInt(\"123\\0\"), null, \"Null byte injection rejected\");\n    /** 80. Prototype key __proto__ rejected */\n    assertEqual(toValidBigInt(1n, { range: \"__proto__\" as any }), null, \"Prototype key __proto__ rejected\");\n    /** 81. Prototype key constructor rejected */\n    assertEqual(toValidBigInt(1n, { range: \"constructor\" as any }), null, \"Prototype key constructor rejected\");\n    /** 82. Prototype key toString rejected */\n    assertEqual(toValidBigInt(1n, { range: \"toString\" as any }), null, \"Prototype key toString rejected\");\n    /** 83. Inverted custom range (min > max) always returns null */\n    assertEqual(toValidBigInt(5n, { range: { min: 10n, max: 0n } }), null, \"Inverted custom range (min > max) always returns null\");\n    /** 84. Single-point custom range accepts exact match */\n    assertEqual(toValidBigInt(42n, { range: { min: 42n, max: 42n } }), 42n, \"Single-point custom range accepts exact match\");\n    /** 85. Single-point custom range rejects min - 1 */\n    assertEqual(toValidBigInt(41n, { range: { min: 42n, max: 42n } }), null, \"Single-point custom range rejects min - 1\");\n    /** 86. Single-point custom range rejects max + 1 */\n    assertEqual(toValidBigInt(43n, { range: { min: 42n, max: 42n } }), null, \"Single-point custom range rejects max + 1\");\n\n    /** 87. Max Int64 + fractional overhang truncates into valid Int64 */\n    assertEqual(toValidBigInt(\"9223372036854775807.999999999999999999999\", { truncate: true }), 9223372036854775807n, \"Max Int64 + fractional overhang truncates into valid Int64\");\n    /** 88. Min Int64 - fractional overhang truncates toward zero into valid Int64 */\n    assertEqual(toValidBigInt(\"-9223372036854775808.999999999999999999999\", { truncate: true }), -9223372036854775808n, \"Min Int64 - fractional overhang truncates toward zero into valid Int64\");\n    /** 89. Min Int64 with tiny non-zero fraction fails strict */\n    assertEqual(toValidBigInt(\"-9223372036854775808.000000000000000000001\", { truncate: false }), null, \"Min Int64 with tiny non-zero fraction fails strict\");\n    /** 90. Min Int64 sci-notation overhang truncates toward zero */\n    assertEqual(toValidBigInt(\"-9.22337203685477580899e18\", { truncate: true }), -9223372036854775808n, \"Min Int64 sci-notation overhang truncates toward zero\");\n\n    /** 91. Empty array must not coerce to 0n */\n    assertEqual(toValidBigInt([]), null, \"Empty array must not coerce to 0n\");\n    /** 92. Single-element numeric array must not coerce to 42n */\n    assertEqual(toValidBigInt([42]), null, \"Single-element numeric array must not coerce to 42n\");\n    /** 93. Nested single-element array must not coerce */\n    assertEqual(toValidBigInt([[42]]), null, \"Nested single-element array must not coerce\");\n    /** 94. Array with empty string must not coerce to 0n */\n    assertEqual(toValidBigInt([\"\"]), null, \"Array with empty string must not coerce to 0n\");\n    /** 95. Date instance coerces to epoch timestamp */\n    assertEqual(toValidBigInt(new Date(1000)), 1000n, \"Date instance coerces to epoch timestamp\");\n    /** 96. TypedArray must not coerce */\n    assertEqual(toValidBigInt(new Uint8Array([1])), null, \"TypedArray must not coerce\");\n    /** 97. Function must not coerce */\n    assertEqual(toValidBigInt(() => 42), null, \"Function must not coerce\");\n    /** 98. RegExp must not coerce */\n    assertEqual(toValidBigInt(/42/), null, \"RegExp must not coerce\");\n\n    /** 99. Accounting parens + minus sign rejected */\n    assertEqual(toValidBigInt(\"(-5)\"), null, \"Accounting parens + minus sign rejected\");\n    /** 100. Accounting parens + plus sign rejected */\n    assertEqual(toValidBigInt(\"(+5)\"), null, \"Accounting parens + plus sign rejected\");\n    /** 101. Minus outside accounting parens rejected */\n    assertEqual(toValidBigInt(\"-(5)\"), null, \"Minus outside accounting parens rejected\");\n    /** 102. Double accounting parens rejected */\n    assertEqual(toValidBigInt(\"((5))\"), null, \"Double accounting parens rejected\");\n    /** 103. Empty accounting parens rejected */\n    assertEqual(toValidBigInt(\"()\"), null, \"Empty accounting parens rejected\");\n    /** 104. Accounting parens + scientific notation */\n    assertEqual(toValidBigInt(\"(1.5e2)\"), -150n, \"Accounting parens + scientific notation\");\n    /** 105. Interleaved mixed separators rejected */\n    assertEqual(toValidBigInt(\"1,234.567,89\"), null, \"Interleaved mixed separators rejected\");\n    /** 106. Multiple dots as European thousands */\n    assertEqual(toValidBigInt(\"1.234.567\"), 1234567n, \"Multiple dots as European thousands\");\n    /** 107. Multiple commas as US thousands */\n    assertEqual(toValidBigInt(\"1,234,567\"), 1234567n, \"Multiple commas as US thousands\");\n    /** 108. European decimal 1,23 strict fails */\n    assertEqual(toValidBigInt(\"1,23\", { truncate: false }), null, \"European decimal 1,23 strict fails\");\n    /** 109. European decimal 1,23 truncates */\n    assertEqual(toValidBigInt(\"1,23\", { truncate: true }), 1n, \"European decimal 1,23 truncates\");\n    /** 110. Space-separated thousands */\n    assertEqual(toValidBigInt(\"1 000 000\"), 1000000n, \"Space-separated thousands\");\n    /** 111. Double minus rejected */\n    assertEqual(toValidBigInt(\"--42\"), null, \"Double minus rejected\");\n    /** 112. Mixed +- sign rejected */\n    assertEqual(toValidBigInt(\"+-42\"), null, \"Mixed +- sign rejected\");\n\n    /** 113. Negative zero exponent */\n    assertEqual(toValidBigInt(\"1e-0\"), 1n, \"Negative zero exponent\");\n    /** 114. Positive zero exponent */\n    assertEqual(toValidBigInt(\"1e+0\"), 1n, \"Positive zero exponent\");\n    /** 115. Leading zeros in exponent */\n    assertEqual(toValidBigInt(\"1e+0000000000000000002\"), 100n, \"Leading zeros in exponent\");\n    /** 116. Exponent overflowing to Infinity in parseInt */\n    assertEqual(toValidBigInt(\"1e\" + \"9\".repeat(400)), null, \"Exponent overflowing to Infinity in parseInt\");\n    /** 117. Negative exponent overflowing to -Infinity */\n    assertEqual(toValidBigInt(\"1e-\" + \"9\".repeat(400), { truncate: true }), null, \"Negative exponent overflowing to -Infinity\");\n    /** 118. Dangling exponent indicator rejected */\n    assertEqual(toValidBigInt(\"1e\"), null, \"Dangling exponent indicator rejected\");\n    /** 119. Missing mantissa rejected */\n    assertEqual(toValidBigInt(\"e10\"), null, \"Missing mantissa rejected\");\n    /** 120. Double exponent rejected */\n    assertEqual(toValidBigInt(\"1e2e3\"), null, \"Double exponent rejected\");\n\n    /** 121. Cross-realm boxed Number */\n    assertEqual(toValidBigInt(vm.runInNewContext(\"new Number(42)\")), 42n, \"Cross-realm boxed Number\");\n    /** 122. Cross-realm boxed String */\n    assertEqual(toValidBigInt(vm.runInNewContext(\"new String('9223372036854775807')\")), 9223372036854775807n, \"Cross-realm boxed String\");\n    /** 123. Cross-realm boxed BigInt */\n    assertEqual(toValidBigInt(vm.runInNewContext(\"Object(123n)\")), 123n, \"Cross-realm boxed BigInt\");\n    /** 124. Cross-realm boxed Symbol */\n    assertEqual(toValidBigInt(vm.runInNewContext(\"Object(Symbol('x'))\")), null, \"Cross-realm boxed Symbol\");\n\n    /** 125. Number bounds in bigint range rejected */\n    assertEqual(toValidBigInt(5n, { range: { min: 0 as any, max: 10 as any } }), null, \"Number bounds in bigint range rejected\");\n    /** 126. Infinity bounds in bigint range rejected */\n    assertEqual(toValidBigInt(5n, { range: { min: -Infinity as any, max: Infinity as any } }), null, \"Infinity bounds in bigint range rejected\");\n    const huge = 10n ** 50n;\n    /** 127. Arbitrary-precision 10^50 accepted with custom BigInt range */\n    assertEqual(toValidBigInt(\"1e50\", { range: { min: 0n, max: huge } }), huge, \"Arbitrary-precision 10^50 accepted with custom BigInt range\");\n    /** 128. Arbitrary-precision 10^50 + 1 rejected by custom BigInt range */\n    assertEqual(toValidBigInt(\"100000000000000000000000000000000000000000000000001\", { range: { min: 0n, max: huge } }), null, \"Arbitrary-precision 10^50 + 1 rejected by custom BigInt range\");\n\n\n    console.log(\"SUCCESS: All toValidBigInt tests passed!\");\n} catch (err) {\n    console.error(`FAILURE: toValidBigInt test failed!`, err);\n    process.exit(1);\n}\n"
       },
       "visibility": "internal"
     },
@@ -30192,8 +30158,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 437,
-      "lineStart": 415,
+      "lineEnd": 429,
+      "lineStart": 407,
       "returns": "number | null",
       "signature": "toValidDecimal(v: unknown, { precision, scale }: DecimalOptions = {}): number | null",
       "tests": {
@@ -30218,8 +30184,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 235,
-      "lineStart": 213,
+      "lineEnd": 248,
+      "lineStart": 226,
       "returns": "number | null",
       "signature": "toValidFloat(v: unknown, {\n        floatPrecision = \"Float64\",\n        allowNonFiniteNumbers = true,\n        floatScientific = true,\n        strictNumericString = false\n    }: FloatOptions = {}): number | null",
       "tests": {
@@ -30249,8 +30215,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 286,
-      "lineStart": 267,
+      "lineEnd": 299,
+      "lineStart": 280,
       "returns": "number | null",
       "signature": "toValidInt(v: unknown, {\n        range = \"Int32\",\n        coerce = \"truncate\"\n    }: IntOptions = {}): number | null",
       "tests": {
@@ -30278,8 +30244,8 @@
       },
       "exported": true,
       "filePath": "utils/number.ts",
-      "lineEnd": 167,
-      "lineStart": 118,
+      "lineEnd": 180,
+      "lineStart": 131,
       "returns": "number | null",
       "signature": "toValidNumber(v: unknown, {\n        allowNonFiniteNumbers = false,\n        strictNumericString = false,\n        floatScientific = true\n    }: ParseNumberOptions = {}): number | null",
       "tests": {

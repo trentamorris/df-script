@@ -86,12 +86,12 @@ export function concat<U extends RowRecord = RowRecord>(
     { how = 'vertical', horizontal }: ConcatOptions = {}
 ): DataFrame<U> {
     if (rawItems == null) {
-        throw new DataFrameError("Invalid input to concat: rawItems cannot be null or undefined.");
+        throw new DataFrameError("Invalid input: rawItems cannot be null or undefined.");
     }
     const items = Array.isArray(rawItems) ? rawItems : [rawItems];
     for (let i = 0, len = items.length; i < len; i++) {
         if (!(items[i] instanceof DataFrame)) {
-            throw new DataFrameError(`Invalid input to concat at index ${i}: expected DataFrame.`);
+            throw new DataFrameError(`Invalid input at index ${i}: expected DataFrame.`);
         }
     }
 
