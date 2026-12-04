@@ -1,26 +1,14 @@
 declare const process: any;
 import { strftime } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING STRFTIME TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // Inline time formatting & basic replacement
@@ -115,7 +103,7 @@ try {
     const fullIsoStr = strftime(refDate, { format: "%Y-%m-%dT%H:%M:%S.%f%z" });
     assertEqual(fullIsoStr, "2026-05-20T15:07:09.045000+0000", "full ISO format with 6-digit microsecond and basic offset");
 
-    console.log(`SUCCESS: All strftime tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All strftime tests passed!`);
 } catch (err) {
     console.error(`FAILURE: strftime test failed!`, err);
     process.exit(1);

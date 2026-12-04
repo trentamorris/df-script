@@ -1,16 +1,10 @@
 declare const process: any;
 import { isTypedArrayConstructor } from "../../../src/utils/object";
+import { assert } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING ISTYPEDARRAYCONSTRUCTOR TESTS...");
 console.log("=========================================");
-
-let testsPassed = 0;
-
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
 try {
     // 1. All standard typed array constructors should pass
@@ -98,7 +92,7 @@ try {
     const proxiedCtor = new Proxy(Float64Array, {});
     assert(isTypedArrayConstructor(proxiedCtor), "Transparent proxy over Float64Array should pass");
 
-    console.log(`SUCCESS: All isTypedArrayConstructor edge case tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All isTypedArrayConstructor edge case tests passed!`);
 } catch (err: any) {
     console.error(`FAILED: isTypedArrayConstructor test failed: ${err.message}`);
     process.exit(1);

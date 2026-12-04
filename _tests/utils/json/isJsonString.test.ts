@@ -1,26 +1,11 @@
 declare const process: any;
 import { isJsonString } from "../../../src/utils/json";
 import { InvalidArgumentError, IOStreamError } from "../../../src/exceptions";
+import { assert } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING ISJSONSTRING TESTS...");
 console.log("=========================================");
-
-let testsPassed = 0;
-
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
-
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     assert(isJsonString('{"a": 1}'), "isJsonString returns true for valid JSON object");
@@ -49,7 +34,7 @@ try {
     assert(!isJsonString('{"a": 1}\n{"a": 2}', { format: "ndjson", guard: (arr: any) => Array.isArray(arr) && arr.length === 5 }), "isJsonString fails when guard predicate is false on NDJSON array");
 
 
-    console.log(`SUCCESS: All isJsonString tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All isJsonString tests passed!`);
 } catch (err: any) {
     console.error(`FAILURE: isJsonString test failed! Error details:`, err?.stack || err?.message || err);
     process.exit(1);

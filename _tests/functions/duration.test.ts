@@ -1,13 +1,10 @@
 declare const process: any;
 import { $df } from "df-script";
+import { assert } from "../testHelper";
 
 console.log("=========================================");
 console.log("STARTING COLUMN EXPRESSION $df.duration() TESTS...");
 console.log("=========================================");
-
-function assert(cond: boolean, msg: string): void {
-    if (!cond) throw new Error(msg);
-}
 
 function assertThrows(fn: () => void, msg: string): void {
     let threw = false;

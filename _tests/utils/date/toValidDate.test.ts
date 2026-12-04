@@ -1,26 +1,14 @@
 declare const process: any;
 import { toValidDate } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING TOVALIDDATE TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // Exhaustive toValidDate edge cases
@@ -73,7 +61,7 @@ try {
     assertEqual(strippedNum?.toISOString(), "2026-05-20T00:00:00.000Z", "toValidDate dateOnly number failed");
 
 
-    console.log(`SUCCESS: All toValidDate tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All toValidDate tests passed!`);
 } catch (err) {
     console.error(`FAILURE: toValidDate test failed!`, err);
     process.exit(1);

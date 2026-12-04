@@ -1,6 +1,11 @@
 declare const process: any;
-declare const require: any;
-const vm = require("node:vm");
+let vm: any = null;
+try {
+    const nodeReq = (0, eval)("require");
+    if (typeof process !== "undefined" && process.versions?.node && typeof nodeReq === "function") {
+        vm = nodeReq("node:vm");
+    }
+} catch {}
 import { toValidBigInt } from "../../../src/utils/number";
 import { assertEqual } from "../../testHelper";
 
@@ -263,14 +268,16 @@ try {
     /** 120. Double exponent rejected */
     assertEqual(toValidBigInt("1e2e3"), null, "Double exponent rejected");
 
-    /** 121. Cross-realm boxed Number */
-    assertEqual(toValidBigInt(vm.runInNewContext("new Number(42)")), 42n, "Cross-realm boxed Number");
-    /** 122. Cross-realm boxed String */
-    assertEqual(toValidBigInt(vm.runInNewContext("new String('9223372036854775807')")), 9223372036854775807n, "Cross-realm boxed String");
-    /** 123. Cross-realm boxed BigInt */
-    assertEqual(toValidBigInt(vm.runInNewContext("Object(123n)")), 123n, "Cross-realm boxed BigInt");
-    /** 124. Cross-realm boxed Symbol */
-    assertEqual(toValidBigInt(vm.runInNewContext("Object(Symbol('x'))")), null, "Cross-realm boxed Symbol");
+    if (vm) {
+        /** 121. Cross-realm boxed Number */
+        assertEqual(toValidBigInt(vm.runInNewContext("new Number(42)")), 42n, "Cross-realm boxed Number");
+        /** 122. Cross-realm boxed String */
+        assertEqual(toValidBigInt(vm.runInNewContext("new String('9223372036854775807')")), 9223372036854775807n, "Cross-realm boxed String");
+        /** 123. Cross-realm boxed BigInt */
+        assertEqual(toValidBigInt(vm.runInNewContext("Object(123n)")), 123n, "Cross-realm boxed BigInt");
+        /** 124. Cross-realm boxed Symbol */
+        assertEqual(toValidBigInt(vm.runInNewContext("Object(Symbol('x'))")), null, "Cross-realm boxed Symbol");
+    }
 
     /** 125. Number bounds in bigint range rejected */
     assertEqual(toValidBigInt(5n, { range: { min: 0 as any, max: 10 as any } }), null, "Number bounds in bigint range rejected");

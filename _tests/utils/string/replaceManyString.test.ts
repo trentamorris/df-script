@@ -1,25 +1,13 @@
 declare const process: any;
 import { replaceManyString } from "../../../src/utils/string";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING REPLACEMANYSTRING TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
 
@@ -156,7 +144,7 @@ try {
     assertEqual(deferredRes, "felineastrophe", "deferred callback result matches");
     assertEqual(discardedCalls, 0, "discarded overlapping match callback is not invoked");
 
-    console.log(`SUCCESS: All replaceManyString tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All replaceManyString tests passed!`);
 } catch (err) {
     console.error(`FAILURE: replaceManyString test failed!`, err);
     process.exit(1);

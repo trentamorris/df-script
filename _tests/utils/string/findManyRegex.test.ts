@@ -1,25 +1,13 @@
 declare const process: any;
 import { findManyRegex } from "../../../src/utils/string";
+import { assert, assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING FINDMANYREGEX TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
 
@@ -44,7 +32,7 @@ try {
     assert(threwOverlapLeftmost, "literal: true throws when overlapping && leftmost");
 
 
-    console.log(`SUCCESS: All findManyRegex tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All findManyRegex tests passed!`);
 } catch (err) {
     console.error(`FAILURE: findManyRegex test failed!`, err);
     process.exit(1);

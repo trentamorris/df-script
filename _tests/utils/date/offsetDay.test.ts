@@ -6,22 +6,6 @@ console.log("=========================================");
 console.log("STARTING OFFSETDAY TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
-
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
-
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
-
 try {
     console.log("\n--- EXHAUSTIVE OFFSETDAY TESTS ---");
     const mon = new Date("2026-05-18T10:00:00Z"); // Mon
@@ -400,7 +384,7 @@ try {
 
     console.log("✓ Exhaustive offsetDay tests passed");
 
-    console.log(`SUCCESS: All offsetDay tests passed! (${testsPassed} assertions)`);
+    console.log("SUCCESS: All offsetDay tests passed!");
 } catch (err) {
     console.error(`FAILURE: offsetDay test failed!`, err);
     process.exit(1);

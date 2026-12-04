@@ -1,26 +1,14 @@
 declare const process: any;
 import { toValidTime } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING TOVALIDTIME TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     assertEqual(toValidTime(null), null, "toValidTime(null) should be null");
@@ -48,7 +36,7 @@ try {
     assertEqual(toValidTime(1700000000000), "22:13:20.000", "toValidTime timestamp failed");
 
 
-    console.log(`SUCCESS: All toValidTime tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All toValidTime tests passed!`);
 } catch (err) {
     console.error(`FAILURE: toValidTime test failed!`, err);
     process.exit(1);

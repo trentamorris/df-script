@@ -1,25 +1,13 @@
 declare const process: any;
 import { decodeString, encodeString } from "../../../src/utils/string";
+import { assert, assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING DECODESTRING TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 function assertThrows(fn: () => void, msg: string) {
     try {
@@ -27,7 +15,6 @@ function assertThrows(fn: () => void, msg: string) {
         throw new Error(`Expected function to throw: ${msg}`);
     } catch (err: any) {
         if (err.message.startsWith("Expected function to throw")) throw err;
-        testsPassed++;
     }
 }
 
@@ -123,7 +110,7 @@ try {
     assertThrows(() => decodeString("test", "binary" as any), "throws on unsupported encoding 'binary'");
     assertThrows(() => decodeString("test", "utf8" as any), "throws on unsupported encoding 'utf8'");
 
-    console.log(`SUCCESS: All decodeString tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All decodeString tests passed!`);
 } catch (err) {
     console.error(`FAILURE: decodeString test failed!`, err);
     process.exit(1);

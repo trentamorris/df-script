@@ -1,25 +1,13 @@
 declare const process: any;
 import { splitString } from "../../../src/utils/string";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING SPLITSTRING TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
 
@@ -157,7 +145,7 @@ try {
     );
 
 
-    console.log(`SUCCESS: All splitString tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All splitString tests passed!`);
 } catch (err) {
     console.error(`FAILURE: splitString test failed!`, err);
     process.exit(1);

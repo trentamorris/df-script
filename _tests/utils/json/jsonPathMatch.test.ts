@@ -1,26 +1,11 @@
 declare const process: any;
 import { jsonPathMatch } from "../../../src/utils/json";
 import { InvalidArgumentError, IOStreamError } from "../../../src/exceptions";
+import { assert, assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING JSONPATHMATCH TESTS...");
 console.log("=========================================");
-
-let testsPassed = 0;
-
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
-
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // Direct parsed object and JSON string input
@@ -324,7 +309,7 @@ try {
     assertEqual(jsonPathMatch(extremeData, "$.arr[0]"), "10", "bracket indexing retrieves array element");
     assertEqual(jsonPathMatch(extremeData, "$..*.*"), "item0", "chained wildcards return first match");
 
-    console.log(`SUCCESS: All jsonPathMatch tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All jsonPathMatch tests passed!`);
 } catch (err: any) {
     console.error(`FAILURE: jsonPathMatch test failed! Error details:`, err?.stack || err?.message || err);
     process.exit(1);

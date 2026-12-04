@@ -1,13 +1,10 @@
 declare const process: any;
 import { DataFrame, $df, DataTypeRegistry } from "df-script";
+import { assert } from "../testHelper";
 
 console.log("=========================================");
 console.log("STARTING $df.concat FUNCTION TESTS...");
 console.log("=========================================");
-
-function assert(cond: boolean, msg: string): void {
-    if (!cond) throw new Error(msg);
-}
 
 function assertThrows(fn: () => void, msg: string): void {
     let threw = false;

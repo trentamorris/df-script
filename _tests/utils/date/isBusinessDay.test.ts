@@ -1,26 +1,14 @@
 declare const process: any;
 import { isBusinessDay } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING ISBUSINESSDAY TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // Invalid / non-date inputs
@@ -114,7 +102,7 @@ try {
     assertEqual(isBusinessDay(leapDay, { holidays: ["2024-02-29"] }), false, "leap day holiday");
 
 
-    console.log(`SUCCESS: All isBusinessDay tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All isBusinessDay tests passed!`);
 } catch (err) {
     console.error(`FAILURE: isBusinessDay test failed!`, err);
     process.exit(1);

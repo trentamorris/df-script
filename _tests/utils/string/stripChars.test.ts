@@ -5,22 +5,6 @@ console.log("=========================================");
 console.log("STARTING STRIPCHARS TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
-
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
-
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
-
 try {
     // 2. stripChars with null/undefined inputs
     if (stripChars(null) !== null) throw new Error("Expected stripChars(null) to be null");
@@ -227,7 +211,7 @@ try {
     if (stripChars("hello world", /[0-9]/) !== "hello world") throw new Error("Expected non-matching regex to return original string");
 
 
-    console.log(`SUCCESS: All stripChars tests passed! (${testsPassed} assertions)`);
+    console.log("SUCCESS: All stripChars tests passed!");
 } catch (err) {
     console.error(`FAILURE: stripChars test failed!`, err);
     process.exit(1);

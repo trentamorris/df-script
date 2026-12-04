@@ -1,25 +1,13 @@
 declare const process: any;
 import { isSafeObjPropertyKey } from "../../../src/utils/object";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING ISSAFEOBJPROPERTYKEY TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // 1. Prototype pollution keys must return false
@@ -49,7 +37,7 @@ try {
     assertEqual(isSafeObjPropertyKey({}), false, "object returns false");
     assertEqual(isSafeObjPropertyKey([]), false, "array returns false");
 
-    console.log(`SUCCESS: All isSafeObjPropertyKey tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All isSafeObjPropertyKey tests passed!`);
 } catch (err) {
     console.error(`FAILURE: isSafeObjPropertyKey test failed!`, err);
     process.exit(1);

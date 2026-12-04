@@ -1,26 +1,14 @@
 declare const process: any;
 import { replaceDateComponents } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING REPLACEDATECOMPONENTS TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     const baseD = new Date("2026-05-20T14:30:15.500Z");
@@ -126,7 +114,7 @@ try {
     assertEqual(nyMonthEnd.toISOString(), "2026-01-31T19:00:00.000Z", "Timezone aware negative day failed");
 
 
-    console.log(`SUCCESS: All replaceDateComponents tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All replaceDateComponents tests passed!`);
 } catch (err) {
     console.error(`FAILURE: replaceDateComponents test failed!`, err);
     process.exit(1);

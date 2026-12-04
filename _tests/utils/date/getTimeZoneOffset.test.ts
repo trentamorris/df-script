@@ -1,26 +1,14 @@
 declare const process: any;
 import { getTimeZoneOffset } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assert, assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING GETTIMEZONEOFFSET TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     const janDate = new Date("2026-01-15T12:00:00.000Z");
@@ -94,7 +82,7 @@ try {
     const utcIso = getTimeZoneOffset(janDate, "UTC", { format: "iso" }) as string;
     assertEqual(utcIso.startsWith("+"), true, "UTC iso prefix is '+' not '-'");
 
-    console.log(`SUCCESS: All getTimeZoneOffset tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All getTimeZoneOffset tests passed!`);
 } catch (err) {
     console.error(`FAILURE: getTimeZoneOffset test failed!`, err);
     process.exit(1);

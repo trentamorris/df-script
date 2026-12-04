@@ -1,31 +1,13 @@
 declare const process: any;
 import { toValidInt } from "../../../src/utils/number";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING TOVALIDINT TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    if (typeof actual === "bigint" || typeof expected === "bigint") {
-        if (actual !== expected) {
-            throw new Error(`Assertion failed: ${msg}\n  Expected: ${expected}\n  Actual:   ${actual}`);
-        }
-    } else {
-        const a = JSON.stringify(actual);
-        const e = JSON.stringify(expected);
-        if (a !== e) {
-            throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-        }
-    }
-    testsPassed++;
-}
 
 try {
     assertEqual(toValidInt("42"), 42, "toValidInt('42') failed");
@@ -38,7 +20,7 @@ try {
     assertEqual(toValidInt(-50, { range: "UInt8" }), 0, "toValidInt negative value clamps to limits.min (0)");
 
 
-    console.log(`SUCCESS: All toValidInt tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All toValidInt tests passed!`);
 } catch (err) {
     console.error(`FAILURE: toValidInt test failed!`, err);
     process.exit(1);

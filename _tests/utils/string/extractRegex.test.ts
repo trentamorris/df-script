@@ -1,25 +1,13 @@
 declare const process: any;
 import { extractRegex } from "../../../src/utils/string";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING EXTRACTREGEX TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // --- 1. Null / Undefined / Invalid Inputs ---
@@ -98,7 +86,7 @@ try {
     assertEqual(extractRegex("Status: 🚀 launch", /Status:\s+(.)/u), "🚀", "extracts emoji as single capture group with unicode flag");
     assertEqual(extractRegex("Currency: €150", /Currency:\s+€(\d+)/), "150", "extracts currency symbol correctly");
 
-    console.log(`SUCCESS: All extractRegex tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All extractRegex tests passed!`);
 } catch (err) {
     console.error(`FAILURE: extractRegex test failed!`, err);
     process.exit(1);

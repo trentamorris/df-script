@@ -1,25 +1,13 @@
 declare const process: any;
 import { extractRegexEngine } from "../../../src/utils/string";
+import { assert, assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING EXTRACTREGEXENGINE TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     // --- 1. Null / Undefined / Invalid Inputs ---
@@ -154,7 +142,7 @@ try {
         assertEqual((res![0] as any)._length, 2, "_length is accessible");
     }
 
-    console.log(`SUCCESS: All extractRegexEngine tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All extractRegexEngine tests passed!`);
 } catch (err) {
     console.error(`FAILURE: extractRegexEngine test failed!`, err);
     process.exit(1);

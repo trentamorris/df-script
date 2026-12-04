@@ -1,26 +1,14 @@
 declare const process: any;
 import { createUTCDate } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
+import { assertEqual } from "../../testHelper";
 
 console.log("=========================================");
 console.log("STARTING CREATEUTCDATE TESTS...");
 console.log("=========================================");
 
-let testsPassed = 0;
 
-function assert(condition: boolean, msg: string) {
-    if (!condition) throw new Error(`Assertion failed: ${msg}`);
-    testsPassed++;
-}
 
-function assertEqual(actual: any, expected: any, msg: string) {
-    const a = JSON.stringify(actual);
-    const e = JSON.stringify(expected);
-    if (a !== e) {
-        throw new Error(`Assertion failed: ${msg}\n  Expected: ${e}\n  Actual:   ${a}`);
-    }
-    testsPassed++;
-}
 
 try {
     const d = createUTCDate(2026, 4, 25, 10, 37, 16, 123);
@@ -48,7 +36,7 @@ try {
     assertEqual(d50.getUTCFullYear(), 50, "handles year 50 correctly without Date 1900 bias");
 
 
-    console.log(`SUCCESS: All createUTCDate tests passed! (${testsPassed} assertions)`);
+    console.log(`SUCCESS: All createUTCDate tests passed!`);
 } catch (err) {
     console.error(`FAILURE: createUTCDate test failed!`, err);
     process.exit(1);
