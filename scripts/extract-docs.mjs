@@ -13,6 +13,8 @@ import ts from "typescript";
 import fs from "fs";
 import path from "path";
 import vm from "vm";
+
+process.env.TZ = "UTC";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
