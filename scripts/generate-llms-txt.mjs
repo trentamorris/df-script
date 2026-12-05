@@ -71,9 +71,33 @@ function _getLocalBundleSizeLabel() {
   return `~${Math.round(gzipped.length / 1024)} kB`;
 }
 
-export function syncReadmeTables(readmeContent, docs) {
+async function _getBundleSizeLabel(pkgName = "df-script") {
+  try {
+    const res = await fetch(`https://bundlephobia.com/api/size?package=${encodeURIComponent(pkgName)}`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data?.gzip === "number" && data.gzip > 0) {
+        return `${(data.gzip / 1024).toFixed(1)} kB`;
+      }
+    }
+  } catch { /* offline or timeout; fall back to local build */ }
+  return _getLocalBundleSizeLabel();
+}
+
+export function syncReadmeTables(readmeContent, docs, bundleSizeLabel = _getLocalBundleSizeLabel()) {
   if (!docs?.functions) return readmeContent;
   const groups = [
+    {
+      heading: "## Functions",
+      intro: "The `$df` entry point provides top-level functions to create DataFrames, construct expressions, and parse tabular inputs:",
+      summary: "View all <code>$df</code> functions",
+      colHeader: "Function",
+      prefix: "",
+      namePrefix: "$df.",
+      match: (k, op) => op?.namespace === "$df" && op?.visibility === "public",
+    },
     {
       heading: "## DataFrame Operations",
       intro: "All operations and getters on `DataFrame` in alphabetical order:",
@@ -121,19 +145,21 @@ export function syncReadmeTables(readmeContent, docs) {
 
   let updated = readmeContent.replace(/\r\n/g, "\n");
 
-    const bundleSizeLabel = _getLocalBundleSizeLabel();
     if (bundleSizeLabel) {
-      updated = updated.replace(/~?\d+(?:\.\d+)? kB/g, bundleSizeLabel);
+      updated = updated.replace(
+        /(> A |is a |introduces a |\*\*df-script`\*\* \| Yes \| \*\*0\*\* \| \*\*)~?\d+(?:\.\d+)? kB/g,
+        `$1${bundleSizeLabel}`
+      );
     }
 
-    for (const { heading, intro, summary, colHeader, prefix, namePrefix } of groups) {
+    for (const { heading, intro, summary, colHeader, prefix, namePrefix, match } of groups) {
       const entries = Object.entries(docs.functions)
-        .filter(([k, op]) => k.startsWith(prefix) && op?.visibility === "public")
+        .filter(([k, op]) => (match ? match(k, op) : k.startsWith(prefix) && op?.visibility === "public"))
         .sort(([a], [b]) => a.localeCompare(b));
       if (entries.length === 0) continue;
 
       const rows = entries.map(([k, op]) => {
-        const method = k.slice(prefix.length);
+        const method = prefix ? k.slice(prefix.length) : (k.startsWith(namePrefix) ? k.slice(namePrefix.length) : k);
         const desc = (op.desc || "").split(/\r?\n/)[0].replace(/\|/g, "\\|").trim();
         return `| [**\`${namePrefix}${method}\`**](${DOCS_BASE_URL}/${k}) | ${desc} |`;
       });
@@ -472,7 +498,7 @@ export function syncReadmeTables(readmeContent, docs) {
 
   // ─── Main ─────────────────────────────────────────────────────────────────────
 
-  function main() {
+  async function main() {
     if (!fs.existsSync(docsJsonPath)) {
       console.error(`Error: docs.json not found at ${docsJsonPath}. Run extract-docs first.`);
       process.exit(1);
@@ -482,7 +508,8 @@ export function syncReadmeTables(readmeContent, docs) {
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
     const docs = JSON.parse(fs.readFileSync(docsJsonPath, "utf-8"));
     const rawReadme = fs.readFileSync(readmePath, "utf-8");
-    const readmeContent = syncReadmeTables(rawReadme, docs);
+    const bundleSizeLabel = await _getBundleSizeLabel(pkg.name);
+    const readmeContent = syncReadmeTables(rawReadme, docs, bundleSizeLabel);
     if (readmeContent !== rawReadme.replace(/\r\n/g, "\n")) {
       fs.writeFileSync(readmePath, readmeContent, "utf-8");
       console.log("✓ Synced API tables in README.md from docs.json");

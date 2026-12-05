@@ -1,6 +1,6 @@
 # df-script
 
-> A ~42 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
+> A 42.2 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
 
 ## Overview
 
@@ -16,7 +16,7 @@
 
 ## Introduction
 
-**df-script** is a ~42 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
+**df-script** is a 42.2 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
 
 Heavily inspired by modern columnar engines like **Polars** and **Pandas**, `df-script` brings declarative, high-performance data transformations directly to modern JavaScript and TypeScript environments. Easily execute complex multi-column groupings, relational joins, windowed rolling statistics, string parsing, temporal conversions, and nested structs with a fluent, expressive API and zero external dependencies.
 
@@ -275,8 +275,8 @@ Output:
 | **`$df.Utf8`** | UTF-8 encoded text string (surrogate-pair and Unicode aware). |
 | **`$df.Binary`** | Raw binary byte data (`Uint8Array` / `ArrayBuffer`). |
 | **`$df.Date`** | Calendar date representation without time component (YYYY-MM-DD). |
-| **`$df.Datetime`** | Temporal timestamp representation with timezone and microsecond precision. |
-| **`$df.Time`** | Time-of-day representation (microseconds since midnight). |
+| **`$df.Datetime`** | Temporal `Date` timestamp representation with millisecond precision. |
+| **`$df.Time`** | Time-of-day representation (`"HH:MM:SS"` strings). |
 | **`$df.Duration`** | Signed temporal duration with unit conversions (days to nanoseconds). |
 | **`$df.Array`** | Homogeneous list/array of nested elements. |
 | **`$df.Struct`** | Key-value record struct with named sub-fields. |
@@ -305,22 +305,22 @@ The `$df` entry point provides top-level functions to create DataFrames, constru
 
 | Function | Description |
 | :--- | :--- |
-| **`$df.all`** | Selects all columns. |
-| **`$df.coalesce`** | Returns the first non-null value among expressions. |
-| **`$df.col`** | Creates a column reference expression. |
-| **`$df.concat`** | Concatenates multiple DataFrames. |
-| **`$df.dataFrame`** | Creates a new DataFrame from rows, columns, or matrices. |
-| **`$df.duration`** | Creates a duration expression. |
-| **`$df.element`** | References the current array element in `.arr.eval()`. |
-| **`$df.exclude`** | Selects all columns except the specified ones. |
-| **`$df.horizontal`** | Combines columns or expressions horizontally per row. |
-| **`$df.implode`** | Collects values into a list column. |
-| **`$df.lit`** | Wraps a raw scalar value into a literal expression. |
-| **`$df.readCsv`** | Reads CSV data into a DataFrame. |
-| **`$df.readJson`** | Reads JSON or NDJSON data into a DataFrame. |
-| **`$df.seqRange`** | Generates a range sequence. |
-| **`$df.struct`** | Constructs a struct expression. |
-| **`$df.when`** | Starts a conditional `when / then / otherwise` expression. |
+| [**`$df.all`**](https://df-script.js.org/docs/$df.all) | Creates an expression targeting all columns in the DataFrame. |
+| [**`$df.coalesce`**](https://df-script.js.org/docs/$df.coalesce) | Returns the first non-null value among the specified expressions. |
+| [**`$df.col`**](https://df-script.js.org/docs/$df.col) | Creates a column expression referencing one or more columns by name, regular expression, or data type. |
+| [**`$df.concat`**](https://df-script.js.org/docs/$df.concat) | Concatenates items vertically, horizontally, or diagonally. |
+| [**`$df.dataFrame`**](https://df-script.js.org/docs/$df.dataFrame) | Constructs a new DataFrame from an array of row records or a column dictionary. |
+| [**`$df.duration`**](https://df-script.js.org/docs/$df.duration) | Constructs a Duration expression column from numeric values, string intervals, column references, or expressions. |
+| [**`$df.element`**](https://df-script.js.org/docs/$df.element) | Creates an expression referencing the current element(s) of an array during evaluation. Primarily used inside array operations like `filter`, `map`, or `eval`. |
+| [**`$df.exclude`**](https://df-script.js.org/docs/$df.exclude) | Creates an expression targeting all columns except the specified ones. |
+| [**`$df.horizontal`**](https://df-script.js.org/docs/$df.horizontal) | Combines multiple columns or expressions horizontally into an array per row, allowing expression evaluation with `.eval($df.element()...)`, direct horizontal aggregations (`.sum()`, `.min()`, `.max()`, `.mean()`), or `.arr` operations across columns. |
+| [**`$df.implode`**](https://df-script.js.org/docs/$df.implode) | Aggregates values of a column into a list within each group. |
+| [**`$df.lit`**](https://df-script.js.org/docs/$df.lit) | Creates a literal column expression that repeats the given value for all rows. |
+| [**`$df.readCsv`**](https://df-script.js.org/docs/$df.readCsv) | Reads a CSV string and constructs a DataFrame. Automatically infers column data types unless an explicit schema is provided. |
+| [**`$df.readJson`**](https://df-script.js.org/docs/$df.readJson) | Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame. |
+| [**`$df.seqRange`**](https://df-script.js.org/docs/$df.seqRange) | Creates a column expression that generates a range of values. If mode is "cumulative" (default) or "independent", it generates a sequence. If mode is "constant", it repeats the given value. |
+| [**`$df.struct`**](https://df-script.js.org/docs/$df.struct) | Packages multiple expressions into a structured object column. |
+| [**`$df.when`**](https://df-script.js.org/docs/$df.when) | Provides conditional branch evaluations inside column expressions. |
 
 ---
 

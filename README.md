@@ -1,6 +1,6 @@
 # df-script
 
-> A ~42 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
+> A 42.2 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
 
 [![Documentation](https://img.shields.io/badge/Documentation-df--script.js.org-6366f1?style=flat-square&logo=googledocs&logoColor=white)](https://df-script.js.org)
 [![Interactive Notebook](https://img.shields.io/badge/Interactive-Notebook-38bdf8?style=flat-square&logo=jupyter&logoColor=white)](https://df-script.js.org/notebook)
@@ -23,7 +23,7 @@
 
 ## Introduction
 
-**df-script** is a ~42 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
+**df-script** is a 42.2 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
 
 Heavily inspired by modern columnar engines like **Polars** and **Pandas**, `df-script` brings declarative, high-performance data transformations directly to modern JavaScript and TypeScript environments. Easily execute complex multi-column groupings, relational joins, windowed rolling statistics, string parsing, temporal conversions, and nested structs with a fluent, expressive API and zero external dependencies.
 
@@ -37,9 +37,19 @@ For most web applications, performing complex data transformations requires main
 
 I know what you're thinking: why not just use existing engines like Polars or DuckDB? While both are phenomenal analytical engines, `nodejs-polars` relies on native Node.js binaries (ruling out browsers and standard edge runtimes), and `@duckdb/duckdb-wasm` ships multi-megabyte WebAssembly bundles with heavy worker setup, far too much weight for client-side web apps or lightweight edge functions.
 
-Alright, alright, alright: “What about existing JavaScript libraries like `arquero`, `danfojs`, `data-forge`, `dataframe-js`, ...?” Look, if your web bundle can genuinely afford including the entire multi-megabyte TensorFlow.js dependency tree, writing string-based row callbacks (`d => d.a + d.b`), or dealing with unmaintained, legacy row-oriented iterators, by all means, those are the tools for you.
+Meanwhile, existing JS/TS DataFrame libraries like `arquero`, `danfojs`, `data-forge`, and `dataframe-js` lack strict schema-aware typing, rely on external dependencies, lean heavily on per-row callbacks (`d => ...`) instead of vectorized expressions, and offer a much smaller API surface:
 
-That leaves the rest of us with what previously (hint, hint) felt like the only viable alternative: hand-writing custom functions or native chains of `.map()`, `.filter()`, and `.reduce()` to transform data directly in the browser. These chained operations repeatedly traverse the dataset and flood memory with intermediate objects, degrading performance and freezing the UI. Worse, what starts as a simple utility quickly devolves into hundreds of lines of fragile boilerplate once real-world edge cases surface:
+| Package               | Version          | Browser / Edge | TypeScript | Minified + Gzipped        | Dependencies                 |
+| :-------------------- | :--------------: | :------------: | :--------: | :-----------------------: | :--------------------------- |
+| **`df-script`**       | `2.5.0`          | Yes            | Yes        | **42.2 kB**               | 0                            |
+| `arquero`             | `8.0.3`          | Yes            | Yes        | 74.8 kB                   | 2                            |
+| `danfojs`             | `1.2.0`          | Yes            | Yes        | 1,671.7 kB                | 6 (`@tensorflow/tfjs`, etc.) |
+| `data-forge`          | `1.10.5`         | Yes            | Yes        | 45.9 kB                   | 7                            |
+| `dataframe-js`        | `1.4.4`          | Yes            | No         | 42.6 kB                   | 4                            |
+| `nodejs-polars`       | `0.26.2`         | No             | Yes        | 25.1 kB (+ native binary) | 0 (native Rust binary)       |
+| `@duckdb/duckdb-wasm` | `1.33.1-dev57.0` | Yes            | Yes        | 44.3 kB (+ WASM)          | 2 (+ `.wasm` binary)         |
+
+That leaves the rest of us with what previously felt like the only viable alternative: hand-writing custom functions or native chains of `.map()`, `.filter()`, and `.reduce()` to transform data directly in the browser. These chained operations repeatedly traverse the dataset and flood memory with intermediate objects, degrading performance and freezing the UI. Worse, what starts as a simple utility quickly devolves into hundreds of lines of fragile boilerplate once real-world edge cases surface:
 
 - **Composite Keys**: Hashing multi-column keys without collisions, distinguishing string `"null"` from literal `null` and `undefined`, maintaining deterministic order, and handling sparse indices.
 - **Relational Joins**: Reliable outer joins without silent truncation, resolving column name collisions with automatic suffixing, and aligning time-series with as-of nearest matches.
@@ -47,7 +57,7 @@ That leaves the rest of us with what previously (hint, hint) felt like the only 
 - **Numeric Integrity**: Eliminating silent precision loss from floating-point drift, `NaN` contagion, `-0` vs `+0`, integer overflows, and `BigInt` cross-type operations.
 - **Date & String Edge Cases**: Handling timezone offsets across client environments, ISO/RFC parsing variations, regex escaping, and Unicode surrogate pairs.
 
-**`df-script` changes this equation entirely.** It introduces a ~42 kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
+**`df-script` changes this equation entirely.** It introduces a 42.2 kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
 
 
 ---
@@ -310,8 +320,8 @@ Output:
 | **`$df.Utf8`** | UTF-8 encoded text string (surrogate-pair and Unicode aware). |
 | **`$df.Binary`** | Raw binary byte data (`Uint8Array` / `ArrayBuffer`). |
 | **`$df.Date`** | Calendar date representation without time component (YYYY-MM-DD). |
-| **`$df.Datetime`** | Temporal timestamp representation with timezone and microsecond precision. |
-| **`$df.Time`** | Time-of-day representation (microseconds since midnight). |
+| **`$df.Datetime`** | Temporal `Date` timestamp representation with millisecond precision. |
+| **`$df.Time`** | Time-of-day representation (`"HH:MM:SS"` strings). |
 | **`$df.Duration`** | Signed temporal duration with unit conversions (days to nanoseconds). |
 | **`$df.Array`** | Homogeneous list/array of nested elements. |
 | **`$df.Struct`** | Key-value record struct with named sub-fields. |
@@ -340,24 +350,29 @@ Type selectors match entire families of data types when filtering columns via `$
 
 The `$df` entry point provides top-level functions to create DataFrames, construct expressions, and parse tabular inputs:
 
+<details>
+<summary><strong>View all <code>$df</code> functions</strong> (16)</summary>
+
 | Function | Description |
 | :--- | :--- |
-| **`$df.all`** | Selects all columns. |
-| **`$df.coalesce`** | Returns the first non-null value among expressions. |
-| **`$df.col`** | Creates a column reference expression. |
-| **`$df.concat`** | Concatenates multiple DataFrames. |
-| **`$df.dataFrame`** | Creates a new DataFrame from rows, columns, or matrices. |
-| **`$df.duration`** | Creates a duration expression. |
-| **`$df.element`** | References the current array element in `.arr.eval()`. |
-| **`$df.exclude`** | Selects all columns except the specified ones. |
-| **`$df.horizontal`** | Combines columns or expressions horizontally per row. |
-| **`$df.implode`** | Collects values into a list column. |
-| **`$df.lit`** | Wraps a raw scalar value into a literal expression. |
-| **`$df.readCsv`** | Reads CSV data into a DataFrame. |
-| **`$df.readJson`** | Reads JSON or NDJSON data into a DataFrame. |
-| **`$df.seqRange`** | Generates a range sequence. |
-| **`$df.struct`** | Constructs a struct expression. |
-| **`$df.when`** | Starts a conditional `when / then / otherwise` expression. |
+| [**`$df.all`**](https://df-script.js.org/docs/$df.all) | Creates an expression targeting all columns in the DataFrame. |
+| [**`$df.coalesce`**](https://df-script.js.org/docs/$df.coalesce) | Returns the first non-null value among the specified expressions. |
+| [**`$df.col`**](https://df-script.js.org/docs/$df.col) | Creates a column expression referencing one or more columns by name, regular expression, or data type. |
+| [**`$df.concat`**](https://df-script.js.org/docs/$df.concat) | Concatenates items vertically, horizontally, or diagonally. |
+| [**`$df.dataFrame`**](https://df-script.js.org/docs/$df.dataFrame) | Constructs a new DataFrame from an array of row records or a column dictionary. |
+| [**`$df.duration`**](https://df-script.js.org/docs/$df.duration) | Constructs a Duration expression column from numeric values, string intervals, column references, or expressions. |
+| [**`$df.element`**](https://df-script.js.org/docs/$df.element) | Creates an expression referencing the current element(s) of an array during evaluation. Primarily used inside array operations like `filter`, `map`, or `eval`. |
+| [**`$df.exclude`**](https://df-script.js.org/docs/$df.exclude) | Creates an expression targeting all columns except the specified ones. |
+| [**`$df.horizontal`**](https://df-script.js.org/docs/$df.horizontal) | Combines multiple columns or expressions horizontally into an array per row, allowing expression evaluation with `.eval($df.element()...)`, direct horizontal aggregations (`.sum()`, `.min()`, `.max()`, `.mean()`), or `.arr` operations across columns. |
+| [**`$df.implode`**](https://df-script.js.org/docs/$df.implode) | Aggregates values of a column into a list within each group. |
+| [**`$df.lit`**](https://df-script.js.org/docs/$df.lit) | Creates a literal column expression that repeats the given value for all rows. |
+| [**`$df.readCsv`**](https://df-script.js.org/docs/$df.readCsv) | Reads a CSV string and constructs a DataFrame. Automatically infers column data types unless an explicit schema is provided. |
+| [**`$df.readJson`**](https://df-script.js.org/docs/$df.readJson) | Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame. |
+| [**`$df.seqRange`**](https://df-script.js.org/docs/$df.seqRange) | Creates a column expression that generates a range of values. If mode is "cumulative" (default) or "independent", it generates a sequence. If mode is "constant", it repeats the given value. |
+| [**`$df.struct`**](https://df-script.js.org/docs/$df.struct) | Packages multiple expressions into a structured object column. |
+| [**`$df.when`**](https://df-script.js.org/docs/$df.when) | Provides conditional branch evaluations inside column expressions. |
+
+</details>
 
 
 ---
