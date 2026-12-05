@@ -14,13 +14,12 @@ import type { DurationArg, DurationComponentArg } from "./types";
  * @namespace $df
  * @syntax $df.duration(options)
  * @example
- * // 1. Construct from a duration component options object:
- * <!-- doc:base_temporal_single -->
+ * const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
  * df.select($df.col("date").cast($df.Datetime).add($df.duration({ days: 1 })).alias("plus_1_day"));
- *
+ * 
  * @example
  * // 2. Construct from a duration string shorthand:
- * <!-- doc:base_temporal_single -->
+ * const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
  * df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plus_12h"));
  */
 export function duration(options: DurationArg = {}): ColumnExpr<number> {

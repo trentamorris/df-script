@@ -11,13 +11,13 @@ import type { ColumnKeyArg } from "../types";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Exclude a single column by name:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.exclude("a"));
  *
  * @example
- * // 2. Exclude a single column from a multi-column dataset:
- * <!-- doc:base_numbers_3x2 -->
- * df.select($df.exclude("a"));
+ * // 2. Exclude multiple columns from a multi-column dataset:
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"], c: [true, false] });
+ * df.select($df.exclude(["a", "b"]));
  */
 export function exclude(columns: ColumnKeyArg): ColumnExpr<unknown> {
     const expr = new ColumnExpr(ALL_COLUMNS_MARKER);

@@ -86,7 +86,7 @@ export class ArrayExprNamespace {
      * Applies an aggregation expression or element-wise calculation over each array cell.
      * @param expr Aggregation expression (e.g. $df.element().sum() or $df.element().max())
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
      */
     agg(expr: IExpr): ColumnExpr<unknown> {
@@ -96,7 +96,7 @@ export class ArrayExprNamespace {
     /**
      * Returns true if all items in nested list cells are truthy.
      * @example
-     * <!-- doc:base_array_nested_bool_2rows -->
+     * const df = $df.dataFrame({ a: [[true, true], [true, false]] });
      * df.withColumns($df.col("a").arr.all().alias("all_true"));
      */
     all(): ColumnExpr<boolean> {
@@ -106,7 +106,7 @@ export class ArrayExprNamespace {
     /**
      * Returns true if any item in nested list cells is truthy.
      * @example
-     * <!-- doc:base_array_nested_bool_2rows -->
+     * const df = $df.dataFrame({ a: [[true, false], [false, false]] });
      * df.withColumns($df.col("a").arr.any().alias("any_true"));
      */
     any(): ColumnExpr<boolean> {
@@ -116,7 +116,7 @@ export class ArrayExprNamespace {
     /**
      * Finds the index of the maximum value in each array.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
      */
     argMax(): ColumnExpr<number | null> {
@@ -126,7 +126,7 @@ export class ArrayExprNamespace {
     /**
      * Finds the index of the minimum value in each array.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[3, 1, 2], [5, 4]] });
      * df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
      */
     argMin(): ColumnExpr<number | null> {
@@ -137,7 +137,7 @@ export class ArrayExprNamespace {
      * Checks if nested lists contain item.
      * @param item The element to search for.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
      */
     contains(item: ScalarArg): ColumnExpr<boolean> {
@@ -148,7 +148,7 @@ export class ArrayExprNamespace {
      * Checks if nested lists contain all elements in items.
      * @param items Array of elements or column expression that must all be present.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.containsAll([1, 2]).alias("has_all"));
      */
     containsAll(items: ArrayArg): ColumnExpr<boolean> {
@@ -162,7 +162,7 @@ export class ArrayExprNamespace {
      * Checks if nested lists contain any element in items.
      * @param items Array of elements or column expression where at least one must be present.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.containsAny([2, 3]).alias("has_any"));
      */
     containsAny(items: ArrayArg): ColumnExpr<boolean> {
@@ -177,7 +177,7 @@ export class ArrayExprNamespace {
      * @param item The value to count occurrences of.
      * @param options Statistics and matching options.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
      */
     countMatches(item: ScalarArg, options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
@@ -188,7 +188,7 @@ export class ArrayExprNamespace {
      * Evaluates subExpr element-wise across array lists.
      * @param expr The sub-expression to evaluate inside each nested list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.eval($df.element().mul(10)).alias("multiplied"));
      */
     eval(expr: IExpr): ColumnExpr<unknown> {
@@ -207,7 +207,7 @@ export class ArrayExprNamespace {
      * Expands lists into row-wise elements and produces an index mapping for DataFrame unnesting.
      * @param options Config options including handling of empty arrays and nulls.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.select($df.col("a").arr.explode());
      */
     explode({ emptyAsNull = true, keepNulls = true }: ExplodeOptions = {}): ColumnExpr<unknown> {
@@ -272,7 +272,7 @@ export class ArrayExprNamespace {
      * Filters elements of list columns matching a boolean sub-expression.
      * @param expr The boolean column expression to filter by.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
      */
     filter(expr: IExpr): ColumnExpr<unknown> {
@@ -283,7 +283,7 @@ export class ArrayExprNamespace {
      * Returns the first element of each list.
      * @param nullOnOob If true, returns null if the list is empty (default: true).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.first().alias("first_a"));
      */
     first(nullOnOob: boolean = true): ColumnExpr<unknown> {
@@ -295,7 +295,7 @@ export class ArrayExprNamespace {
      * @param indices Index or array of indices to extract.
      * @param nullOnOob If true, returns null for indices out of bounds (default: true).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.gather([0, 2]).alias("g"));
      */
     gather(
@@ -319,7 +319,7 @@ export class ArrayExprNamespace {
      * Gather element slices with custom steps.
      * @param options Config options including offset, limit, and step size.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
      */
     gatherEvery(options: StepSliceArrayOptions = {}): ColumnExpr<unknown> {
@@ -332,12 +332,12 @@ export class ArrayExprNamespace {
      * @param nullOnOob If true, returns null if index is out of bounds (default: true).
      * @example
      * // 1. Positive 0-based index:
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.get(1).alias("second"));
      *
      * @example
      * // 2. Negative index (from the end):
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
      */
     get(index: NumericArg, nullOnOob: boolean = true): ColumnExpr<unknown> {
@@ -353,12 +353,12 @@ export class ArrayExprNamespace {
      * @param options String conversion options.
      * @example
      * // 1. Default delimiter join:
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.join("-").alias("joined"));
      *
      * @example
      * // 2. Custom delimiter with prefix and suffix options:
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias("joined"));
      */
     join(separator: string = ",", options: JoinArrayOptions = {}): ColumnExpr<string> {
@@ -369,7 +369,7 @@ export class ArrayExprNamespace {
      * Returns the last element of each list.
      * @param nullOnOob If true, returns null if the list is empty (default: true).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.last().alias("last_a"));
      */
     last(nullOnOob: boolean = true): ColumnExpr<unknown> {
@@ -379,7 +379,7 @@ export class ArrayExprNamespace {
     /**
      * Returns the length of each list inside the column cell.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.len().alias("len_a"));
      */
     len(): ColumnExpr<number> {
@@ -389,7 +389,7 @@ export class ArrayExprNamespace {
     /**
      * Returns the maximum value of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.max().alias("max_a"));
      */
     max(): ColumnExpr<unknown> {
@@ -399,7 +399,7 @@ export class ArrayExprNamespace {
     /**
      * Returns average of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.mean().alias("mean_a"));
      */
     mean(): ColumnExpr<number | null> {
@@ -409,7 +409,7 @@ export class ArrayExprNamespace {
     /**
      * Returns statistical median inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.median().alias("med"));
      */
     median(): ColumnExpr<number | null> {
@@ -419,7 +419,7 @@ export class ArrayExprNamespace {
     /**
      * Returns minimum of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.min().alias("min_a"));
      */
     min(): ColumnExpr<unknown> {
@@ -429,7 +429,7 @@ export class ArrayExprNamespace {
     /**
      * Returns the mode value inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
      * df.withColumns($df.col("a").arr.mode().alias("mode_a"));
      */
     mode(): ColumnExpr<unknown> {
@@ -440,7 +440,7 @@ export class ArrayExprNamespace {
      * Returns the unique count of elements inside each list.
      * @param options Formatting/statistics parameters.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
      * df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
      */
     nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
@@ -450,7 +450,7 @@ export class ArrayExprNamespace {
     /**
      * Reverses elements of list columns.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.reverse().alias("reversed"));
      */
     reverse(): ColumnExpr<unknown> {
@@ -461,7 +461,7 @@ export class ArrayExprNamespace {
      * Shifts elements of list columns by N offsets.
      * @param n Positive or negative offsets shift amount (default: 1).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
      */
     shift(n: number = 1, options: ShiftOptions = {}): ColumnExpr<unknown> {
@@ -474,12 +474,12 @@ export class ArrayExprNamespace {
      * @param end The slice ending index.
      * @example
      * // 1. Positive slice with start and end offsets:
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.slice(1, 3).alias("sliced"));
      *
      * @example
      * // 2. Negative slice offset from the end:
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
      */
     slice(start?: number, end?: number): ColumnExpr<unknown> {
@@ -490,7 +490,7 @@ export class ArrayExprNamespace {
      * Sorts elements inside each list.
      * @param options Sort customization parameters (e.g. descending flag).
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
      * df.withColumns($df.col("a").arr.sort().alias("sorted"));
      */
     sort(options?: SortArrayOptions): ColumnExpr<unknown> {
@@ -503,7 +503,7 @@ export class ArrayExprNamespace {
      * @param deleteCount The number of elements to remove.
      * @param items The elements to insert.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.splice(1, 1, 10, 20).alias("spliced"));
      */
     splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]): ColumnExpr<unknown> {
@@ -518,7 +518,7 @@ export class ArrayExprNamespace {
     /**
      * Returns sample standard deviation of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.std().alias("std_dev"));
      */
     std(): ColumnExpr<number | null> {
@@ -528,7 +528,7 @@ export class ArrayExprNamespace {
     /**
      * Returns sum of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.sum().alias("sum_a"));
      */
     sum(): ColumnExpr<number> {
@@ -539,7 +539,7 @@ export class ArrayExprNamespace {
      * Converts list column elements to struct columns.
      * @param options Config flags including custom field names or upper bound size.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a"));
      */
     toStruct({ upperBound, fields }: ToStructOptions = {}): ColumnExpr<unknown> {
@@ -594,7 +594,7 @@ export class ArrayExprNamespace {
      * Returns each list with unique elements only.
      * @param options Custom uniqueness matching configuration.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
      * df.withColumns($df.col("a").arr.unique().alias("unique_a"));
      */
     unique(options: UniqueArrayStatsOptions = {}): ColumnExpr<unknown> {
@@ -604,7 +604,7 @@ export class ArrayExprNamespace {
     /**
      * Returns sample variance of elements inside each list.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.variance().alias("var_a"));
      */
     variance(): ColumnExpr<number | null> {
@@ -619,7 +619,7 @@ export class ArrayExpr extends ExprBase {
      * @namespace $df.col
      * @syntax $df.col(<column_name>).arr
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.select($df.col("a").arr.len());
      */
     get arr(): ArrayExprNamespace {

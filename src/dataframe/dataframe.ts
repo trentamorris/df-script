@@ -166,15 +166,15 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {CastOptions} [options] Casting options (e.g. strict).
      *
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [0, 1, 2], b: [0, 20, 30] });
      * df.cast($df.Boolean);
      *
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.cast({ a: $df.Utf8 });
      *
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.cast({ b: $df.Int64 }, { strict: false });
      */
     cast<U extends RowRecord = RowRecord>(
@@ -204,7 +204,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Creates a deep copy of the current DataFrame instance, duplicating all underlying column data arrays and schema metadata.
      * Modifying columns or values in the cloned DataFrame will not mutate the original.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * const cloned = df.clone();
      */
     clone(): DataFrame<T> {
@@ -214,7 +214,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets array of column names in the DataFrame.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.columns;
      */
     get columns(): Array<keyof T & string> {
@@ -229,18 +229,20 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * 
      * @example
      * // 1. Vertical Concatenation (default):
-     * <!-- doc:base_concat_pair -->
+     * const df1 = $df.dataFrame({ a: [1, 2] });
+     * const df2 = $df.dataFrame({ a: [3, 4] });
      * df1.concat(df2, { how: "vertical" });
      * 
      * @example
      * // 2. Horizontal Concatenation:
-     * <!-- doc:base_concat_pair -->
-     * const dfB = $df.dataFrame({ b: [10, 20] });
-     * df1.concat(dfB, { how: "horizontal" });
+     * const df1 = $df.dataFrame({ a: [1, 2] });
+     * const df2 = $df.dataFrame({ b: [10, 20] });
+     * df1.concat(df2, { how: "horizontal" });
      * 
      * @example
      * // 3. Diagonal Concatenation (mismatched columns):
-     * <!-- doc:base_concat_pair -->
+     * const df1 = $df.dataFrame({ a: [1, 2] });
+     * const df2 = $df.dataFrame({ b: [3, 4] });
      * df1.concat(df2, { how: "diagonal" });
      */
     concat<U extends RowRecord = T>(
@@ -255,7 +257,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Drops specified columns from the DataFrame.
      * @param {ColumnKeyArg<K>[]} args Column names or arrays of column names to remove.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.drop("b");
      */
     drop<K extends keyof T>(...args: ColumnKeyArg<K>[]): DataFrame<Omit<T, K>> {
@@ -266,7 +268,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Drops rows with null or undefined values.
      * @param {ColumnKeyArg<string>} [subset] Column name or array of column names to check for nulls.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.dropNulls("a");
      */
     dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T> {
@@ -276,7 +278,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets array of registered column DataTypes matching current schema order.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.dtypes;
      */
     get dtypes(): RegisteredDataType[] {
@@ -295,12 +297,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {DataFrame} other The other DataFrame to compare with.
      * @param {EqualsOptions} [options] Comparison configuration options.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * const df2 = df.clone();
      * df.equals(df2);
      *
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * const df2 = df.cast({ a: $df.Float64 });
      * df.equals(df2);
      */
@@ -353,11 +355,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {IntoExprArg} columns Target column expression or array column name to explode.
      * @param {ExplodeOptions} [options] Configuration options for empty array and null handling.
      * @example
-     * <!-- doc:base_array_nested_2rows -->
+     * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.explode("a");
      *
      * @example
-     * <!-- doc:base_array_nested_multi -->
+     * const df = $df.dataFrame({ id: [1, 2], a: [[10, 20], [30]], b: [["x", "y"], ["z"]] });
      * df.explode(["a", "b"]);
      */
     explode<U extends RowRecord = RowRecord>(
@@ -386,19 +388,19 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {FillTarget} target Target type ("null", "nan", "all", or a specific scalar).
      * @param {FillOptions} [options={}] Configuration options specifying replacement value, strategy, and optional limit.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
      * df.fill("null", { value: 0 });
      *
      * @example
-     * <!-- doc:base_nan_3x2 -->
+     * const df = $df.dataFrame({ a: [1, NaN, 3], b: [NaN, 2, 4] });
      * df.fill("nan", { value: 0 });
      *
      * @example
-     * <!-- doc:base_null_nan_3x1 -->
+     * const df = $df.dataFrame({ a: [1, null, NaN] });
      * df.fill("all", { value: 0 });
      *
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.fill(1, { value: 99 });
      */
     fill(
@@ -413,17 +415,17 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Filters rows matching boolean column expressions or predicate callbacks.
      * @param {FilterPredicateArg<T>[]} exprs Expressions or predicate functions evaluated per row.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.filter($df.col("a").gt(1));
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.filter(
      *     $df.col("a")
      *         .between(1, 2)
      *         .and($df.col("b").gt(15))
      * );
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.filter(
      *     $df.col("a")
      *         .eq(1)
@@ -512,20 +514,19 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {ColumnKeyArg<K> | IExpr | (K | IExpr)[]} keys Column name, expression, or array of key column names/expressions.
      * @example
      * // 1. Group by single column with single aggregation:
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").sum().alias("sum"));
      *
      * @example
      * // 2. Group by with multiple parallel aggregations:
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg(
      * $df.col("val").mean().alias("avg"),
      * $df.col("val").sum().alias("total")
      * )
      *
      * @example
-     * // 3. Group by computed expression:
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("total"))
      */
     groupBy<K extends keyof T>(keys: ColumnKeyArg<K> | IExpr | (K | IExpr)[]): GroupedData<T, K> {
@@ -562,7 +563,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         for (let i = 0; i < expanded.length; i++) {
             const expr = expanded[i];
             if (expr._aggFn != null || expr._partitionBy != null || expr._evaluateWindow != null) {
-                throw new InvalidArgumentError("groupBy: aggregation and window expressions cannot be used as grouping keys");
+                throw new InvalidArgumentError("groupBy: cannot group by aggregation or window expressions");
             }
             const outName = expr._outputName || expr._colName || (expr._isLiteral ? "literal" : "__group_key");
             if (seenKeys.has(outName)) {
@@ -586,10 +587,18 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param indexColumn The time/integer column or column expression to group on.
      * @param options Dynamic grouping configuration options (`every`, `period`, `offset`, `truncate`, `includeBoundaries`, `closed`, `label`, `by`, `startBy`, `checkSorted`).
      * @example
-     * <!-- doc:base_dataframe_dynamic -->
+     * const df = $df.dataFrame([
+     *   { time: new Date("2024-01-01T00:00:00Z"), val: 10 },
+     *   { time: new Date("2024-01-01T12:00:00Z"), val: 20 },
+     *   { time: new Date("2024-01-02T00:00:00Z"), val: 30 }
+     * ])
      * df.groupByDynamic("time", { every: "1d", period: "1d" }).agg($df.col("val").sum().alias("daily_sum"));
      * @example
-     * <!-- doc:base_dataframe_dynamic -->
+     * const df = $df.dataFrame([
+     *   { time: new Date("2024-01-01T00:00:00Z"), val: 10 },
+     *   { time: new Date("2024-01-01T12:00:00Z"), val: 20 },
+     *   { time: new Date("2024-01-02T00:00:00Z"), val: 30 }
+     * ])
      * df.groupByDynamic("time", { every: "1d", period: "2d" }).agg(
      *     $df.col("val").sum().alias("rolling_2d_sum")
      * );
@@ -811,7 +820,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets height (total row count) of the DataFrame.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.height;
      */
     get height(): number {
@@ -824,7 +833,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {string} name Name of the inserted column.
      * @param {InsertColumnArg} expr Value expression, column definition, or raw column values array.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.insertColumn(1, "c", [10, 20]);
      */
     insertColumn<K extends string, U extends RowRecord = Record<K, unknown>>(index: number, name: K, expr: InsertColumnArg): DataFrame<T & U> {
@@ -857,7 +866,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @throws {DataFrameError} If shape is not (1, 1) when called without arguments.
      * @throws {ShapeError} If row or column index is out of bounds.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2] });
      * df.item(0, "a");
      */
     item<K extends keyof T = keyof T>(row: number, column: K | number): T[K] {
@@ -883,7 +892,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Yields a generator iterating over raw column arrays.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * Array.from(df.iterColumns());
      */
     *iterColumns(): Generator<ColumnData> {
@@ -896,7 +905,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Yields a generator iterating over rows as tuples or named objects.
      * @param [config] Iteration format configuration.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * Array.from(df.iterRows({ named: true }));
      */
     *iterRows({ named = false }: IterRowsOptions = {}): Generator<IterRowResult<T>> {
@@ -928,13 +937,14 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {DataFrame} other Right DataFrame to join with.
      * @param {JoinOptions} [options={}] Join configuration object.
      * @example
-     * // 1. Inner join on matching key column:
-     * <!-- doc:base_join_pair -->
+     * const df1 = $df.dataFrame({ id: [1, 2] });
+     * const df2 = $df.dataFrame({ id: [1, 2], num: [100, 200] });
      * df1.join(df2, { on: "id" });
-     *
+     * 
      * @example
      * // 2. Outer join on matching key column:
-     * <!-- doc:base_join_pair -->
+     * const df1 = $df.dataFrame({ id: [1, 2], val: ["a", "b"] });
+     * const df2 = $df.dataFrame({ id: [2, 3], num: [100, 200] });
      * df1.join(df2, { on: "id", how: "outer" });
      */
     join<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
@@ -1031,7 +1041,16 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {DataFrame} other The right DataFrame to join with.
      * @param {JoinAsofOptions} options Asof join configuration options.
      * @example
-     * <!-- doc:base_asof_pair -->
+     * const trades = $df.dataFrame([
+     *   { time: 1000, ticker: "AAPL", price: 150.0 },
+     *   { time: 1005, ticker: "AAPL", price: 150.5 },
+     *   { time: 1015, ticker: "AAPL", price: 151.0 }
+     * ])
+     * const quotes = $df.dataFrame([
+     *   { time: 998, ticker: "AAPL", bid: 149.9 },
+     *   { time: 1004, ticker: "AAPL", bid: 150.4 },
+     *   { time: 1010, ticker: "AAPL", bid: 150.8 }
+     * ])
      * trades.joinAsof(quotes, { on: "time", by: "ticker" });
      */
     joinAsof<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
@@ -1126,7 +1145,17 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {...JoinWhereArg} args Predicate expression(s), arrays of expressions,
      *   and an optional configuration options object (`{ how, suffixes }`).
      * @example
-     * <!-- doc:base_join_where_pair -->
+     * const east = $df.dataFrame([
+     *   { id: 100, dur: 120, rev: 12, cores: 2 },
+     *   { id: 101, dur: 140, rev: 14, cores: 8 },
+     *   { id: 102, dur: 160, rev: 16, cores: 4 }
+     * ])
+     * const west = $df.dataFrame([
+     *   { t_id: 404, time: 90, cost: 9, cores: 4 },
+     *   { t_id: 498, time: 130, cost: 13, cores: 2 },
+     *   { t_id: 676, time: 150, cost: 15, cores: 1 },
+     *   { t_id: 742, time: 170, cost: 16, cores: 4 }
+     * ])
      * east.joinWhere(
      * west,
      * $df.col("dur").lt($df.col("time")),
@@ -1194,17 +1223,17 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {LimitOptions} [options] Offset and slice direction options.
      * @example
      * // 1. First N rows:
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.limit(2);
      *
      * @example
      * // 2. With offset:
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.limit(2, { offset: 1 });
      *
      * @example
      * // 3. Last N rows:
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.limit(2, { from: "end" });
      */
     limit(n: number, { offset = 0, from = "start" }: LimitOptions = {}): DataFrame<T> {
@@ -1234,7 +1263,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {ColumnKeyArg<K>} by Key column(s) or column expressions to partition by.
      * @param {PartitionByOptions} [options={}] Partition configuration options.
      * @example
-     * <!-- doc:base_dataframe_partition -->
+     * const df = $df.dataFrame({ category: ["A", "B", "A", "B"] });
      * const [groupA, groupB] = df.partitionBy("category");
      */
     partitionBy<K extends PartitionByKey<T>>(
@@ -1260,7 +1289,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Pivots columns from long format to a wide datagrid structure.
      * @param config Pivot table configuration options.
      * @example
-     * <!-- doc:base_pivot_table -->
+     * const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
      * df.pivot({ index: "year", columns: "month", values: "revenue" });
      */
     pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U> {
@@ -1323,7 +1352,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Renames columns based on a key-value mapping dictionary.
      * @param {RenameMappingArg<T>} [mapping] Dictionary mapping old column names to new names.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.rename({ a: "id", b: "label" });
      */
     rename<M extends RenameMappingArg<T> = RenameMappingArg<T>>(mapping: M = {} as M): DataFrame<Rename<T, M>> {
@@ -1343,7 +1372,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Reverses the row ordering of the DataFrame.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.reverse();
      */
     reverse(): DataFrame<T> {
@@ -1353,7 +1382,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets current DataFrameSchema dictionary mapping column names to DataType.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.schema;
      */
     get schema(): DataFrameSchema {
@@ -1365,12 +1394,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {SelectArg[]} args Column names, column expressions, or object maps to evaluate.
      * @example
      * // 1. Select and transform columns:
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.select("a", $df.col("b").alias("b_copy"));
      *
      * @example
      * // 2. Compute expressions on numeric columns:
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select("a", $df.col("b").mul(2).alias("b_double"));
      */
     select<U extends RowRecord = RowRecord>(
@@ -1477,7 +1506,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets DataFrame dimensions as [height, width] tuple.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.shape;
      */
     get shape(): DataFrameShape {
@@ -1490,12 +1519,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {number} [end] Optional ending row index (exclusive).
      * @example
      * // 1. Slice rows by start and offset count:
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.slice(1, 2);
      *
      * @example
      * // 2. Negative offset to slice from the tail:
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.slice(-2);
      */
     slice(start: number, end?: number): DataFrame<T> {
@@ -1513,13 +1542,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Sorts DataFrame rows by one or more column expressions or custom sorters.
      * @param {SortOptions<T>} [config] Sort configuration options.
      * @example
-     * // 1. Sort ascending by column name:
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [3, 1, 2] });
      * df.sort({ by: "a" });
-     *
+     * 
      * @example
      * // 2. Sort descending using configuration options:
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.sort({ by: "a", descending: true });
      */
     sort(config?: SortOptions<T>): DataFrame<T> {
@@ -1563,7 +1591,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Evaluates a column expression or retrieves column values as a raw JavaScript array.
      * @param {ColumnOrExprArg<K>} nameOrExpr Target column name or column expression.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2] });
      * df.toArray("a");
      */
     toArray<K extends keyof T, R = T[K]>(nameOrExpr: ColumnOrExprArg<K>): R[] {
@@ -1573,7 +1601,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.toDict();
      */
     toDict(): DataFrameColumns<T> {
@@ -1583,7 +1611,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Converts rows into an array of JavaScript objects.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.toDicts();
      */
     toDicts(): T[] {
@@ -1594,7 +1622,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Transposes rows into columns and columns into rows.
      * @param {TransposeOptions} [options] Transpose layout options.
      * @example
-     * <!-- doc:base_pivot_table -->
+     * const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
      * df.transpose({ includeHeader: true, headerName: "metric" });
      */
     transpose<U extends RowRecord = RowRecord>({
@@ -1659,7 +1687,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Filters distinct unique rows matching target key columns.
      * @param {ColumnKeyArg<K>} [columns] Target column or array of column names to evaluate uniqueness.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3], b: ["x", "y", "y", "z"] });
      * df.unique();
      */
     unique<K extends keyof T & string>(columns?: ColumnKeyArg<K>): DataFrame<T> {
@@ -1671,8 +1699,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Unpivots a wide DataFrame into a long format structure.
      * @param {UnpivotOptions<T>} config Unpivot configuration options.
      * @example
-     * <!-- doc:base_pivot_table -->
-     * df.unpivot({ idVars: "year", valueVars: ["revenue"], varName: "variable", valueName: "revenue_amt" });
+     * const df = $df.dataFrame({ year: [2020, 2021], jan: [100, 120], feb: [150, 180] });
+     * df.unpivot({ idVars: "year", valueVars: ["jan", "feb"], varName: "month", valueName: "revenue_amt" });
      */
     unpivot<U extends RowRecord = RowRecord>(config: UnpivotOptions<T>): DataFrame<U> {
         const { idVars, valueVars, varName = "variable", valueName = "value" } = config;
@@ -1730,7 +1758,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param columns Column name(s) or selector(s) to unstack.
      * @param options Unstack configuration options (`step`, `how`, `fillValues`).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.unstack("a", { step: 2, how: "horizontal" });
      */
     unstack<U extends RowRecord = RowRecord>(
@@ -1794,7 +1822,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     /**
      * Gets width (total column count) of the DataFrame.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.width;
      */
     get width(): number {
@@ -1805,13 +1833,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Adds new columns or updates existing ones using column expressions.
      * @param {SelectArg[]} args Expressions or field objects defining column calculations.
      * @example
-     * // 1. Append a single calculated column:
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2] });
      * df.withColumns($df.col("a").mul(10).alias("a_x10"));
-     *
+     * 
      * @example
      * // 2. Add multiple columns in a single evaluation:
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.withColumns(
      *   $df.col("a").add(100).alias("a_plus"),
      *   $df.col("b").mul(2).alias("b_times_2")
@@ -1855,7 +1882,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {string} [name] Name of index column (default "index").
      * @param {number} [offset] Starting numeric index offset (default 0).
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.withRowIndex("idx");
      */
     withRowIndex<K extends string = "index">(name: K = "index" as K, offset: number = 0): DataFrame<T & Record<K, number>> {
@@ -1877,7 +1904,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {WriteFileTargetArg} [file] Target file path or writable stream target (optional).
      * @param {WriteCSVOptions} [options] CSV formatting options.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.writeCsv();
      */
     writeCsv(
@@ -1925,7 +1952,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {WriteFileTargetArg} [file] Target file path or writable stream target (optional).
      * @param {WriteJSONOptions} [options] JSON formatting and replacer options.
      * @example
-     * <!-- doc:base_2x2 -->
+     * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * df.writeJson();
      */
     writeJson(

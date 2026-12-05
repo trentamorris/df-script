@@ -72,15 +72,15 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
      * Aggregates grouped partitions using aggregation column expressions.
      * @param exprs One or more aggregation column expressions.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").sum().alias("sum_val"));
      *
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.all().sum());
      *
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg(
      *   $df.col("val").sum().alias("total"),
      *   $df.col("val").mean().alias("avg"),
@@ -129,7 +129,7 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
     /**
      * Converts group keys back into a single distinct DataFrame without aggregations.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"] });
      * df.groupBy("group").toDataframe();
      */
     toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U> {

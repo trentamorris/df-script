@@ -15,12 +15,12 @@ import { HORIZONTAL_MARKER } from "../columnExpressions/constants";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Horizontal sum across row values:
- * <!-- doc:base_numbers_3x2 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
  * df.select($df.horizontal("a", "b").sum().alias("row_sum"));
  *
  * @example
  * // 2. Horizontal row-wise minimum:
- * <!-- doc:base_numbers_3x2 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
  * df.select($df.horizontal("a", "b").min().alias("row_min"));
  */
 export function horizontal(

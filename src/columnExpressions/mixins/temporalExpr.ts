@@ -56,7 +56,7 @@ export class DateTimeExprNamespace {
      * This is a metadata-only operation — underlying millisecond Date timestamps are preserved.
      * @param unit Target time unit: `"ms"` (milliseconds), `"us"` (microseconds), or `"ns"` (nanoseconds).
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.castTimeUnit("us").alias("ts_us"));
      */
     castTimeUnit(unit: DatetimeTimeUnit): ColumnExpr<Date> {
@@ -67,7 +67,7 @@ export class DateTimeExprNamespace {
      * Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.century().alias("century"));
      */
     century(timeZone?: string): ColumnExpr<number> {
@@ -84,7 +84,7 @@ export class DateTimeExprNamespace {
      * IANA database resolution. Unrecognized timezones safely fallback to `"UTC"`.
      * @param timeZone Target IANA timezone identifier (e.g. `"UTC"`, `"America/New_York"`, `"Europe/London"`).
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone("America/New_York").alias("ts_ny"));
      */
     convertTimeZone(timeZone: string): ColumnExpr<Date> {
@@ -101,7 +101,7 @@ export class DateTimeExprNamespace {
     /**
      * Extracts the Date object component from a Datetime column, truncating time to 00:00:00.000 UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.date().alias("date_only"));
      */
     date(): ColumnExpr<Date> {
@@ -112,7 +112,7 @@ export class DateTimeExprNamespace {
      * Extracts the calendar day component (1-31) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.day().alias("day"));
      */
     day(timeZone?: string): ColumnExpr<number> {
@@ -123,7 +123,7 @@ export class DateTimeExprNamespace {
      * Extracts the total number of days in the month (28-31) for each Datetime value.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.daysInMonth().alias("dim"));
      */
     daysInMonth(timeZone?: string): ColumnExpr<number> {
@@ -134,7 +134,7 @@ export class DateTimeExprNamespace {
      * Extracts the local hour component (0-23) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.hour().alias("hr"));
      */
     hour(timeZone?: string): ColumnExpr<number> {
@@ -146,7 +146,7 @@ export class DateTimeExprNamespace {
      * Supports custom weekend day definitions and holiday arrays or timestamp sets.
      * @param options Business day rules and custom holiday configuration options.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
      */
     isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean> {
@@ -157,7 +157,7 @@ export class DateTimeExprNamespace {
      * Checks if the calendar year of a Datetime value is a leap year (366 days).
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.isLeapYear().alias("leap"));
      */
     isLeapYear(timeZone?: string): ColumnExpr<boolean> {
@@ -170,7 +170,7 @@ export class DateTimeExprNamespace {
      * Extracts the ISO 8601 week-numbering year from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.isoYear().alias("iso_yr"));
      */
     isoYear(timeZone?: string): ColumnExpr<number> {
@@ -181,7 +181,7 @@ export class DateTimeExprNamespace {
      * Extracts the microsecond component (0-999,000) scaled from Datetime millisecond precision.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.microsecond().alias("us"));
      */
     microsecond(timeZone?: string): ColumnExpr<number> {
@@ -192,7 +192,7 @@ export class DateTimeExprNamespace {
      * Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.millennium().alias("mil"));
      */
     millennium(timeZone?: string): ColumnExpr<number> {
@@ -203,7 +203,7 @@ export class DateTimeExprNamespace {
      * Extracts the millisecond component (0-999) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.millisecond().alias("ms"));
      */
     millisecond(timeZone?: string): ColumnExpr<number> {
@@ -214,7 +214,7 @@ export class DateTimeExprNamespace {
      * Extracts the minute component (0-59) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:30:45.123Z"] });
      * df.withColumns($df.col("ts").dt.minute().alias("min"));
      */
     minute(timeZone?: string): ColumnExpr<number> {
@@ -225,7 +225,7 @@ export class DateTimeExprNamespace {
      * Extracts the calendar month component (1-12) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.month().alias("m"));
      */
     month(timeZone?: string): ColumnExpr<number> {
@@ -235,7 +235,7 @@ export class DateTimeExprNamespace {
     /**
      * Returns a Datetime column shifted to the last calendar day of the month at 00:00:00.000 UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.monthEnd().alias("m_end"));
      */
     monthEnd(): ColumnExpr<Date> {
@@ -245,7 +245,7 @@ export class DateTimeExprNamespace {
     /**
      * Returns a Datetime column shifted to the first calendar day of the month at 00:00:00.000 UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.monthStart().alias("m_start"));
      */
     monthStart(): ColumnExpr<Date> {
@@ -256,7 +256,7 @@ export class DateTimeExprNamespace {
      * Extracts the nanosecond component (0-999,000,000) scaled from Datetime millisecond precision.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
      */
     nanosecond(timeZone?: string): ColumnExpr<number> {
@@ -269,7 +269,7 @@ export class DateTimeExprNamespace {
      * @param n Number of calendar days to offset (positive or negative).
      * @param options Day offset configuration options.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.offsetDay(5).alias("later"));
      */
     offsetDay(n: NumericArg, options: DayOffsetOptions = {}): ColumnExpr<Date> {
@@ -285,7 +285,7 @@ export class DateTimeExprNamespace {
      * Extracts the day of the year (1-366) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.ordinalDay().alias("doy"));
      */
     ordinalDay(timeZone?: string): ColumnExpr<number> {
@@ -296,7 +296,7 @@ export class DateTimeExprNamespace {
      * Extracts the calendar quarter of the year (1-4) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.quarter().alias("qtr"));
      */
     quarter(timeZone?: string): ColumnExpr<number> {
@@ -310,7 +310,7 @@ export class DateTimeExprNamespace {
      * Note: `month` is 1-indexed (1 = January, 12 = December); `day` is 1-indexed (1-31).
      * @param options Object specifying which components to replace.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias("replaced"));
      */
     replace(options: ReplaceDateOptions): ColumnExpr<Date> {
@@ -320,7 +320,7 @@ export class DateTimeExprNamespace {
     /**
      * Extracts the second component (0-59) from a Datetime column.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:30:45.123Z"] });
      * df.withColumns($df.col("ts").dt.second().alias("sec"));
      */
     second(): ColumnExpr<number> {
@@ -334,7 +334,7 @@ export class DateTimeExprNamespace {
      * timezone resolution. If an invalid or unsupported IANA timezone is provided, formatting safely defaults to `"UTC"`.
      * @param options Formatting pattern string (e.g. `"%Y-%m-%d %H:%M:%S"`) or configuration object.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
      */
     strftime(options: StrftimeOptions): ColumnExpr<string> {
@@ -348,7 +348,7 @@ export class DateTimeExprNamespace {
     /**
      * Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime column.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
      * df.withColumns($df.col("ts").dt.time().alias("time"));
      */
     time(): ColumnExpr<string> {
@@ -359,7 +359,7 @@ export class DateTimeExprNamespace {
      * Returns the epoch duration timestamp offset in the specified time resolution unit.
      * @param unit Time resolution unit (`"ms"`, `"us"`, `"ns"`, `"s"`). Defaults to `"ms"`.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
      */
     timestamp(unit: TimeUnit = "ms"): ColumnExpr<number> {
@@ -369,7 +369,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts a Duration value (in milliseconds) to total days count.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
      */
     totalDays(): ColumnExpr<number> {
@@ -379,7 +379,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts a Duration value (in milliseconds) to total hours count.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
      */
     totalHours(): ColumnExpr<number> {
@@ -389,7 +389,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts Duration to microsecond count.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
      */
     totalMicroseconds(): ColumnExpr<number> {
@@ -399,7 +399,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts Duration to millisecond count.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
      */
     totalMilliseconds(): ColumnExpr<number> {
@@ -409,7 +409,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts Duration to floating point minutes.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
      */
     totalMinutes(): ColumnExpr<number> {
@@ -419,7 +419,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts Duration to nanosecond count.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
      */
     totalNanoseconds(): ColumnExpr<number> {
@@ -429,7 +429,7 @@ export class DateTimeExprNamespace {
     /**
      * Converts Duration to floating point seconds.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ a: [1] });
      * df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
      */
     totalSeconds(): ColumnExpr<number> {
@@ -445,8 +445,8 @@ export class DateTimeExprNamespace {
      *   (`"total"` | `"base"` | `"daylightSavingTime"`), and `format` controls the
      *   output unit (`"milliseconds"` | `"minutes"` | `"hours"` | `"iso"` | `"basic"`).
      * @example
-     * <!-- doc:base_temporal_single -->
-     * df.withColumns($df.col("d").dt.utcOffset("UTC").alias("offset"));
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
+     * df.withColumns($df.col("d").dt.utcOffset("America/New_York").alias("offset"));
      */
     utcOffset(timeZone?: string, options: UtcOffsetOptions = {}): ColumnExpr<number | string> {
         return this._deriveDate((d) => getTimeZoneOffset(d, timeZone, options));
@@ -456,7 +456,7 @@ export class DateTimeExprNamespace {
      * Extracts the ISO 8601 week number (1-53) from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to the column timezone or UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.week().alias("week"));
      */
     week(timeZone?: string): ColumnExpr<number> {
@@ -467,7 +467,7 @@ export class DateTimeExprNamespace {
      * Extracts weekday component (1=Monday, 7=Sunday).
      * @param timeZone Optional IANA timezone identifier. Defaults to UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.weekday().alias("wd"));
      */
     weekday(timeZone?: string): ColumnExpr<number> {
@@ -478,7 +478,7 @@ export class DateTimeExprNamespace {
      * Extracts the year component from a Datetime column.
      * @param timeZone Optional IANA timezone identifier. Defaults to UTC.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").dt.year().alias("yr"));
      */
     year(timeZone?: string): ColumnExpr<number> {
@@ -493,7 +493,7 @@ export class TemporalExpr extends ExprBase {
      * @namespace $df.col
      * @syntax $df.col(<column_name>).dt
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
      * df.select($df.col("date").dt.year());
      */
     get dt(): DateTimeExprNamespace {

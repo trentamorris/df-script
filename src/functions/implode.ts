@@ -9,7 +9,7 @@ import type { IntoExprArg } from "../types";
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example
- * <!-- doc:base_grouped_3x2 -->
+ * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
  * df.groupBy("group").agg($df.implode("val").alias("imploded"));
  */
 export function implode<T = unknown>(column: IntoExprArg): ColumnExpr<T[]> {

@@ -80,7 +80,7 @@ export class StringExprNamespace {
      * Concatenates string elements with another string value or expression.
      * @param other The string value or column expression to concatenate.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
      */
     concat(other: StringArg): ColumnExpr<string> {
@@ -91,7 +91,7 @@ export class StringExprNamespace {
      * Checks if a string contains the search substring pattern (supports Regex).
      * @param pattern The search substring or regular expression pattern.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
      */
     contains(pattern: RegexPatternArg): ColumnExpr<boolean> {
@@ -102,7 +102,7 @@ export class StringExprNamespace {
      * Checks if a string contains any of the search patterns.
      * @param patterns Array of substring or regular expression search patterns.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).alias("is_target"))
      */
     containsAny(patterns: RegexPatternSeriesArg): ColumnExpr<boolean> {
@@ -118,7 +118,7 @@ export class StringExprNamespace {
      * Counts occurrences of a substring or regular expression match in each string element.
      * @param pattern Search substring or regular expression.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
      */
     countMatches(pattern: RegexPatternArg, options: CountMatchesOptions = {}): ColumnExpr<number> {
@@ -140,7 +140,7 @@ export class StringExprNamespace {
      * when available in the runtime, with seamless automatic fallback to standard decoding across older environments.
      * @param options Object containing encoding ("hex" | "base64") and optional strict flag
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encoding: "hex" }).alias("decoded"));
      */
     decode(options: StringDecodeOptions): ColumnExpr<string> {
@@ -150,7 +150,7 @@ export class StringExprNamespace {
     /**
      * Decodes Uniform Resource Identifier (URI) components.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello world", "a&b=c"] });
      * df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().alias("decoded"));
      */
     decodeUriComponent(): ColumnExpr<string> {
@@ -165,7 +165,7 @@ export class StringExprNamespace {
      * when available, with automatic fallback across standard environments.
      * @param options Object containing encoding ("hex" | "base64")
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
      */
     encode(options: StringEncodeOptions): ColumnExpr<string> {
@@ -175,7 +175,7 @@ export class StringExprNamespace {
     /**
      * Encodes Uniform Resource Identifier (URI) components.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello world", "a&b=c"] });
      * df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
      */
     encodeUriComponent(): ColumnExpr<string> {
@@ -188,7 +188,7 @@ export class StringExprNamespace {
      * Checks if string ends with a suffix.
      * @param suffix The suffix substring.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
      */
     endsWith(suffix: string): ColumnExpr<boolean> {
@@ -198,7 +198,7 @@ export class StringExprNamespace {
     /**
      * Escapes special regular expression characters in string elements.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["a.b", "c+d", "[e]"] });
      * df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
      */
     escapeRegex(options: EscapeRegexOptions = {}): ColumnExpr<string> {
@@ -208,7 +208,7 @@ export class StringExprNamespace {
     /**
      * Splits strings into lists of single characters.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.explode().alias("chars"));
      */
     explode(): ColumnExpr<string[]> {
@@ -220,7 +220,7 @@ export class StringExprNamespace {
      * @param pattern The regex pattern containing capture groups.
      * @param options Options object. Use `groupIndex` to select the group (default 1).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
      */
     extract(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string | null> {
@@ -232,8 +232,8 @@ export class StringExprNamespace {
      * @param pattern Search pattern (string or RegExp).
      * @param options Options object. Use `groupIndex` to select the group (default 1).
      * @example
-     * <!-- doc:base_strings_3x1 -->
-     * df.withColumns($df.col("s").str.extractAll(/[aeiou]/).alias("vowels"));
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
+     * df.withColumns($df.col("s").str.extractAll(/([aeiou])/).alias("vowels"));
      */
     extractAll(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string[]> {
         return this._derivePattern(pattern, (str) => extractRegexAll(str, pattern, options) ?? []);
@@ -243,7 +243,7 @@ export class StringExprNamespace {
      * Extracts all captured groups from the first regex match into a structured object (struct).
      * @param pattern Search pattern containing capture groups.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/).alias("parsed"));
      */
     extractGroups(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}): ColumnExpr<unknown> {
@@ -255,7 +255,7 @@ export class StringExprNamespace {
      * @param patterns Array of regular expression patterns or strings.
      * @param options Named options object ({ asciiCaseInsensitive, overlapping }).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extracted"));
      */
     extractMany(patterns: RegexPatternSeriesArg, options: ExtractManyOptions = {}): ColumnExpr<string[]> {
@@ -268,7 +268,7 @@ export class StringExprNamespace {
      * @param value Search string or regular expression.
      * @param options Configuration options ({ literal, asciiCaseInsensitive }).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.find("a").alias("pos"));
      */
     find(value: RegexPatternArg, options: FindOptions = {}): ColumnExpr<number | null> {
@@ -280,7 +280,7 @@ export class StringExprNamespace {
      * @param patterns Array of regular expressions or literal search strings.
      * @param options Configuration options ({ literal, asciiCaseInsensitive, overlapping, leftmost }).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
      */
     findMany(patterns: RegexPatternSeriesArg, options: FindManyOptions = {}): ColumnExpr<number[]> {
@@ -291,7 +291,7 @@ export class StringExprNamespace {
      * Extracts the first n characters of each string element.
      * @param n Number of characters to extract from the start of the string (default 1).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.head(3).alias("prefix"));
      */
     head(n: number = 1): ColumnExpr<string> {
@@ -304,7 +304,7 @@ export class StringExprNamespace {
      * @param delimiter The string delimiter to join elements with.
      * @param options Formatting configuration options (`JoinArrayOptions`).
      * @example
-     * <!-- doc:base_array_nested_str_2rows -->
+     * const df = $df.dataFrame({ a: [["a", "b"], ["c", "d"]] });
      * df.withColumns($df.col("a").str.join("-").alias("joined"));
      */
     join(delimiter: string = "", options: JoinArrayOptions = {}): ColumnExpr<string> {
@@ -318,7 +318,7 @@ export class StringExprNamespace {
      * Reuses safeJsonParse utility.
      * @param options Configuration options for parsing (`SafeJsonParseOptions`).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
      * df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
      */
     jsonDecode(options: SafeJsonParseOptions = {}): ColumnExpr<unknown> {
@@ -329,7 +329,7 @@ export class StringExprNamespace {
      * Extracts fields or array elements from JSON strings using JSONPath syntax.
      * @param jsonPath The JSONPath expression (e.g. `"$.store.book[0].title"` or `"$.a.b"`).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
      * df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
      */
     jsonPathMatch(jsonPath: string): ColumnExpr<unknown> {
@@ -339,7 +339,7 @@ export class StringExprNamespace {
     /**
      * Returns string length in UTF-8 encoded bytes.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "café", "🚀"] });
      * df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
      */
     lenBytes(): ColumnExpr<number> {
@@ -349,7 +349,7 @@ export class StringExprNamespace {
     /**
      * Returns string length in character count.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.lenChars().alias("length"));
      */
     lenChars(): ColumnExpr<number> {
@@ -361,7 +361,7 @@ export class StringExprNamespace {
      * @param form The Unicode normalization form to apply ("NFC", "NFD", "NFKC", or "NFKD"). Default is "NFC".
      * @throws InvalidArgumentError If an invalid normalization form is provided.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["e\u0301"] });
      * df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
      */
     normalize(form: UnicodeNormalizeForm = "NFC"): ColumnExpr<string> {
@@ -373,7 +373,7 @@ export class StringExprNamespace {
      * @param width Target string length.
      * @param fill Character sequence used for padding.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
      */
     padEnd(width: number, fill: string = " "): ColumnExpr<string> {
@@ -385,7 +385,7 @@ export class StringExprNamespace {
      * @param width Target string length.
      * @param fill Character sequence used for padding.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
      */
     padStart(width: number, fill: string = " "): ColumnExpr<string> {
@@ -398,7 +398,7 @@ export class StringExprNamespace {
      * @param replacement The string value or match replacement function.
      * @param options Optional replace options (literal, asciiCaseInsensitive, n).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.replace("example", "test").alias("updated"));
      */
     replace(
@@ -415,7 +415,7 @@ export class StringExprNamespace {
      * @param replacement The replacement value.
      * @param options Optional replace options (literal, asciiCaseInsensitive).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
      */
     replaceAll(
@@ -433,7 +433,7 @@ export class StringExprNamespace {
      * @param replacements Array of replacement strings/callbacks (when patterns is an array).
      * @param options Configuration options ({ literal, asciiCaseInsensitive, mode }).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).alias("res"));
      */
     replaceMany(
@@ -447,7 +447,7 @@ export class StringExprNamespace {
     /**
      * Reverses characters in each string element.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.reverse().alias("rev"));
      */
     reverse(): ColumnExpr<string> {
@@ -459,7 +459,7 @@ export class StringExprNamespace {
      * @param offset Starting position index.
      * @param length Number of characters to include.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
      */
     slice(offset: number, length?: number): ColumnExpr<string> {
@@ -475,7 +475,7 @@ export class StringExprNamespace {
      * @param delimiter Substring delimiter.
      * @param options Options for controlling limit and exact padding.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.split("@").alias("parts"));
      */
     split(delimiter: string, options?: SplitOptions): ColumnExpr<string[]> {
@@ -486,7 +486,7 @@ export class StringExprNamespace {
      * Checks if string starts with a prefix.
      * @param prefix The prefix substring.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
      */
     startsWith(prefix: string): ColumnExpr<boolean> {
@@ -497,7 +497,7 @@ export class StringExprNamespace {
      * Strips matching prefix substring from start of string.
      * @param prefix Prefix substring to remove.
      * @example
-     * <!-- doc:base_prefixed_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["df-apple", "df-banana", "df-cherry"] });
      * df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
      */
     stripPrefix(prefix: string): ColumnExpr<string> {
@@ -516,7 +516,7 @@ export class StringExprNamespace {
      * Strips matching suffix substring from end of string.
      * @param suffix Suffix substring to remove.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
      */
     stripSuffix(suffix: string): ColumnExpr<string> {
@@ -537,7 +537,7 @@ export class StringExprNamespace {
      * and `Date.UTC`. Unrecognized timezone identifiers safely default to `"UTC"`.
      * @param options Parsing configuration options.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
      */
     strptime(options: StrptimeOptions): ColumnExpr<Date | null> {
@@ -548,7 +548,7 @@ export class StringExprNamespace {
      * Extracts the last n characters of each string element.
      * @param n Number of characters to extract from the end of the string (default 1).
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.tail(3).alias("suffix"));
      */
     tail(n: number = 1): ColumnExpr<string> {
@@ -558,7 +558,7 @@ export class StringExprNamespace {
     /**
      * Converts string casing to camelCase.
      * @example
-     * <!-- doc:base_case_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
      * df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
      */
     toCamelCase(): ColumnExpr<string> {
@@ -568,7 +568,7 @@ export class StringExprNamespace {
     /**
      * Parses string into Date object.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").str.toDate().alias("date"));
      */
     toDate(): ColumnExpr<Date | null> {
@@ -578,7 +578,7 @@ export class StringExprNamespace {
     /**
      * Parses string into Datetime value.
      * @example
-     * <!-- doc:base_temporal_single -->
+     * const df = $df.dataFrame({ d: ["2026-05-20"] });
      * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
      */
     toDatetime(): ColumnExpr<Date | null> {
@@ -590,7 +590,7 @@ export class StringExprNamespace {
      * @param precision Optional precision limit.
      * @param scale Optional scale limit.
      * @example
-     * <!-- doc:base_numeric_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
      * df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
      */
     toDecimal(precision?: number, scale?: number): ColumnExpr<number> {
@@ -600,7 +600,7 @@ export class StringExprNamespace {
     /**
      * Parses string into integer number.
      * @example
-     * <!-- doc:base_numeric_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
      * df.withColumns($df.col("s").str.toInteger().alias("num"));
      */
     toInteger(): ColumnExpr<number> {
@@ -610,7 +610,7 @@ export class StringExprNamespace {
     /**
      * Converts string casing to kebab-case.
      * @example
-     * <!-- doc:base_case_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
      * df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
      */
     toKebabCase(): ColumnExpr<string> {
@@ -620,7 +620,7 @@ export class StringExprNamespace {
     /**
      * Converts all string elements in the column to lowercase.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["Apple", "BANANA"] });
      * df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
      */
     toLowerCase(): ColumnExpr<string> {
@@ -630,7 +630,7 @@ export class StringExprNamespace {
     /**
      * Converts string casing to PascalCase.
      * @example
-     * <!-- doc:base_case_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
      * df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
      */
     toPascalCase(): ColumnExpr<string> {
@@ -640,7 +640,7 @@ export class StringExprNamespace {
     /**
      * Converts string casing to snake_case.
      * @example
-     * <!-- doc:base_case_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
      * df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
      */
     toSnakeCase(): ColumnExpr<string> {
@@ -650,7 +650,7 @@ export class StringExprNamespace {
     /**
      * Parses string into time component representation.
      * @example
-     * <!-- doc:base_time_strings_2x1 -->
+     * const df = $df.dataFrame({ s: ["08:30:00", "14:45:15"] });
      * df.withColumns($df.col("s").str.toTime().alias("time"));
      */
     toTime(): ColumnExpr<string | null> {
@@ -660,7 +660,7 @@ export class StringExprNamespace {
     /**
      * Converts string casing to Title Case.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["hello world", "foo bar"] });
      * df.withColumns($df.col("s").str.toTitleCase().alias("title"));
      */
     toTitleCase(): ColumnExpr<string> {
@@ -670,7 +670,7 @@ export class StringExprNamespace {
     /**
      * Converts all string elements in the column to uppercase.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
      */
     toUpperCase(): ColumnExpr<string> {
@@ -682,7 +682,7 @@ export class StringExprNamespace {
      * @param characters Characters or regex pattern to trim.
      * @param options Configuration options for trim operation.
      * @example
-     * <!-- doc:base_padded_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["  apple  ", "  banana  ", "  cherry  "] });
      * df.withColumns($df.col("s").str.trim().alias("clean"));
      */
     trim(characters?: RegexPatternArg, options?: TrimOptions): ColumnExpr<string> {
@@ -697,7 +697,7 @@ export class StringExpr extends ExprBase {
      * @namespace $df.col
      * @syntax $df.col(<column_name>).str
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.select($df.col("s").str.lenChars());
      */
     get str(): StringExprNamespace {

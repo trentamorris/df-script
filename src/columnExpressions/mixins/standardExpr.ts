@@ -166,7 +166,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the absolute value of the column values.
      * @example
-     * <!-- doc:base_signed_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [-1, 0, 2] });
      * df.withColumns($df.col("a").abs().alias("abs_a"));
      */
     abs(): ColumnExpr<number> {
@@ -177,7 +177,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Adds a scalar value or another column expression.
      * @param val The number or column expression to add.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").add(10).alias("added"));
      */
     add(val: NumericArg): ColumnExpr<number> {
@@ -189,7 +189,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param name Name of the output column.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").alias("renamed_a"));
      */
     alias(name: string): ColumnExpr<T> {
@@ -201,7 +201,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Returns true if all values in the group are truthy.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false] });
      * df.select($df.col("a").all().alias("all_true"));
      */
     all(): ColumnExpr<boolean> {
@@ -211,7 +211,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Checks if all values in the group are null.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.select($df.col("a").allNull().alias("all_null"));
      */
     allNull(): ColumnExpr<boolean> {
@@ -230,7 +230,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param other The boolean column expression or literal value to compare.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
      * df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
      */
     and(other: BooleanArg): ColumnExpr<boolean> {
@@ -253,7 +253,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Checks if any value in the group is truthy.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false] });
      * df.select($df.col("a").any().alias("any_true"));
      */
     any(): ColumnExpr<boolean> {
@@ -263,7 +263,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Checks if any value in the group is null.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.select($df.col("a").anyNull().alias("has_null"));
      */
     anyNull(): ColumnExpr<boolean> {
@@ -273,7 +273,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the mathematical arccosine (inverse cosine) of the column values.
      * @example
-     * <!-- doc:base_unit_interval_3x1 -->
+     * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
      * df.withColumns($df.col("a").arccos().alias("arccos_a"));
      */
     arccos(): ColumnExpr<number> {
@@ -283,7 +283,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic arccosine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
      */
     arccosh(): ColumnExpr<number> {
@@ -293,7 +293,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the arcsine of the column values.
      * @example
-     * <!-- doc:base_unit_interval_3x1 -->
+     * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
      * df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
      */
     arcsin(): ColumnExpr<number> {
@@ -303,7 +303,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic arcsine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
      */
     arcsinh(): ColumnExpr<number> {
@@ -313,7 +313,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the arctangent of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").arctan().alias("arctan_a"));
      */
     arctan(): ColumnExpr<number> {
@@ -324,7 +324,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Computes the quadrant-aware arctangent of two values.
      * @param val The x denominator number or column expression.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
      */
     arctan2(val: NumericArg): ColumnExpr<number> {
@@ -334,7 +334,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic arctangent of the column values.
      * @example
-     * <!-- doc:base_unit_interval_3x1 -->
+     * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
      * df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
      */
     arctanh(): ColumnExpr<number> {
@@ -344,7 +344,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the index of the maximum value in the group.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.select($df.col("val").argMax().alias("max_idx"));
      */
     argMax(): ColumnExpr<number | null> {
@@ -354,7 +354,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the index of the minimum value in the group.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.select($df.col("val").argMin().alias("min_idx"));
      */
     argMin(): ColumnExpr<number | null> {
@@ -368,7 +368,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param upper The upper boundary value or expression.
      * @param [options] Boundary configuration options (see `BetweenOptions`).
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").between(1, 2).alias("in_range"));
      */
     between(lower: ComparisonArg, upper: ComparisonArg, options: BetweenOptions = {}): ColumnExpr<boolean> {
@@ -382,7 +382,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes bitwise AND across all elements in the group.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").bitwiseAnd().alias("res"));
      */
     bitwiseAnd(): ColumnExpr<number> {
@@ -392,7 +392,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes bitwise OR across all elements in the group.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").bitwiseOr().alias("res"));
      */
     bitwiseOr(): ColumnExpr<number> {
@@ -402,7 +402,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes bitwise XOR across all elements in the group.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").bitwiseXor().alias("res"));
      */
     bitwiseXor(): ColumnExpr<number> {
@@ -415,7 +415,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param dataType Registered target data type (e.g. `$df.Int32`, `$df.Utf8`).
      * @param [options] Type casting options (e.g. `{ strict: false }` to produce nulls instead of throwing on invalid values).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
      */
     cast(dataType: RegisteredDataType, options: CastOptions = {}): ColumnExpr<unknown> {
@@ -430,7 +430,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the cube root of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
      */
     cbrt(): ColumnExpr<number> {
@@ -440,7 +440,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Rounds column values up to the nearest integer.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
      * df.withColumns($df.col("a").ceil().alias("ceil_a"));
      */
     ceil(): ColumnExpr<number> {
@@ -452,8 +452,8 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param lower The lower threshold value (default: null).
      * @param upper The upper threshold value (default: null).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
-     * df.withColumns($df.col("a").clip(2, 3).alias("clipped"));
+     * const df = $df.dataFrame({ a: [1, 2, 3, 4, 5] });
+     * df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
      */
     clip(lower: number | null = null, upper: number | null = null): ColumnExpr<number> {
         return this._deriveUnary((v) => clamp(v, { min: lower, max: upper }));
@@ -463,7 +463,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Returns absolute value of expr with the sign of other.
      * @param val The sign source value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [-1, 1, -1] });
      * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
      */
     copysign(val: NumericArg): ColumnExpr<number> {
@@ -479,7 +479,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param {NumericSeriesArg} other The target column expression, numeric literal, or numeric array to correlate with.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select($df.col("a").corr($df.col("b")).alias("correlation"));
      */
     corr(other: NumericSeriesArg): ColumnExpr<number | null> {
@@ -489,7 +489,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the cosine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cos().alias("cos_a"));
      */
     cos(): ColumnExpr<number> {
@@ -499,7 +499,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic cosine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cosh().alias("cosh_a"));
      */
     cosh(): ColumnExpr<number> {
@@ -509,7 +509,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the cotangent of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cot().alias("cot_a"));
      */
     cot(): ColumnExpr<number> {
@@ -525,7 +525,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Returns the count of records inside the group or column.
      * @param {CountOptions} [options={}] Configuration options for counting.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").count().alias("cnt"));
      */
     count(options: CountOptions = {}): ColumnExpr<number> {
@@ -542,7 +542,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param {NumericSeriesArg} other The target column expression, numeric literal, or numeric array to compute covariance with.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select($df.col("a").cov($df.col("b")).alias("covariance"));
      */
     cov(other: NumericSeriesArg): ColumnExpr<number | null> {
@@ -553,7 +553,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes cumulative count.
      * @param reverse Flag indicating whether to compute from reverse direction.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").cumCount().alias("c_count"));
      */
     cumCount(reverse: boolean = false): ColumnExpr<number> {
@@ -564,7 +564,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes cumulative maximum value.
      * @param reverse Flag indicating whether to compute in reverse direction.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [20, 10, 30, 15] });
      * df.withColumns($df.col("val").cumMax().alias("c_max"));
      */
     cumMax(reverse: boolean = false): ColumnExpr<T> {
@@ -575,7 +575,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes cumulative minimum value.
      * @param reverse Flag indicating whether to compute in reverse direction.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [20, 30, 10, 15] });
      * df.withColumns($df.col("val").cumMin().alias("c_min"));
      */
     cumMin(reverse: boolean = false): ColumnExpr<T> {
@@ -586,7 +586,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes cumulative product of values.
      * @param reverse Flag indicating whether to compute in reverse direction.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").cumProd().alias("c_prod"));
      */
     cumProd(reverse: boolean = false): ColumnExpr<number> {
@@ -597,7 +597,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes cumulative sum of values.
      * @param reverse Flag indicating whether to compute in reverse direction.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").cumSum().alias("c_sum"));
      */
     cumSum(reverse: boolean = false): ColumnExpr<number> {
@@ -607,7 +607,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Converts angles from radians to degrees.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").degrees().alias("deg"));
      */
     degrees(): ColumnExpr<number> {
@@ -618,7 +618,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Divides column values by a scalar or another column expression.
      * @param val The denominator value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").div(2).alias("div_a"));
      */
     div(val: NumericArg): ColumnExpr<number> {
@@ -633,7 +633,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param {NumericSeriesArg} other The other column expression, numeric literal, or numeric array to compute the dot product with.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
      */
     dot(other: NumericSeriesArg): ColumnExpr<number | null> {
@@ -644,7 +644,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes the Shannon entropy of a column or group.
      * @param options Entropy options ({ base?: number, normalize?: boolean }, default base=Math.E, normalize=true).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").entropy().alias("h"));
      */
     entropy(options: EntropyOptions = { base: Math.E, normalize: true }): ColumnExpr<number | null> {
@@ -659,7 +659,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param {ComparisonArg} val The value, literal array, or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").eq(2).alias("is_two"));
      */
     eq(val: ComparisonArg): ColumnExpr<boolean> {
@@ -674,7 +674,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      *
      * @param {ComparisonArg} val The value, literal array, or column expression to compare against.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
      */
     eqMissing(val: ComparisonArg): ColumnExpr<boolean> {
@@ -688,7 +688,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving kurtosis.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
      * df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
      */
     ewmKurt(options: EwmKurtOptions): ColumnExpr<number | null> {
@@ -705,7 +705,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving average (mean).
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
      */
     ewmMean(options: EwmMeanOptions): ColumnExpr<number | null> {
@@ -716,7 +716,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving skewness.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, optional `bias`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
      */
     ewmSkew(options: EwmSkewOptions): ColumnExpr<number | null> {
@@ -733,7 +733,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving standard deviation.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
      */
     ewmStd(options: EwmStdOptions): ColumnExpr<number | null> {
@@ -744,7 +744,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving sum.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
      */
     ewmSum(options: EwmSumOptions): ColumnExpr<number | null> {
@@ -755,7 +755,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes exponentially weighted moving variance.
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
      */
     ewmVar(options: EwmVarOptions): ColumnExpr<number | null> {
@@ -765,7 +765,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes natural exponent (e^x) of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").exp().alias("exp_a"));
      */
     exp(): ColumnExpr<number> {
@@ -775,7 +775,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes e^x - 1 for each element in the column.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").expm1().alias("expm1_a"));
      */
     expm1(): ColumnExpr<number> {
@@ -787,7 +787,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param {FillTarget} target The target value type to replace: "null", "nan", or "all".
      * @param {FillOptions} [options={}] Configuration options specifying replacement value, strategy, and optional limit.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
      */
     fill(
@@ -864,7 +864,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Filters elements of the column expression where the predicate evaluates to truthy.
      * @param predicate Boolean column expression used to filter values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
      */
     filter(predicate: IExpr): ColumnExpr<T> {
@@ -877,7 +877,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the first value in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").first().alias("first_val"));
      */
     first(): ColumnExpr<T> {
@@ -887,7 +887,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Rounds column values down to the nearest integer.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
      * df.withColumns($df.col("a").floor().alias("floor_a"));
      */
     floor(): ColumnExpr<number> {
@@ -898,7 +898,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Performs integer division floor(x / y) on column values.
      * @param val The divisor value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
      */
     floordiv(val: NumericArg): ColumnExpr<number> {
@@ -909,7 +909,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Boolean comparison: Returns true if greater than or equal to argument.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ge(2).alias("ge_two"));
      */
     ge(val: ComparisonArg): ColumnExpr<boolean> {
@@ -920,7 +920,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Boolean comparison: Returns true if column value is greater than argument.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").gt(2).alias("gt_two"));
      */
     gt(val: ComparisonArg): ColumnExpr<boolean> {
@@ -931,7 +931,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Computes the hypotenuse sqrt(x^2 + y^2) of two values.
      * @param val The other numeric value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
      */
     hypot(val: NumericArg): ColumnExpr<number> {
@@ -941,7 +941,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Combines all values in the group into a single array/list cell.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
      */
     implode(): ColumnExpr<T[]> {
@@ -953,7 +953,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param other The value or expression to compare against.
      * @param options Tolerance values absolute (absTol) and relative (relTol), and NaN options.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.0, 1.000000001, 2.0] });
      * df.withColumns($df.col("a").isClose(1.0).alias("close"));
      */
     isClose(
@@ -978,7 +978,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values occur more than once in the column.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3] });
      * df.withColumns($df.col("a").isDuplicated().alias("dup"));
      */
     isDuplicated(): ColumnExpr<boolean> {
@@ -997,7 +997,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values are finite numbers (not NaN or Infinity).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
      * df.withColumns($df.col("a").isFinite().alias("finite"));
      */
     isFinite(): ColumnExpr<boolean> {
@@ -1008,7 +1008,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Checks if column values are members of a specified array or list.
      * @param values An array of candidate values or a single value to match against.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
      */
     isIn(values: ComparisonArg): ColumnExpr<boolean> {
@@ -1018,7 +1018,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values are positive or negative Infinity.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
      * df.withColumns($df.col("a").isInfinite().alias("inf"));
      */
     isInfinite(): ColumnExpr<boolean> {
@@ -1028,7 +1028,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values are NaN.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
      * df.withColumns($df.col("a").isNan().alias("nan"));
      */
     isNan(): ColumnExpr<boolean> {
@@ -1040,7 +1040,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param index The 0-based or negative index position into the ordered distinct values (e.g. 0 for first distinct, -1 for last distinct).
      * @param options Configuration options (`{ nullOnOob?: boolean }`).
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
      */
     isNDistinct(index: number, options: IsNDistinctOptions = {}): ColumnExpr<boolean> {
@@ -1055,7 +1055,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values are not NaN.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
      * df.withColumns($df.col("a").isNotNan().alias("not_nan"));
      */
     isNotNan(): ColumnExpr<boolean> {
@@ -1065,7 +1065,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if column values are non-null and valid (not null, undefined, or missing).
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.withColumns($df.col("a").isNotNull().alias("valid"));
      */
     isNotNull(): ColumnExpr<boolean> {
@@ -1075,7 +1075,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if column values are null, undefined, or missing.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.withColumns($df.col("a").isNull().alias("missing"));
      */
     isNull(): ColumnExpr<boolean> {
@@ -1085,7 +1085,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Checks if values occur exactly once in the column.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3] });
      * df.withColumns($df.col("a").isUnique().alias("uniq"));
      */
     isUnique(): ColumnExpr<boolean> {
@@ -1096,7 +1096,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
      * @param options Kurtosis calculation options ({ fisher?: boolean, bias?: boolean }, default fisher=true, bias=true).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
      * df.select($df.col("a").kurtosis().alias("kurt"));
      */
     kurtosis(options: KurtosisOptions = {}): ColumnExpr<number | null> {
@@ -1108,7 +1108,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param offset Number of rows to shift down (default 1).
      * @param options Shift options configuring fallback fillValue (default null).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
      */
     lag(offset: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
@@ -1127,7 +1127,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the last value in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").last().alias("last_val"));
      */
     last(): ColumnExpr<T> {
@@ -1138,7 +1138,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Boolean comparison: Returns true if less than or equal to argument.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").le(2).alias("le_two"));
      */
     le(val: ComparisonArg): ColumnExpr<boolean> {
@@ -1150,7 +1150,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param offset Number of rows to shift up (default 1).
      * @param options Shift options configuring fallback fillValue (default null).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
      */
     lead(offset: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
@@ -1161,7 +1161,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Computes the logarithm of positive values with a specified base.
      * @param base The base of the logarithm (default: Math.E).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").log(10).alias("log_a"));
      */
     log(base: number = Math.E): ColumnExpr<number> {
@@ -1171,7 +1171,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes natural logarithm of 1 + x.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").log1p().alias("log1p_a"));
      */
     log1p(): ColumnExpr<number> {
@@ -1182,7 +1182,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Boolean comparison: Returns true if less than argument.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").lt(2).alias("lt_two"));
      */
     lt(val: ComparisonArg): ColumnExpr<boolean> {
@@ -1192,7 +1192,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the maximum value in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").max().alias("max_val"));
      */
     max(): ColumnExpr<T> {
@@ -1203,7 +1203,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Finds the value in this column corresponding to the maximum value in the `by` expression.
      * @param by Column or expression to order by.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
      */
     maxBy(by: ComparisonArg): ColumnExpr<T> {
@@ -1213,7 +1213,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes the arithmetic mean of elements in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
      */
     mean(): ColumnExpr<number | null> {
@@ -1223,7 +1223,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes the 50th percentile median.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").median().alias("med"));
      */
     median(): ColumnExpr<number | null> {
@@ -1233,7 +1233,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the minimum value in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").min().alias("min_val"));
      */
     min(): ColumnExpr<T> {
@@ -1244,7 +1244,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Finds the value in this column corresponding to the minimum value in the `by` expression.
      * @param by Column or expression to order by.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
      */
     minBy(by: ComparisonArg): ColumnExpr<T> {
@@ -1255,7 +1255,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Computes modulo remainder (x % y) of column values.
      * @param val The divisor value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").mod(2).alias("mod_a"));
      */
     mod(val: NumericArg): ColumnExpr<number> {
@@ -1265,7 +1265,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the statistical mode (most frequent value).
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"] });
      * df.select($df.col("group").mode().alias("mode_group"));
      */
     mode(): ColumnExpr<T> {
@@ -1276,7 +1276,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Multiplies column values by a scalar or another column expression.
      * @param val The multiplier value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").mul(5).alias("multiplied"));
      */
     mul(val: NumericArg): ColumnExpr<number> {
@@ -1286,7 +1286,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, NaN, 30] });
      * df.select($df.col("val").nanMax().alias("nan_max_val"));
      */
     nanMax(): ColumnExpr<number | null> {
@@ -1296,7 +1296,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, NaN, 30] });
      * df.select($df.col("val").nanMin().alias("nan_min_val"));
      */
     nanMin(): ColumnExpr<number | null> {
@@ -1307,7 +1307,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Boolean comparison: Returns true if values do not match.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").ne(2).alias("not_two"));
      */
     ne(val: ComparisonArg): ColumnExpr<boolean> {
@@ -1317,7 +1317,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Negates column values (-x).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").negate().alias("negated"));
      */
     negate(): ColumnExpr<number> {
@@ -1328,7 +1328,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Difference check that treats null values as equal to each other.
      * @param val The value or column expression to compare against.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
      */
     neMissing(val: ComparisonArg): ColumnExpr<boolean> {
@@ -1338,7 +1338,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Logical negation.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false] });
      * df.withColumns($df.col("a").not().alias("not_a"));
      */
     not(): ColumnExpr<boolean> {
@@ -1349,7 +1349,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Checks if values are not elements of a specific array or set list.
      * @param values An array of candidate values or a single value to match against.
      * @example
-     * <!-- doc:base_strings_3x1 -->
+     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
      */
     notIn(values: ComparisonArg): ColumnExpr<boolean> {
@@ -1359,7 +1359,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Counts the number of null or missing records.
      * @example
-     * <!-- doc:base_nulls_3x2 -->
+     * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.select($df.col("a").nullCount().alias("nulls"));
      */
     nullCount(): ColumnExpr<number> {
@@ -1370,7 +1370,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes number of unique elements.
      * @param options Uniqueness options.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"] });
      * df.select($df.col("group").nUnique().alias("unique_cnt"));
      */
     nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
@@ -1381,7 +1381,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Logical OR check supporting Kleene logic.
      * @param other The other boolean column expression or literal value to compare.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
      * df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
      */
     or(other: BooleanArg): ColumnExpr<boolean> {
@@ -1405,7 +1405,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Executes a window aggregation partitioned by column keys.
      * @param columns Column expression or array of columns to partition by.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
      */
     over(columns: string | IExpr | (string | IExpr)[]): ColumnExpr<T> {
@@ -1419,7 +1419,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Raises column values to the specified power.
      * @param val The exponent power value or column expression.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").pow(2).alias("pow_a"));
      */
     pow(val: NumericArg): ColumnExpr<number> {
@@ -1429,7 +1429,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes the product of all elements in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").product().alias("p"));
      */
     product(): ColumnExpr<number> {
@@ -1440,7 +1440,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes the specific quantile values (0.0 to 1.0).
      * @param q The quantile parameter value between 0.0 and 1.0.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.select($df.col("a").quantile(0.75).alias("q75"));
      */
     quantile(q: number): ColumnExpr<number | null> {
@@ -1451,7 +1451,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Converts angles from degrees to radians.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").radians().alias("rad"));
      */
     radians(): ColumnExpr<number> {
@@ -1463,7 +1463,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param seed Optional seed to initialize the pseudo-random generator.
      * @param options Config options including min, max, and integer flag.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("random"));
      */
     rand(seed?: number, { min = 0, max = 1, integer = false }: RandomOptions = {}): ColumnExpr<number> {
@@ -1484,10 +1484,10 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Window: Computes rank within group partition.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ score: [75, 85, 95] });
      * df.withColumns($df.col("score").rank().alias("rank"));
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ score: [75, 85, 85, 95] });
      * df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
      */
     rank(options: RankOptions = {}): ColumnExpr<number> {
@@ -1497,7 +1497,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Reverses the order of values in the column.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").reverse().alias("reversed"));
      */
     reverse(): ColumnExpr<T> {
@@ -1509,7 +1509,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param optionsOrWindowSize Window row count or RollingOptions configuration.
      * @param exprOrFn ColumnExpression to evaluate over each window slice, or a custom reducer function.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
      */
     rolling<R = unknown>(
@@ -1539,7 +1539,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window maximum value.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
      */
     rollingMax(windowSize: number): ColumnExpr<T> {
@@ -1550,7 +1550,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window mean average.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
      */
     rollingMean(windowSize: number): ColumnExpr<number> {
@@ -1561,7 +1561,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window median value.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
      */
     rollingMedian(windowSize: number): ColumnExpr<number> {
@@ -1572,7 +1572,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window minimum value.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
      */
     rollingMin(windowSize: number): ColumnExpr<T> {
@@ -1584,7 +1584,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param quantile Quantile boundary between 0.0 and 1.0.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
      */
     rollingQuantile(quantile: number, windowSize: number): ColumnExpr<number> {
@@ -1595,7 +1595,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window rank.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
      */
     rollingRank(windowSize: number): ColumnExpr<number> {
@@ -1608,7 +1608,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window standard deviation.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
      */
     rollingStd(windowSize: number): ColumnExpr<number> {
@@ -1619,7 +1619,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Window: Computes rolling window sum.
      * @param windowSize Size of rolling window.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
      */
     rollingSum(windowSize: number): ColumnExpr<number> {
@@ -1630,7 +1630,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Rounds values to a specific scale of decimal digits.
      * @param decimals Number of decimal places to round to (default: 0).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
      * df.withColumns($df.col("a").round(1).alias("rounded"));
      */
     round(decimals: number = 0): ColumnExpr<number> {
@@ -1641,7 +1641,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Rounds values to a specific number of significant figures.
      * @param sigFigs Number of significant figures.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
      * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
      */
     roundSigFigs(sigFigs: number): ColumnExpr<number> {
@@ -1651,7 +1651,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Window: Computes 1-indexed row number count within group partitions.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.withColumns($df.col("val").rowNumber().over("group").alias("rn"));
      */
     rowNumber(): ColumnExpr<number> {
@@ -1668,7 +1668,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * 
      * @param n Number of rows to shift (positive for down, negative for up). Default 1.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").shift(1).alias("shifted"));
      */
     shift(n: number = 1, options: ShiftOptions = {}): ColumnExpr<T> {
@@ -1678,7 +1678,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Returns sign indicator of column values (-1, 0, or 1).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [-5, 0, 5] });
      * df.withColumns($df.col("a").sign().alias("sign_a"));
      */
     sign(): ColumnExpr<number> {
@@ -1688,7 +1688,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the sine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").sin().alias("sin_a"));
      */
     sin(): ColumnExpr<number> {
@@ -1698,7 +1698,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic sine of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").sinh().alias("sinh_a"));
      */
     sinh(): ColumnExpr<number> {
@@ -1709,7 +1709,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of skewness.
      * @param options Skew calculation options ({ bias?: boolean }, default bias=true).
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
      * df.select($df.col("a").skew().alias("skewness"));
      */
     skew(options: SkewOptions = {}): ColumnExpr<number | null> {
@@ -1720,7 +1720,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes the Spearman rank correlation coefficient.
      * @param other The other column expression to correlate with.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
      */
     spearmanCorr(other: NumericSeriesArg): ColumnExpr<number | null> {
@@ -1730,7 +1730,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the square root of non-negative column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
      */
     sqrt(): ColumnExpr<number> {
@@ -1740,7 +1740,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes sample standard deviation.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.select($df.col("val").std().alias("std_dev"));
      */
     std(): ColumnExpr<number | null> {
@@ -1751,7 +1751,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Subtracts a scalar or another column expression.
      * @param val The value or column expression to subtract.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").sub(5).alias("sub_a"));
      */
     sub(val: NumericArg): ColumnExpr<number> {
@@ -1761,7 +1761,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes the sum of elements in the group.
      * @example
-     * <!-- doc:base_grouped_3x2 -->
+     * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.groupBy("group").agg($df.col("val").sum().alias("total"));
      */
     sum(): ColumnExpr<number> {
@@ -1771,7 +1771,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the tangent of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").tan().alias("tan_a"));
      */
     tan(): ColumnExpr<number> {
@@ -1781,7 +1781,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the hyperbolic tangent of the column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").tanh().alias("tanh_a"));
      */
     tanh(): ColumnExpr<number> {
@@ -1791,7 +1791,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Truncates fractional digits of column values.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
      * df.withColumns($df.col("a").trunc().alias("trunc_a"));
      */
     trunc(): ColumnExpr<number> {
@@ -1801,7 +1801,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Aggregation: Computes sample variance.
      * @example
-     * <!-- doc:base_numbers_3x1 -->
+     * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.select($df.col("val").variance().alias("v"));
      */
     variance(): ColumnExpr<number | null> {
@@ -1812,7 +1812,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Aggregation: Computes weighted average.
      * @param weights The weight values or column expression.
      * @example
-     * <!-- doc:base_numbers_3x2 -->
+     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
      */
     wAvg(weights: NumericSeriesArg): ColumnExpr<number | null> {
@@ -1823,7 +1823,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Logical XOR check.
      * @param other The other boolean column expression or literal value to compare.
      * @example
-     * <!-- doc:base_bool_4x2 -->
+     * const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
      * df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
      */
     xor(other: BooleanArg): ColumnExpr<boolean> {

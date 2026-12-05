@@ -23,7 +23,7 @@ export class StructExprNamespace {
      * Extracts a sub-field property value from nested objects/struct columns.
      * @param name Name of the field key to extract.
      * @example
-     * <!-- doc:base_struct_single -->
+     * const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
      * df.withColumns($df.col("user").struct.field("name").alias("user_name"));
      */
     field(name: string): ColumnExpr<unknown> {
@@ -37,7 +37,7 @@ export class StructExprNamespace {
      * Renames existing field keys inside structured object columns.
      * @param mapping Key-value map of current field names to new field names.
      * @example
-     * <!-- doc:base_struct_single -->
+     * const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
      * df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias("user_renamed"));
      */
     renameFields(mapping: RenameMappingArg): ColumnExpr<unknown> {
@@ -60,7 +60,7 @@ export class StructExprNamespace {
      * @param fields Expressions or field map defining new or updated fields.
      * @throws {Error} If expressions passed without an alias or name.
      * @example
-     * <!-- doc:base_struct_single -->
+     * const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
      * df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).alias("updated_user"));
      */
     withFields(fields: StructFieldsArg): ColumnExpr<unknown> {
@@ -113,7 +113,7 @@ export class StructExprNamespace {
     /**
      * Expands nested struct attributes into distinct columns in the DataFrame schema.
      * @example
-     * <!-- doc:base_struct_single -->
+     * const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
      * df.select($df.col("user").struct.unnest());
      */
     unnest(): ColumnExpr<unknown> {
@@ -139,7 +139,7 @@ export class StructExpr extends ExprBase {
      * @namespace $df.col
      * @syntax $df.col(<column_name>).struct
      * @example
-     * <!-- doc:base_struct_single -->
+     * const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
      * df.select($df.col("user").struct.field("name"));
      */
     get struct(): StructExprNamespace {

@@ -9,12 +9,12 @@ import { ALL_COLUMNS_MARKER } from "../columnExpressions/constants";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Select all columns:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.all());
  *
  * @example
  * // 2. Apply vectorized transformations across all columns simultaneously:
- * <!-- doc:base_numbers_3x2 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
  * df.select($df.all().mul(10));
  */
 export function all<T extends RowRecord = RowRecord>(): ColumnExpr<T> {

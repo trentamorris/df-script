@@ -12,12 +12,12 @@ import type { LitOptions } from "./types";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Literal number repeated for every row:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2] });
  * df.select($df.lit(42).alias("answer"));
  *
  * @example
  * // 2. Literal string repeated across rows:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2] });
  * df.withColumns($df.lit("active").alias("status"));
  */
 export function lit<T = unknown>(value: T, options: LitOptions = {}): ColumnExpr<T> {

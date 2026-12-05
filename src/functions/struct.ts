@@ -14,12 +14,12 @@ import { STRUCT_MARKER } from "../columnExpressions/constants";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Package fields using an object property mapping:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.struct({ x: "a", y: "b" }).alias("coord"));
  *
  * @example
  * // 2. Package positional column expressions directly into a struct:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.struct($df.col("a"), $df.col("b")).alias("pair"));
  */
 export function struct(

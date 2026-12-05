@@ -10,18 +10,17 @@ import type { ColumnSelector } from "../types";
  * @namespace $df
  * @syntax $df.{symbol}(...)
  * @example
- * // 1. Select single column by name:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2] });
  * df.select($df.col("a"));
- *
+ * 
  * @example
  * // 2. Select multiple columns via array:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.col(["a", "b"]));
  *
  * @example
  * // 3. Select columns matching a RegExp pattern:
- * <!-- doc:base_2x2 -->
+ * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
  * df.select($df.col(/^b$/));
  */
 export function col<T = RowRecord>(name: ColumnSelector<T>): ColumnExpr<T> {

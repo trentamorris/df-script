@@ -17,12 +17,12 @@ import type { SeqRangeOptions } from "./types";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Ascending stepping sequence:
- * <!-- doc:base_numbers_3x1 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3] });
  * df.select($df.seqRange(1, { step: 2 }).alias("odd"));
  *
  * @example
  * // 2. Descending stepping sequence:
- * <!-- doc:base_numbers_3x1 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3] });
  * df.select($df.seqRange(10, { step: -1 }).alias("countdown"));
  */
 export function seqRange<T = unknown>(

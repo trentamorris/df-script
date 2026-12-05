@@ -10,12 +10,12 @@ import { ELEMENT_MARKER } from "../columnExpressions/constants";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Filter elements within array cells:
- * <!-- doc:base_array_nested_2rows -->
+ * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
  * df.select($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
  *
  * @example
  * // 2. Perform element-wise calculation across array cells:
- * <!-- doc:base_array_nested_2rows -->
+ * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
  * df.select($df.col("a").arr.eval($df.element().mul(10)).alias("scaled"));
  */
 export function element<T = unknown>(): ColumnExpr<T> {

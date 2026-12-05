@@ -13,12 +13,12 @@ import { COALESCE_MARKER } from "../columnExpressions/constants";
  * @syntax $df.{symbol}(...)
  * @example
  * // 1. Coalesce across multiple columns to pick the first non-null:
- * <!-- doc:base_nulls_3x2 -->
+ * const df = $df.dataFrame({ a: [1, null, 3], b: [null, 2, null] });
  * df.select($df.coalesce($df.col("a"), $df.col("b")).alias("ab"));
  *
  * @example
  * // 2. Coalesce column with a fallback literal value:
- * <!-- doc:base_nulls_3x2 -->
+ * const df = $df.dataFrame({ a: [1, null, 3] });
  * df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
  */
 export function coalesce<T extends RowRecord = RowRecord>(...exprs: CoalesceArg[]): ColumnExpr<T> {

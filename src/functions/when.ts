@@ -93,16 +93,15 @@ export class WhenThen extends ColumnExpr<unknown> {
  * for extra branches, and finish with `.otherwise(fallback)` (omitting `.otherwise()`
  * defaults unmatched rows to `null`).
  * @example
- * // 1. Binary condition with otherwise fallback:
- * <!-- doc:base_numbers_3x1 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3] });
  * df.select(
  * $df.when($df.col("a").gt(2)).then("High")
  * .otherwise("Low").alias("tier")
  * )
- *
+ * 
  * @example
  * // 2. Multi-case conditional chaining:
- * <!-- doc:base_numbers_3x1 -->
+ * const df = $df.dataFrame({ a: [1, 2, 3] });
  * df.select(
  * $df.when($df.col("a").eq(1)).then("One")
  * .when($df.col("a").eq(2)).then("Two")
