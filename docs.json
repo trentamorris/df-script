@@ -13244,7 +13244,7 @@
         }
       ],
       "propertyAccess": "ArrayType",
-      "signature": "new ArrayType<TInner = unknown>(public readonly innerType: RegisteredDataType & DataType<TInner>)",
+      "signature": "new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>)",
       "signatureDetailed": "new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>)",
       "tests": {
         "test": [
@@ -13399,7 +13399,7 @@
         }
       ],
       "propertyAccess": "DatetimeType",
-      "signature": "new DatetimeType(\n  public readonly timeUnit: DatetimeTimeUnit = \"ms\",\n  public readonly timeZone: string | null = null\n)",
+      "signature": "new DatetimeType(\n  timeUnit: DatetimeTimeUnit = \"ms\",\n  timeZone: string | null = null\n)",
       "signatureDetailed": "new DatetimeType(\n  timeUnit: DatetimeTimeUnit = \"ms\",\n  timeZone: string | null = null\n)",
       "tests": {
         "test": [
@@ -13457,7 +13457,7 @@
         }
       ],
       "propertyAccess": "DecimalType",
-      "signature": "new DecimalType(\n  public readonly precision?: number,\n  public readonly scale?: number\n)",
+      "signature": "new DecimalType(\n  precision?: number,\n  scale?: number\n)",
       "signatureDetailed": "new DecimalType(\n  precision?: number | undefined,\n  scale?: number | undefined\n)",
       "tests": {
         "test": [
@@ -13517,7 +13517,7 @@
         }
       ],
       "propertyAccess": "DurationType",
-      "signature": "new DurationType(public readonly timeUnit: DatetimeTimeUnit = \"ms\")",
+      "signature": "new DurationType(timeUnit: DatetimeTimeUnit = \"ms\")",
       "signatureDetailed": "new DurationType(timeUnit: DatetimeTimeUnit = \"ms\")",
       "tests": {
         "test": [
@@ -13979,7 +13979,7 @@
         }
       ],
       "propertyAccess": "StructType",
-      "signature": "new StructType<TFields extends RowRecord = RowRecord>(public readonly fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })",
+      "signature": "new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })",
       "signatureDetailed": "new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> })",
       "tests": {
         "test": [

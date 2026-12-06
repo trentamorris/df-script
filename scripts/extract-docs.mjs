@@ -505,7 +505,7 @@ function formatPropertiesBlock(props, indent = "  ") {
 }
 
 function buildSignatures(prefix, name, typeParams, paramsNodes, retType, typeTree, sf) {
-  const normText = (node) => normWS(node.getText(sf));
+  const normText = (node) => normWS(node.getText(sf).replace(/^(?:(?:public|private|protected|readonly)\s+)+/, ""));
   const head = `${prefix}${name}${typeParams?.length ? `<${typeParams.map(normText).join(", ")}>` : ""}`;
   const retSuffix = retType ? `: ${retType}` : "";
   const fmtSig = (list) =>
