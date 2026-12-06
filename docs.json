@@ -39012,7 +39012,7 @@
         "set": {
           "desc": "Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.",
           "optional": false,
-          "type": "(key: string, value: number[]) => import(\"C:/Users/Ford/Trent/df-script-workspace/df-script/src/index\").GroupMap"
+          "type": "(key: string, value: number[]) => GroupMap"
         },
         "size": {
           "desc": "",

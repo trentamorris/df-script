@@ -221,7 +221,7 @@ function runExample(code) {
     all, col, element, lit, when,
     console: { log: () => { } }
   });
-  const run = (s) => vm.runInContext(s, ctx, { timeout: 500 });
+  const run = (s) => vm.runInContext(s, ctx, { timeout: 2000 });
 
   const steps = [];
   for (const stmt of sf.statements) {
@@ -431,7 +431,7 @@ function extractPropertiesFromType(type, checker, seen = new Set()) {
     const defaultVal = parsedDoc.default ?? (defaultMatch ? (defaultMatch[1] || defaultMatch[2]).trim() : undefined);
 
     result[name] = compact({
-      type: checker.typeToString(propType, decl, ts.TypeFormatFlags.NoTruncation),
+      type: checker.typeToString(propType, decl, ts.TypeFormatFlags.NoTruncation).replace(/import\([^)]+\)\./g, ""),
       optional: Boolean(sym.flags & ts.SymbolFlags.Optional),
       desc,
       default: defaultVal,
@@ -467,8 +467,8 @@ function buildFunctionTypeTree(paramsNodes, jsdocParams, checker, sf) {
     const matched = topJsdoc.find(p => cleanParamName(p.name) === paramKey) || topJsdoc[idx];
 
     const tsType = checker.getTypeAtLocation(pNode);
-    const declaredType = pNode.type ? normWS(pNode.type.getText(sf)) : checker.typeToString(tsType);
-    const resolvedType = checker.typeToString(tsType, pNode, ts.TypeFormatFlags.NoTruncation);
+    const declaredType = pNode.type ? normWS(pNode.type.getText(sf)) : checker.typeToString(tsType).replace(/import\([^)]+\)\./g, "");
+    const resolvedType = checker.typeToString(tsType, pNode, ts.TypeFormatFlags.NoTruncation).replace(/import\([^)]+\)\./g, "");
     const defaultVal = pNode.initializer ? pNode.initializer.getText(sf).trim() : matched?.default;
 
     const node = compact({
