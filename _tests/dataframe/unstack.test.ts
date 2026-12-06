@@ -2,7 +2,7 @@ declare const process: any;
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running DataFrame.unstack tests...");
+console.log("Running dataframe/unstack.test.ts...");
 
 const dfWords = new DataFrame({
     a: ["a", "brown", "fox", "jumps", "over", "a", "lazy", "dog's", "head", "quietly"]
@@ -39,12 +39,11 @@ const dfWords = new DataFrame({
 }
 
 /** 3. Unstacking multiple columns simultaneously */
-const dfMulti = new DataFrame({
-    x: [1, 2, 3, 4],
-    y: [10, 20, 30, 40]
-});
-
 {
+    const dfMulti = new DataFrame({
+        x: [1, 2, 3, 4],
+        y: [10, 20, 30, 40]
+    });
 
     const unstackedMulti = dfMulti.unstack(["x", "y"], { step: 2, how: "horizontal" });
     const dictsMulti = unstackedMulti.toDicts();
@@ -61,6 +60,10 @@ const dfMulti = new DataFrame({
 
 /** 4. Expression selector support ($df.col("x")) */
 {
+    const dfMulti = new DataFrame({
+        x: [1, 2, 3, 4],
+        y: [10, 20, 30, 40]
+    });
     const unstackedExpr = dfMulti.unstack([$df.col("x")], { step: 2 });
     if (unstackedExpr.width !== 2) throw new Error("Expected width 2 with expression selector");
 }
@@ -299,7 +302,5 @@ const dfSingle = new DataFrame({ val: [100, 200, 300] });
         throw new Error("Multi-column schema mismatch");
     }
 }
-
-console.log("✓ DataFrame.unstack tests passed!");
 
 

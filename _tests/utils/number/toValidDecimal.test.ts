@@ -1,22 +1,19 @@
-declare const process: any;
 import { toValidDecimal } from "../../../src/utils/number";
 import { assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING TOVALIDDECIMAL TESTS...");
-console.log("=========================================");
+console.log("Running utils/number/toValidDecimal.test.ts...");
 
-
-
-
-try {
+/** 1. Scale rounding */
+{
     assertEqual(toValidDecimal(12.345, { scale: 2 }), 12.35, "toValidDecimal failed");
+}
+
+/** 2. Null input */
+{
     assertEqual(toValidDecimal(null), null, "toValidDecimal null");
+}
+
+/** 3. Precision */
+{
     assertEqual(toValidDecimal(100, { precision: 3, scale: 0 }), 100, "toValidDecimal precision 3 max 999");
-
-
-    console.log(`SUCCESS: All toValidDecimal tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: toValidDecimal test failed!`, err);
-    process.exit(1);
 }

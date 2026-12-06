@@ -578,23 +578,23 @@ const dfR = new DataFrame([
     // Subsystems stressed:
 }
 
-/** 1. Kleene 3-Valued Logic Inversion with Nested NULLs: (NULL XOR TRUE) & !(NULL) */
+/** 26. Kleene 3-Valued Logic Inversion with Nested NULLs: (NULL XOR TRUE) & !(NULL) */
 {
 }
 
-/** 2. IEEE 754 Subnormal & Boundary Math: (5e-324 / 1e-323) vs MAX_SAFE_INTEGER truncation */
+/** 27. IEEE 754 Subnormal & Boundary Math: (5e-324 / 1e-323) vs MAX_SAFE_INTEGER truncation */
 {
 }
 
-/** 3. Scope Collision: Columns with pre-existing suffix clash ("val_right", "val_lhs") */
+/** 28. Scope Collision: Columns with pre-existing suffix clash ("val_right", "val_lhs") */
 {
 }
 
-/** 4. Bidirectional Struct Field Deserialization across cross-evaluated predicates */
+/** 29. Bidirectional Struct Field Deserialization across cross-evaluated predicates */
 {
 }
 
-/** 5. Left Join Preserving Empty Nested Schema on Kleene Undetermined Outcomes */
+/** 30. Left Join Preserving Empty Nested Schema on Kleene Undetermined Outcomes */
 {
     // -----------------------------------------------------------------------------------------
 

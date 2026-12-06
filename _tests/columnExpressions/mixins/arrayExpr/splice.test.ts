@@ -1,8 +1,9 @@
-declare const process: any;
 import { $df, Object as ObjectType } from "df-script";
 
-console.log("Running ArrayExpr.splice tests...");
+console.log("Running columnExpressions/mixins/arrayExpr/splice.test.ts...");
 
+/** 1. Basic arr.splice() on populated and null arrays */
+{
 const df = $df.dataFrame([
     { numbers: [1, 2, 3, 4, 5] },
     { numbers: null }
@@ -16,8 +17,10 @@ if (res[0].spliced[0] !== 1 || res[0].spliced[1] !== 99 || res[0].spliced[2] !==
     throw new Error("splice failed");
 }
 if (res[1].spliced !== null) throw new Error("null array splice failed");
+}
 
-// 10/10 EXTREME EDGE CASES SUITE
+/** 2. arr.splice() edge cases (deletion, insertion, negative/oob indices, heterogeneous & typed arrays) */
+{
 const dfEdge = $df.dataFrame([
     // Row 0: Standard array
     { arr: [10, 20, 30, 40, 50] },
@@ -116,5 +119,4 @@ if (r3_e1.length !== 2 || r3_e1[0] !== null || r3_e1[1] !== "hello") throw new E
 if (edgeRes[4].delete_to_end !== null) throw new Error("Null row delete_to_end must be null");
 if (edgeRes[4].pure_insertion !== null) throw new Error("Null row pure_insertion must be null");
 if (edgeRes[4].heterogeneous_insertion !== null) throw new Error("Null row heterogeneous_insertion must be null");
-
-console.log("✓ ArrayExpr.splice tests passed! (All 10/10 edge case suites passing)");
+}

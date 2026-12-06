@@ -1,23 +1,11 @@
-declare const process: any;
 import { findRegex } from "../../../src/utils/string";
 import { assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING FINDREGEX TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/findRegex.test.ts...");
 
-
-
-
-try {
-
+/** 1. findRegex cases */
+{
     const res = findRegex("hello 123 world", /\d+/);
     assertEqual(res, 6, "finds byte offset index 6");
     assertEqual(findRegex("hello", /\d+/), null, "returns null when no match");
-
-
-    console.log(`SUCCESS: All findRegex tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: findRegex test failed!`, err);
-    process.exit(1);
 }

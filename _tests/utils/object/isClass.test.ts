@@ -1,16 +1,10 @@
-declare const process: any;
 import { isClass } from "../../../src/utils/object";
 import { assert } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING ISCLASS TESTS...");
-console.log("=========================================");
+console.log("Running utils/object/isClass.test.ts...");
 
-
-
-
-try {
-
+/** 1. ES6 class is class */
+{
     class BaseClass {}
     class SubClass extends BaseClass {}
     assert(isClass(BaseClass), "ES6 class is class");
@@ -25,10 +19,4 @@ try {
     assert(!isClass(null), "null is not class");
     assert(!isClass(undefined), "undefined is not class");
     assert(!isClass(123), "number is not class");
-
-
-    console.log(`SUCCESS: All isClass tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: isClass test failed!`, err);
-    process.exit(1);
 }

@@ -1,17 +1,15 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StringExpr.toUpperCase tests...");
+console.log("Running columnExpressions/mixins/stringExpr/toUpperCase.test.ts...");
 
+/** 1. toUpperCase basic behavior */
+{
+    const df = $df.dataFrame([
+        { phrase: "hello" },
+        { phrase: null }
+    ]);
 
-const df = $df.dataFrame([
-    { phrase: "hello" },
-    { phrase: null }
-]);
-
-const res = df.select([$df.col("phrase").str.toUpperCase().alias("u")]).toDicts() as any[];
-if (res[0].u !== "HELLO") throw new Error("toUpperCase failed");
-if (res[1].u !== null) throw new Error("toUpperCase null failed");
-
-
-console.log("✓ StringExpr.toUpperCase tests passed!");
+    const res = df.select([$df.col("phrase").str.toUpperCase().alias("u")]).toDicts() as any[];
+    if (res[0].u !== "HELLO") throw new Error("toUpperCase failed");
+    if (res[1].u !== null) throw new Error("toUpperCase null failed");
+}

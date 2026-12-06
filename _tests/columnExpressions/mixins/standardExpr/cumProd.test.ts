@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.cumProd tests...");
+console.log("Running columnExpressions/mixins/standardExpr/cumProd.test.ts...");
 
-
-const df = $df.dataFrame([{ val: 2 }, { val: 3 }, { val: 4 }]);
-const res = df.select([$df.col("val").cumProd().alias("c")]).toDicts() as any[];
-if (res[0].c !== 2 || res[1].c !== 6 || res[2].c !== 24) throw new Error("cumProd failed");
-
-
-console.log("✓ StandardExpr.cumProd tests passed!");
+/** 1. cumProd basic behavior */
+{
+    const df = $df.dataFrame([{ val: 2 }, { val: 3 }, { val: 4 }]);
+    const res = df.select([$df.col("val").cumProd().alias("c")]).toDicts() as any[];
+    if (res[0].c !== 2 || res[1].c !== 6 || res[2].c !== 24) throw new Error("cumProd failed");
+}

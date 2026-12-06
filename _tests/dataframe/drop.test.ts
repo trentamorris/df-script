@@ -1,15 +1,18 @@
 import { DataFrame } from "df-script";
 
-console.log("Running drop tests...");
+console.log("Running dataframe/drop.test.ts...");
 
-const df = new DataFrame([
-    { id: 1, name: "Alice", active: true }
-]);
+/** 1. Basic drop */
+{
+    const df = new DataFrame([
+        { id: 1, name: "Alice", active: true }
+    ]);
 
-const dfDropped = df.drop("active");
+    const dfDropped = df.drop("active");
 
-if (dfDropped.schema.active !== undefined) {
-    throw new Error("Dropped column active still exists in schema");
+    if (dfDropped.schema.active !== undefined) {
+        throw new Error("Dropped column active still exists in schema");
+    }
 }
 
 /** 2. Edge Case: Dropping with nested arrays and multiple parameters */
@@ -32,7 +35,7 @@ if (dfDropped.schema.active !== undefined) {
     }
 }
 
-/** 5. Edge Case: Dropping on an empty DataFrame (height 0) */
+/** 4. Edge Case: Dropping on an empty DataFrame (height 0) */
 {
     const dfEmpty = new DataFrame<{ a: number; b: string }>([]);
     const dfDroppedEmpty = dfEmpty.drop("a");
@@ -41,7 +44,7 @@ if (dfDropped.schema.active !== undefined) {
     }
 }
 
-/** 6. Edge Case: Dropping columns in DataFrame with TypedArray backing */
+/** 5. Edge Case: Dropping columns in DataFrame with TypedArray backing */
 {
     const dfTyped = new DataFrame({
         x: new Int32Array([10, 20]),
@@ -57,7 +60,7 @@ if (dfDropped.schema.active !== undefined) {
     }
 }
 
-/** 7. Edge Case: Duplicate drop arguments */
+/** 6. Edge Case: Duplicate drop arguments */
 {
     const dfMulti = new DataFrame([{ a: 1, b: 2, c: 3, d: 4 }]);
     const dfDuplicateArgs = (dfMulti as any).drop("a", "a", ["a"]);
@@ -66,7 +69,7 @@ if (dfDropped.schema.active !== undefined) {
     }
 }
 
-/** 8. Edge Case: Drop called with empty arguments (no-op) */
+/** 7. Edge Case: Drop called with empty arguments (no-op) */
 {
     const dfMulti = new DataFrame([{ a: 1, b: 2, c: 3, d: 4 }]);
     const dfNoOp = dfMulti.drop();
@@ -74,8 +77,3 @@ if (dfDropped.schema.active !== undefined) {
         throw new Error("Empty drop() arguments should be a clean no-op");
     }
 }
-
-console.log("✓ drop tests passed!");
-
-
-

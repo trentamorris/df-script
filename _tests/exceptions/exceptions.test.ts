@@ -1,5 +1,4 @@
 export {};
-declare const process: any;
 
 import { $df } from "../../src";
 import {
@@ -15,7 +14,8 @@ import {
 
 console.log("Running exceptions/exceptions.test.ts...");
 
-// 1. Direct instantiation, name property, and prototype chain
+/** 1. Direct instantiation, name property, and prototype chain */
+{
 const baseErr = new DFScriptError("base message");
 if (!(baseErr instanceof Error) || !(baseErr instanceof DFScriptError)) {
     throw new Error("DFScriptError prototype chain failed");
@@ -66,7 +66,10 @@ for (const { Cls, name } of otherErrorClasses) {
     }
 }
 
-// 2. Integration checks with DataFrame and ColumnExpr operations
+}
+
+/** 2. Integration checks with DataFrame and ColumnExpr operations */
+{
 try {
     const df = $df.dataFrame([{ a: 1 }]);
     df.toArray("non_existent" as any);
@@ -97,5 +100,5 @@ try {
     }
 }
 
-console.log("✓ exceptions/exceptions.test.ts passed!");
+}
 

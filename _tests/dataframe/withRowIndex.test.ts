@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running withRowIndex tests...");
+console.log("Running dataframe/withRowIndex.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", age: 30 },
@@ -47,5 +47,3 @@ const df = new DataFrame([
         throw new Error("Expected name column to be overwritten with row numbers starting from 1");
     }
 }
-
-console.log("✓ withRowIndex tests passed!");

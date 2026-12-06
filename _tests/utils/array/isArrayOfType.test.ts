@@ -1,8 +1,9 @@
-declare const process: any;
 import { isArrayOfType } from "../../../src/utils/array";
 
-try {
-    // 1. Basic Type Validation - Every Mode
+console.log("Running utils/array/isArrayOfType.test.ts...");
+
+/** 1. Basic type validation - primitive types */
+{
     if (!isArrayOfType([1, 2, 3], "number")) throw new Error("Expected [1, 2, 3] to be of type 'number'");
     if (isArrayOfType([1, 2, null], "number")) throw new Error("Expected [1, 2, null] to not be of type 'number'");
     if (isArrayOfType([1, "2", 3], "number")) throw new Error("Expected [1, '2', 3] to not be of type 'number'");
@@ -20,7 +21,10 @@ try {
 
     if (!isArrayOfType([1n, 2n, 0n], "bigint")) throw new Error("Expected [1n, 2n, 0n] to be 'bigint'");
     if (isArrayOfType([1n, 2, 0n], "bigint")) throw new Error("Expected [1n, 2, 0n] to not be 'bigint'");
+}
 
+/** 2. Basic type validation - date, object, and plainObject */
+{
     if (!isArrayOfType([new Date(), new Date(0)], "date")) throw new Error("Expected Date array to be of type 'date'");
     if (isArrayOfType([new Date(), null], "date")) throw new Error("Expected Date array with null to not be of type 'date'");
     if (isArrayOfType([new Date("invalid-date")], "date")) throw new Error("Expected invalid Date to fail 'date'");
@@ -30,8 +34,10 @@ try {
 
     if (!isArrayOfType([{ a: 1 }, Object.create(null)], "plainObject")) throw new Error("Expected plainObject array");
     if (isArrayOfType([new Date()], "plainObject")) throw new Error("Expected Date to not be plainObject");
+}
 
-    // 2. "null", "undefined", "nullish", "any" types
+/** 3. "null", "undefined", "nullish", and "any" types */
+{
     if (!isArrayOfType([null, null], "null")) throw new Error("Expected [null, null] to be 'null'");
     if (isArrayOfType([null, undefined], "null")) throw new Error("Expected [null, undefined] to not be 'null'");
 
@@ -43,8 +49,10 @@ try {
     if (isArrayOfType([null, ""], "nullish")) throw new Error("Expected [null, ''] to not be 'nullish'");
 
     if (!isArrayOfType([1, "a", null, undefined, {}], "any")) throw new Error("Expected any to accept everything");
+}
 
-    // 3. Custom Predicate Functions & Function edge cases
+/** 4. Custom predicate functions and truthy/falsy returns */
+{
     const isEven = (v: any) => typeof v === "number" && v % 2 === 0;
     if (!isArrayOfType([2, 4, 6], isEven)) throw new Error("Expected [2, 4, 6] to satisfy isEven");
     if (isArrayOfType([2, 5, 6], isEven)) throw new Error("Expected [2, 5, 6] to not satisfy isEven");
@@ -53,8 +61,10 @@ try {
     const truthyVal = (v: any) => v ? 1 : 0;
     if (!isArrayOfType([10, "yes", {}], truthyVal)) throw new Error("Expected truthy non-boolean return to pass predicate");
     if (isArrayOfType([10, 0, {}], truthyVal)) throw new Error("Expected falsy 0 return to fail predicate");
+}
 
-    // 4. Class Prototypes & Subclasses (isClass path)
+/** 5. Class prototypes and subclasses (isClass path) */
+{
     class TestClass { }
     class SubClass extends TestClass { }
     class OtherClass { }
@@ -70,45 +80,59 @@ try {
     if (!isArrayOfType([new Date(), new Date()], Date)) throw new Error("Expected Date instances to pass Date constructor");
     if (isArrayOfType([new Date(), "2025-01-01"], Date)) throw new Error("Expected string date to fail Date constructor instance check");
     if (!isArrayOfType([new Error("a"), new TypeError("b")], Error)) throw new Error("Expected Error and TypeError to pass Error class");
+}
 
-    // 5. Typed Array Constructors as Target Type (isTypedArrayConstructor path)
+/** 6. Typed array constructors as target type (isTypedArrayConstructor path) */
+{
     if (!isArrayOfType([10, 20, 30.5], Float64Array)) throw new Error("Expected numbers to match Float64Array constructor");
     if (isArrayOfType([10, "not-a-number"], Float64Array)) throw new Error("Expected non-number to fail Float64Array constructor");
     if (isArrayOfType([10, NaN], Float64Array)) throw new Error("Expected NaN to fail Float64Array constructor check");
     if (!isArrayOfType(new Float64Array([1, 2, 3]), Float64Array)) throw new Error("Expected typed array instance to match Float64Array");
     if (!isArrayOfType([0, 255], Uint8Array)) throw new Error("Expected numbers to match Uint8Array constructor");
     if (!isArrayOfType([10n, 20n], BigInt64Array)) throw new Error("Expected numbers to match BigInt64Array constructor");
+}
 
-    // 6. Non-Array / Scalar Inputs Guard
+/** 7. Non-array / scalar inputs guard */
+{
     if (isArrayOfType(42, "number")) throw new Error("Expected scalar number to fail isArrayOfType");
     if (isArrayOfType("hello", "string")) throw new Error("Expected string primitive to fail isArrayOfType");
     if (isArrayOfType(null, "null")) throw new Error("Expected null scalar to fail isArrayOfType");
     if (isArrayOfType(undefined, "undefined")) throw new Error("Expected undefined scalar to fail isArrayOfType");
     if (isArrayOfType({ length: 2, 0: "a", 1: "b" }, "string")) throw new Error("Expected array-like plain object to fail isArrayOfType");
+}
 
-    // 7. Mode: "some" vs "every"
+/** 8. Mode: "some" vs "every" */
+{
     if (!isArrayOfType([1, "2", "3"], "number", { mode: "some" })) throw new Error("Expected [1, '2', '3'] to have some 'number'");
     if (isArrayOfType(["1", "2", "3"], "number", { mode: "some" })) throw new Error("Expected ['1', '2', '3'] to not have some 'number'");
     if (!isArrayOfType([null, "hello", 123], "number", { mode: "some" })) throw new Error("Expected some number");
     if (!isArrayOfType([null, undefined], "number", { mode: "some", allowNulls: true })) throw new Error("Expected some match with allowNulls");
+}
 
-    // 8. allowNulls: true Edge Cases
+/** 9. allowNulls: true edge cases */
+{
     if (!isArrayOfType([1, 2, null, 3], "number", { allowNulls: true })) throw new Error("Expected [1, 2, null, 3] to match 'number' with allowNulls");
     if (!isArrayOfType([1, 2, undefined, 3], "number", { allowNulls: true })) throw new Error("Expected undefined to be allowed under allowNulls (nullish)");
     if (isArrayOfType([1, 2, "not-null-or-number", 3], "number", { allowNulls: true })) throw new Error("Expected invalid non-null item to fail with allowNulls");
+}
 
-    // 9. allowEmpty: true vs false
+/** 10. allowEmpty: true vs false */
+{
     if (!isArrayOfType([], "number")) throw new Error("Expected empty array to match by default");
     if (isArrayOfType([], "number", { allowEmpty: false })) throw new Error("Expected empty array to fail with allowEmpty: false");
     if (isArrayOfType([], "number", { allowEmpty: false, mode: "some" })) throw new Error("Expected empty array to fail with allowEmpty: false in some mode");
     if (isArrayOfType([], "number", { allowEmpty: true, mode: "some" })) throw new Error("Expected empty array to return false in some mode even if allowEmpty is true");
+}
 
-    // 10. Native Typed Arrays as Input Source
+/** 11. Native typed arrays as input source */
+{
     if (!isArrayOfType(new Int32Array([1, 2, 3]), "int")) throw new Error("Expected Int32Array to match 'int'");
     if (!isArrayOfType(new Float64Array([1.5, 2.5]), "number")) throw new Error("Expected Float64Array to match 'number'");
     if (!isArrayOfType(new Uint8Array([255, 0]), "int")) throw new Error("Expected Uint8Array to match 'int'");
+}
 
-    // 11. "int", "regexp", "array" special contracts
+/** 12. "int", "regexp", and "array" special contracts */
+{
     if (!isArrayOfType([1, 2, 0, -10], "int")) throw new Error("Expected [1, 2, 0, -10] to be of type 'int'");
     if (isArrayOfType([1, 2.5, 3], "int")) throw new Error("Expected [1, 2.5, 3] to not be of type 'int'");
     if (isArrayOfType([1, NaN, 3], "int")) throw new Error("Expected [1, NaN, 3] to not be 'int'");
@@ -118,17 +142,14 @@ try {
 
     if (!isArrayOfType([[1, 2], ["x", "y"], new Uint8Array([1])], "array")) throw new Error("Expected array of arrays to be of type 'array'");
     if (isArrayOfType([[1, 2], "not-an-array"], "array")) throw new Error("Expected mixed array to not be of type 'array'");
+}
 
-    // 12. Sparse Arrays & Holes
+/** 13. Sparse arrays and holes */
+{
     const sparseArr = new Array(3);
     sparseArr[0] = 10;
     sparseArr[2] = 20;
     // sparseArr[1] is a hole (reads as undefined)
     if (isArrayOfType(sparseArr, "number")) throw new Error("Expected sparse array with hole to fail without allowNulls");
     if (!isArrayOfType(sparseArr, "number", { allowNulls: true })) throw new Error("Expected sparse array with hole to pass with allowNulls");
-
-    console.log("✓ isArrayOfType comprehensive edge case tests passed!");
-} catch (err: any) {
-    console.error(`❌ isArrayOfType test failed: ${err.message}`);
-    process.exit(1);
 }

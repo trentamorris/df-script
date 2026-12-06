@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running slice tests...");
+console.log("Running dataframe/slice.test.ts...");
 
 const df = new DataFrame([
     { val: 1 },
@@ -19,5 +19,3 @@ const df = new DataFrame([
         throw new Error("Slice values mismatch");
     }
 }
-
-console.log("✓ slice tests passed!");

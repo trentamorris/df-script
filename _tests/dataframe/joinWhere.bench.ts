@@ -2,9 +2,7 @@ import { DataFrame } from "df-script";
 import { $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("=================================================");
-console.log("BENCHMARK: DataFrame.joinWhere vs Raw V8 Baselines");
-console.log("=================================================");
+console.log("Running dataframe/joinWhere.bench.ts...");
 
 const LEFT_COUNT = 1_000;
 const RIGHT_COUNT = 1_000;
@@ -27,7 +25,8 @@ for (let i = 0; i < RIGHT_COUNT; i++) {
 const dfLeft = new DataFrame({ dur: leftDur, rev: leftRev });
 const dfRight = new DataFrame({ time: rightTime, cost: rightCost });
 
-// ─── Scenario 1: joinWhere with Conjunction (dur < time AND rev < cost) ───────
+/** 1. joinWhere with Conjunction (dur < time AND rev < cost) */
+{
 benchCompare(
     "joinWhere (dur < time AND rev < cost, 1k x 1k rows)",
     // Raw V8 Baseline: nested loops with condition check
@@ -55,8 +54,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 2: joinWhere with Disjunction ((dur < time) OR (rev < cost)) ───
+/** 2. joinWhere with Disjunction ((dur < time) OR (rev < cost)) */
+{
 benchCompare(
     "joinWhere ((dur < time) OR (rev < cost), 1k x 1k rows)",
     // Raw V8 Baseline
@@ -83,7 +84,4 @@ benchCompare(
         );
     }
 );
-
-console.log("\n=================================================");
-console.log("joinWhere benchmark complete.");
-console.log("=================================================");
+}

@@ -1,9 +1,9 @@
-declare const process: any;
 import { toArrayOfType } from "../../../src/utils/array";
 import { ComputeError } from "../../../src/exceptions";
 
-try {
-    // 1. Basic Type Coercion - String
+console.log("Running utils/array/toArrayOfType.test.ts...");
+
+/** 1. Basic Type Coercion - String */ {
     const strArr1 = toArrayOfType<string>(null, "string");
     if (!Array.isArray(strArr1) || strArr1.length !== 0) throw new Error("null toArrayOfType failed");
 
@@ -11,57 +11,66 @@ try {
     if (strArr2.length !== 4 || strArr2[0] !== "1" || strArr2[1] !== "hello" || strArr2[2] !== "null" || strArr2[3] !== "undefined") {
         throw new Error("string conversion failed");
     }
+}
 
-    // 2. Number Coercion
+/** 2. Number Coercion */ {
     const numArr = toArrayOfType<number>(["10", 20, "30.5"], "number");
     if (numArr.length !== 3 || numArr[0] !== 10 || numArr[1] !== 20 || numArr[2] !== 30.5) {
         throw new Error("number conversion failed");
     }
+}
 
-    // 3. Boolean Coercion
+/** 3. Boolean Coercion */ {
     const boolArr = toArrayOfType<boolean>([1, 0, "", "non-empty"], "boolean");
     if (boolArr.length !== 4 || boolArr[0] !== true || boolArr[1] !== false || boolArr[2] !== false || boolArr[3] !== true) {
         throw new Error("boolean conversion failed");
     }
+}
 
-    // 4. Int Coercion
+/** 4. Int Coercion */ {
     const intArr = toArrayOfType<number>([1, 2.8, "3", "4.99"], "int");
     if (intArr.length !== 4 || intArr[0] !== 1 || intArr[1] !== 2 || intArr[2] !== 3 || intArr[3] !== 4) {
         throw new Error("int conversion failed");
     }
+}
 
-    // 5. BigInt Coercion
+/** 5. BigInt Coercion */ {
     const bigIntArr = toArrayOfType<bigint>([10, "20", 30n], "bigint");
     if (bigIntArr.length !== 3 || bigIntArr[0] !== 10n || bigIntArr[1] !== 20n || bigIntArr[2] !== 30n) {
         throw new Error("bigint conversion failed");
     }
+}
 
-    // 6. Date Coercion
+/** 6. Date Coercion */ {
     const dateArr = toArrayOfType<Date>(["2025-01-01T00:00:00Z", new Date("2026-01-01T00:00:00Z")], "date");
     if (dateArr.length !== 2 || !(dateArr[0] instanceof Date) || !(dateArr[1] instanceof Date)) {
         throw new Error("date conversion failed");
     }
+}
 
-    // 7. RegExp Coercion (direct RegExp and string patterns)
+/** 7. RegExp Coercion (direct RegExp and string patterns) */ {
     const reg1 = /foo/i;
     const regArr = toArrayOfType<RegExp>([reg1, "^test.*$"], "regexp");
     if (regArr.length !== 2 || regArr[0] !== reg1 || !(regArr[1] instanceof RegExp) || regArr[1].source !== "^test.*$") {
         throw new Error("regexp conversion failed");
     }
+}
 
-    // 8. Array Coercion
+/** 8. Array Coercion */ {
     const nestedArr = toArrayOfType<any[]>([[1, 2], new Uint8Array([3, 4])], "array");
     if (nestedArr.length !== 2 || nestedArr[0][0] !== 1 || nestedArr[1][0] !== 3) {
         throw new Error("nested array conversion failed");
     }
+}
 
-    // 9. PlainObject and Object Coercion
+/** 9. PlainObject and Object Coercion */ {
     const plainObjs = toArrayOfType([{ a: 1 }, { b: 2 }], "plainObject");
     if (plainObjs.length !== 2 || (plainObjs[0] as any).a !== 1) {
         throw new Error("plainObject conversion failed");
     }
+}
 
-    // 10. allowNulls: true vs coerce interaction:
+/** 10. allowNulls: true vs coerce interaction */ {
     // When allowNulls is true, nullish elements are preserved as null without being coerced into string 'null', 0, or false!
     const nullPreservedStr = toArrayOfType<string | null>([10, null, 20, undefined], "string", { allowNulls: true });
     if (nullPreservedStr.length !== 4 || nullPreservedStr[0] !== "10" || nullPreservedStr[1] !== null || nullPreservedStr[2] !== "20" || nullPreservedStr[3] !== undefined) {
@@ -78,8 +87,9 @@ try {
     if (nullCoercedStr.length !== 1 || nullCoercedStr[0] !== "null") {
         throw new Error("allowNulls: false should coerce null into 'null'");
     }
+}
 
-    // 11. Custom Coerce Function + allowNulls Interaction
+/** 11. Custom Coerce Function + allowNulls Interaction */ {
     // When allowNulls is true, custom coerce does NOT get called on null/undefined
     let customCoerceCallCount = 0;
     const customCoerceWithNulls = toArrayOfType([1, null, 2, undefined], "number", {
@@ -93,8 +103,9 @@ try {
     if (customCoerceWithNulls[0] !== 10 || customCoerceWithNulls[1] !== null || customCoerceWithNulls[2] !== 20 || customCoerceWithNulls[3] !== undefined) {
         throw new Error("custom coerce with allowNulls failed to preserve nulls");
     }
+}
 
-    // 12. Typed Array Constructors as Targets (Float64Array, Float32Array, Int32Array, Uint8Array)
+/** 12. Typed Array Constructors as Targets (Float64Array, Int32Array, Uint8Array) */ {
     const f64 = toArrayOfType(["10.5", 20, "30.25"], Float64Array) as unknown as Float64Array;
     if (!(f64 instanceof Float64Array) || f64.length !== 3 || f64[0] !== 10.5 || f64[1] !== 20 || f64[2] !== 30.25) {
         throw new Error("Float64Array conversion failed");
@@ -121,8 +132,9 @@ try {
     if (!(f64Custom instanceof Float64Array) || f64Custom.length !== 4 || f64Custom[0] !== 1 || !Number.isNaN(f64Custom[2]) || f64Custom[3] !== 4) {
         throw new Error("Float64Array with custom coerce failed");
     }
+}
 
-    // 13. Empty Array Handling & allowEmpty Flag
+/** 13. Empty Array Handling & allowEmpty Flag */ {
     const emptyDefault = toArrayOfType([], "number");
     if (!Array.isArray(emptyDefault) || emptyDefault.length !== 0) throw new Error("empty array default failed");
 
@@ -136,8 +148,9 @@ try {
         if (e instanceof ComputeError) threwOnEmpty = true;
     }
     if (!threwOnEmpty) throw new Error("Expected allowEmpty: false to throw on empty array");
+}
 
-    // 14. Error Handling on Conversion Failure (mode: "every")
+/** 14. Error Handling on Conversion Failure (mode: "every") */ {
     let threwOnInvalid = false;
     try {
         toArrayOfType([1, 2, "not-a-number"], "number");
@@ -146,8 +159,9 @@ try {
     }
     // "not-a-number" fails isValidNumber check since toValidNumber("not-a-number") is NaN
     if (!threwOnInvalid) throw new Error("Expected invalid item to throw in mode 'every'");
+}
 
-    // 15. Mode: "some" filtering
+/** 15. Mode: "some" filtering */ {
     const partialConverted = toArrayOfType([10, "not-a-number", 20, "bad"], "number", { mode: "some" });
     if (partialConverted.length !== 2 || partialConverted[0] !== 10 || partialConverted[1] !== 20) {
         throw new Error(`mode: 'some' failed, expected [10, 20], got ${JSON.stringify(partialConverted)}`);
@@ -160,8 +174,9 @@ try {
         if (e instanceof ComputeError) threwOnZeroMatchesSome = true;
     }
     if (!threwOnZeroMatchesSome) throw new Error("Expected mode: 'some' to throw when 0 items convert");
+}
 
-    // 16. Custom Class Target Instance Coercion
+/** 16. Custom Class Target Instance Coercion */ {
     class CustomEntity {
         constructor(public id: number) { }
     }
@@ -201,15 +216,17 @@ try {
     if (doubled.length !== 3 || doubled[0] !== 4 || doubled[1] !== 8 || doubled[2] !== 12) {
         throw new Error("Expected function transformer to double values");
     }
+}
 
-    // 17. Scalar Value Wrapping
+/** 17. Scalar Value Wrapping */ {
     const scalarNum = toArrayOfType(42, "number");
     if (scalarNum.length !== 1 || scalarNum[0] !== 42) throw new Error("Scalar number wrapping failed");
 
     const scalarStr = toArrayOfType("hello", "string");
     if (scalarStr.length !== 1 || scalarStr[0] !== "hello") throw new Error("Scalar string wrapping failed");
+}
 
-    // 18. Sparse Array / Holes Handling
+/** 18. Sparse Array / Holes Handling and BigInt64Array mode: "some" */ {
     const sparse = new Array(3);
     sparse[0] = "1";
     sparse[2] = "3";
@@ -222,9 +239,4 @@ try {
     if (!(bigSome instanceof BigInt64Array) || bigSome.length !== 1 || bigSome[0] !== 1n) {
         throw new Error(`Expected trimmed BigInt64Array([1n]), got ${bigSome}`);
     }
-
-    console.log("✓ toArrayOfType comprehensive edge case tests passed!");
-} catch (err: any) {
-    console.error(`❌ toArrayOfType test failed: ${err.message}`);
-    process.exit(1);
 }

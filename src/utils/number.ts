@@ -33,7 +33,7 @@ import {
 
 const _STRICT_SCIENTIFIC_REGEX = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 const _NON_BASE10_INJECTION_REGEX = /0[xobXOB]/;
-const _WHITESPACE_UNDERSCORE_REGEX = /[\s_\u200B-\u200D\uFEFF]/g;
+const _WHITESPACE_UNDERSCORE_REGEX = /[\s\u200B-\u200D\uFEFF]|(?<=\d)_(?=\d)/g;
 const _EXPONENT_INDICATOR_REGEX = /[eE]/;
 
 export function isValidNumber(
@@ -64,8 +64,13 @@ const _LEADING_SIGN_REGEX = /^[+-]/;
 const _ALL_DOTS_REGEX = /\./g;
 const _ALL_COMMAS_REGEX = /,/g;
 
-function _cleanNumericString(str: string, strict: boolean): string | null {
+function _hasValidThousandsGroups(parts: string[]): boolean {
+    const leadLength = parts[0].replace(_LEADING_SIGN_REGEX, "").length;
+    if (leadLength > 3) return false;
+    return parts.length <= 1 || (leadLength > 0 && _validateGroupLengths(parts));
+}
 
+function _cleanNumericString(str: string, strict: boolean): string | null {
     if (_NON_BASE10_INJECTION_REGEX.test(str)) return null;
 
     let clean = str.trim();
@@ -86,46 +91,36 @@ function _cleanNumericString(str: string, strict: boolean): string | null {
 
     const hasDot = clean.includes(".");
     const hasComma = clean.includes(",");
+    if (!hasDot && !hasComma) return clean;
 
     if (hasDot && hasComma) {
         const lastDot = clean.lastIndexOf(".");
         const lastComma = clean.lastIndexOf(",");
         const isCommaDecimal = lastComma > lastDot;
+        const thousandsChar = isCommaDecimal ? "." : ",";
+        const decimalIdx = isCommaDecimal ? lastComma : lastDot;
 
-        const splitChar = isCommaDecimal ? "." : ",";
-        const limitIdx = isCommaDecimal ? lastComma : lastDot;
-
-        const parts = clean.slice(0, limitIdx).split(splitChar);
-        if (parts.length > 1 && !_validateGroupLengths(parts)) return null;
-        if (parts[0].replace(_LEADING_SIGN_REGEX, "").length > 3) return null;
+        if (!_hasValidThousandsGroups(clean.slice(0, decimalIdx).split(thousandsChar))) {
+            return null;
+        }
 
         return isCommaDecimal
             ? clean.replace(_ALL_DOTS_REGEX, "").replace(_ALL_COMMAS_REGEX, ".")
             : clean.replace(_ALL_COMMAS_REGEX, "");
     }
 
-    if (hasComma || hasDot) {
-        const char = hasComma ? "," : ".";
-        const parts = clean.split(char);
+    const sep = hasComma ? "," : ".";
+    const parts = clean.split(sep);
+    const isThousands =
+        parts.length > 2 ||
+        (hasComma && parts.length === 2 && parts[1].length === 3 && !_EXPONENT_INDICATOR_REGEX.test(parts[1]));
 
-        if (parts.length > 2 || (char === "," && parts.length === 2 && parts[1].length === 3)) {
-            const leadLength = parts[0].replace(_LEADING_SIGN_REGEX, "").length;
-
-            if (leadLength === 0) {
-                if (char === "," || parts.length > 2) return null;
-            } else if (leadLength > 3) {
-                return null;
-            } else {
-                if (!_validateGroupLengths(parts)) return null;
-                return clean.replace(hasComma ? _ALL_COMMAS_REGEX : _ALL_DOTS_REGEX, "");
-            }
-        }
-        if (hasComma) {
-            return clean.replace(_ALL_COMMAS_REGEX, ".");
-        }
+    if (!isThousands) {
+        return hasComma ? clean.replace(_ALL_COMMAS_REGEX, ".") : clean;
     }
 
-    return clean;
+    if (!_hasValidThousandsGroups(parts)) return null;
+    return clean.replace(hasComma ? _ALL_COMMAS_REGEX : _ALL_DOTS_REGEX, "");
 }
 
 export function toValidNumber(
@@ -435,7 +430,7 @@ export function clamp<T extends number | bigint>(
     if (!options) return val;
     const { min = null, max = null, safe = true } = options;
 
-    if (min !== null && max !== null && (min as number) > (max as number)) return min as T;
+    if (min !== null && max !== null && min > max) return min as T;
     if (safe && typeof val === "number" && Number.isNaN(val)) return min ?? max ?? val;
     if (min !== null && val < (min as T)) return min as T;
     if (max !== null && val > (max as T)) return max as T;

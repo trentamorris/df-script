@@ -1,18 +1,15 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("=========================================");
-console.log("STARTING COLUMN EXPRESSION $df.struct() TESTS...");
-console.log("=========================================");
+console.log("Running functions/struct.test.ts...");
 
-try {
-    const df = $df.dataFrame({
-        user_id: [1, 2],
-        user_name: ["Alice", "Bob"],
-        score: [95, 80]
-    });
+const df = $df.dataFrame({
+    user_id: [1, 2],
+    user_name: ["Alice", "Bob"],
+    score: [95, 80]
+});
 
-    // 1. Struct creation from multiple columns
+/** 1. Struct creation from multiple columns */
+{
     const res = df.select([
         $df.struct([$df.col("user_id"), $df.col("user_name")]).alias("user_info"),
         $df.struct({ id: $df.col("user_id"), pts: $df.col("score") }).alias("score_info")
@@ -25,17 +22,14 @@ try {
     if (res[0].score_info.id !== 1 || res[0].score_info.pts !== 95) {
         throw new Error("Struct row 0 score_info failed: " + JSON.stringify(res[0]));
     }
+}
 
-    // 2. Struct creation with variadic IntoExpr arguments via StructArg
+/** 2. Struct creation with variadic IntoExpr arguments via StructArg */
+{
     const resVar = df.select([
         $df.struct("user_id", "user_name", $df.col("score")).alias("var_struct")
     ]).toDicts();
     if (resVar[0].var_struct.user_id !== 1 || resVar[0].var_struct.user_name !== "Alice" || resVar[0].var_struct.score !== 95) {
         throw new Error("Variadic struct failed: " + JSON.stringify(resVar[0]));
     }
-
-    console.log("✓ $df.struct() tests passed successfully!");
-} catch (err) {
-    console.error("❌ $df.struct() tests failed:", err);
-    process.exit(1);
 }

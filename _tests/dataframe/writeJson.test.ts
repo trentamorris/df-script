@@ -5,9 +5,7 @@ import { DataFrame } from "df-script";
 const fs = (typeof process !== "undefined" && typeof require === "function") ? (function() { try { return require("fs"); } catch { return null; } })() : null;
 const path = (typeof process !== "undefined" && typeof require === "function") ? (function() { try { return require("path"); } catch { return null; } })() : null;
 
-console.log("=========================================");
-console.log("STARTING DATAFRAME writeJson TESTS...");
-console.log("=========================================");
+console.log("Running dataframe/writeJson.test.ts...");
 
 const df = new DataFrame([
     { a: 1, b: "hello" },
@@ -102,5 +100,3 @@ const df = new DataFrame([
         throw new Error("df.writeJson failed to forward handleCircular option");
     }
 }
-
-console.log("✓ writeJson tests passed!");

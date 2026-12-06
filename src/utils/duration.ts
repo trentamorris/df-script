@@ -90,7 +90,7 @@ export function parseDurationInterval(str: string): DurationInterval {
     const sign = trimmed.startsWith("-") ? -1 : 1;
     const body = hasSign ? stripChars(trimmed.slice(1)) ?? "" : trimmed;
     if (!body || findRegex(body, INVALID_SYNTAX_REGEX) !== null) {
-        throw new Error(`Cannot parse duration string: "${str}"`);
+        throw new Error(`Invalid duration string: "${str}"`);
     }
 
     DURATION_SEGMENT_REGEX.lastIndex = 0;
@@ -140,7 +140,7 @@ export function parseDurationInterval(str: string): DurationInterval {
     }
 
     if (matchCount === 0 || lastIndex !== body.length || (hasUnitless && matchCount > 1)) {
-        throw new Error(`Cannot parse duration string: "${str}"`);
+        throw new Error(`Invalid duration string: "${str}"`);
     }
 
     if (hasIndex && hasTemporal) {

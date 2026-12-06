@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.isDuplicated tests...");
+console.log("Running columnExpressions/mixins/standardExpr/isDuplicated.test.ts...");
 
-
-const df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 10 }, { val: 30 }]);
-const res = df.select([$df.col("val").isDuplicated().alias("d")]).toDicts() as any[];
-if (res[0].d !== true || res[1].d !== false || res[2].d !== true || res[3].d !== false) throw new Error("isDuplicated failed");
-
-
-console.log("✓ StandardExpr.isDuplicated tests passed!");
+/** 1. isDuplicated basic behavior */
+{
+    const df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 10 }, { val: 30 }]);
+    const res = df.select([$df.col("val").isDuplicated().alias("d")]).toDicts() as any[];
+    if (res[0].d !== true || res[1].d !== false || res[2].d !== true || res[3].d !== false) throw new Error("isDuplicated failed");
+}

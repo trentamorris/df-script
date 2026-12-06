@@ -1,7 +1,6 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running DataFrame.fill tests...");
+console.log("Running dataframe/fill.test.ts...");
 
 const df = $df.dataFrame([
     { a: 1, b: null },
@@ -226,6 +225,4 @@ const df = $df.dataFrame([
         throw new Error("df.fill all forward failed");
     }
 }
-
-console.log("✓ DataFrame.fill tests passed (including all advanced edge cases)!");
 

@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.product tests...");
+console.log("Running columnExpressions/mixins/standardExpr/product.test.ts...");
 
-
-const df = $df.dataFrame([{ val: 2 }, { val: 3 }, { val: 4 }]);
-const res = df.select([$df.col("val").product().alias("p")]).toDicts() as any[];
-if (res[0].p !== 24) throw new Error("product failed: " + res[0].p);
-
-
-console.log("✓ StandardExpr.product tests passed!");
+/** 1. product basic behavior */
+{
+    const df = $df.dataFrame([{ val: 2 }, { val: 3 }, { val: 4 }]);
+    const res = df.select([$df.col("val").product().alias("p")]).toDicts() as any[];
+    if (res[0].p !== 24) throw new Error("product failed: " + res[0].p);
+}

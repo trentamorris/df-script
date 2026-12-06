@@ -1,12 +1,7 @@
-declare const process: any;
 import { $df } from "df-script";
 import { DataFrameError, ShapeError } from "df-script";
 
-console.log("=========================================");
-console.log("STARTING EXPLODE EDGE CASES TESTS...");
-console.log("=========================================");
-
-try {
+console.log("Running dataframe/explode.test.ts...");
 /** 1. DataFrame.explode with Array of ColumnExprs */
 {
         const df1 = $df.dataFrame({
@@ -275,12 +270,4 @@ try {
         if (explodedLarge[9999].items !== 9999) throw new Error("Large array last item failed");
         console.log("✓ Pass: 22. Large array explosion (10,000 elements)");
 
-        console.log("\n=========================================");
-}
-
-    console.log("🎉 ALL 22 EXPLODE EDGE CASE TESTS PASSED SUCCESSFULLY!");
-    console.log("=========================================");
-} catch (err) {
-    console.error("❌ Explode test failed:", err);
-    process.exit(1);
 }

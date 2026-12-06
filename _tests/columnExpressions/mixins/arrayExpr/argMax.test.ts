@@ -1,19 +1,17 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running ArrayExpr.argMax tests...");
+console.log("Running columnExpressions/mixins/arrayExpr/argMax.test.ts...");
 
+/** 1. Find index of maximum element in array */
+{
+    const df = $df.dataFrame([
+        { numbers: [3, 1, 9, 2] },
+        { numbers: [] },
+        { numbers: null }
+    ]);
 
-const df = $df.dataFrame([
-    { numbers: [3, 1, 9, 2] },
-    { numbers: [] },
-    { numbers: null }
-]);
-
-const res = df.select([$df.col("numbers").arr.argMax().alias("max_idx")]).toDicts() as any[];
-if (res[0].max_idx !== 2) throw new Error("Expected max_idx 2");
-if (res[1].max_idx !== null) throw new Error("Expected null for empty array");
-if (res[2].max_idx !== null) throw new Error("Expected null for null array");
-
-
-console.log("✓ ArrayExpr.argMax tests passed!");
+    const res = df.select([$df.col("numbers").arr.argMax().alias("max_idx")]).toDicts() as any[];
+    if (res[0].max_idx !== 2) throw new Error("Expected max_idx 2");
+    if (res[1].max_idx !== null) throw new Error("Expected null for empty array");
+    if (res[2].max_idx !== null) throw new Error("Expected null for null array");
+}

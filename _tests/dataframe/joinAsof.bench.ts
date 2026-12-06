@@ -1,9 +1,7 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("=================================================");
-console.log("BENCHMARK: DataFrame.joinAsof vs Raw V8 Baselines");
-console.log("=================================================");
+console.log("Running dataframe/joinAsof.bench.ts...");
 
 const TRADES_COUNT = 50_000;
 const QUOTES_COUNT = 50_000;
@@ -55,7 +53,8 @@ function binarySearchBackward(arr: number[], target: number): number {
     return best;
 }
 
-// ─── Scenario 1: Asof Join Backward without Partition (Global Time) ─────────
+/** 1. Asof Join Backward without Partition (Global Time) */
+{
 benchCompare(
     "Asof Join Backward (Global Time, 50k rows)",
     // Raw V8 Baseline: binary search on quote times
@@ -71,8 +70,10 @@ benchCompare(
         return dfTrades.joinAsof(dfQuotes, { on: "time", strategy: "backward" });
     }
 );
+}
 
-// ─── Scenario 2: Asof Join Backward with Partition (by symbol) ───────────────
+/** 2. Asof Join Backward with Partition (by symbol) */
+{
 benchCompare(
     "Asof Join Backward (by symbol, 50k rows)",
     // Raw V8 Baseline: partition quotes by symbol, then binary search
@@ -100,7 +101,4 @@ benchCompare(
         return dfTrades.joinAsof(dfQuotes, { on: "time", by: "symbol", strategy: "backward" });
     }
 );
-
-console.log("\n=================================================");
-console.log("joinAsof benchmark complete.");
-console.log("=================================================");
+}

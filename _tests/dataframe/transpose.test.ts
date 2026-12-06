@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running transpose tests...");
+console.log("Running dataframe/transpose.test.ts...");
 
 // Helper for checking exceptions
 function assertThrows(fn: () => void, expectedPhrase: string) {
@@ -525,5 +525,3 @@ const df2 = new DataFrame({
         throw new Error("32. Generator columnNames cell values mismatch");
     }
 }
-
-console.log("✓ transpose tests passed!");

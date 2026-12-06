@@ -1,11 +1,10 @@
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("=========================================");
-console.log("STARTING POLARS DATATYPES TESTS...");
-console.log("=========================================");
+console.log("Running datatypes/dataTypes.test.ts...");
 
-// 1. Test Metadata Classification Getters
+/** 1. Test Metadata Classification Getters */
+{
 const tInt8 = $df.Int8;
 const tUInt32 = $df.UInt32;
 const tInt64 = $df.Int64;
@@ -52,8 +51,10 @@ if (!$df.Utf8.isString || !$df.Utf8.isUtf8) {
 if (!$df.Binary.isBinary) {
     throw new Error("Binary isBinary check failed");
 }
+}
 
-// 2. Test Intake Coercion in DataFrame
+/** 2. Test Intake Coercion in DataFrame */
+{
 const data = [
     {
         val_i8: 200,          // should clamp to 127
@@ -90,9 +91,6 @@ const df = new DataFrame(data, schema);
 const collected = df.toDicts() as any[];
 const row = collected[0];
 
-console.log("Coerced row data:");
-console.dir(row, { depth: null });
-
 // Assertions
 if (row.val_i8 !== 127) throw new Error(`Expected val_i8 to be 127, got ${row.val_i8}`);
 if (row.val_u8 !== 0) throw new Error(`Expected val_u8 to be 0, got ${row.val_u8}`);
@@ -114,8 +112,10 @@ if (!(row.val_binary instanceof Uint8Array) || row.val_binary[0] !== 104) { // '
 
 if (row.val_obj.x !== 1) throw new Error(`Expected val_obj to preserve properties, got ${row.val_obj}`);
 if (row.val_null !== null) throw new Error(`Expected val_null to be null, got ${row.val_null}`);
+}
 
-// 3. Test Datetime Strict Typing & TimeZone Equality (Polars Behavior)
+/** 3. Test Datetime Strict Typing & TimeZone Equality (Polars Behavior) */
+{
 const dtNaiveDefault = $df.Datetime; // Default: ms, null timezone (naive)
 const dtNaiveMs = new ($df.Datetime.constructor as any)("ms", null);
 const dtAwareUTC = new ($df.Datetime.constructor as any)("ms", "UTC");
@@ -128,5 +128,4 @@ if (!dtNaiveDefault.equals(dtNaiveMs)) throw new Error("Naive Datetime equality 
 if (dtNaiveDefault.equals(dtAwareUTC)) throw new Error("Naive and UTC aware Datetime should NOT be equal");
 if (dtAwareUTC.equals(dtAwareNY)) throw new Error("UTC and America/New_York aware Datetime should NOT be equal");
 if (dtAwareUTC.equals(dtAwareNsUTC)) throw new Error("Different timeUnit Datetimes should NOT be equal");
-
-console.log("✓ All Polars DataType & Timezone Naive/Aware tests passed!");
+}

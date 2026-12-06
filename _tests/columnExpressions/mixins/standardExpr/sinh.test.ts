@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.sinh tests...");
+console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
 
-
-const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: null }]);
-const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
-if (Math.abs(res[0].s - Math.sinh(-5.5)) > 1e-6 || Math.abs(res[1].s - Math.sinh(4.88)) > 1e-6 || res[2].s !== null) throw new Error("sinh failed");
-
-
-console.log("✓ StandardExpr.sinh tests passed!");
+/** 1. sinh basic behavior */
+{
+    const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: null }]);
+    const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
+    if (Math.abs(res[0].s - Math.sinh(-5.5)) > 1e-6 || Math.abs(res[1].s - Math.sinh(4.88)) > 1e-6 || res[2].s !== null) throw new Error("sinh failed");
+}

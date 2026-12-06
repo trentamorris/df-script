@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.argMin tests...");
+console.log("Running columnExpressions/mixins/standardExpr/argMin.test.ts...");
 
-
-const df = $df.dataFrame([{ val: 50 }, { val: 10 }, { val: 20 }]);
-const res = df.select([$df.col("val").argMin().alias("idx")]).toDicts() as any[];
-if (res[0].idx !== 1) throw new Error("argMin failed: " + res[0].idx);
-
-
-console.log("✓ StandardExpr.argMin tests passed!");
+/** 1. argMin basic behavior */
+{
+    const df = $df.dataFrame([{ val: 50 }, { val: 10 }, { val: 20 }]);
+    const res = df.select([$df.col("val").argMin().alias("idx")]).toDicts() as any[];
+    if (res[0].idx !== 1) throw new Error("argMin failed: " + res[0].idx);
+}

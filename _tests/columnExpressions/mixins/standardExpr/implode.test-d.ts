@@ -6,6 +6,8 @@ const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
-// 1. Method exists on ColumnExpr
-const fn = numCol.implode;
-export type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.implode>>;
+/** 1. Method exists on ColumnExpr */
+{
+    const fn = numCol.implode;
+    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.implode>>;
+}

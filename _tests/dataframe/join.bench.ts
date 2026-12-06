@@ -1,9 +1,7 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("=================================================");
-console.log("BENCHMARK: DataFrame.join vs Raw V8 Baselines");
-console.log("=================================================");
+console.log("Running dataframe/join.bench.ts...");
 
 const LEFT_COUNT = 50_000;
 const RIGHT_COUNT = 50_000;
@@ -26,7 +24,8 @@ for (let i = 0; i < RIGHT_COUNT; i++) {
 const dfLeft = new DataFrame({ id: leftIds, lval: leftVals });
 const dfRight = new DataFrame({ id: rightIds, rval: rightVals });
 
-// ─── Scenario 1: Inner Join on Integer ID ─────────────────────────────────────
+/** 1. Inner Join on Integer ID */
+{
 benchCompare(
     "Inner Join (50k x 50k rows, integer ID)",
     // Raw V8 Baseline: Hash Map index build on right, lookup on left
@@ -62,8 +61,10 @@ benchCompare(
         return dfLeft.join(dfRight, { on: "id", how: "inner" });
     }
 );
+}
 
-// ─── Scenario 2: Left Join on Integer ID ──────────────────────────────────────
+/** 2. Left Join on Integer ID */
+{
 benchCompare(
     "Left Join (50k x 50k rows, integer ID)",
     // Raw V8 Baseline
@@ -102,8 +103,10 @@ benchCompare(
         return dfLeft.join(dfRight, { on: "id", how: "left" });
     }
 );
+}
 
-// ─── Scenario 3: Semi Join on Integer ID ──────────────────────────────────────
+/** 3. Semi Join on Integer ID */
+{
 benchCompare(
     "Semi Join (50k x 50k rows, integer ID)",
     // Raw V8 Baseline: Set of keys lookup
@@ -128,7 +131,4 @@ benchCompare(
         return dfLeft.join(dfRight, { on: "id", how: "semi" });
     }
 );
-
-console.log("\n=================================================");
-console.log("Join benchmark complete.");
-console.log("=================================================");
+}

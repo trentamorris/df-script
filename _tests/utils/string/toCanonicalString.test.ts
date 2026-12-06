@@ -1,16 +1,10 @@
-declare const process: any;
 import { toCanonicalString } from "../../../src/utils/string";
 import { assert, assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING TOCANONICALSTRING TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/toCanonicalString.test.ts...");
 
-
-
-
-try {
-
+/** 1. Canonical string encoding */
+{
     assertEqual(toCanonicalString(null), "v:null", "toCanonicalString null");
     assertEqual(toCanonicalString(undefined), "v:undefined", "toCanonicalString undefined");
     assertEqual(toCanonicalString("hello"), "s:5:hello", "toCanonicalString string");
@@ -26,10 +20,4 @@ try {
     const sym2 = Symbol("id");
     assert(toCanonicalString(sym1) !== toCanonicalString(sym2), "distinct Symbols with same description do not collide");
     assertEqual(toCanonicalString(sym1), toCanonicalString(sym1), "same Symbol produces consistent canonical string");
-
-
-    console.log(`SUCCESS: All toCanonicalString tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: toCanonicalString test failed!`, err);
-    process.exit(1);
 }

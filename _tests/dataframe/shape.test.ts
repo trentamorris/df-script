@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running shape tests...");
+console.log("Running dataframe/shape.test.ts...");
 
 /** 1. Basic shape [height, width] tuple */
 {
@@ -23,5 +23,3 @@ console.log("Running shape tests...");
         throw new Error("Empty DataFrame shape mismatch");
     }
 }
-
-console.log("✓ shape tests passed!");

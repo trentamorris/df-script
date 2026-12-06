@@ -1,16 +1,10 @@
-declare const process: any;
 import { findManyRegex } from "../../../src/utils/string";
 import { assert, assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING FINDMANYREGEX TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/findManyRegex.test.ts...");
 
-
-
-
-try {
-
+/** 1. findManyRegex cases */
+{
     const res = findManyRegex("hello 123 world", [/\d+/, /world/]);
     assertEqual(res?.length, 2, "finds multiple regex matches");
 
@@ -30,10 +24,4 @@ try {
         threwOverlapLeftmost = true;
     }
     assert(threwOverlapLeftmost, "literal: true throws when overlapping && leftmost");
-
-
-    console.log(`SUCCESS: All findManyRegex tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: findManyRegex test failed!`, err);
-    process.exit(1);
 }

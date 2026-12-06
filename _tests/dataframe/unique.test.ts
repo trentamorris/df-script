@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running unique tests...");
+console.log("Running dataframe/unique.test.ts...");
 
 const df = new DataFrame([
     { a: 1, b: 2, c: 3 },
@@ -144,7 +144,5 @@ const df = new DataFrame([
         throw new Error("Expected single row DataFrame unique to return identical 1-row DataFrame");
     }
 }
-
-console.log("✓ unique tests passed!");
 
 

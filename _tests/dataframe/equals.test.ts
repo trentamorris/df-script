@@ -1,18 +1,13 @@
-declare const process: any;
 import { DataFrame } from "df-script";
 import { DataTypeRegistry } from "df-script";
 import { $df } from "df-script";
 
-console.log("=========================================");
-console.log("STARTING DATAFRAME EQUALS 10/10 TESTS...");
-console.log("=========================================");
+console.log("Running dataframe/equals.test.ts...");
 
-try {
-    const df1 = $df.dataFrame([
-        { a: 1, b: "x" },
-        { a: 2, b: "y" }
-    ]);
-    // ------------------------------------------------------------------------
+const df1 = $df.dataFrame([
+    { a: 1, b: "x" },
+    { a: 2, b: "y" }
+]);
 /** 1. Identity & Non-DataFrame Guards */
 {
         // ------------------------------------------------------------------------
@@ -414,12 +409,4 @@ try {
             throw new Error("13.2 Single element differing frames must return false");
         }
 
-        console.log("=========================================");
-}
-
-    console.log("🎉 ALL DATAFRAME EQUALS 10/10 TESTS PASSED!");
-    console.log("=========================================");
-} catch (err) {
-    console.error("❌ DataFrame.equals tests failed:", err);
-    process.exit(1);
 }

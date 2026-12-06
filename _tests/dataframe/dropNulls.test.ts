@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running dropNulls tests...");
+console.log("Running dataframe/dropNulls.test.ts...");
 
 // Helper for checking exceptions
 function assertThrows(fn: () => void, expectedPhrase: string) {
@@ -59,5 +59,3 @@ const df = new DataFrame({
     const resEmpty = emptyDf.dropNulls();
     if (resEmpty.height !== 0) throw new Error("Expected empty DataFrame height to be 0");
 }
-
-console.log("✓ dropNulls tests passed!");

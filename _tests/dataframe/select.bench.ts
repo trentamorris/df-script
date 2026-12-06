@@ -2,9 +2,7 @@ import { DataFrame } from "df-script";
 import { $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("=================================================");
-console.log("BENCHMARK: DataFrame.select vs Raw V8 Baselines");
-console.log("=================================================");
+console.log("Running dataframe/select.bench.ts...");
 
 const ROW_COUNT = 100_000;
 console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
@@ -29,7 +27,8 @@ const df = new DataFrame({
     category: categories
 });
 
-// ─── Scenario 1: Direct Column Projection (subset of columns) ─────────────────
+/** 1. Direct Column Projection (subset of columns) */
+{
 benchCompare(
     "Column Projection (3 of 4 columns, 100k rows)",
     // Raw V8 Baseline: shallow reference borrow into new object
@@ -45,8 +44,10 @@ benchCompare(
         return df.select("id", "price", "category");
     }
 );
+}
 
-// ─── Scenario 2: Binary Arithmetic Expression (price * quantity) ───────────────
+/** 2. Binary Arithmetic Expression (price * quantity) */
+{
 benchCompare(
     "Binary Arithmetic (price * quantity, 100k rows)",
     // Raw V8 Baseline: cached length for-loop
@@ -65,8 +66,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 3: Compound Arithmetic ((price * quantity) + 15) ────────────────
+/** 3. Compound Arithmetic ((price * quantity) + 15) */
+{
 benchCompare(
     "Compound Arithmetic ((price * quantity) + 15, 100k rows)",
     // Raw V8 Baseline: single-pass compound arithmetic
@@ -85,8 +88,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 4: Global Aggregations (sum & mean of 100k rows) ────────────────
+/** 4. Global Aggregations (sum & mean of 100k rows) */
+{
 benchCompare(
     "Global Aggregations (sum(price), mean(quantity), 100k rows)",
     // Raw V8 Baseline: single-pass accumulator
@@ -111,8 +116,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 5: Column Aliasing (3 of 4 columns) ────────────────────────────
+/** 5. Column Aliasing (3 of 4 columns) */
+{
 benchCompare(
     "Column Aliasing (3 of 4 columns, 100k rows)",
     () => {
@@ -130,8 +137,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 6: Conditional (when / then / otherwise) ───────────────────────
+/** 6. Conditional (when / then / otherwise) */
+{
 benchCompare(
     "Conditional when(price > 50).then(price * 0.9).otherwise(price) (100k rows)",
     () => {
@@ -152,8 +161,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 7: String Transformation (toUpperCase) ─────────────────────────
+/** 7. String Transformation (toUpperCase) */
+{
 benchCompare(
     "String toUpperCase (100k rows)",
     () => {
@@ -170,8 +181,10 @@ benchCompare(
         );
     }
 );
+}
 
-// ─── Scenario 8: Literal Column (lit(1)) ─────────────────────────────────────
+/** 8. Literal Column (lit(1)) */
+{
 benchCompare(
     "Literal Column lit(1) (100k rows)",
     () => {
@@ -183,3 +196,4 @@ benchCompare(
         return df.select($df.lit(1).alias("ones"));
     }
 );
+}

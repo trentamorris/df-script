@@ -1,5 +1,6 @@
-declare const process: any;
 import { $df } from "df-script";
+
+console.log("Running dataframe/schema.test.ts...");
 
 const data = [
     { name: "Alice", age: 30, is_active: 1, joined: "2026-05-20" },
@@ -10,7 +11,6 @@ const data = [
 console.log("Input data for schema tests:");
 console.table(data);
 
-try {
 /** 1. Test automatic schema inference */
 {
         const df = $df.dataFrame(data);
@@ -131,8 +131,3 @@ try {
         if (nanSchema.nan_and_null.name !== "Float64") throw new Error(`Expected nan_and_null to infer as Float64, got ${nanSchema.nan_and_null.name}`);
 }
 
-    console.log("\n🎉 ALL SCHEMA AND DATATYPE TESTS PASSED!");
-} catch (e) {
-    console.error("\n❌ SCHEMA TESTS FAILED:", e);
-    process.exit(1);
-}

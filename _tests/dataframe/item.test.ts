@@ -1,4 +1,4 @@
-﻿import { DataFrame, $df } from "df-script";
+import { DataFrame, $df } from "df-script";
 
 console.log("Running item tests...");
 
@@ -46,7 +46,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }, "Column \"c\" does not exist");
 }
 
-/** 6. Polars Documentation Examples */
+/** 4. Polars Documentation Examples */
 {
     const dfPolars = new DataFrame([
         { a: 1, b: 4 },
@@ -63,7 +63,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }
 }
 
-/** 7. Negative and boundary edge cases */
+/** 5. Negative and boundary edge cases */
 {
     assertThrows(() => {
         df.item(-1, "a");
@@ -74,7 +74,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }, "Row -1 is out of bounds");
 }
 
-/** 8. Null value in (1, 1) DataFrame */
+/** 6. Null value in (1, 1) DataFrame */
 {
     const dfNull = new DataFrame([{ val: null }]);
     if (dfNull.item(0, 0) !== null) {
@@ -82,7 +82,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }
 }
 
-/** 9. Empty DataFrame (0 rows) throws out of bounds */
+/** 7. Empty DataFrame (0 rows) throws out of bounds */
 {
     const dfEmpty = new DataFrame({ a: [] as number[] });
     assertThrows(() => {
@@ -90,7 +90,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }, "Row 0 is out of bounds");
 }
 
-/** 10. BigInt and Date values preserved */
+/** 8. BigInt and Date values preserved */
 {
     const d = new Date("2026-01-01T00:00:00.000Z");
     const dfTyped = new DataFrame([{ big: 9007199254740993n, dt: d }]);

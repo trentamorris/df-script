@@ -1,6 +1,6 @@
 import { DataFrame } from "df-script";
 
-console.log("Running toDict tests...");
+console.log("Running dataframe/toDict.test.ts...");
 
 const df = new DataFrame([
     { a: 1, b: "x" },
@@ -17,5 +17,3 @@ const df = new DataFrame([
         throw new Error("toDict values mismatch");
     }
 }
-
-console.log("✓ toDict tests passed!");

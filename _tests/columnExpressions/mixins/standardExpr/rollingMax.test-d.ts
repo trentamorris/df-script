@@ -6,6 +6,8 @@ const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
-// 1. Method exists on ColumnExpr
-const fn = numCol.rollingMax;
-export type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.rollingMax>>;
+/** 1. Method exists on ColumnExpr */
+{
+    const fn = numCol.rollingMax;
+    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.rollingMax>>;
+}

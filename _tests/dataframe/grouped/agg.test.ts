@@ -263,46 +263,38 @@ console.log("Running GroupedData.agg tests...");
 
 /** 16. Compile-Time Type Assertion: Prove that GroupedData parameter types strictly match ColumnExpr */
 {
-    {
-        type Assert<T extends true> = T;
-        type Extends<A, B> = [A] extends [B] ? true : false;
-        type Exact<A, B> = Extends<A, B> extends true ? (Extends<B, A> extends true ? true : false) : false;
+    type Assert<T extends true> = T;
+    type Extends<A, B> = [A] extends [B] ? true : false;
+    type Exact<A, B> = Extends<A, B> extends true ? (Extends<B, A> extends true ? true : false) : false;
 
-        type GroupedOps = import("../../../src/dataframe/types").GroupedAggDelegatedOps;
-        type ColExpr = import("../../../src/columnExpressions").ColumnExpr<any>;
-}
+    type GroupedOps = import("../../../src/dataframe/types").GroupedAggDelegatedOps;
+    type ColExpr = import("../../../src/columnExpressions").ColumnExpr<any>;
 
-/** 1. Exact parameter parity across every delegated method */
-{
-        type _TestSum = Assert<Exact<Parameters<GroupedOps["sum"]>, Parameters<ColExpr["sum"]>>>;
-        type _TestMean = Assert<Exact<Parameters<GroupedOps["mean"]>, Parameters<ColExpr["mean"]>>>;
-        type _TestCount = Assert<Exact<Parameters<GroupedOps["count"]>, Parameters<ColExpr["count"]>>>;
-        type _TestSkew = Assert<Exact<Parameters<GroupedOps["skew"]>, Parameters<ColExpr["skew"]>>>;
-        type _TestKurtosis = Assert<Exact<Parameters<GroupedOps["kurtosis"]>, Parameters<ColExpr["kurtosis"]>>>;
-        type _TestNUnique = Assert<Exact<Parameters<GroupedOps["nUnique"]>, Parameters<ColExpr["nUnique"]>>>;
-}
+    type _TestSum = Assert<Exact<Parameters<GroupedOps["sum"]>, Parameters<ColExpr["sum"]>>>;
+    type _TestMean = Assert<Exact<Parameters<GroupedOps["mean"]>, Parameters<ColExpr["mean"]>>>;
+    type _TestCount = Assert<Exact<Parameters<GroupedOps["count"]>, Parameters<ColExpr["count"]>>>;
+    type _TestSkew = Assert<Exact<Parameters<GroupedOps["skew"]>, Parameters<ColExpr["skew"]>>>;
+    type _TestKurtosis = Assert<Exact<Parameters<GroupedOps["kurtosis"]>, Parameters<ColExpr["kurtosis"]>>>;
+    type _TestNUnique = Assert<Exact<Parameters<GroupedOps["nUnique"]>, Parameters<ColExpr["nUnique"]>>>;
 
-/** 2. Proving invalid arguments are rejected at compile time: */
-{
-        const dummyOps = 0 as any as GroupedOps;
-        // @ts-expect-error sum accepts 0 arguments
-        () => dummyOps.sum("invalid");
-        // @ts-expect-error count only accepts { includeNulls?: boolean }
-        () => dummyOps.count({ invalidOption: 123 });
-        // @ts-expect-error skew rejects invalid option keys
-        () => dummyOps.skew({ nonExistentKey: true });
-        // @ts-expect-error nUnique rejects invalid option types
-        () => dummyOps.nUnique({ nullsEqual: "not-a-boolean" });
+    const dummyOps = 0 as any as GroupedOps;
+    // @ts-expect-error sum accepts 0 arguments
+    () => dummyOps.sum("invalid");
+    // @ts-expect-error count only accepts { includeNulls?: boolean }
+    () => dummyOps.count({ invalidOption: 123 });
+    // @ts-expect-error skew rejects invalid option keys
+    () => dummyOps.skew({ nonExistentKey: true });
+    // @ts-expect-error nUnique rejects invalid option types
+    () => dummyOps.nUnique({ nullsEqual: "not-a-boolean" });
 
-        void (0 as any as [
-            _TestSum,
-            _TestMean,
-            _TestCount,
-            _TestSkew,
-            _TestKurtosis,
-            _TestNUnique
-        ]);
-    }
+    void (0 as any as [
+        _TestSum,
+        _TestMean,
+        _TestCount,
+        _TestSkew,
+        _TestKurtosis,
+        _TestNUnique
+    ]);
 }
 
 /** 17. Edge Case: Non-aggregation expression inside agg (e.g. literal, arithmetic on key, scalar expr) */
@@ -407,7 +399,7 @@ console.log("Running GroupedData.agg tests...");
     if (!bFiltered || bFiltered.sum_gt_5 !== 10) throw new Error("Group B sum_gt_5 should be 10");
 }
 
-/** 23. Edge Case: Duplicate output column aliases (last expression wins) */
+/** 22. Edge Case: Duplicate output column aliases (last expression wins) */
 {
     const dupAliasDf = new DataFrame([
         { grp: "A", val: 10 },
@@ -422,7 +414,7 @@ console.log("Running GroupedData.agg tests...");
     }
 }
 
-/** 24. Edge Case: Grouping by entire dataset as a single group vs unique per row */
+/** 23. Edge Case: Grouping by entire dataset as a single group vs unique per row */
 {
     const uniformDf = new DataFrame([
         { id: 1, v: 100 },
@@ -447,7 +439,7 @@ console.log("Running GroupedData.agg tests...");
     }
 }
 
-/** 25. Edge Case: String operations on grouped partitions */
+/** 24. Edge Case: String operations on grouped partitions */
 {
     const strAggDf = new DataFrame([
         { cat: "A", str: "hello" },
@@ -464,7 +456,7 @@ console.log("Running GroupedData.agg tests...");
     }
 }
 
-/** 26. Edge Case: Dictionary aggregation mapping (via _normalizeArgs) */
+/** 25. Edge Case: Dictionary aggregation mapping (via _normalizeArgs) */
 {
     const dictAggDf = new DataFrame([
         { dept: "Eng", salary: 100 },

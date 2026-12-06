@@ -1,27 +1,34 @@
-declare const process: any;
 import { extractRegexAll } from "../../../src/utils/string";
 import { assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING EXTRACTREGEXALL TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/extractRegexAll.test.ts...");
 
+const tagPattern = /<(\w+)>([^<]+)<\/\1>/;
+const tagStr = "<b>bold</b><i>italic</i><u>underline</u>";
+const kvPattern = /(?<k>[a-z]+)=(?<v>\d+)/;
+const kvStr = "a=1 b=2 c=3";
+const optPattern = /(\w+)(?::(\d+))?/;
+const optStr = "host:80 server agent:8080";
+const multiLine = "row 100\nrow 200\nrow 300";
+const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
 
-
-
-try {
-    // --- 1. Null / Undefined / Invalid Inputs ---
+/** 1. Null / Undefined / Invalid Inputs */
+{
     assertEqual(extractRegexAll(null, /\d+/), null, "null string returns null");
     assertEqual(extractRegexAll(undefined, /\d+/), null, "undefined string returns null");
     assertEqual(extractRegexAll("test", null as any), null, "null pattern returns null");
     assertEqual(extractRegexAll("test", undefined as any), null, "undefined pattern returns null");
     assertEqual(extractRegexAll(null, null as any), null, "both null returns null");
+}
 
-    // --- 2. No Matches Found ---
+/** 2. No Matches Found */
+{
     assertEqual(extractRegexAll("hello world", /\d+/), null, "no match returns null");
     assertEqual(extractRegexAll("", /\d+/), null, "empty string with no match returns null");
+}
 
-    // --- 3. Default Group Indexing (groupIndex defaults to 0 in extractRegexAll) ---
+/** 3. Default Group Indexing (groupIndex defaults to 0 in extractRegexAll) */
+{
     // Note: extractRegexAll extracts group 0 by default (the full match of each occurrence)
     assertEqual(
         extractRegexAll("a10 b20 c30", /\d+/),
@@ -33,10 +40,10 @@ try {
         ["apple", "orange", "banana"],
         "extracts all words with default groupIndex 0"
     );
+}
 
-    // --- 4. Explicit Group Indexing (Positive Integers) ---
-    const tagPattern = /<(\w+)>([^<]+)<\/\1>/;
-    const tagStr = "<b>bold</b><i>italic</i><u>underline</u>";
+/** 4. Explicit Group Indexing (Positive Integers) */
+{
     assertEqual(
         extractRegexAll(tagStr, tagPattern, { groupIndex: 0 }),
         ["<b>bold</b>", "<i>italic</i>", "<u>underline</u>"],
@@ -57,8 +64,10 @@ try {
         [null, null, null],
         "groupIndex 3 out of bounds returns array of nulls"
     );
+}
 
-    // --- 5. Negative Group Indexing ---
+/** 5. Negative Group Indexing */
+{
     // tagPattern has 3 elements: group 0 (full), group 1 (tag), group 2 (content) -> length = 3
     // -1 => targetIndex: 3 + (-1) = 2 (content)
     // -2 => targetIndex: 3 + (-2) = 1 (tag name)
@@ -78,10 +87,10 @@ try {
         [null, null, null],
         "groupIndex -3 points to group 0 or below, returns nulls"
     );
+}
 
-    // --- 6. Named Capture Groups Globally ---
-    const kvPattern = /(?<k>[a-z]+)=(?<v>\d+)/;
-    const kvStr = "a=1 b=2 c=3";
+/** 6. Named Capture Groups Globally */
+{
     assertEqual(
         extractRegexAll(kvStr, kvPattern, { groupIndex: "k" }),
         ["a", "b", "c"],
@@ -97,10 +106,10 @@ try {
         [null, null, null],
         "missing named group returns array of nulls"
     );
+}
 
-    // --- 7. Optional Capture Groups Partially Present ---
-    const optPattern = /(\w+)(?::(\d+))?/;
-    const optStr = "host:80 server agent:8080";
+/** 7. Optional Capture Groups Partially Present */
+{
     assertEqual(
         extractRegexAll(optStr, optPattern, { groupIndex: 1 }),
         ["host", "server", "agent"],
@@ -111,46 +120,49 @@ try {
         ["80", null, "8080"],
         "group 2 is null where optional group did not participate"
     );
+}
 
-    // --- 8. Case Insensitivity ---
+/** 8. Case Insensitivity */
+{
     assertEqual(
         extractRegexAll("Foo foo FOO", /foo/, { asciiCaseInsensitive: true }),
         ["Foo", "foo", "FOO"],
         "asciiCaseInsensitive matches all casing variants"
     );
+}
 
-    // --- 9. String Pattern Input with Regexp Syntax ---
+/** 9. String Pattern Input with Regexp Syntax */
+{
     assertEqual(
         extractRegexAll("item-1, item-2, item-3", "item-(\\d+)", { groupIndex: 1 }),
         ["1", "2", "3"],
         "string pattern with capture group works globally"
     );
+}
 
-    // --- 10. Single Occurrence with extractRegexAll ---
+/** 10. Single Occurrence with extractRegexAll */
+{
     assertEqual(
         extractRegexAll("only-one-here", /one/),
         ["one"],
         "single occurrence returns 1-element array"
     );
+}
 
-    // --- 11. Multi-line Strings with Global Patterns ---
-    const multiLine = "row 100\nrow 200\nrow 300";
+/** 11. Multi-line Strings with Global Patterns */
+{
     assertEqual(
         extractRegexAll(multiLine, /^row\s+(\d+)$/m, { groupIndex: 1 }),
         ["100", "200", "300"],
         "multiline regex matches all rows"
     );
+}
 
-    // --- 12. Emojis and Unicode ---
-    const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
+/** 12. Emojis and Unicode */
+{
     assertEqual(
         extractRegexAll(emojiStr, /⭐️\s+(\d+)/, { groupIndex: 1 }),
         ["5", "4", "3"],
         "extracts numbers following unicode emoji"
     );
-
-    console.log(`SUCCESS: All extractRegexAll tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: extractRegexAll test failed!`, err);
-    process.exit(1);
 }

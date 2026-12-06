@@ -1,24 +1,20 @@
-declare const process: any;
 import { extractRegexMany } from "../../../src/utils/string";
 import { assert, assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING EXTRACTREGEXMANY TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/extractRegexMany.test.ts...");
 
-
-
-
-try {
-    // --- 1. Null / Undefined / Invalid Inputs ---
+/** 1. Null / Undefined / Invalid Inputs */
+{
     assertEqual(extractRegexMany(null, [/\d+/]), null, "null string returns null");
     assertEqual(extractRegexMany(undefined, [/\d+/]), null, "undefined string returns null");
     assertEqual(extractRegexMany("test", null as any), null, "null patterns returns null");
     assertEqual(extractRegexMany("test", undefined as any), null, "undefined patterns returns null");
     assertEqual(extractRegexMany(null, null as any), null, "both null returns null");
     assertEqual(extractRegexMany("test", []), [], "empty pattern array returns empty array");
+}
 
-    // --- 2. Mutually Exclusive Options Check ---
+/** 2. Mutually Exclusive Options Check */
+{
     let threw = false;
     try {
         extractRegexMany("test", [/t/], { overlapping: true, leftmost: true } as any);
@@ -26,25 +22,33 @@ try {
         threw = true;
     }
     assert(threw, "throws InvalidArgumentError when both overlapping and leftmost are true");
+}
 
-    // --- 3. Single Pattern (Scalar or 1-element Array) ---
+/** 3. Single Pattern (Scalar or 1-element Array) */
+{
     assertEqual(extractRegexMany("foo 123 bar", /\d+/), ["123"], "single regex pattern as scalar");
     assertEqual(extractRegexMany("foo 123 bar", [/\d+/]), ["123"], "single regex pattern in array");
     assertEqual(extractRegexMany("foo bar", [/\d+/]), [null], "non-matching pattern yields null in array");
+}
 
-    // --- 4. Disjoint Multiple Patterns ---
+/** 4. Disjoint Multiple Patterns */
+{
     const patterns = [/\d+/, /[a-z]+/, /[A-Z]+/];
     const text = "123 abc XYZ";
     assertEqual(extractRegexMany(text, patterns), ["123", "abc", "XYZ"], "matches disjoint patterns in order");
+}
 
-    // --- 5. Partial Matches (Some Match, Some Don't) ---
+/** 5. Partial Matches (Some Match, Some Don't) */
+{
     assertEqual(
         extractRegexMany("hello 123", [/foo/, /\d+/, /bar/]),
         [null, "123", null],
         "preserves positions and returns null for non-matching patterns"
     );
+}
 
-    // --- 6. Overlapping Option (overlapping: true) ---
+/** 6. Overlapping Option (overlapping: true) */
+{
     // In "abcde", /abc/ and /cde/ overlap at 'c'.
     // With overlapping: true, each pattern independently extracts its match.
     assertEqual(
@@ -59,8 +63,10 @@ try {
         ["aaa", "aa"],
         "overlapping: true resolves each pattern against the original string"
     );
+}
 
-    // --- 7. Non-Overlapping Greedy / Leftmost (default behavior) ---
+/** 7. Non-Overlapping Greedy / Leftmost (default behavior) */
+{
     // In "abcde", pattern 0 matches "abc" (indices 0..3).
     // Pattern 1 /cde/ starts at index 2, which conflicts with "abc" [0, 3).
     // Therefore pattern 1 cannot be selected because pattern 0 started earlier (leftmost).
@@ -76,8 +82,10 @@ try {
         ["abc", "cde"],
         "non-overlapping selects second match when it appears after first match"
     );
+}
 
-    // --- 8. Tie-Breaking on Identical Start Index ---
+/** 8. Tie-Breaking on Identical Start Index */
+{
     // Two patterns matching starting at index 0: /ab/ and /a/
     // Pattern 0 (/ab/) starts at 0, Pattern 1 (/a/) starts at 0.
     // In _selectLeftmostCandidates, identical starts tie-break by pattern index (pattern 0 wins).
@@ -93,8 +101,10 @@ try {
         ["a", null],
         "inverted order gives priority to pattern 0 (/a/)"
     );
+}
 
-    // --- 9. groupIndex Support with extractRegexMany ---
+/** 9. groupIndex Support with extractRegexMany */
+{
     // extractRegexMany defaults to groupIndex: 0
     assertEqual(
         extractRegexMany("user:john id:42", [/user:(\w+)/, /id:(\d+)/]),
@@ -121,30 +131,31 @@ try {
         ["10", "10"],
         "negative groupIndex -1 resolves to last group for both"
     );
+}
 
-    // --- 10. String Patterns (mixed with RegExp) ---
+/** 10. String Patterns (mixed with RegExp) */
+{
     assertEqual(
         extractRegexMany("key=value; 123", ["key=([a-z]+)", /([0-9]+)/], { groupIndex: 1 }),
         ["value", "123"],
         "handles string regex pattern mixed with RegExp object"
     );
+}
 
-    // --- 11. asciiCaseInsensitive Option ---
+/** 11. asciiCaseInsensitive Option */
+{
     assertEqual(
         extractRegexMany("ALPHA beta", [/alpha/, /BETA/], { asciiCaseInsensitive: true }),
         ["ALPHA", "beta"],
         "asciiCaseInsensitive works across multiple patterns"
     );
+}
 
-    // --- 12. Emojis and Unicode Strings ---
+/** 12. Emojis and Unicode Strings */
+{
     assertEqual(
         extractRegexMany("🚀 rocket and 🌟 star", [/🚀\s+(\w+)/, /🌟\s+(\w+)/], { groupIndex: 1 }),
         ["rocket", "star"],
         "extracts unicode emoji captures across multiple patterns"
     );
-
-    console.log(`SUCCESS: All extractRegexMany tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: extractRegexMany test failed!`, err);
-    process.exit(1);
 }

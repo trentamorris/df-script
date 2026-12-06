@@ -6,22 +6,32 @@ const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
-// 1. Returns ColumnExpr
-const res = numCol.trunc();
-export type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+/** 1. Returns ColumnExpr */
+{
+    const res = numCol.trunc();
+    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+}
 
-// 2. Supports chaining with alias()
-const aliased = numCol.trunc().alias("out");
-export type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+/** 2. Supports chaining with alias() */
+{
+    const aliased = numCol.trunc().alias("out");
+    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+}
 
-// 3. Works inside df.select()
-const selected = df.select(numCol.trunc().alias("out"));
-export type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+/** 3. Works inside df.select() */
+{
+    const selected = df.select(numCol.trunc().alias("out"));
+    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
 
-// 4. Negative: unexpected string argument
-// @ts-expect-error - trunc() takes 0 arguments
-numCol.trunc("invalid");
+/** 4. Negative: unexpected string argument */
+{
+    // @ts-expect-error - trunc() takes 0 arguments
+    numCol.trunc("invalid");
+}
 
-// 5. Negative: unexpected number argument
-// @ts-expect-error - trunc() takes 0 arguments
-numCol.trunc(123);
+/** 5. Negative: unexpected number argument */
+{
+    // @ts-expect-error - trunc() takes 0 arguments
+    numCol.trunc(123);
+}

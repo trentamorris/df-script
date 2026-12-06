@@ -1,10 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.isNotNan tests...");
+console.log("Running columnExpressions/mixins/standardExpr/isNotNan.test.ts...");
 
-const df = $df.dataFrame([{ val: 10 }, { val: NaN }, { val: null }]);
-const res = df.select([$df.col("val").isNotNan().alias("n")]).toDicts() as any[];
-if (res[0].n !== true || res[1].n !== false || res[2].n !== null) throw new Error("isNotNan failed");
-
-console.log("✓ StandardExpr.isNotNan tests passed!");
+/** 1. isNotNan basic behavior */
+{
+    const df = $df.dataFrame([{ val: 10 }, { val: NaN }, { val: null }]);
+    const res = df.select([$df.col("val").isNotNan().alias("n")]).toDicts() as any[];
+    if (res[0].n !== true || res[1].n !== false || res[2].n !== null) throw new Error("isNotNan failed");
+}

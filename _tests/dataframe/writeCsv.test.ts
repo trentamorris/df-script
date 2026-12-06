@@ -1,7 +1,7 @@
 declare const process: any;
 import { DataFrame } from "df-script";
 
-console.log("Running writeCsv tests...");
+console.log("Running dataframe/writeCsv.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", score: 95 },
@@ -226,5 +226,3 @@ const df = new DataFrame([
         }
     }
 }
-
-console.log("✓ writeCsv tests passed!");

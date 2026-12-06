@@ -1,7 +1,7 @@
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running withColumns tests...");
+console.log("Running dataframe/withColumns.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", age: 30 },
@@ -161,7 +161,7 @@ const df = new DataFrame([
     }
 }
 
-/** 9. Empty DataFrame (height === 0) preserves 0 height and updates schema */
+/** 10. Empty DataFrame (height === 0) preserves 0 height and updates schema */
 {
     const dfEmpty = df.filter($df.lit(false)).withColumns({
         doubleAge: $df.col("age").mul(2),
@@ -172,7 +172,7 @@ const df = new DataFrame([
     }
 }
 
-/** 10. Immutability: original DataFrame is not mutated */
+/** 11. Immutability: original DataFrame is not mutated */
 {
     const dfImmutableCheck = df.withColumns({ extra: 999 });
     if ((df.columns as string[]).includes("extra") || !dfImmutableCheck.columns.includes("extra")) {
@@ -180,7 +180,7 @@ const df = new DataFrame([
     }
 }
 
-/** 11. Sequential chaining where later withColumns references earlier added column */
+/** 12. Sequential chaining where later withColumns references earlier added column */
 {
     const dfChained = df
         .withColumns({ step1: $df.col("age").add(10) })
@@ -191,7 +191,7 @@ const df = new DataFrame([
     }
 }
 
-/** 12. Boolean comparison expression */
+/** 13. Boolean comparison expression */
 {
     const dfBool = df.withColumns({ isThirty: $df.col("age").eq(30) });
     const collectedBool = dfBool.toDicts() as any[];
@@ -199,6 +199,4 @@ const df = new DataFrame([
         throw new Error("Boolean comparison expression in withColumns failed");
     }
 }
-
-console.log("✓ withColumns tests passed!");
 

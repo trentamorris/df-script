@@ -1,6 +1,6 @@
 import { DataFrame, $df } from "df-script";
 
-console.log("Running sort tests...");
+console.log("Running dataframe/sort.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", age: 30 },
@@ -300,5 +300,3 @@ const df = new DataFrame([
         throw new Error("Date column sort failed");
     }
 }
-
-console.log("✓ sort tests passed!");

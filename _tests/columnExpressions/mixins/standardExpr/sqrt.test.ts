@@ -1,12 +1,10 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("Running StandardExpr.sqrt tests...");
+console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
 
-
-const df = $df.dataFrame([{ val: 144 }, { val: -9 }, { val: null }]);
-const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
-if (res[0].s !== 12 || res[1].s !== null || res[2].s !== null) throw new Error("sqrt failed");
-
-
-console.log("✓ StandardExpr.sqrt tests passed!");
+/** 1. sqrt basic behavior */
+{
+    const df = $df.dataFrame([{ val: 144 }, { val: -9 }, { val: null }]);
+    const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
+    if (res[0].s !== 12 || res[1].s !== null || res[2].s !== null) throw new Error("sqrt failed");
+}

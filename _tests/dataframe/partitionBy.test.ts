@@ -1,12 +1,8 @@
-declare const process: any;
 import { $df } from "df-script";
 
-console.log("=========================================");
-console.log("STARTING DATAFRAME partitionBy() TESTS...");
-console.log("=========================================");
+console.log("Running dataframe/partitionBy.test.ts...");
 
-try {
-    const df = $df.dataFrame({
+const df = $df.dataFrame({
         dept: ["Engineering", "Sales", "Engineering", "HR", "Sales"],
         name: ["Alice", "Bob", "Charlie", "David", "Eve"],
         salary: [100, 80, 110, 70, 85]
@@ -77,7 +73,7 @@ try {
         if (Object.keys(emptyDict).length !== 0) throw new Error("Empty DataFrame partition should produce empty dict");
 }
 
-/** 5. Invalid column error */
+/** 6. Invalid column error */
 {
         let threw = false;
         try {
@@ -88,8 +84,3 @@ try {
         if (!threw) throw new Error("Expected partitionBy to throw for invalid column name");
 }
 
-    console.log("✓ All DataFrame.partitionBy() tests passed successfully!");
-} catch (err) {
-    console.error("❌ DataFrame.partitionBy() tests failed:", err);
-    process.exit(1);
-}

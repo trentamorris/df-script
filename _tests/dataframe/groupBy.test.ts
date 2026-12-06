@@ -1,7 +1,7 @@
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running groupBy tests...");
+console.log("Running dataframe/groupBy.test.ts...");
 
 /** 1. Basic groupBy */
 {
@@ -590,6 +590,4 @@ const dfExprBase = new DataFrame({
         throw new Error(`16h: First-seen group order not preserved: ${JSON.stringify(orderKeys)}`);
     }
 }
-
-console.log("✓ groupBy tests passed!");
 

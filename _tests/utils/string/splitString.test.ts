@@ -1,42 +1,43 @@
-declare const process: any;
 import { splitString } from "../../../src/utils/string";
 import { assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING SPLITSTRING TESTS...");
-console.log("=========================================");
+console.log("Running utils/string/splitString.test.ts...");
 
-
-
-
-try {
-
-    // 1. Null & Undefined Guards
+/** 1. Null & Undefined Guards */
+{
     assertEqual(splitString(null, ","), null, "null str returns null");
     assertEqual(splitString(undefined, ","), null, "undefined str returns null");
     assertEqual(splitString("a,b", null as any), null, "null delimiter returns null");
     assertEqual(splitString("a,b", undefined as any), null, "undefined delimiter returns null");
+}
 
-    // 2. Empty String & Empty Delimiter (Zero-Width Split)
+/** 2. Empty String & Empty Delimiter (Zero-Width Split) */
+{
     assertEqual(splitString("", ","), [""], "empty string with non-empty delimiter returns ['']");
     assertEqual(splitString("", ""), [""], "empty string with empty delimiter returns ['']");
     assertEqual(splitString("abc", ""), ["a", "b", "c"], "empty delimiter splits every character");
     assertEqual(splitString("a", ""), ["a"], "single char string with empty delimiter");
+}
 
-    // 3. Consecutive & Edge Delimiters
+/** 3. Consecutive & Edge Delimiters */
+{
     assertEqual(splitString(",a,,b,", ","), ["", "a", "", "b", ""], "leading, consecutive, and trailing delimiters");
     assertEqual(splitString(",,,", ","), ["", "", "", ""], "delimiter-only string yields n+1 empty parts");
     assertEqual(splitString("no delimiter here", ","), ["no delimiter here"], "delimiter not found returns single element array");
+}
 
-    // 4. Limit Parameter & Partitioning
+/** 4. Limit Parameter & Partitioning */
+{
     assertEqual(splitString("a,b,c,d,e", ",", { limit: 0 }), ["a,b,c,d,e"], "limit: 0 returns entire string in 1 partition");
     assertEqual(splitString("a,b,c,d,e", ",", { limit: 1 }), ["a", "b,c,d,e"], "limit: 1 splits into 2 parts");
     assertEqual(splitString("a,b,c,d,e", ",", { limit: 2 }), ["a", "b", "c,d,e"], "limit: 2 splits into 3 parts");
     assertEqual(splitString("a,b,c", ",", { limit: 100 }), ["a", "b", "c"], "limit larger than match count");
     assertEqual(splitString("a,b,c", ",", { limit: -1 }), ["a", "b", "c"], "limit: -1 splits all");
     assertEqual(splitString("a,b,c", ",", { limit: -99 }), ["a", "b", "c"], "negative limit splits all");
+}
 
-    // 5. Inclusive Option (Delimiter Kept with Preceding Chunk)
+/** 5. Inclusive Option (Delimiter Kept with Preceding Chunk) */
+{
     assertEqual(
         splitString("a,b,c", ",", { inclusive: true }),
         ["a,", "b,", "c"],
@@ -52,8 +53,10 @@ try {
         ["apple;", "banana;", "cherry"],
         "inclusive with word delimiters"
     );
+}
 
-    // 6. Exact Option (Null Padding to limit + 1)
+/** 6. Exact Option (Null Padding to limit + 1) */
+{
     assertEqual(
         splitString("a,b", ",", { limit: 3, exact: true }),
         ["a", "b", null, null],
@@ -69,8 +72,10 @@ try {
         ["a", "b", "c,d"],
         "exact: true does not pad when parts match targetCount"
     );
+}
 
-    // 7. Strict Option (Throws InvalidArgumentError if parts < limit + 1)
+/** 7. Strict Option (Throws InvalidArgumentError if parts < limit + 1) */
+{
     let strictThrew = false;
     try {
         splitString("a,b", ",", { limit: 3, strict: true });
@@ -87,8 +92,10 @@ try {
         strictSucceeded = false;
     }
     assertEqual(strictSucceeded, true, "strict: true succeeds when parts >= limit + 1");
+}
 
-    // 8. Literal: true vs Regex Metacharacters in Delimiter
+/** 8. Literal: true vs Regex Metacharacters in Delimiter */
+{
     const specialDelim = ".[*+?^${}()|";
     assertEqual(
         splitString(`part1${specialDelim}part2${specialDelim}part3`, specialDelim, { literal: true }),
@@ -100,8 +107,10 @@ try {
         ["foo", "bar", "baz"],
         "literal: true splits on literal dot not any-char"
     );
+}
 
-    // 9. Regex Delimiters (literal: false)
+/** 9. Regex Delimiters (literal: false) */
+{
     assertEqual(
         splitString("a1b2c3d", "\\d", { literal: false }),
         ["a", "b", "c", "d"],
@@ -112,8 +121,10 @@ try {
         ["apple", "banana", "cherry", "melon"],
         "regex whitespace class delimiter"
     );
+}
 
-    // 10. Zero-width Assertions (Lookahead / Lookbehind)
+/** 10. Zero-width Assertions (Lookahead / Lookbehind) */
+{
     assertEqual(
         splitString("camelCaseWords", "(?=[A-Z])", { literal: false }),
         ["camel", "Case", "Words"],
@@ -124,8 +135,10 @@ try {
         ["1", "2", "3", "4", "5"],
         "zero-width lookbehind delimiter"
     );
+}
 
-    // 11. Multi-byte Unicode & Surrogate Pairs (Emojis)
+/** 11. Multi-byte Unicode & Surrogate Pairs (Emojis) */
+{
     assertEqual(
         splitString("apple🍎banana🍎cherry", "🍎", { literal: true }),
         ["apple", "banana", "cherry"],
@@ -136,17 +149,13 @@ try {
         ["🚀", "🛸", "🪐"],
         "empty delimiter splits surrogate pair emojis without splitting high/low surrogates"
     );
+}
 
-    // 12. Case Insensitivity in Delimiter
+/** 12. Case Insensitivity in Delimiter */
+{
     assertEqual(
         splitString("part1SPLITpart2splitpart3", "split", { asciiCaseInsensitive: true }),
         ["part1", "part2", "part3"],
         "asciiCaseInsensitive delimiter matching"
     );
-
-
-    console.log(`SUCCESS: All splitString tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: splitString test failed!`, err);
-    process.exit(1);
 }

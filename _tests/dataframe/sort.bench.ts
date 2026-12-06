@@ -1,9 +1,7 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("=================================================");
-console.log("BENCHMARK: DataFrame.sort vs Raw V8 Baselines");
-console.log("=================================================");
+console.log("Running dataframe/sort.bench.ts...");
 
 const ROW_COUNT = 100_000;
 console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
@@ -25,7 +23,8 @@ const df = new DataFrame({
     category: categories
 });
 
-// ─── Scenario 1: Single Numeric Column Sort Ascending ─────────────────────────
+/** 1. Single Numeric Column Sort Ascending */
+{
 benchCompare(
     "Single Numeric Sort (100k rows, ascending)",
     // Raw V8 Baseline: index array sort followed by column reconstruction
@@ -52,8 +51,10 @@ benchCompare(
         return df.sort({ by: "id", descending: false });
     }
 );
+}
 
-// ─── Scenario 2: Single Column with Nulls (nullsLast: true) ───────────────────
+/** 2. Single Column with Nulls (nullsLast: true) */
+{
 benchCompare(
     "Numeric Sort with Nulls (100k rows, nullsLast: true)",
     // Raw V8 Baseline: index array sort with null check
@@ -86,8 +87,10 @@ benchCompare(
         return df.sort({ by: "score", descending: false, nullsLast: true });
     }
 );
+}
 
-// ─── Scenario 3: Multi-Column Sort (category ASC, id DESC) ────────────────────
+/** 3. Multi-Column Sort (category ASC, id DESC) */
+{
 benchCompare(
     "Multi-Column Sort (category ASC, id DESC, 100k rows)",
     // Raw V8 Baseline: composite comparator on index array
@@ -123,3 +126,4 @@ benchCompare(
         });
     }
 );
+}

@@ -18,7 +18,7 @@ console.log("Running height tests...");
     if (emptyDf.height !== 0) throw new Error(`Expected height 0, got ${emptyDf.height}`);
 }
 
-/** 4. Mismatched column heights in Record passed to constructor throws */
+/** 3. Mismatched column heights in Record passed to constructor throws */
 {
     let didThrowMismatch = false;
     try {
@@ -29,7 +29,7 @@ console.log("Running height tests...");
     if (!didThrowMismatch) throw new Error("Expected mismatched column heights to throw");
 }
 
-/** 5. Height-0 DataFrame schema preservation and operations */
+/** 4. Height-0 DataFrame schema preservation and operations */
 {
     const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     if (dfHeight0.height !== 0 || Object.keys(dfHeight0.schema).length !== 2) {

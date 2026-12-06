@@ -19,7 +19,7 @@ const collected = dfRenamed.toDicts() as any[];
 if (collected[0].firstName !== "Alice") {
     throw new Error(`Expected Alice, got ${collected[0].firstName}`);
 }
-/** 2. Order preservation test */
+/** 1. Order preservation test */
 {
     const dfMulti = new DataFrame([
         { a: 1, b: 2, c: 3 }
@@ -31,7 +31,7 @@ if (collected[0].firstName !== "Alice") {
     }
 }
 
-/** 3. Collision error test */
+/** 2. Collision error test */
 {
     const dfMulti = new DataFrame([{ a: 1, b: 2, c: 3 }]);
     let threwCollision = false;
@@ -47,7 +47,7 @@ if (collected[0].firstName !== "Alice") {
     }
 }
 
-/** 4. Empty mapping / no-op test */
+/** 3. Empty mapping / no-op test */
 {
     const dfMulti = new DataFrame([{ a: 1, b: 2, c: 3 }]);
     const dfNoOp = dfMulti.rename({});
@@ -56,7 +56,7 @@ if (collected[0].firstName !== "Alice") {
     }
 }
 
-/** 5. Strictly-typed rename result verification */
+/** 4. Strictly-typed rename result verification */
 {
     const strictlyRenamed = df.rename({ first_name: "firstName" });
     const firstNameVal: string = strictlyRenamed.toDicts()[0].firstName;

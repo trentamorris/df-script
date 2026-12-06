@@ -1,7 +1,9 @@
-declare const process: any;
 import { computeBy } from "../../../src/utils/array";
 
-try {
+console.log("Running utils/array/computeBy.test.ts...");
+
+/** 1. Compute minIdx and maxIdx targets */
+{
     const pairs: [string, number][] = [
         ["Alice", 30],
         ["Bob", 25],
@@ -12,11 +14,9 @@ try {
 
     const maxTarget = computeBy(pairs, "maxIdx");
     if (maxTarget !== "Charlie") throw new Error(`Expected max by target 'Charlie', got ${maxTarget}`);
+}
 
+/** 2. Empty pairs returns null */
+{
     if (computeBy([], "minIdx") !== null) throw new Error("Empty pairs should return null");
-
-    console.log("✓ computeBy tests passed!");
-} catch (err: any) {
-    console.error(`❌ computeBy test failed: ${err.message}`);
-    process.exit(1);
 }

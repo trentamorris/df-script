@@ -1,7 +1,7 @@
 import { DataFrame } from "df-script";
 import { DataTypeRegistry } from "df-script";
 
-console.log("Running comprehensive df.clone() tests...");
+console.log("Running dataframe/clone.test.ts...");
 
 /** 1. Standard DataFrame cloning & array reference isolation */
 {
@@ -64,7 +64,7 @@ console.log("Running comprehensive df.clone() tests...");
     if (Object.keys(emptyCopy._columns).length !== 0) throw new Error("Empty clone column count mismatch");
 }
 
-/** 7. Extreme 10/10: BigInt64Array / Uint32Array / Int16Array buffers */
+/** 5. Extreme 10/10: BigInt64Array / Uint32Array / Int16Array buffers */
 {
     const dfBigIntTyped = DataFrame._createDirect({
         big: new BigInt64Array([9007199254740993n, -9007199254740993n]),
@@ -83,7 +83,7 @@ console.log("Running comprehensive df.clone() tests...");
     if (dfBigIntTyped._columns.big[0] !== 9007199254740993n) throw new Error("BigInt mutation leaked");
 }
 
-/** 8. Extreme 10/10: NaN, Infinity, -Infinity, and -0 floating point preservation */
+/** 6. Extreme 10/10: NaN, Infinity, -Infinity, and -0 floating point preservation */
 {
     const dfSpecialFloats = new DataFrame({
         f: [NaN, Infinity, -Infinity, -0, 0, null]
@@ -96,7 +96,7 @@ console.log("Running comprehensive df.clone() tests...");
     if (copyFloats.item(5, "f") !== null) throw new Error("null preservation failed in clone");
 }
 
-/** 9. Extreme 10/10: Nested Struct / Array of Structs / Date objects schema deep cloning */
+/** 7. Extreme 10/10: Nested Struct / Array of Structs / Date objects schema deep cloning */
 {
     const dateSample = new Date("2026-05-20T00:00:00Z");
     const dfNested = new DataFrame([
@@ -121,14 +121,10 @@ console.log("Running comprehensive df.clone() tests...");
     if ((dfNested._columns.user as any[])[0].id !== 101) throw new Error("Nested struct mutation leaked");
 }
 
-/** 10. Extreme 10/10: Zero column DataFrame with explicit height > 0 (Height-only DataFrame) */
+/** 8. Extreme 10/10: Zero column DataFrame with explicit height > 0 (Height-only DataFrame) */
 {
     const dfHeightOnly = DataFrame._createDirect({}, {}, 5);
     const copyHeightOnly = dfHeightOnly.clone();
     if (copyHeightOnly.height !== 5) throw new Error("Zero-column height-only clone height mismatch");
     if (Object.keys(copyHeightOnly._columns).length !== 0) throw new Error("Zero-column clone has unexpected columns");
 }
-
-console.log("✓ All comprehensive df.clone() tests passed!");
-
-

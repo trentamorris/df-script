@@ -1059,7 +1059,7 @@ const right = new DataFrame([
         // ─── 10/10 ULTRA-COMPLEX ROBUST EDGE CASES ────────────────────────────────
 }
 
-/** 1. Many-to-Many Cross Product Explosion with Composite Nulls and joinNulls */
+/** 37. Many-to-Many Cross Product Explosion with Composite Nulls and joinNulls */
 {
         {
             const m2mL = new DataFrame<any>([
@@ -1088,7 +1088,7 @@ const right = new DataFrame([
         }
 }
 
-/** 2. BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity) */
+/** 38. BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity) */
 {
         {
             const numL = new DataFrame<any>([
@@ -1120,7 +1120,7 @@ const right = new DataFrame([
         }
 }
 
-/** 3. Exact Date Objects with Milliseconds as Join Keys */
+/** 39. Exact Date Objects with Milliseconds as Join Keys */
 {
         {
             const d1 = new Date("2026-01-01T12:00:00.123Z");
@@ -1137,7 +1137,7 @@ const right = new DataFrame([
         }
 }
 
-/** 4. Nested Object and Array Canonical Key Join */
+/** 40. Nested Object and Array Canonical Key Join */
 {
         {
             const objL = new DataFrame<any>([
@@ -1158,7 +1158,7 @@ const right = new DataFrame([
         }
 }
 
-/** 5. Quadruple Colliding Suffix Cascade */
+/** 41. Quadruple Colliding Suffix Cascade */
 {
         {
             // When both left and right contain col, col_right, col_right_1
@@ -1177,7 +1177,7 @@ const right = new DataFrame([
         }
 }
 
-/** 6. Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn */
+/** 42. Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn */
 {
         {
             const hL = new DataFrame<any>([
@@ -1212,7 +1212,7 @@ const right = new DataFrame([
         }
 }
 
-/** 7. joinAsof "forward" Strategy with Multi-Column Partitioning & Duplicates */
+/** 43. joinAsof "forward" Strategy with Multi-Column Partitioning & Duplicates */
 {
         {
             const fwdL = new DataFrame<any>([
@@ -1241,7 +1241,7 @@ const right = new DataFrame([
         }
 }
 
-/** 8. joinAsof "nearest" Equidistant Tie-Breaking Edge Case */
+/** 44. joinAsof "nearest" Equidistant Tie-Breaking Edge Case */
 {
         {
             // When left time is 15, and right has 10 and 20 (both diff 5)
@@ -1259,7 +1259,7 @@ const right = new DataFrame([
         }
 }
 
-/** 9. TypedArray Schema Preservation with Null Injection in Outer Joins */
+/** 45. TypedArray Schema Preservation with Null Injection in Outer Joins */
 {
         {
             const typedL = new DataFrame<any>({
@@ -1284,7 +1284,7 @@ const right = new DataFrame([
         }
 }
 
-/** 10. Complex Maintain Order: 'right' and 'left_right' with Semi/Anti and Heterogeneous Outer */
+/** 46. Complex Maintain Order: 'right' and 'left_right' with Semi/Anti and Heterogeneous Outer */
 {
         {
             const orderL = new DataFrame<any>([
@@ -1309,7 +1309,7 @@ const right = new DataFrame([
         }
 }
 
-/** 11. THE ULTIMATE MULTI-TIER TORTURE TEST: 6-KEY COMPOSITE JOIN WITH SPECIAL CHARS, ARRAYS & NULLS */
+/** 47. THE ULTIMATE MULTI-TIER TORTURE TEST: 6-KEY COMPOSITE JOIN WITH SPECIAL CHARS, ARRAYS & NULLS */
 {
         {
             const tortureL = new DataFrame<any>([
@@ -1348,7 +1348,7 @@ const right = new DataFrame([
         }
 }
 
-/** 12. EXTREME ASOF JOIN: DUPLICATE TIMESTAMPS, MULTI-TIER 'BY' NULLS & BIDIRECTIONAL NEAREST */
+/** 48. EXTREME ASOF JOIN: DUPLICATE TIMESTAMPS, MULTI-TIER 'BY' NULLS & BIDIRECTIONAL NEAREST */
 {
         {
             // 10 distinct events at microsecond-like offsets with duplicate timestamps in right table
@@ -1407,7 +1407,7 @@ const right = new DataFrame([
         }
 }
 
-/** 13. Validation & Shortened Error Message Tests */
+/** 49. Validation & Shortened Error Message Tests */
 {
         {
             let threwCrossWithKeys = false;

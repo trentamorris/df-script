@@ -1,25 +1,21 @@
-declare const process: any;
 import { typedArrayTagGetter } from "../../../src/utils/object";
 import { assert, assertEqual } from "../../testHelper";
 
-console.log("=========================================");
-console.log("STARTING TYPEDARRAYTAGGETTER TESTS...");
-console.log("=========================================");
+console.log("Running utils/object/typedArrayTagGetter.test.ts...");
 
-
-
-
-try {
-
+/** 1. typedArrayTagGetter is a function getter */
+{
     assert(typeof typedArrayTagGetter === "function", "typedArrayTagGetter is a function getter");
+}
+
+/** 2. gets tag for Uint8Array */
+{
     const u8 = new Uint8Array(2);
     assertEqual(typedArrayTagGetter?.call(u8), "Uint8Array", "gets tag for Uint8Array");
+}
+
+/** 3. gets tag for Float64Array */
+{
     const f64 = new Float64Array(2);
     assertEqual(typedArrayTagGetter?.call(f64), "Float64Array", "gets tag for Float64Array");
-
-
-    console.log(`SUCCESS: All typedArrayTagGetter tests passed!`);
-} catch (err) {
-    console.error(`FAILURE: typedArrayTagGetter test failed!`, err);
-    process.exit(1);
 }

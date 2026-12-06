@@ -37,7 +37,7 @@ const df = new DataFrame([
     }
 }
 
-/** 4. Edge Case: Empty selection (select() with 0 arguments) */
+/** 3. Edge Case: Empty selection (select() with 0 arguments) */
 {
     const dfEmptySelect = df.select();
     if (dfEmptySelect.height !== 2 || dfEmptySelect.columns.length !== 0) {
@@ -45,7 +45,7 @@ const df = new DataFrame([
     }
 }
 
-/** 5. Edge Case: Selection with pure literals & global aggregations collapsing height to 1 */
+/** 4. Edge Case: Selection with pure literals & global aggregations collapsing height to 1 */
 {
     const dfAggLit = df.select(
         $df.col("age").sum().alias("total_age"),
@@ -60,7 +60,7 @@ const df = new DataFrame([
     }
 }
 
-/** 6. Edge Case: Exploding column selection with parallel alignment */
+/** 5. Edge Case: Exploding column selection with parallel alignment */
 {
     const dfExplodeSelect = new DataFrame([
         { group: "A", items: [1, 2], labels: ["x", "y"] },
@@ -83,7 +83,7 @@ const df = new DataFrame([
     }
 }
 
-/** 7. Edge Case: Mismatched explode heights error thrown */
+/** 6. Edge Case: Mismatched explode heights error thrown */
 {
     let threwMismatchedExplode = false;
     try {
@@ -101,7 +101,7 @@ const df = new DataFrame([
     }
 }
 
-/** 8. Edge Case: Duplicate column selection error thrown */
+/** 7. Edge Case: Duplicate column selection error thrown */
 {
     let threwDuplicate = false;
     try {
@@ -116,7 +116,7 @@ const df = new DataFrame([
     }
 }
 
-/** 9. Edge Case: Selecting on empty DataFrame (height 0) with columns */
+/** 8. Edge Case: Selecting on empty DataFrame (height 0) with columns */
 {
     const emptyDf = new DataFrame({ a: [], b: [] });
     const emptySelect = emptyDf.select("a");
@@ -125,7 +125,7 @@ const df = new DataFrame([
     }
 }
 
-/** 10. Edge Case: Select with nested array of expressions / column lists */
+/** 9. Edge Case: Select with nested array of expressions / column lists */
 {
     const dfNestedArgs = df.select(["name", ["city"]], [$df.col("age").alias("a")]);
     if (dfNestedArgs.width !== 3 || dfNestedArgs.height !== 2) {
@@ -133,7 +133,7 @@ const df = new DataFrame([
     }
 }
 
-/** 11. Edge Case: Select with Record mapping syntax { targetColName: expr/literal } */
+/** 10. Edge Case: Select with Record mapping syntax { targetColName: expr/literal } */
 {
     const dfRecordMap = df.select({
         person_name: $df.col("name"),
@@ -148,7 +148,7 @@ const df = new DataFrame([
     }
 }
 
-/** 12. Edge Case: All-literal selection (should collapse to height 1) */
+/** 11. Edge Case: All-literal selection (should collapse to height 1) */
 {
     const dfAllLiterals = df.select(
         $df.lit(100).alias("const_num"),
@@ -164,7 +164,7 @@ const df = new DataFrame([
     }
 }
 
-/** 13. Edge Case: Single Row DataFrame with null values */
+/** 12. Edge Case: Single Row DataFrame with null values */
 {
     const dfSingleNull = new DataFrame([{ a: null, b: undefined, c: 42 }]);
     const selectNulls = dfSingleNull.select("a", "b", "c");
@@ -177,7 +177,7 @@ const df = new DataFrame([
     }
 }
 
-/** 14. Edge Case: Select with Type Selectors ($df.col($df.Utf8)) */
+/** 13. Edge Case: Select with Type Selectors ($df.col($df.Utf8)) */
 {
     const dfMixedTypes = new DataFrame([
         { strCol: "hello", numCol: 123, boolCol: true }
@@ -188,7 +188,7 @@ const df = new DataFrame([
     }
 }
 
-/** 16. Edge Case: Duplicate selection error in select */
+/** 14. Edge Case: Duplicate selection error in select */
 {
     let duplicateThrew = false;
     try {
@@ -200,9 +200,6 @@ const df = new DataFrame([
     }
     if (!duplicateThrew) throw new Error("Expected duplicate selection to throw error");
 
-    // =========================================================================
-    // 10/10 DIFFICULTY EDGE CASES: SELECT COLUMNS BY DATATYPE
-    // =========================================================================
 
     // Edge Case A: Direct DataType passed to df.select without $df.col wrapper
     const dfA = new DataFrame([
@@ -382,9 +379,6 @@ const df = new DataFrame([
         throw new Error(`Edge Case Q failed: expected 3 temporal cols, got ${JSON.stringify(dfDirectTempQ.columns)}`);
     }
 
-    // ============================================================================
-    // 10/10 COMPLEX NESTED STRUCT & ARRAY SELECTION EDGE CASES
-    // ============================================================================
 
     // Define rich nested schemas
     const userStructType = $df.Struct({
@@ -504,9 +498,6 @@ const df = new DataFrame([
         throw new Error(`Edge Case R10 failed: expected 0 columns for partial struct schema, got ${JSON.stringify(dfPartial.columns)}`);
     }
 
-    // ============================================================================
-    // 10/10 ULTRA-HARDCORE NESTED SELECTION EDGE CASES
-    // ============================================================================
 
     // Edge Case S1: 4-Level Deep Nested Complex Hierarchy (Struct -> Array -> Struct -> Array)
     const deepSchemaA = $df.Struct({
@@ -621,9 +612,6 @@ const df = new DataFrame([
         throw new Error("Edge Case S7 failed: expected duplicate selection error when $df.all() precedes $df.Struct");
     }
 
-    // ============================================================================
-    // 10/10 REGEX PATTERN COLUMN SELECTOR TESTS
-    // ============================================================================
 
     const dfPattern = $df.dataFrame([
         {

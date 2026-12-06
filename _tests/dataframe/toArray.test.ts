@@ -1,6 +1,6 @@
 import { DataFrame, $df } from "df-script";
 
-console.log("Running toArray tests...");
+console.log("Running dataframe/toArray.test.ts...");
 
 const df = new DataFrame([
     { id: 1, name: "Alice" },
@@ -138,5 +138,3 @@ const df = new DataFrame([
         throw new Error("Expected toArray on non-existent column to throw");
     }
 }
-
-console.log("✓ toArray tests passed!");
