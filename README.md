@@ -41,7 +41,7 @@ Meanwhile, existing JS/TS DataFrame libraries like `arquero`, `danfojs`, `data-f
 
 | Package               | Version          | Browser / Edge | TypeScript | Minified + Gzipped        | Dependencies                 |
 | :-------------------- | :--------------: | :------------: | :--------: | :-----------------------: | :--------------------------- |
-| **`df-script`**       | `2.5.0`          | Yes            | Yes        | **42.2 kB**               | 0                            |
+| **`df-script`**       | `2.6.0`          | Yes            | Yes        | **41.9 kB**               | 0                            |
 | `arquero`             | `8.0.3`          | Yes            | Yes        | 74.8 kB                   | 2                            |
 | `danfojs`             | `1.2.0`          | Yes            | Yes        | 1,671.7 kB                | 6 (`@tensorflow/tfjs`, etc.) |
 | `data-forge`          | `1.10.5`         | Yes            | Yes        | 45.9 kB                   | 7                            |

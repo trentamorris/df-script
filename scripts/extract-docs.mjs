@@ -385,7 +385,11 @@ export function parseJSDocComment(comment) {
 // ─── TypeChecker Property & TypeTree Resolution ──────────────────────────────
 
 function shouldExpandType(type, checker) {
-  if (!type || type.flags & (ts.TypeFlags.Primitive | ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never | ts.TypeFlags.Void)) {
+  if (!type) return false;
+  if (type.isIntersection()) {
+    return type.types.every(t => shouldExpandType(t, checker));
+  }
+  if (!(type.flags & ts.TypeFlags.Object)) {
     return false;
   }
   if (checker.isArrayType(type) || checker.isTupleType(type)) return false;
@@ -428,7 +432,8 @@ function extractPropertiesFromType(type, checker, seen = new Set()) {
     const propType = decl ? checker.getTypeOfSymbolAtLocation(sym, decl) : checker.getDeclaredTypeOfSymbol(sym);
     const desc = parsedDoc.desc || "";
     const defaultMatch = desc.match(/\(default:\s*([^)]+)\)|[Dd]efaults?\s+to\s+([^.]+)/);
-    const defaultVal = parsedDoc.default ?? (defaultMatch ? (defaultMatch[1] || defaultMatch[2]).trim() : undefined);
+    const rawDefault = parsedDoc.default ?? (defaultMatch ? (defaultMatch[1] || defaultMatch[2]).trim() : undefined);
+    const defaultVal = rawDefault?.replace(/\s+(?:if|when)\s+omitted$/i, "").trim();
 
     result[name] = compact({
       type: checker.typeToString(propType, decl, ts.TypeFormatFlags.NoTruncation).replace(/import\([^)]+\)\./g, ""),
@@ -557,7 +562,14 @@ function loadFunctionTests(filePath, shortName) {
         return ranges.some(r => /^\s*(?:\/\*+|\*+|\/\/)\s*\d+\./.test(content.slice(r.pos, r.end)));
       })
       .map(stmt => content.slice(stmt.getFullStart(), stmt.getEnd()).trim());
-    if (blocks.length) result[key] = blocks;
+    if (blocks.length) {
+      const relTestPath = path.relative(rootDir, candidate).replace(/\\/g, "/");
+      result[key] = {
+        githubUrl: `https://github.com/trentamorris/df-script/blob/main/${relTestPath}`,
+        count: blocks.length,
+        cases: blocks,
+      };
+    }
   }
   return Object.keys(result).length ? result : undefined;
 }
@@ -672,14 +684,16 @@ function extractPublicApi(stmt, sf, fileMeta, isExported, checker, functions) {
     const flatKey = fileMeta.makeFlatKey(ns, symbolName, fileMeta.rel);
     if (flatKey === `$df.${symbolName}`) delete functions[symbolName]; // public $df fn supersedes internal entry
 
+    const lines = getLines(node, sf);
     functions[flatKey] = compact({
       url: `https://df-script.js.org/docs/${symbolName}`,
+      githubUrl: `https://github.com/trentamorris/df-script/blob/main/src/${fileMeta.rel}#L${lines.lineStart}-L${lines.lineEnd}`,
       desc: parsed.desc, examples: parsed.examples, params: parsed.params,
       returns: retType, notes: parsed.notes, namespace: ns, accessor,
       propertyAccess: symbolName,
       callExpression: isClass ? symbolName : isGetter ? `.${symbolName}` : cat === "Function" ? `${symbolName}()` : accessor ? `.${accessor}.${symbolName}()` : `.${symbolName}()`,
       ...sigs,
-      filePath: fileMeta.rel, ...getLines(node, sf),
+      filePath: fileMeta.rel, ...lines,
       code: node.getText(sf),
       exported: ts.isFunctionDeclaration(node) && isExported,
       visibility: "public",

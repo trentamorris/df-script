@@ -1,4 +1,4 @@
-# df-script API Reference (v2.6.0)
+# df-script API Reference (v2.7.0)
 
 > A zero-dependency, high-performance, expression-based DataFrame library for TypeScript/JavaScript.
 
@@ -74,6 +74,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.all().mul(10));
 ```
 
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/all.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/all.test-d.ts)
+
 ---
 
 ### $df.coalesce()
@@ -98,6 +102,10 @@ df.select($df.coalesce($df.col("a"), $df.col("b")).alias("ab"));
 const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/coalesce.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/coalesce.test-d.ts)
 
 ---
 
@@ -128,6 +136,10 @@ df.select($df.col(["a", "b"]));
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.col(/^b$/));
 ```
+
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/col.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/col.test-d.ts)
 
 ---
 
@@ -166,6 +178,10 @@ const df2 = $df.dataFrame({ b: [3, 4] });
 $df.concat([df1, df2], { how: "diagonal" });
 ```
 
+#### Tests
+- [Runtime Tests (32)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/concat.test.ts)
+- [Type Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/concat.test-d.ts)
+
 ---
 
 ### $df.dataFrame()
@@ -196,6 +212,10 @@ const df = $df.dataFrame([
 ])
 ```
 
+#### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/dataFrame.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/dataFrame.test-d.ts)
+
 ---
 
 ### $df.duration()
@@ -221,6 +241,10 @@ const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
 df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plus_12h"));
 ```
 
+#### Tests
+- [Runtime Tests (14)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/duration.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/duration.test-d.ts)
+
 ---
 
 ### $df.element()
@@ -242,6 +266,10 @@ df.select($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.select($df.col("a").arr.eval($df.element().mul(10)).alias("scaled"));
 ```
+
+#### Tests
+- [Runtime Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/element.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/element.test-d.ts)
 
 ---
 
@@ -268,6 +296,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"], c: [true, false] });
 df.select($df.exclude(["a", "b"]));
 ```
 
+#### Tests
+- [Runtime Tests (12)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/exclude.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/exclude.test-d.ts)
+
 ---
 
 ### $df.horizontal()
@@ -293,6 +325,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.horizontal("a", "b").min().alias("row_min"));
 ```
 
+#### Tests
+- [Runtime Tests (24)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/horizontal.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/horizontal.test-d.ts)
+
 ---
 
 ### $df.implode()
@@ -312,6 +348,10 @@ $df.implode<T = unknown>(column: IntoExprArg): ColumnExpr<T[]>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.implode("val").alias("imploded"));
 ```
+
+#### Tests
+- [Runtime Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/implode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/implode.test-d.ts)
 
 ---
 
@@ -342,6 +382,10 @@ const df = $df.dataFrame({ a: [1, 2] });
 df.withColumns($df.lit("active").alias("status"));
 ```
 
+#### Tests
+- [Runtime Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/lit.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/lit.test-d.ts)
+
 ---
 
 ### $df.readCsv()
@@ -369,6 +413,10 @@ $df.readCsv("a,b\n1,x\n2,y");
 $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
 ```
 
+#### Tests
+- [Runtime Tests (18)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/readCsv.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/readCsv.test-d.ts)
+
 ---
 
 ### $df.readJson()
@@ -391,6 +439,10 @@ $df.readJson<T extends RowRecord = RowRecord>(
 ```typescript
 $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
 ```
+
+#### Tests
+- [Runtime Tests (15)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/readJson.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/readJson.test-d.ts)
 
 ---
 
@@ -421,6 +473,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.seqRange(10, { step: -1 }).alias("countdown"));
 ```
 
+#### Tests
+- [Runtime Tests (13)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/seqRange.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/seqRange.test-d.ts)
+
 ---
 
 ### $df.struct()
@@ -449,6 +505,10 @@ df.select($df.struct({ x: "a", y: "b" }).alias("coord"));
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.select($df.struct($df.col("a"), $df.col("b")).alias("pair"));
 ```
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/struct.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/struct.test-d.ts)
 
 ---
 
@@ -484,6 +544,10 @@ $df.when($df.col("a").eq(1)).then("One")
 .otherwise("Other").alias("label")
 )
 ```
+
+#### Tests
+- [Runtime Tests (16)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/when.test.ts)
+- [Type Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/functions/when.test-d.ts)
 
 ---
 
@@ -521,6 +585,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.cast({ b: $df.Int64 }, { strict: false });
 ```
 
+#### Tests
+- [Runtime Tests (17)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/cast.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/cast.test-d.ts)
+
 ---
 
 ### df.clone()
@@ -538,6 +606,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 const cloned = df.clone();
 ```
 
+#### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/clone.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/clone.test-d.ts)
+
 ---
 
 ### df.columns
@@ -554,6 +626,10 @@ df.columns: Array<keyof T & string>
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.columns;
 ```
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/columns.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/columns.test-d.ts)
 
 ---
 
@@ -592,6 +668,10 @@ const df2 = $df.dataFrame({ b: [3, 4] });
 df1.concat(df2, { how: "diagonal" });
 ```
 
+#### Tests
+- [Runtime Tests (26)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/concat.test.ts)
+- [Type Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/concat.test-d.ts)
+
 ---
 
 ### df.drop()
@@ -611,6 +691,10 @@ df.drop<K extends keyof T>(...args: ColumnKeyArg<K>[]): DataFrame<Omit<T, K>>
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.drop("b");
 ```
+
+#### Tests
+- [Runtime Tests (7)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/drop.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/drop.test-d.ts)
 
 ---
 
@@ -632,6 +716,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.dropNulls("a");
 ```
 
+#### Tests
+- [Runtime Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dropNulls.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dropNulls.test-d.ts)
+
 ---
 
 ### df.dtypes
@@ -648,6 +736,10 @@ df.dtypes: RegisteredDataType[]
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.dtypes;
 ```
+
+#### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dtypes.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dtypes.test-d.ts)
 
 ---
 
@@ -680,6 +772,10 @@ const df2 = df.cast({ a: $df.Float64 });
 df.equals(df2);
 ```
 
+#### Tests
+- [Runtime Tests (13)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/equals.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/equals.test-d.ts)
+
 ---
 
 ### df.explode()
@@ -708,6 +804,10 @@ df.explode("a");
 const df = $df.dataFrame({ id: [1, 2], a: [[10, 20], [30]], b: [["x", "y"], ["z"]] });
 df.explode(["a", "b"]);
 ```
+
+#### Tests
+- [Runtime Tests (22)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/explode.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/explode.test-d.ts)
 
 ---
 
@@ -748,6 +848,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.fill(1, { value: 99 });
 ```
 
+#### Tests
+- [Runtime Tests (21)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/fill.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/fill.test-d.ts)
+
 ---
 
 ### df.filter()
@@ -786,6 +890,11 @@ df.filter(
 );
 ```
 
+#### Tests
+- [Runtime Tests (39)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/filter.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/filter.test-d.ts)
+- [Benchmarks (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/filter.bench.ts)
+
 ---
 
 ### df.groupBy()
@@ -818,6 +927,11 @@ $df.col("val").sum().alias("total")
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("total"))
 ```
+
+#### Tests
+- [Runtime Tests (16)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupBy.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupBy.test-d.ts)
+- [Benchmarks (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupBy.bench.ts)
 
 ---
 
@@ -858,6 +972,10 @@ df.groupByDynamic("time", { every: "1d", period: "2d" }).agg(
 );
 ```
 
+#### Tests
+- [Runtime Tests (125)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupByDynamic.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupByDynamic.test-d.ts)
+
 ---
 
 ### df.height
@@ -874,6 +992,10 @@ df.height: number
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.height;
 ```
+
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/height.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/height.test-d.ts)
 
 ---
 
@@ -901,6 +1023,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.insertColumn(1, "c", [10, 20]);
 ```
 
+#### Tests
+- [Runtime Tests (21)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/insertColumn.test.ts)
+- [Type Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/insertColumn.test-d.ts)
+
 ---
 
 ### df.item()
@@ -925,6 +1051,10 @@ const df = $df.dataFrame({ a: [1, 2] });
 df.item(0, "a");
 ```
 
+#### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/item.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/item.test-d.ts)
+
 ---
 
 ### df.iterColumns()
@@ -941,6 +1071,10 @@ df.iterColumns(): Generator<ColumnData>
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 Array.from(df.iterColumns());
 ```
+
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/iterColumns.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/iterColumns.test-d.ts)
 
 ---
 
@@ -961,6 +1095,10 @@ df.iterRows({ named = false }: IterRowsOptions = {}): Generator<IterRowResult<T>
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 Array.from(df.iterRows({ named: true }));
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/iterRows.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/iterRows.test-d.ts)
 
 ---
 
@@ -992,6 +1130,11 @@ const df1 = $df.dataFrame({ id: [1, 2], val: ["a", "b"] });
 const df2 = $df.dataFrame({ id: [2, 3], num: [100, 200] });
 df1.join(df2, { on: "id", how: "outer" });
 ```
+
+#### Tests
+- [Runtime Tests (36)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/join.test.ts)
+- [Type Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/join.test-d.ts)
+- [Benchmarks (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/join.bench.ts)
 
 ---
 
@@ -1027,6 +1170,11 @@ const quotes = $df.dataFrame([
 ])
 trades.joinAsof(quotes, { on: "time", by: "ticker" });
 ```
+
+#### Tests
+- [Runtime Tests (15)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinAsof.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinAsof.test-d.ts)
+- [Benchmarks (2)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinAsof.bench.ts)
 
 ---
 
@@ -1068,6 +1216,11 @@ $df.col("rev").lt($df.col("cost"))
 )
 ```
 
+#### Tests
+- [Runtime Tests (30)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinWhere.test.ts)
+- [Type Tests (7)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinWhere.test-d.ts)
+- [Benchmarks (2)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinWhere.bench.ts)
+
 ---
 
 ### df.limit()
@@ -1102,6 +1255,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.limit(2, { from: "end" });
 ```
 
+#### Tests
+- [Runtime Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/limit.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/limit.test-d.ts)
+
 ---
 
 ### df.partitionBy()
@@ -1126,6 +1283,10 @@ const df = $df.dataFrame({ category: ["A", "B", "A", "B"] });
 const [groupA, groupB] = df.partitionBy("category");
 ```
 
+#### Tests
+- [Runtime Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/partitionBy.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/partitionBy.test-d.ts)
+
 ---
 
 ### df.pivot()
@@ -1145,6 +1306,10 @@ df.pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U>
 const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
 df.pivot({ index: "year", columns: "month", values: "revenue" });
 ```
+
+#### Tests
+- [Runtime Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/pivot.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/pivot.test-d.ts)
 
 ---
 
@@ -1166,6 +1331,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.rename({ a: "id", b: "label" });
 ```
 
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/rename.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/rename.test-d.ts)
+
 ---
 
 ### df.reverse()
@@ -1183,6 +1352,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.reverse();
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/reverse.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/reverse.test-d.ts)
+
 ---
 
 ### df.schema
@@ -1199,6 +1372,10 @@ df.schema: DataFrameSchema
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.schema;
 ```
+
+#### Tests
+- [Runtime Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/schema.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/schema.test-d.ts)
 
 ---
 
@@ -1225,6 +1402,11 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select("a", $df.col("b").mul(2).alias("b_double"));
 ```
 
+#### Tests
+- [Runtime Tests (14)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/select.test.ts)
+- [Type Tests (13)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/select.test-d.ts)
+- [Benchmarks (8)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/select.bench.ts)
+
 ---
 
 ### df.shape
@@ -1241,6 +1423,10 @@ df.shape: DataFrameShape
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.shape;
 ```
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/shape.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/shape.test-d.ts)
 
 ---
 
@@ -1271,6 +1457,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.slice(-2);
 ```
 
+#### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/slice.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/slice.test-d.ts)
+
 ---
 
 ### df.sort()
@@ -1296,6 +1486,11 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.sort({ by: "a", descending: true });
 ```
 
+#### Tests
+- [Runtime Tests (18)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/sort.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/sort.test-d.ts)
+- [Benchmarks (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/sort.bench.ts)
+
 ---
 
 ### df.toArray()
@@ -1316,6 +1511,10 @@ const df = $df.dataFrame({ a: [1, 2] });
 df.toArray("a");
 ```
 
+#### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toArray.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toArray.test-d.ts)
+
 ---
 
 ### df.toDict()
@@ -1333,6 +1532,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.toDict();
 ```
 
+#### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toDict.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toDict.test-d.ts)
+
 ---
 
 ### df.toDicts()
@@ -1349,6 +1552,10 @@ df.toDicts(): T[]
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.toDicts();
 ```
+
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toDicts.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toDicts.test-d.ts)
 
 ---
 
@@ -1370,6 +1577,10 @@ const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb",
 df.transpose({ includeHeader: true, headerName: "metric" });
 ```
 
+#### Tests
+- [Runtime Tests (32)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/transpose.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/transpose.test-d.ts)
+
 ---
 
 ### df.unique()
@@ -1390,6 +1601,10 @@ const df = $df.dataFrame({ a: [1, 2, 2, 3], b: ["x", "y", "y", "z"] });
 df.unique();
 ```
 
+#### Tests
+- [Runtime Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unique.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unique.test-d.ts)
+
 ---
 
 ### df.unpivot()
@@ -1409,6 +1624,10 @@ df.unpivot<U extends RowRecord = RowRecord>(config: UnpivotOptions<T>): DataFram
 const df = $df.dataFrame({ year: [2020, 2021], jan: [100, 120], feb: [150, 180] });
 df.unpivot({ idVars: "year", valueVars: ["jan", "feb"], varName: "month", valueName: "revenue_amt" });
 ```
+
+#### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unpivot.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unpivot.test-d.ts)
 
 ---
 
@@ -1434,6 +1653,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.unstack("a", { step: 2, how: "horizontal" });
 ```
 
+#### Tests
+- [Runtime Tests (22)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unstack.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unstack.test-d.ts)
+
 ---
 
 ### df.width
@@ -1450,6 +1673,10 @@ df.width: number
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.width;
 ```
+
+#### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/width.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/width.test-d.ts)
 
 ---
 
@@ -1479,6 +1706,11 @@ df.withColumns(
 );
 ```
 
+#### Tests
+- [Runtime Tests (13)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withColumns.test.ts)
+- [Type Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withColumns.test-d.ts)
+- [Benchmarks (7)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withColumns.bench.ts)
+
 ---
 
 ### df.withRowIndex()
@@ -1502,6 +1734,10 @@ df.withRowIndex<K extends string = "index">(
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.withRowIndex("idx");
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withRowIndex.test.ts)
+- [Type Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withRowIndex.test-d.ts)
 
 ---
 
@@ -1530,6 +1766,10 @@ const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.writeCsv();
 ```
 
+#### Tests
+- [Runtime Tests (18)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/writeCsv.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/writeCsv.test-d.ts)
+
 ---
 
 ### df.writeJson()
@@ -1556,6 +1796,10 @@ df.writeJson(
 const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
 df.writeJson();
 ```
+
+#### Tests
+- [Runtime Tests (7)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/writeJson.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/writeJson.test-d.ts)
 
 ---
 
@@ -1595,6 +1839,10 @@ df.groupBy("group").agg(
 );
 ```
 
+#### Tests
+- [Runtime Tests (25)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/grouped/agg.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/grouped/agg.test-d.ts)
+
 ---
 
 ### .toDataframe()
@@ -1611,6 +1859,10 @@ df.groupBy(...).toDataframe<U extends RowRecord = RowRecord>(): DataFrame<U>
 const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.groupBy("group").toDataframe();
 ```
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/grouped/toDataframe.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/grouped/toDataframe.test-d.ts)
 
 ---
 
@@ -1633,6 +1885,10 @@ const df = $df.dataFrame({ a: [-1, 0, 2] });
 df.withColumns($df.col("a").abs().alias("abs_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/abs.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/abs.test-d.ts)
+
 ---
 
 #### $df.col().add()
@@ -1652,6 +1908,10 @@ $df.col(<column_name>).add(val: NumericArg): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").add(10).alias("added"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/add.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/add.test-d.ts)
 
 ---
 
@@ -1673,6 +1933,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").alias("renamed_a"));
 ```
 
+##### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/alias.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/alias.test-d.ts)
+
 ---
 
 #### $df.col().all()
@@ -1690,6 +1954,10 @@ const df = $df.dataFrame({ a: [true, true, false, false] });
 df.select($df.col("a").all().alias("all_true"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/all.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/all.test-d.ts)
+
 ---
 
 #### $df.col().allNull()
@@ -1706,6 +1974,10 @@ $df.col(<column_name>).allNull(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").allNull().alias("all_null"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/allNull.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/allNull.test-d.ts)
 
 ---
 
@@ -1729,6 +2001,10 @@ const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true,
 df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/and.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/and.test-d.ts)
+
 ---
 
 #### $df.col().any()
@@ -1745,6 +2021,10 @@ $df.col(<column_name>).any(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [true, true, false, false] });
 df.select($df.col("a").any().alias("any_true"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/any.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/any.test-d.ts)
 
 ---
 
@@ -1763,6 +2043,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").anyNull().alias("has_null"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/anyNull.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/anyNull.test-d.ts)
+
 ---
 
 #### $df.col().arccos()
@@ -1779,6 +2063,10 @@ $df.col(<column_name>).arccos(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arccos().alias("arccos_a"));
 ```
+
+##### Tests
+- [Runtime Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arccos.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arccos.test-d.ts)
 
 ---
 
@@ -1797,6 +2085,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
 ```
 
+##### Tests
+- [Runtime Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arccosh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arccosh.test-d.ts)
+
 ---
 
 #### $df.col().arcsin()
@@ -1813,6 +2105,10 @@ $df.col(<column_name>).arcsin(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
 ```
+
+##### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arcsin.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arcsin.test-d.ts)
 
 ---
 
@@ -1831,6 +2127,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
 ```
 
+##### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arcsinh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arcsinh.test-d.ts)
+
 ---
 
 #### $df.col().arctan()
@@ -1847,6 +2147,10 @@ $df.col(<column_name>).arctan(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arctan().alias("arctan_a"));
 ```
+
+##### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctan.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctan.test-d.ts)
 
 ---
 
@@ -1868,6 +2172,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
 ```
 
+##### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctan2.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctan2.test-d.ts)
+
 ---
 
 #### $df.col().arctanh()
@@ -1884,6 +2192,10 @@ $df.col(<column_name>).arctanh(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
 ```
+
+##### Tests
+- [Runtime Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctanh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/arctanh.test-d.ts)
 
 ---
 
@@ -1902,6 +2214,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").argMax().alias("max_idx"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/argMax.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/argMax.test-d.ts)
+
 ---
 
 #### $df.col().argMin()
@@ -1918,6 +2234,10 @@ $df.col(<column_name>).argMin(): ColumnExpr<number | null>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").argMin().alias("min_idx"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/argMin.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/argMin.test-d.ts)
 
 ---
 
@@ -1945,6 +2265,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").between(1, 2).alias("in_range"));
 ```
 
+##### Tests
+- [Runtime Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/between.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/between.test-d.ts)
+
 ---
 
 #### $df.col().bitwiseAnd()
@@ -1961,6 +2285,10 @@ $df.col(<column_name>).bitwiseAnd(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseAnd().alias("res"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseAnd.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseAnd.test-d.ts)
 
 ---
 
@@ -1979,6 +2307,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseOr().alias("res"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseOr.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseOr.test-d.ts)
+
 ---
 
 #### $df.col().bitwiseXor()
@@ -1995,6 +2327,10 @@ $df.col(<column_name>).bitwiseXor(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").bitwiseXor().alias("res"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseXor.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/bitwiseXor.test-d.ts)
 
 ---
 
@@ -2020,6 +2356,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
 ```
 
+##### Tests
+- [Runtime Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cast.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cast.test-d.ts)
+
 ---
 
 #### $df.col().cbrt()
@@ -2037,6 +2377,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cbrt.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cbrt.test-d.ts)
+
 ---
 
 #### $df.col().ceil()
@@ -2053,6 +2397,10 @@ $df.col(<column_name>).ceil(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").ceil().alias("ceil_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ceil.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ceil.test-d.ts)
 
 ---
 
@@ -2078,6 +2426,10 @@ const df = $df.dataFrame({ a: [1, 2, 3, 4, 5] });
 df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/clip.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/clip.test-d.ts)
+
 ---
 
 #### $df.col().copysign()
@@ -2097,6 +2449,10 @@ $df.col(<column_name>).copysign(val: NumericArg): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3], b: [-1, 1, -1] });
 df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/copysign.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/copysign.test-d.ts)
 
 ---
 
@@ -2120,6 +2476,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.col("a").corr($df.col("b")).alias("correlation"));
 ```
 
+##### Tests
+- [Runtime Tests (17)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/corr.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/corr.test-d.ts)
+
 ---
 
 #### $df.col().cos()
@@ -2136,6 +2496,10 @@ $df.col(<column_name>).cos(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cos().alias("cos_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cos.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cos.test-d.ts)
 
 ---
 
@@ -2154,6 +2518,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cosh().alias("cosh_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cosh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cosh.test-d.ts)
+
 ---
 
 #### $df.col().cot()
@@ -2170,6 +2538,10 @@ $df.col(<column_name>).cot(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cot().alias("cot_a"));
 ```
+
+##### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cot.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cot.test-d.ts)
 
 ---
 
@@ -2190,6 +2562,10 @@ $df.col(<column_name>).count(options: CountOptions = {}): ColumnExpr<number>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").count().alias("cnt"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/count.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/count.test-d.ts)
 
 ---
 
@@ -2213,6 +2589,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.col("a").cov($df.col("b")).alias("covariance"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cov.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cov.test-d.ts)
+
 ---
 
 #### $df.col().cumCount()
@@ -2232,6 +2612,10 @@ $df.col(<column_name>).cumCount(reverse: boolean = false): ColumnExpr<number>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumCount().alias("c_count"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumCount.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumCount.test-d.ts)
 
 ---
 
@@ -2253,6 +2637,10 @@ const df = $df.dataFrame({ val: [20, 10, 30, 15] });
 df.withColumns($df.col("val").cumMax().alias("c_max"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumMax.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumMax.test-d.ts)
+
 ---
 
 #### $df.col().cumMin()
@@ -2272,6 +2660,10 @@ $df.col(<column_name>).cumMin(reverse: boolean = false): ColumnExpr<T>
 const df = $df.dataFrame({ val: [20, 30, 10, 15] });
 df.withColumns($df.col("val").cumMin().alias("c_min"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumMin.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumMin.test-d.ts)
 
 ---
 
@@ -2293,6 +2685,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").cumProd().alias("c_prod"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumProd.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumProd.test-d.ts)
+
 ---
 
 #### $df.col().cumSum()
@@ -2313,6 +2709,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").cumSum().alias("c_sum"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumSum.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/cumSum.test-d.ts)
+
 ---
 
 #### $df.col().degrees()
@@ -2329,6 +2729,10 @@ $df.col(<column_name>).degrees(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").degrees().alias("deg"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/degrees.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/degrees.test-d.ts)
 
 ---
 
@@ -2349,6 +2753,10 @@ $df.col(<column_name>).div(val: NumericArg): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").div(2).alias("div_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/div.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/div.test-d.ts)
 
 ---
 
@@ -2372,6 +2780,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
 ```
 
+##### Tests
+- [Runtime Tests (16)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/dot.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/dot.test-d.ts)
+
 ---
 
 #### $df.col().entropy()
@@ -2391,6 +2803,10 @@ $df.col(<column_name>).entropy(options: EntropyOptions = { base: Math.E, normali
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").entropy().alias("h"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/entropy.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/entropy.test-d.ts)
 
 ---
 
@@ -2414,6 +2830,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").eq(2).alias("is_two"));
 ```
 
+##### Tests
+- [Runtime Tests (12)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/eq.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/eq.test-d.ts)
+
 ---
 
 #### $df.col().eqMissing()
@@ -2436,6 +2856,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
 ```
 
+##### Tests
+- [Runtime Tests (12)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/eqMissing.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/eqMissing.test-d.ts)
+
 ---
 
 #### $df.col().ewmKurt()
@@ -2455,6 +2879,10 @@ $df.col(<column_name>).ewmKurt(options: EwmKurtOptions): ColumnExpr<number | nul
 const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
 df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmKurt.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmKurt.test-d.ts)
 
 ---
 
@@ -2476,6 +2904,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmMean.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmMean.test-d.ts)
+
 ---
 
 #### $df.col().ewmSkew()
@@ -2495,6 +2927,10 @@ $df.col(<column_name>).ewmSkew(options: EwmSkewOptions): ColumnExpr<number | nul
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmSkew.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmSkew.test-d.ts)
 
 ---
 
@@ -2516,6 +2952,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmStd.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmStd.test-d.ts)
+
 ---
 
 #### $df.col().ewmSum()
@@ -2535,6 +2975,10 @@ $df.col(<column_name>).ewmSum(options: EwmSumOptions): ColumnExpr<number | null>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmSum.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmSum.test-d.ts)
 
 ---
 
@@ -2556,6 +3000,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVar.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVar.test-d.ts)
+
 ---
 
 #### $df.col().exp()
@@ -2573,6 +3021,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").exp().alias("exp_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/exp.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/exp.test-d.ts)
+
 ---
 
 #### $df.col().expm1()
@@ -2589,6 +3041,10 @@ $df.col(<column_name>).expm1(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").expm1().alias("expm1_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/expm1.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/expm1.test-d.ts)
 
 ---
 
@@ -2614,6 +3070,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
 ```
 
+##### Tests
+- [Runtime Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/fill.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/fill.test-d.ts)
+
 ---
 
 #### $df.col().filter()
@@ -2634,6 +3094,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
 ```
 
+##### Tests
+- [Runtime Tests (29)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/filter.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/filter.test-d.ts)
+
 ---
 
 #### $df.col().first()
@@ -2651,6 +3115,10 @@ const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").first().alias("first_val"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/first.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/first.test-d.ts)
+
 ---
 
 #### $df.col().floor()
@@ -2667,6 +3135,10 @@ $df.col(<column_name>).floor(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").floor().alias("floor_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/floor.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/floor.test-d.ts)
 
 ---
 
@@ -2688,6 +3160,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/floordiv.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/floordiv.test-d.ts)
+
 ---
 
 #### $df.col().ge()
@@ -2707,6 +3183,10 @@ $df.col(<column_name>).ge(val: ComparisonArg): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ge(2).alias("ge_two"));
 ```
+
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ge.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ge.test-d.ts)
 
 ---
 
@@ -2728,6 +3208,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").gt(2).alias("gt_two"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/gt.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/gt.test-d.ts)
+
 ---
 
 #### $df.col().hypot()
@@ -2748,6 +3232,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/hypot.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/hypot.test-d.ts)
+
 ---
 
 #### $df.col().implode()
@@ -2764,6 +3252,10 @@ $df.col(<column_name>).implode(): ColumnExpr<T[]>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/implode.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/implode.test-d.ts)
 
 ---
 
@@ -2789,6 +3281,10 @@ const df = $df.dataFrame({ a: [1.0, 1.000000001, 2.0] });
 df.withColumns($df.col("a").isClose(1.0).alias("close"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isClose.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isClose.test-d.ts)
+
 ---
 
 #### $df.col().isDuplicated()
@@ -2806,6 +3302,10 @@ const df = $df.dataFrame({ a: [1, 2, 2, 3] });
 df.withColumns($df.col("a").isDuplicated().alias("dup"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isDuplicated.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isDuplicated.test-d.ts)
+
 ---
 
 #### $df.col().isFinite()
@@ -2822,6 +3322,10 @@ $df.col(<column_name>).isFinite(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, NaN, Infinity] });
 df.withColumns($df.col("a").isFinite().alias("finite"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isFinite.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isFinite.test-d.ts)
 
 ---
 
@@ -2843,6 +3347,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isIn.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isIn.test-d.ts)
+
 ---
 
 #### $df.col().isInfinite()
@@ -2859,6 +3367,10 @@ $df.col(<column_name>).isInfinite(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, NaN, Infinity] });
 df.withColumns($df.col("a").isInfinite().alias("inf"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isInfinite.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isInfinite.test-d.ts)
 
 ---
 
@@ -2884,6 +3396,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNDistinct.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNDistinct.test-d.ts)
+
 ---
 
 #### $df.col().isNan()
@@ -2900,6 +3416,10 @@ $df.col(<column_name>).isNan(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, NaN, Infinity] });
 df.withColumns($df.col("a").isNan().alias("nan"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNan.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNan.test-d.ts)
 
 ---
 
@@ -2918,6 +3438,10 @@ const df = $df.dataFrame({ a: [1, NaN, Infinity] });
 df.withColumns($df.col("a").isNotNan().alias("not_nan"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNotNan.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNotNan.test-d.ts)
+
 ---
 
 #### $df.col().isNotNull()
@@ -2934,6 +3458,10 @@ $df.col(<column_name>).isNotNull(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").isNotNull().alias("valid"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNotNull.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNotNull.test-d.ts)
 
 ---
 
@@ -2952,6 +3480,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").isNull().alias("missing"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNull.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isNull.test-d.ts)
+
 ---
 
 #### $df.col().isUnique()
@@ -2968,6 +3500,10 @@ $df.col(<column_name>).isUnique(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, 2, 2, 3] });
 df.withColumns($df.col("a").isUnique().alias("uniq"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isUnique.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/isUnique.test-d.ts)
 
 ---
 
@@ -2988,6 +3524,10 @@ $df.col(<column_name>).kurtosis(options: KurtosisOptions = {}): ColumnExpr<numbe
 const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
 df.select($df.col("a").kurtosis().alias("kurt"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/kurtosis.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/kurtosis.test-d.ts)
 
 ---
 
@@ -3013,6 +3553,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
 ```
 
+##### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lag.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lag.test-d.ts)
+
 ---
 
 #### $df.col().last()
@@ -3029,6 +3573,10 @@ $df.col(<column_name>).last(): ColumnExpr<T>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").last().alias("last_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/last.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/last.test-d.ts)
 
 ---
 
@@ -3049,6 +3597,10 @@ $df.col(<column_name>).le(val: ComparisonArg): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").le(2).alias("le_two"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/le.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/le.test-d.ts)
 
 ---
 
@@ -3074,6 +3626,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
 ```
 
+##### Tests
+- [Runtime Tests (8)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lead.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lead.test-d.ts)
+
 ---
 
 #### $df.col().log()
@@ -3094,6 +3650,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").log(10).alias("log_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/log.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/log.test-d.ts)
+
 ---
 
 #### $df.col().log1p()
@@ -3110,6 +3670,10 @@ $df.col(<column_name>).log1p(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").log1p().alias("log1p_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/log1p.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/log1p.test-d.ts)
 
 ---
 
@@ -3131,6 +3695,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").lt(2).alias("lt_two"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lt.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/lt.test-d.ts)
+
 ---
 
 #### $df.col().max()
@@ -3147,6 +3715,10 @@ $df.col(<column_name>).max(): ColumnExpr<T>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").max().alias("max_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/max.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/max.test-d.ts)
 
 ---
 
@@ -3168,6 +3740,10 @@ const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/maxBy.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/maxBy.test-d.ts)
+
 ---
 
 #### $df.col().mean()
@@ -3184,6 +3760,10 @@ $df.col(<column_name>).mean(): ColumnExpr<number | null>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mean.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mean.test-d.ts)
 
 ---
 
@@ -3202,6 +3782,10 @@ const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").median().alias("med"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/median.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/median.test-d.ts)
+
 ---
 
 #### $df.col().min()
@@ -3218,6 +3802,10 @@ $df.col(<column_name>).min(): ColumnExpr<T>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").min().alias("min_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/min.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/min.test-d.ts)
 
 ---
 
@@ -3239,6 +3827,10 @@ const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/minBy.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/minBy.test-d.ts)
+
 ---
 
 #### $df.col().mod()
@@ -3259,6 +3851,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").mod(2).alias("mod_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mod.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mod.test-d.ts)
+
 ---
 
 #### $df.col().mode()
@@ -3275,6 +3871,10 @@ $df.col(<column_name>).mode(): ColumnExpr<T>
 const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.select($df.col("group").mode().alias("mode_group"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mode.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mode.test-d.ts)
 
 ---
 
@@ -3296,6 +3896,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").mul(5).alias("multiplied"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mul.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/mul.test-d.ts)
+
 ---
 
 #### $df.col().nUnique()
@@ -3316,6 +3920,10 @@ const df = $df.dataFrame({ group: ["A", "A", "B"] });
 df.select($df.col("group").nUnique().alias("unique_cnt"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nUnique.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nUnique.test-d.ts)
+
 ---
 
 #### $df.col().nanMax()
@@ -3333,6 +3941,10 @@ const df = $df.dataFrame({ val: [10, NaN, 30] });
 df.select($df.col("val").nanMax().alias("nan_max_val"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nanMax.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nanMax.test-d.ts)
+
 ---
 
 #### $df.col().nanMin()
@@ -3349,6 +3961,10 @@ $df.col(<column_name>).nanMin(): ColumnExpr<number | null>
 const df = $df.dataFrame({ val: [10, NaN, 30] });
 df.select($df.col("val").nanMin().alias("nan_min_val"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nanMin.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nanMin.test-d.ts)
 
 ---
 
@@ -3370,6 +3986,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").ne(2).alias("not_two"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ne.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ne.test-d.ts)
+
 ---
 
 #### $df.col().neMissing()
@@ -3390,6 +4010,10 @@ const df = $df.dataFrame({ a: [1, null, 3] });
 df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/neMissing.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/neMissing.test-d.ts)
+
 ---
 
 #### $df.col().negate()
@@ -3407,6 +4031,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").negate().alias("negated"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/negate.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/negate.test-d.ts)
+
 ---
 
 #### $df.col().not()
@@ -3423,6 +4051,10 @@ $df.col(<column_name>).not(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [true, true, false, false] });
 df.withColumns($df.col("a").not().alias("not_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/not.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/not.test-d.ts)
 
 ---
 
@@ -3444,6 +4076,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/notIn.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/notIn.test-d.ts)
+
 ---
 
 #### $df.col().nullCount()
@@ -3460,6 +4096,10 @@ $df.col(<column_name>).nullCount(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, null, 3] });
 df.select($df.col("a").nullCount().alias("nulls"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nullCount.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/nullCount.test-d.ts)
 
 ---
 
@@ -3481,6 +4121,10 @@ const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true,
 df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/or.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/or.test-d.ts)
+
 ---
 
 #### $df.col().over()
@@ -3500,6 +4144,10 @@ $df.col(<column_name>).over(columns: string | IExpr | (string | IExpr)[]): Colum
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/over.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/over.test-d.ts)
 
 ---
 
@@ -3521,6 +4169,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").pow(2).alias("pow_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/pow.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/pow.test-d.ts)
+
 ---
 
 #### $df.col().product()
@@ -3537,6 +4189,10 @@ $df.col(<column_name>).product(): ColumnExpr<number>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").product().alias("p"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/product.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/product.test-d.ts)
 
 ---
 
@@ -3558,6 +4214,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.select($df.col("a").quantile(0.75).alias("q75"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/quantile.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/quantile.test-d.ts)
+
 ---
 
 #### $df.col().radians()
@@ -3574,6 +4234,10 @@ $df.col(<column_name>).radians(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").radians().alias("rad"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/radians.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/radians.test-d.ts)
 
 ---
 
@@ -3599,6 +4263,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("random"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rand.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rand.test-d.ts)
+
 ---
 
 #### $df.col().rank()
@@ -3621,6 +4289,10 @@ const df = $df.dataFrame({ score: [75, 85, 85, 95] });
 df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rank.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rank.test-d.ts)
+
 ---
 
 #### $df.col().reverse()
@@ -3637,6 +4309,10 @@ $df.col(<column_name>).reverse(): ColumnExpr<T>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").reverse().alias("reversed"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/reverse.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/reverse.test-d.ts)
 
 ---
 
@@ -3662,6 +4338,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rolling.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rolling.test-d.ts)
+
 ---
 
 #### $df.col().rollingMax()
@@ -3681,6 +4361,10 @@ $df.col(<column_name>).rollingMax(windowSize: number): ColumnExpr<T>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMax.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMax.test-d.ts)
 
 ---
 
@@ -3702,6 +4386,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMean.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMean.test-d.ts)
+
 ---
 
 #### $df.col().rollingMedian()
@@ -3722,6 +4410,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMedian.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMedian.test-d.ts)
+
 ---
 
 #### $df.col().rollingMin()
@@ -3741,6 +4433,10 @@ $df.col(<column_name>).rollingMin(windowSize: number): ColumnExpr<T>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMin.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingMin.test-d.ts)
 
 ---
 
@@ -3766,6 +4462,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingQuantile.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingQuantile.test-d.ts)
+
 ---
 
 #### $df.col().rollingRank()
@@ -3785,6 +4485,10 @@ $df.col(<column_name>).rollingRank(windowSize: number): ColumnExpr<number>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingRank.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingRank.test-d.ts)
 
 ---
 
@@ -3806,6 +4510,10 @@ const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingStd.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingStd.test-d.ts)
+
 ---
 
 #### $df.col().rollingSum()
@@ -3825,6 +4533,10 @@ $df.col(<column_name>).rollingSum(windowSize: number): ColumnExpr<number>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingSum.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rollingSum.test-d.ts)
 
 ---
 
@@ -3846,6 +4558,10 @@ const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").round(1).alias("rounded"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/round.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/round.test-d.ts)
+
 ---
 
 #### $df.col().roundSigFigs()
@@ -3866,6 +4582,10 @@ const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/roundSigFigs.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/roundSigFigs.test-d.ts)
+
 ---
 
 #### $df.col().rowNumber()
@@ -3882,6 +4602,10 @@ $df.col(<column_name>).rowNumber(): ColumnExpr<number>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.withColumns($df.col("val").rowNumber().over("group").alias("rn"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rowNumber.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/rowNumber.test-d.ts)
 
 ---
 
@@ -3908,6 +4632,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").shift(1).alias("shifted"));
 ```
 
+##### Tests
+- [Runtime Tests (12)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/shift.test.ts)
+- [Type Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/shift.test-d.ts)
+
 ---
 
 #### $df.col().sign()
@@ -3924,6 +4652,10 @@ $df.col(<column_name>).sign(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [-5, 0, 5] });
 df.withColumns($df.col("a").sign().alias("sign_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sign.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sign.test-d.ts)
 
 ---
 
@@ -3942,6 +4674,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sin().alias("sin_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sin.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sin.test-d.ts)
+
 ---
 
 #### $df.col().sinh()
@@ -3958,6 +4694,10 @@ $df.col(<column_name>).sinh(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sinh().alias("sinh_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sinh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sinh.test-d.ts)
 
 ---
 
@@ -3979,6 +4719,10 @@ const df = $df.dataFrame({ a: [1, 2, 2, 3, 10] });
 df.select($df.col("a").skew().alias("skewness"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/skew.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/skew.test-d.ts)
+
 ---
 
 #### $df.col().spearmanCorr()
@@ -3999,6 +4743,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/spearmanCorr.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/spearmanCorr.test-d.ts)
+
 ---
 
 #### $df.col().sqrt()
@@ -4016,6 +4764,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sqrt.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sqrt.test-d.ts)
+
 ---
 
 #### $df.col().std()
@@ -4032,6 +4784,10 @@ $df.col(<column_name>).std(): ColumnExpr<number | null>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").std().alias("std_dev"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/std.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/std.test-d.ts)
 
 ---
 
@@ -4053,6 +4809,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").sub(5).alias("sub_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sub.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sub.test-d.ts)
+
 ---
 
 #### $df.col().sum()
@@ -4069,6 +4829,10 @@ $df.col(<column_name>).sum(): ColumnExpr<number>
 const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.groupBy("group").agg($df.col("val").sum().alias("total"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sum.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/sum.test-d.ts)
 
 ---
 
@@ -4087,6 +4851,10 @@ const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").tan().alias("tan_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/tan.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/tan.test-d.ts)
+
 ---
 
 #### $df.col().tanh()
@@ -4103,6 +4871,10 @@ $df.col(<column_name>).tanh(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").tanh().alias("tanh_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/tanh.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/tanh.test-d.ts)
 
 ---
 
@@ -4121,6 +4893,10 @@ const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").trunc().alias("trunc_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/trunc.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/trunc.test-d.ts)
+
 ---
 
 #### $df.col().variance()
@@ -4137,6 +4913,10 @@ $df.col(<column_name>).variance(): ColumnExpr<number | null>
 const df = $df.dataFrame({ val: [10, 20, 30] });
 df.select($df.col("val").variance().alias("v"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/variance.test.ts)
+- [Type Tests (5)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/variance.test-d.ts)
 
 ---
 
@@ -4158,6 +4938,10 @@ const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
 df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
 ```
 
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/wAvg.test.ts)
+- [Type Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/wAvg.test-d.ts)
+
 ---
 
 #### $df.col().xor()
@@ -4177,6 +4961,10 @@ $df.col(<column_name>).xor(other: BooleanArg): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
 df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
 ```
+
+##### Tests
+- [Runtime Tests (10)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/xor.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/xor.test-d.ts)
 
 ---
 
@@ -4200,6 +4988,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/concat.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/concat.test-d.ts)
+
 ---
 
 #### $df.col().str.contains()
@@ -4220,6 +5012,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/contains.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/contains.test-d.ts)
+
 ---
 
 #### $df.col().str.containsAny()
@@ -4239,6 +5035,10 @@ $df.col(<column_name>).str.containsAny(patterns: RegexPatternSeriesArg): ColumnE
 const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).alias("is_target"))
 ```
+
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/containsAny.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/containsAny.test-d.ts)
 
 ---
 
@@ -4263,6 +5063,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/countMatches.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/countMatches.test-d.ts)
+
 ---
 
 #### $df.col().str.decode()
@@ -4286,6 +5090,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encoding: "hex" }).alias("decoded"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/decode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/decode.test-d.ts)
+
 ---
 
 #### $df.col().str.decodeUriComponent()
@@ -4302,6 +5110,10 @@ $df.col(<column_name>).str.decodeUriComponent(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["hello world", "a&b=c"] });
 df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().alias("decoded"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/decodeUriComponent.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/decodeUriComponent.test-d.ts)
 
 ---
 
@@ -4326,6 +5138,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/encode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/encode.test-d.ts)
+
 ---
 
 #### $df.col().str.encodeUriComponent()
@@ -4342,6 +5158,10 @@ $df.col(<column_name>).str.encodeUriComponent(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["hello world", "a&b=c"] });
 df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/encodeUriComponent.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/encodeUriComponent.test-d.ts)
 
 ---
 
@@ -4363,6 +5183,10 @@ const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@s
 df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/endsWith.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/endsWith.test-d.ts)
+
 ---
 
 #### $df.col().str.escapeRegex()
@@ -4380,6 +5204,10 @@ const df = $df.dataFrame({ s: ["a.b", "c+d", "[e]"] });
 df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/escapeRegex.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/escapeRegex.test-d.ts)
+
 ---
 
 #### $df.col().str.explode()
@@ -4396,6 +5224,10 @@ $df.col(<column_name>).str.explode(): ColumnExpr<string[]>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.explode().alias("chars"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/explode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/explode.test-d.ts)
 
 ---
 
@@ -4421,6 +5253,10 @@ const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@s
 df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extract.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extract.test-d.ts)
+
 ---
 
 #### $df.col().str.extractAll()
@@ -4445,6 +5281,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.extractAll(/([aeiou])/).alias("vowels"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractAll.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractAll.test-d.ts)
+
 ---
 
 #### $df.col().str.extractGroups()
@@ -4467,6 +5307,10 @@ $df.col(<column_name>).str.extractGroups(
 const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/).alias("parsed"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractGroups.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractGroups.test-d.ts)
 
 ---
 
@@ -4492,6 +5336,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extracted"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractMany.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/extractMany.test-d.ts)
+
 ---
 
 #### $df.col().str.find()
@@ -4515,6 +5363,10 @@ $df.col(<column_name>).str.find(
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.find("a").alias("pos"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/find.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/find.test-d.ts)
 
 ---
 
@@ -4540,6 +5392,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/findMany.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/findMany.test-d.ts)
+
 ---
 
 #### $df.col().str.head()
@@ -4559,6 +5415,10 @@ $df.col(<column_name>).str.head(n: number = 1): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.head(3).alias("prefix"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/head.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/head.test-d.ts)
 
 ---
 
@@ -4584,6 +5444,10 @@ const df = $df.dataFrame({ a: [["a", "b"], ["c", "d"]] });
 df.withColumns($df.col("a").str.join("-").alias("joined"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/join.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/join.test-d.ts)
+
 ---
 
 #### $df.col().str.jsonDecode()
@@ -4603,6 +5467,10 @@ $df.col(<column_name>).str.jsonDecode(options: SafeJsonParseOptions = {}): Colum
 const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
 df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/jsonDecode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/jsonDecode.test-d.ts)
 
 ---
 
@@ -4624,6 +5492,10 @@ const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 
 df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/jsonPathMatch.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/jsonPathMatch.test-d.ts)
+
 ---
 
 #### $df.col().str.lenBytes()
@@ -4641,6 +5513,10 @@ const df = $df.dataFrame({ s: ["apple", "café", "🚀"] });
 df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/lenBytes.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/lenBytes.test-d.ts)
+
 ---
 
 #### $df.col().str.lenChars()
@@ -4657,6 +5533,10 @@ $df.col(<column_name>).str.lenChars(): ColumnExpr<number>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.lenChars().alias("length"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/lenChars.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/lenChars.test-d.ts)
 
 ---
 
@@ -4677,6 +5557,10 @@ $df.col(<column_name>).str.normalize(form: UnicodeNormalizeForm = "NFC"): Column
 const df = $df.dataFrame({ s: ["e\u0301"] });
 df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/normalize.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/normalize.test-d.ts)
 
 ---
 
@@ -4702,6 +5586,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/padEnd.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/padEnd.test-d.ts)
+
 ---
 
 #### $df.col().str.padStart()
@@ -4725,6 +5613,10 @@ $df.col(<column_name>).str.padStart(
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/padStart.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/padStart.test-d.ts)
 
 ---
 
@@ -4752,6 +5644,10 @@ const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@s
 df.withColumns($df.col("email").str.replace("example", "test").alias("updated"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replace.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replace.test-d.ts)
+
 ---
 
 #### $df.col().str.replaceAll()
@@ -4777,6 +5673,10 @@ $df.col(<column_name>).str.replaceAll(
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replaceAll.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replaceAll.test-d.ts)
 
 ---
 
@@ -4804,6 +5704,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).alias("res"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replaceMany.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/replaceMany.test-d.ts)
+
 ---
 
 #### $df.col().str.reverse()
@@ -4820,6 +5724,10 @@ $df.col(<column_name>).str.reverse(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.reverse().alias("rev"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/reverse.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/reverse.test-d.ts)
 
 ---
 
@@ -4845,6 +5753,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/slice.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/slice.test-d.ts)
+
 ---
 
 #### $df.col().str.split()
@@ -4869,6 +5781,10 @@ const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@s
 df.withColumns($df.col("email").str.split("@").alias("parts"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/split.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/split.test-d.ts)
+
 ---
 
 #### $df.col().str.startsWith()
@@ -4888,6 +5804,10 @@ $df.col(<column_name>).str.startsWith(prefix: string): ColumnExpr<boolean>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/startsWith.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/startsWith.test-d.ts)
 
 ---
 
@@ -4909,6 +5829,10 @@ const df = $df.dataFrame({ s: ["df-apple", "df-banana", "df-cherry"] });
 df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/stripPrefix.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/stripPrefix.test-d.ts)
+
 ---
 
 #### $df.col().str.stripSuffix()
@@ -4928,6 +5852,10 @@ $df.col(<column_name>).str.stripSuffix(suffix: string): ColumnExpr<string>
 const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
 df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/stripSuffix.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/stripSuffix.test-d.ts)
 
 ---
 
@@ -4952,6 +5880,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/strptime.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/strptime.test-d.ts)
+
 ---
 
 #### $df.col().str.tail()
@@ -4972,6 +5904,10 @@ const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.tail(3).alias("suffix"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/tail.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/tail.test-d.ts)
+
 ---
 
 #### $df.col().str.toCamelCase()
@@ -4988,6 +5924,10 @@ $df.col(<column_name>).str.toCamelCase(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toCamelCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toCamelCase.test-d.ts)
 
 ---
 
@@ -5006,6 +5946,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.toDate().alias("date"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDate.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDate.test-d.ts)
+
 ---
 
 #### $df.col().str.toDatetime()
@@ -5022,6 +5966,10 @@ $df.col(<column_name>).str.toDatetime(): ColumnExpr<Date | null>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.toDatetime().alias("dt"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDatetime.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDatetime.test-d.ts)
 
 ---
 
@@ -5047,6 +5995,10 @@ const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
 df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDecimal.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toDecimal.test-d.ts)
+
 ---
 
 #### $df.col().str.toInteger()
@@ -5063,6 +6015,10 @@ $df.col(<column_name>).str.toInteger(): ColumnExpr<number>
 const df = $df.dataFrame({ s: ["42", "12.345", "-7"] });
 df.withColumns($df.col("s").str.toInteger().alias("num"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toInteger.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toInteger.test-d.ts)
 
 ---
 
@@ -5081,6 +6037,10 @@ const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toKebabCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toKebabCase.test-d.ts)
+
 ---
 
 #### $df.col().str.toLowerCase()
@@ -5097,6 +6057,10 @@ $df.col(<column_name>).str.toLowerCase(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["Apple", "BANANA"] });
 df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toLowerCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toLowerCase.test-d.ts)
 
 ---
 
@@ -5115,6 +6079,10 @@ const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toPascalCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toPascalCase.test-d.ts)
+
 ---
 
 #### $df.col().str.toSnakeCase()
@@ -5131,6 +6099,10 @@ $df.col(<column_name>).str.toSnakeCase(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["hello_world", "foo bar", "MyVar-Name"] });
 df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toSnakeCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toSnakeCase.test-d.ts)
 
 ---
 
@@ -5149,6 +6121,10 @@ const df = $df.dataFrame({ s: ["08:30:00", "14:45:15"] });
 df.withColumns($df.col("s").str.toTime().alias("time"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toTime.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toTime.test-d.ts)
+
 ---
 
 #### $df.col().str.toTitleCase()
@@ -5166,6 +6142,10 @@ const df = $df.dataFrame({ s: ["hello world", "foo bar"] });
 df.withColumns($df.col("s").str.toTitleCase().alias("title"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toTitleCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toTitleCase.test-d.ts)
+
 ---
 
 #### $df.col().str.toUpperCase()
@@ -5182,6 +6162,10 @@ $df.col(<column_name>).str.toUpperCase(): ColumnExpr<string>
 const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
 df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toUpperCase.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toUpperCase.test-d.ts)
 
 ---
 
@@ -5229,6 +6213,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.castTimeUnit("us").alias("ts_us"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/castTimeUnit.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/castTimeUnit.test-d.ts)
+
 ---
 
 #### $df.col().dt.century()
@@ -5248,6 +6236,10 @@ $df.col(<column_name>).dt.century(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.century().alias("century"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/century.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/century.test-d.ts)
 
 ---
 
@@ -5272,6 +6264,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone("America/New_York").alias("ts_ny"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/convertTimeZone.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/convertTimeZone.test-d.ts)
+
 ---
 
 #### $df.col().dt.date()
@@ -5288,6 +6284,10 @@ $df.col(<column_name>).dt.date(): ColumnExpr<Date>
 const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.date().alias("date_only"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/date.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/date.test-d.ts)
 
 ---
 
@@ -5309,6 +6309,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.day().alias("day"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/day.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/day.test-d.ts)
+
 ---
 
 #### $df.col().dt.daysInMonth()
@@ -5328,6 +6332,10 @@ $df.col(<column_name>).dt.daysInMonth(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.daysInMonth().alias("dim"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/daysInMonth.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/daysInMonth.test-d.ts)
 
 ---
 
@@ -5349,6 +6357,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.hour().alias("hr"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/hour.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/hour.test-d.ts)
+
 ---
 
 #### $df.col().dt.isBusinessDay()
@@ -5368,6 +6380,10 @@ $df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): Col
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isBusinessDay.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isBusinessDay.test-d.ts)
 
 ---
 
@@ -5389,6 +6405,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isLeapYear().alias("leap"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isLeapYear.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isLeapYear.test-d.ts)
+
 ---
 
 #### $df.col().dt.isoYear()
@@ -5408,6 +6428,10 @@ $df.col(<column_name>).dt.isoYear(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.isoYear().alias("iso_yr"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isoYear.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/isoYear.test-d.ts)
 
 ---
 
@@ -5429,6 +6453,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.microsecond().alias("us"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/microsecond.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/microsecond.test-d.ts)
+
 ---
 
 #### $df.col().dt.millennium()
@@ -5448,6 +6476,10 @@ $df.col(<column_name>).dt.millennium(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.millennium().alias("mil"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/millennium.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/millennium.test-d.ts)
 
 ---
 
@@ -5469,6 +6501,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.millisecond().alias("ms"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/millisecond.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/millisecond.test-d.ts)
+
 ---
 
 #### $df.col().dt.minute()
@@ -5488,6 +6524,10 @@ $df.col(<column_name>).dt.minute(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ ts: ["2026-05-20T10:30:45.123Z"] });
 df.withColumns($df.col("ts").dt.minute().alias("min"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/minute.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/minute.test-d.ts)
 
 ---
 
@@ -5509,6 +6549,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.month().alias("m"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/month.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/month.test-d.ts)
+
 ---
 
 #### $df.col().dt.monthEnd()
@@ -5526,6 +6570,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.monthEnd().alias("m_end"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/monthEnd.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/monthEnd.test-d.ts)
+
 ---
 
 #### $df.col().dt.monthStart()
@@ -5542,6 +6590,10 @@ $df.col(<column_name>).dt.monthStart(): ColumnExpr<Date>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.monthStart().alias("m_start"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/monthStart.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/monthStart.test-d.ts)
 
 ---
 
@@ -5562,6 +6614,10 @@ $df.col(<column_name>).dt.nanosecond(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/nanosecond.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/nanosecond.test-d.ts)
 
 ---
 
@@ -5587,6 +6643,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.offsetDay(5).alias("later"));
 ```
 
+##### Tests
+- [Runtime Tests (18)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/offsetDay.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/offsetDay.test-d.ts)
+
 ---
 
 #### $df.col().dt.ordinalDay()
@@ -5606,6 +6666,10 @@ $df.col(<column_name>).dt.ordinalDay(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.ordinalDay().alias("doy"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/ordinalDay.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/ordinalDay.test-d.ts)
 
 ---
 
@@ -5627,6 +6691,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.quarter().alias("qtr"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/quarter.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/quarter.test-d.ts)
+
 ---
 
 #### $df.col().dt.replace()
@@ -5647,6 +6715,10 @@ const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias("replaced"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/replace.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/replace.test-d.ts)
+
 ---
 
 #### $df.col().dt.second()
@@ -5663,6 +6735,10 @@ $df.col(<column_name>).dt.second(): ColumnExpr<number>
 const df = $df.dataFrame({ ts: ["2026-05-20T10:30:45.123Z"] });
 df.withColumns($df.col("ts").dt.second().alias("sec"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/second.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/second.test-d.ts)
 
 ---
 
@@ -5687,6 +6763,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/strftime.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/strftime.test-d.ts)
+
 ---
 
 #### $df.col().dt.time()
@@ -5703,6 +6783,10 @@ $df.col(<column_name>).dt.time(): ColumnExpr<string>
 const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00.123Z"] });
 df.withColumns($df.col("ts").dt.time().alias("time"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/time.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/time.test-d.ts)
 
 ---
 
@@ -5724,6 +6808,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/timestamp.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/timestamp.test-d.ts)
+
 ---
 
 #### $df.col().dt.totalDays()
@@ -5740,6 +6828,10 @@ $df.col(<column_name>).dt.totalDays(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalDays.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalDays.test-d.ts)
 
 ---
 
@@ -5758,6 +6850,10 @@ const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalHours.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalHours.test-d.ts)
+
 ---
 
 #### $df.col().dt.totalMicroseconds()
@@ -5774,6 +6870,10 @@ $df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMicroseconds.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMicroseconds.test-d.ts)
 
 ---
 
@@ -5792,6 +6892,10 @@ const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMilliseconds.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMilliseconds.test-d.ts)
+
 ---
 
 #### $df.col().dt.totalMinutes()
@@ -5808,6 +6912,10 @@ $df.col(<column_name>).dt.totalMinutes(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMinutes.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalMinutes.test-d.ts)
 
 ---
 
@@ -5826,6 +6934,10 @@ const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalNanoseconds.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalNanoseconds.test-d.ts)
+
 ---
 
 #### $df.col().dt.totalSeconds()
@@ -5842,6 +6954,10 @@ $df.col(<column_name>).dt.totalSeconds(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [1] });
 df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalSeconds.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/totalSeconds.test-d.ts)
 
 ---
 
@@ -5867,6 +6983,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.utcOffset("America/New_York").alias("offset"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/utcOffset.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/utcOffset.test-d.ts)
+
 ---
 
 #### $df.col().dt.week()
@@ -5886,6 +7006,10 @@ $df.col(<column_name>).dt.week(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.week().alias("week"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/week.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/week.test-d.ts)
 
 ---
 
@@ -5907,6 +7031,10 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.weekday().alias("wd"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/weekday.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/weekday.test-d.ts)
+
 ---
 
 #### $df.col().dt.year()
@@ -5926,6 +7054,10 @@ $df.col(<column_name>).dt.year(timeZone?: string): ColumnExpr<number>
 const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").dt.year().alias("yr"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/year.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/temporalExpr/year.test-d.ts)
 
 ---
 
@@ -5949,6 +7081,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/agg.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/agg.test-d.ts)
+
 ---
 
 #### $df.col().arr.all()
@@ -5965,6 +7101,10 @@ $df.col(<column_name>).arr.all(): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [[true, true], [true, false]] });
 df.withColumns($df.col("a").arr.all().alias("all_true"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/all.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/all.test-d.ts)
 
 ---
 
@@ -5983,6 +7123,10 @@ const df = $df.dataFrame({ a: [[true, false], [false, false]] });
 df.withColumns($df.col("a").arr.any().alias("any_true"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/any.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/any.test-d.ts)
+
 ---
 
 #### $df.col().arr.argMax()
@@ -6000,6 +7144,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/argMax.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/argMax.test-d.ts)
+
 ---
 
 #### $df.col().arr.argMin()
@@ -6016,6 +7164,10 @@ $df.col(<column_name>).arr.argMin(): ColumnExpr<number | null>
 const df = $df.dataFrame({ a: [[3, 1, 2], [5, 4]] });
 df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/argMin.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/argMin.test-d.ts)
 
 ---
 
@@ -6037,6 +7189,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
 ```
 
+##### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/contains.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/contains.test-d.ts)
+
 ---
 
 #### $df.col().arr.containsAll()
@@ -6057,6 +7213,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.containsAll([1, 2]).alias("has_all"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/containsAll.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/containsAll.test-d.ts)
+
 ---
 
 #### $df.col().arr.containsAny()
@@ -6076,6 +7236,10 @@ $df.col(<column_name>).arr.containsAny(items: ArrayArg): ColumnExpr<boolean>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.containsAny([2, 3]).alias("has_any"));
 ```
+
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/containsAny.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/containsAny.test-d.ts)
 
 ---
 
@@ -6101,6 +7265,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
 ```
 
+##### Tests
+- [Runtime Tests (6)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/countMatches.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/countMatches.test-d.ts)
+
 ---
 
 #### $df.col().arr.eval()
@@ -6120,6 +7288,10 @@ $df.col(<column_name>).arr.eval(expr: IExpr): ColumnExpr<unknown>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.eval($df.element().mul(10)).alias("multiplied"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/eval.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/eval.test-d.ts)
 
 ---
 
@@ -6141,6 +7313,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.select($df.col("a").arr.explode());
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/explode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/explode.test-d.ts)
+
 ---
 
 #### $df.col().arr.filter()
@@ -6161,6 +7337,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
 ```
 
+##### Tests
+- [Runtime Tests (20)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/filter.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/filter.test-d.ts)
+
 ---
 
 #### $df.col().arr.first()
@@ -6180,6 +7360,10 @@ $df.col(<column_name>).arr.first(nullOnOob: boolean = true): ColumnExpr<unknown>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.first().alias("first_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/first.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/first.test-d.ts)
 
 ---
 
@@ -6205,6 +7389,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.gather([0, 2]).alias("g"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/gather.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/gather.test-d.ts)
+
 ---
 
 #### $df.col().arr.gatherEvery()
@@ -6224,6 +7412,10 @@ $df.col(<column_name>).arr.gatherEvery(options: StepSliceArrayOptions = {}): Col
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/gatherEvery.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/gatherEvery.test-d.ts)
 
 ---
 
@@ -6254,6 +7446,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/get.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/get.test-d.ts)
+
 ---
 
 #### $df.col().arr.join()
@@ -6283,6 +7479,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias("joined"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/join.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/join.test-d.ts)
+
 ---
 
 #### $df.col().arr.last()
@@ -6303,6 +7503,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.last().alias("last_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/last.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/last.test-d.ts)
+
 ---
 
 #### $df.col().arr.len()
@@ -6319,6 +7523,10 @@ $df.col(<column_name>).arr.len(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.len().alias("len_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/len.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/len.test-d.ts)
 
 ---
 
@@ -6337,6 +7545,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.max().alias("max_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/max.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/max.test-d.ts)
+
 ---
 
 #### $df.col().arr.mean()
@@ -6353,6 +7565,10 @@ $df.col(<column_name>).arr.mean(): ColumnExpr<number | null>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.mean().alias("mean_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/mean.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/mean.test-d.ts)
 
 ---
 
@@ -6371,6 +7587,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.median().alias("med"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/median.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/median.test-d.ts)
+
 ---
 
 #### $df.col().arr.min()
@@ -6388,6 +7608,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.min().alias("min_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/min.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/min.test-d.ts)
+
 ---
 
 #### $df.col().arr.mode()
@@ -6404,6 +7628,10 @@ $df.col(<column_name>).arr.mode(): ColumnExpr<unknown>
 const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
 df.withColumns($df.col("a").arr.mode().alias("mode_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/mode.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/mode.test-d.ts)
 
 ---
 
@@ -6425,6 +7653,10 @@ const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
 df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/nUnique.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/nUnique.test-d.ts)
+
 ---
 
 #### $df.col().arr.reverse()
@@ -6441,6 +7673,10 @@ $df.col(<column_name>).arr.reverse(): ColumnExpr<unknown>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.reverse().alias("reversed"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/reverse.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/reverse.test-d.ts)
 
 ---
 
@@ -6464,6 +7700,10 @@ $df.col(<column_name>).arr.shift(
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/shift.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/shift.test-d.ts)
 
 ---
 
@@ -6494,6 +7734,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/slice.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/slice.test-d.ts)
+
 ---
 
 #### $df.col().arr.sort()
@@ -6513,6 +7757,10 @@ $df.col(<column_name>).arr.sort(options?: SortArrayOptions): ColumnExpr<unknown>
 const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
 df.withColumns($df.col("a").arr.sort().alias("sorted"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/sort.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/sort.test-d.ts)
 
 ---
 
@@ -6540,6 +7788,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.splice(1, 1, 10, 20).alias("spliced"));
 ```
 
+##### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/splice.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/splice.test-d.ts)
+
 ---
 
 #### $df.col().arr.std()
@@ -6557,6 +7809,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.std().alias("std_dev"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/std.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/std.test-d.ts)
+
 ---
 
 #### $df.col().arr.sum()
@@ -6573,6 +7829,10 @@ $df.col(<column_name>).arr.sum(): ColumnExpr<number>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.sum().alias("sum_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/sum.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/sum.test-d.ts)
 
 ---
 
@@ -6594,6 +7854,10 @@ const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/toStruct.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/toStruct.test-d.ts)
+
 ---
 
 #### $df.col().arr.unique()
@@ -6614,6 +7878,10 @@ const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
 df.withColumns($df.col("a").arr.unique().alias("unique_a"));
 ```
 
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/unique.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/unique.test-d.ts)
+
 ---
 
 #### $df.col().arr.variance()
@@ -6630,6 +7898,10 @@ $df.col(<column_name>).arr.variance(): ColumnExpr<number | null>
 const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
 df.withColumns($df.col("a").arr.variance().alias("var_a"));
 ```
+
+##### Tests
+- [Runtime Tests (1)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/variance.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/arrayExpr/variance.test-d.ts)
 
 ---
 
@@ -6653,6 +7925,10 @@ const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
 df.withColumns($df.col("user").struct.field("name").alias("user_name"));
 ```
 
+##### Tests
+- [Runtime Tests (15)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/field.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/field.test-d.ts)
+
 ---
 
 #### $df.col().struct.renameFields()
@@ -6673,6 +7949,10 @@ const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
 df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias("user_renamed"));
 ```
 
+##### Tests
+- [Runtime Tests (11)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/renameFields.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/renameFields.test-d.ts)
+
 ---
 
 #### $df.col().struct.unnest()
@@ -6689,6 +7969,10 @@ $df.col(<column_name>).struct.unnest(): ColumnExpr<unknown>
 const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
 df.select($df.col("user").struct.unnest());
 ```
+
+##### Tests
+- [Runtime Tests (9)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/unnest.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/unnest.test-d.ts)
 
 ---
 
@@ -6710,6 +7994,10 @@ const df = $df.dataFrame({ user: [{ name: "Alice", age: 30 }] });
 df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).alias("updated_user"));
 ```
 
+##### Tests
+- [Runtime Tests (15)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/withFields.test.ts)
+- [Type Tests (4)](https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/structExpr/withFields.test-d.ts)
+
 ---
 
 ## Data Types
@@ -6729,6 +8017,9 @@ new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>
 #### Parameters
 - `innerType` (RegisteredDataType & DataType<TInner>): The child elements datatype
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### BinaryType
@@ -6739,6 +8030,9 @@ new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>
 ```typescript
 new BinaryType()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6751,6 +8045,9 @@ new BinaryType()
 new BooleanType()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### DateType
@@ -6761,6 +8058,9 @@ new BooleanType()
 ```typescript
 new DateType()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6780,6 +8080,9 @@ new DatetimeType(
 - `timeUnit` (DatetimeTimeUnit): Precision unit for the datetime (`"ms"`, `"us"`, or `"ns"`).
 - `timeZone` (string | null): Optional IANA timezone string or `null` for naive datetimes.
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### DecimalType
@@ -6798,6 +8101,9 @@ new DecimalType(
 - `precision` (number): Precision level (total number of digits)
 - `scale` (number): Scale level (number of decimal place digits)
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### DurationType
@@ -6812,6 +8118,9 @@ new DurationType(timeUnit: DatetimeTimeUnit = "ms")
 #### Parameters
 - `timeUnit` (DatetimeTimeUnit): Precision unit for the duration (`"ms"`, `"us"`, or `"ns"`).
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### Float32Type
@@ -6822,6 +8131,9 @@ new DurationType(timeUnit: DatetimeTimeUnit = "ms")
 ```typescript
 new Float32Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6834,6 +8146,9 @@ new Float32Type()
 new Float64Type()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### FloatDataType
@@ -6844,6 +8159,9 @@ new Float64Type()
 ```typescript
 new FloatDataType<T = number | null>()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6856,6 +8174,9 @@ new FloatDataType<T = number | null>()
 new Int16Type()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### Int32Type
@@ -6866,6 +8187,9 @@ new Int16Type()
 ```typescript
 new Int32Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6878,6 +8202,9 @@ new Int32Type()
 new Int64Type()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### Int8Type
@@ -6888,6 +8215,9 @@ new Int64Type()
 ```typescript
 new Int8Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6900,6 +8230,9 @@ new Int8Type()
 new IntegerDataType<T = number | null>()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### NestedDataType
@@ -6910,6 +8243,9 @@ new IntegerDataType<T = number | null>()
 ```typescript
 new NestedDataType<T = unknown>()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6922,6 +8258,9 @@ new NestedDataType<T = unknown>()
 new NullType()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### NumericDataType
@@ -6932,6 +8271,9 @@ new NullType()
 ```typescript
 new NumericDataType<T = number | null>()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6944,6 +8286,9 @@ new NumericDataType<T = number | null>()
 new ObjectType()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### SignedIntegerType
@@ -6954,6 +8299,9 @@ new ObjectType()
 ```typescript
 new SignedIntegerType<T = number | null>()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6969,6 +8317,9 @@ new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFie
 #### Parameters
 - `fields` ({ [K in keyof TFields]: RegisteredDataType & DataType<TFields[K]> }): Schema mapping of field names to Datatypes
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### TemporalDataType
@@ -6979,6 +8330,9 @@ new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFie
 ```typescript
 new TemporalDataType<T = unknown>()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -6991,6 +8345,9 @@ new TemporalDataType<T = unknown>()
 new TimeType()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### UInt16Type
@@ -7001,6 +8358,9 @@ new TimeType()
 ```typescript
 new UInt16Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -7013,6 +8373,9 @@ new UInt16Type()
 new UInt32Type()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### UInt64Type
@@ -7023,6 +8386,9 @@ new UInt32Type()
 ```typescript
 new UInt64Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -7035,6 +8401,9 @@ new UInt64Type()
 new UInt8Type()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### UnsignedIntegerType
@@ -7046,6 +8415,9 @@ new UInt8Type()
 new UnsignedIntegerType<T = number | null>()
 ```
 
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
+
 ---
 
 ### Utf8Type
@@ -7056,6 +8428,9 @@ new UnsignedIntegerType<T = number | null>()
 ```typescript
 new Utf8Type()
 ```
+
+#### Tests
+- [Runtime Tests (3)](https://github.com/trentamorris/df-script/blob/main/_tests/datatypes/dataTypes.test.ts)
 
 ---
 
@@ -7077,6 +8452,9 @@ new ColumnNotFoundError(
 - `columnName` (string): The name of the missing column.
 - `[message]` (string): Optional custom error message override.
 
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
+
 ---
 
 ### ComputeError
@@ -7090,6 +8468,9 @@ new ComputeError(message: string)
 
 #### Parameters
 - `message` (string): The error message.
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
 
 ---
 
@@ -7105,6 +8486,9 @@ new DFScriptError(message: string)
 #### Parameters
 - `message` (string): The error message.
 
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
+
 ---
 
 ### DataFrameError
@@ -7118,6 +8502,9 @@ new DataFrameError(message: string)
 
 #### Parameters
 - `message` (string): The error message.
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
 
 ---
 
@@ -7133,6 +8520,9 @@ new IOStreamError(message: string)
 #### Parameters
 - `message` (string): The error message.
 
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
+
 ---
 
 ### InvalidArgumentError
@@ -7146,6 +8536,9 @@ new InvalidArgumentError(message: string)
 
 #### Parameters
 - `message` (string): The error message.
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
 
 ---
 
@@ -7161,6 +8554,9 @@ new SchemaError(message: string)
 #### Parameters
 - `message` (string): The error message.
 
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
+
 ---
 
 ### ShapeError
@@ -7174,6 +8570,9 @@ new ShapeError(message: string)
 
 #### Parameters
 - `message` (string): The error message.
+
+#### Tests
+- [Runtime Tests (2)](https://github.com/trentamorris/df-script/blob/main/_tests/exceptions/exceptions.test.ts)
 
 ---
 

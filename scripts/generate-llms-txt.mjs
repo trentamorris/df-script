@@ -319,6 +319,20 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
         }
       }
     }
+    if (op.tests) {
+      const testLinks = [
+        ["test", "Runtime Tests"],
+        ["test-d", "Type Tests"],
+        ["bench", "Benchmarks"],
+      ]
+        .filter(([k]) => op.tests[k]?.githubUrl)
+        .map(([k, label]) => `- [${label} (${op.tests[k].count})](${op.tests[k].githubUrl})`);
+      if (testLinks.length > 0) {
+        lines.push(`${subHeading} Tests`);
+        lines.push(...testLinks);
+        lines.push("");
+      }
+    }
     lines.push("---");
     lines.push("");
   };
@@ -529,10 +543,20 @@ async function main() {
 
   const websitePublicDir = path.resolve(rootDir, "../df-script-website/public");
   if (fs.existsSync(websitePublicDir)) {
-    fs.copyFileSync(path.resolve(rootDir, "docs.json"), path.join(websitePublicDir, "docs.json"));
+    const websiteDocs = structuredClone(docs);
+    if (websiteDocs.functions) {
+      for (const fn of Object.values(websiteDocs.functions)) {
+        if (fn?.tests) {
+          for (const suite of Object.values(fn.tests)) {
+            if (suite && typeof suite === "object") delete suite.cases;
+          }
+        }
+      }
+    }
+    fs.writeFileSync(path.join(websitePublicDir, "docs.json"), JSON.stringify(websiteDocs, null, 2) + "\n", "utf-8");
     fs.writeFileSync(path.join(websitePublicDir, "llms.txt"), llmsTxt, "utf-8");
     fs.writeFileSync(path.join(websitePublicDir, "llms-full.txt"), llmsFullTxt, "utf-8");
-    console.log("✓ Copied docs.json, llms.txt, and llms-full.txt to df-script-website/public/");
+    console.log("✓ Copied docs.json (stripped test cases), llms.txt, and llms-full.txt to df-script-website/public/");
   }
 
   console.log("Done.");
