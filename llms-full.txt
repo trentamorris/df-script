@@ -1,4 +1,4 @@
-# df-script API Reference (v2.6.0)
+# df-script API Reference (v2.7.0)
 
 > A zero-dependency, high-performance, expression-based DataFrame library for TypeScript/JavaScript.
 
