@@ -262,6 +262,10 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
       lines.push(op.desc);
       lines.push("");
     }
+    if (op.url) {
+      lines.push(`Docs: ${op.url}`);
+      lines.push("");
+    }
     if (op.signature || op.signatureDetailed) {
       let sig = (op.signature || op.signatureDetailed).trim();
       const abstractSelectors = {
@@ -317,20 +321,6 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
           lines.push("```");
           lines.push("");
         }
-      }
-    }
-    if (op.tests) {
-      const testLinks = [
-        ["test", "Runtime Tests"],
-        ["test-d", "Type Tests"],
-        ["bench", "Benchmarks"],
-      ]
-        .filter(([k]) => op.tests[k]?.githubUrl)
-        .map(([k, label]) => `- [${label} (${op.tests[k].count})](${op.tests[k].githubUrl})`);
-      if (testLinks.length > 0) {
-        lines.push(`${subHeading} Tests`);
-        lines.push(...testLinks);
-        lines.push("");
       }
     }
     lines.push("---");
