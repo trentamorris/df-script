@@ -161,9 +161,9 @@ export type EwmStdOptions = Omit<EwmOptions, "bias" | "fisher">;
 export type EwmSumOptions = Omit<EwmOptions, "adjust" | "bias" | "fisher">;
 
 /**
- * Configuration options for exponentially weighted moving variance (`$df.col().ewmVar()`).
+ * Configuration options for exponentially weighted moving variance (`$df.col().ewmVariance()`).
  */
-export type EwmVarOptions = Omit<EwmOptions, "bias" | "fisher">;
+export type EwmVarianceOptions = Omit<EwmOptions, "bias" | "fisher">;
 
 /**
  * Configuration options for approximate floating-point equality comparison (`$df.col().isClose()`).

@@ -432,7 +432,7 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.ewmSkew`**](https://df-script.js.org/docs/StandardExpr.ewmSkew) | Window: Computes exponentially weighted moving skewness. |
 | [**`.ewmStd`**](https://df-script.js.org/docs/StandardExpr.ewmStd) | Window: Computes exponentially weighted moving standard deviation. |
 | [**`.ewmSum`**](https://df-script.js.org/docs/StandardExpr.ewmSum) | Window: Computes exponentially weighted moving sum. |
-| [**`.ewmVar`**](https://df-script.js.org/docs/StandardExpr.ewmVar) | Window: Computes exponentially weighted moving variance. |
+| [**`.ewmVariance`**](https://df-script.js.org/docs/StandardExpr.ewmVariance) | Window: Computes exponentially weighted moving variance. |
 | [**`.exp`**](https://df-script.js.org/docs/StandardExpr.exp) | Computes natural exponent (e^x) of the column values. |
 | [**`.expm1`**](https://df-script.js.org/docs/StandardExpr.expm1) | Computes e^x - 1 for each element in the column. |
 | [**`.fill`**](https://df-script.js.org/docs/StandardExpr.fill) | Replaces targeted values ("null", "nan", or "all") with a specified value or strategy. |

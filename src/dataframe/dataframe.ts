@@ -946,6 +946,31 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df1 = $df.dataFrame({ id: [1, 2], val: ["a", "b"] });
      * const df2 = $df.dataFrame({ id: [2, 3], num: [100, 200] });
      * df1.join(df2, { on: "id", how: "outer" });
+     *
+     * @example
+     * // 3. Left join with different key names (leftOn / rightOn) and custom suffix:
+     * const users = $df.dataFrame({ userId: [1, 2], name: ["Alice", "Bob"] });
+     * const orders = $df.dataFrame({ uid: [1, 1], name: ["Book", "Pen"] });
+     * users.join(orders, { leftOn: "userId", rightOn: "uid", how: "left", suffix: "_order" });
+     *
+     * @example
+     * // 4. Semi and anti joins (filter left rows by existence in right):
+     * const allUsers = $df.dataFrame({ id: [1, 2, 3], name: ["A", "B", "C"] });
+     * const active = $df.dataFrame({ id: [1, 3] });
+     * allUsers.join(active, { on: "id", how: "semi" });
+     * allUsers.join(active, { on: "id", how: "anti" });
+     *
+     * @example
+     * // 5. Cross join (Cartesian product):
+     * const sizes = $df.dataFrame({ size: ["S", "M"] });
+     * const colors = $df.dataFrame({ color: ["Red", "Blue"] });
+     * sizes.join(colors, { how: "cross" });
+     *
+     * @example
+     * // 6. Join on multiple keys:
+     * const sales = $df.dataFrame({ dept: ["eng", "eng"], year: [2025, 2026], rev: [100, 150] });
+     * const targets = $df.dataFrame({ dept: ["eng", "eng"], year: [2025, 2026], goal: [90, 140] });
+     * sales.join(targets, { on: ["dept", "year"] });
      */
     join<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
         other: DataFrame<U>,
@@ -1052,6 +1077,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      *   { time: 1010, ticker: "AAPL", bid: 150.8 }
      * ])
      * trades.joinAsof(quotes, { on: "time", by: "ticker" });
+     *
+     * @example
+     * // 2. Forward / nearest strategy with tolerance:
+     * const events = $df.dataFrame({ ts: [10, 25], event: ["click", "buy"] });
+     * const prices = $df.dataFrame({ ts: [12, 20], price: [9.99, 14.99] });
+     * events.joinAsof(prices, { on: "ts", strategy: "nearest", tolerance: 5 });
      */
     joinAsof<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
         other: DataFrame<U>,
@@ -1161,6 +1192,16 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * $df.col("dur").lt($df.col("time")),
      * $df.col("rev").lt($df.col("cost"))
      * )
+     *
+     * @example
+     * // 2. Left joinWhere with custom suffix:
+     * const left = $df.dataFrame({ id: [1, 2], val: [10, 50] });
+     * const right = $df.dataFrame({ id: [10, 20], val: [20, 30] });
+     * left.joinWhere(
+     *   right,
+     *   $df.col("val").lt($df.col("val_right")),
+     *   { how: "left", suffix: "_right" }
+     * );
      */
     joinWhere<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
         other: DataFrame<U>,
@@ -1291,6 +1332,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
      * df.pivot({ index: "year", columns: "month", values: "revenue" });
+     *
+     * @example
+     * // 2. Pivot with custom aggregateFunction and sortColumns:
+     * const df = $df.dataFrame({ dept: ["eng", "eng", "sales"], q: ["Q2", "Q1", "Q1"], rev: [10, 20, 30] });
+     * df.pivot({ index: "dept", columns: "q", values: "rev", aggregateFunction: "sum", sortColumns: true });
      */
     pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U> {
         if (this._height === 0) return DataFrame._createDirect<U>({}, {}, 0);
@@ -1549,6 +1595,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * // 2. Sort descending using configuration options:
      * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
      * df.sort({ by: "a", descending: true });
+     *
+     * @example
+     * // 3. Multi-column sort with per-column direction and nullsLast:
+     * const df = $df.dataFrame({ grp: ["a", "a", "b"], val: [null, 2, 1] });
+     * df.sort({ by: ["grp", "val"], descending: [false, true], nullsLast: true });
      */
     sort(config?: SortOptions<T>): DataFrame<T> {
         if (!config?.by || this._height === 0) return this;
@@ -1689,6 +1740,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * const df = $df.dataFrame({ a: [1, 2, 2, 3], b: ["x", "y", "y", "z"] });
      * df.unique();
+     *
+     * @example
+     * // 2. Deduplicate by a subset of columns:
+     * const df = $df.dataFrame({ id: [1, 1, 2], tag: ["a", "b", "c"] });
+     * df.unique("id");
      */
     unique<K extends keyof T & string>(columns?: ColumnKeyArg<K>): DataFrame<T> {
         const keys = columns !== undefined ? toValidArray(columns) : (Object.keys(this._columns) as K[]);
@@ -1701,6 +1757,11 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * const df = $df.dataFrame({ year: [2020, 2021], jan: [100, 120], feb: [150, 180] });
      * df.unpivot({ idVars: "year", valueVars: ["jan", "feb"], varName: "month", valueName: "revenue_amt" });
+     *
+     * @example
+     * // 2. Melt all columns with empty idVars:
+     * const df = $df.dataFrame({ a: [1, 2], b: [3, 4] });
+     * df.unpivot({ idVars: [], valueVars: ["a", "b"] });
      */
     unpivot<U extends RowRecord = RowRecord>(config: UnpivotOptions<T>): DataFrame<U> {
         const { idVars, valueVars, varName = "variable", valueName = "value" } = config;

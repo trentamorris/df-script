@@ -50,7 +50,7 @@ import "./ewmMean.test.ts";
 import "./ewmSkew.test.ts";
 import "./ewmStd.test.ts";
 import "./ewmSum.test.ts";
-import "./ewmVar.test.ts";
+import "./ewmVariance.test.ts";
 import "./exp.test.ts";
 import "./expm1.test.ts";
 import "./fill.test.ts";

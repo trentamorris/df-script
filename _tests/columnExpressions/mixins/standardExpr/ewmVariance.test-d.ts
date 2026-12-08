@@ -8,6 +8,6 @@ const boolCol = $df.col<boolean>("b");
 
 /** 1. Method exists on ColumnExpr */
 {
-    const fn = numCol.ewmVar;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.ewmVar>>;
+    const fn = numCol.ewmVariance;
+    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.ewmVariance>>;
 }

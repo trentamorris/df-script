@@ -11,7 +11,7 @@ import type {
     CentralMomentsResult
 } from "../../types"
 import type { RegisteredDataType } from "../../datatypes"
-import type { RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarOptions } from "../types"
+import type { RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
 import { ExprBase } from "../exprBase"
 import { computeIsIn, compareMissing, computeRank, evaluateExpression, evaluateArg } from "../utils"
 import { ComputeError, InvalidArgumentError } from "../../exceptions"
@@ -756,9 +756,9 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param options Configuration specifying decay rate (`alpha`, `span`, `com`, `halfLife`), `adjust`, `minSamples`, `ignoreNulls`, and optional `by`.
      * @example
      * const df = $df.dataFrame({ a: [1, 2, 3] });
-     * df.withColumns($df.col("a").ewmVar({ alpha: 0.5 }).alias("ewm_var"));
+     * df.withColumns($df.col("a").ewmVariance({ alpha: 0.5 }).alias("ewm_var"));
      */
-    ewmVar(options: EwmVarOptions): ColumnExpr<number | null> {
+    ewmVariance(options: EwmVarianceOptions): ColumnExpr<number | null> {
         return this._ewmUnary(options, s => s.count < 2 ? null : s.variance);
     }
 

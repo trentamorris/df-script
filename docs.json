@@ -236,7 +236,7 @@
         "shape",
         "width"
       ],
-      "lineEnd": 1986,
+      "lineEnd": 2047,
       "lineStart": 33,
       "methods": [
         "_createDirect",
@@ -981,7 +981,7 @@
         "ewmSkew",
         "ewmStd",
         "ewmSum",
-        "ewmVar",
+        "ewmVariance",
         "exp",
         "expm1",
         "fill",
@@ -10293,13 +10293,86 @@
             "output": "shape: (3, 3)\n+----+------+------+\n| id | val  | num  |\n+----+------+------+\n| 1  | a    | null |\n| 2  | b    | 100  |\n| 3  | null | 200  |\n+----+------+------+",
             "rawOutput": "{\"id\":[1,2,3],\"val\":[\"a\",\"b\",null],\"num\":[null,100,200]}"
           }
+        ],
+        [
+          {
+            "code": "const users = $df.dataFrame({ userId: [1, 2], name: [\"Alice\", \"Bob\"] });",
+            "output": "shape: (2, 2)\n+--------+-------+\n| userId | name  |\n+--------+-------+\n| 1      | Alice |\n| 2      | Bob   |\n+--------+-------+",
+            "rawOutput": "{\"userId\":{\"0\":1,\"1\":2},\"name\":[\"Alice\",\"Bob\"]}"
+          },
+          {
+            "code": "const orders = $df.dataFrame({ uid: [1, 1], name: [\"Book\", \"Pen\"] });",
+            "output": "shape: (2, 2)\n+-----+------+\n| uid | name |\n+-----+------+\n| 1   | Book |\n| 1   | Pen  |\n+-----+------+",
+            "rawOutput": "{\"uid\":{\"0\":1,\"1\":1},\"name\":[\"Book\",\"Pen\"]}"
+          },
+          {
+            "code": "users.join(orders, { leftOn: \"userId\", rightOn: \"uid\", how: \"left\", suffix: \"_order\" });",
+            "output": "shape: (3, 3)\n+--------+-------+------------+\n| userId | name  | name_right |\n+--------+-------+------------+\n| 1      | Alice | Book       |\n| 1      | Alice | Pen        |\n| 2      | Bob   | null       |\n+--------+-------+------------+",
+            "rawOutput": "{\"userId\":[1,1,2],\"name\":[\"Alice\",\"Alice\",\"Bob\"],\"name_right\":[\"Book\",\"Pen\",null]}"
+          }
+        ],
+        [
+          {
+            "code": "const allUsers = $df.dataFrame({ id: [1, 2, 3], name: [\"A\", \"B\", \"C\"] });",
+            "output": "shape: (3, 2)\n+----+------+\n| id | name |\n+----+------+\n| 1  | A    |\n| 2  | B    |\n| 3  | C    |\n+----+------+",
+            "rawOutput": "{\"id\":{\"0\":1,\"1\":2,\"2\":3},\"name\":[\"A\",\"B\",\"C\"]}"
+          },
+          {
+            "code": "const active = $df.dataFrame({ id: [1, 3] });",
+            "output": "shape: (2, 1)\n+----+\n| id |\n+----+\n| 1  |\n| 3  |\n+----+",
+            "rawOutput": "{\"id\":{\"0\":1,\"1\":3}}"
+          },
+          {
+            "code": "allUsers.join(active, { on: \"id\", how: \"semi\" });",
+            "output": "shape: (2, 2)\n+----+------+\n| id | name |\n+----+------+\n| 1  | A    |\n| 3  | C    |\n+----+------+",
+            "rawOutput": "{\"id\":[1,3],\"name\":[\"A\",\"C\"]}"
+          },
+          {
+            "code": "allUsers.join(active, { on: \"id\", how: \"anti\" });",
+            "output": "shape: (1, 2)\n+----+------+\n| id | name |\n+----+------+\n| 2  | B    |\n+----+------+",
+            "rawOutput": "{\"id\":[2],\"name\":[\"B\"]}"
+          }
+        ],
+        [
+          {
+            "code": "const sizes = $df.dataFrame({ size: [\"S\", \"M\"] });",
+            "output": "shape: (2, 1)\n+------+\n| size |\n+------+\n| S    |\n| M    |\n+------+",
+            "rawOutput": "{\"size\":[\"S\",\"M\"]}"
+          },
+          {
+            "code": "const colors = $df.dataFrame({ color: [\"Red\", \"Blue\"] });",
+            "output": "shape: (2, 1)\n+-------+\n| color |\n+-------+\n| Red   |\n| Blue  |\n+-------+",
+            "rawOutput": "{\"color\":[\"Red\",\"Blue\"]}"
+          },
+          {
+            "code": "sizes.join(colors, { how: \"cross\" });",
+            "output": "shape: (4, 2)\n+------+-------+\n| size | color |\n+------+-------+\n| S    | Red   |\n| S    | Blue  |\n| M    | Red   |\n| M    | Blue  |\n+------+-------+",
+            "rawOutput": "{\"size\":[\"S\",\"S\",\"M\",\"M\"],\"color\":[\"Red\",\"Blue\",\"Red\",\"Blue\"]}"
+          }
+        ],
+        [
+          {
+            "code": "const sales = $df.dataFrame({ dept: [\"eng\", \"eng\"], year: [2025, 2026], rev: [100, 150] });",
+            "output": "shape: (2, 3)\n+------+------+-----+\n| dept | year | rev |\n+------+------+-----+\n| eng  | 2025 | 100 |\n| eng  | 2026 | 150 |\n+------+------+-----+",
+            "rawOutput": "{\"dept\":[\"eng\",\"eng\"],\"year\":{\"0\":2025,\"1\":2026},\"rev\":{\"0\":100,\"1\":150}}"
+          },
+          {
+            "code": "const targets = $df.dataFrame({ dept: [\"eng\", \"eng\"], year: [2025, 2026], goal: [90, 140] });",
+            "output": "shape: (2, 3)\n+------+------+------+\n| dept | year | goal |\n+------+------+------+\n| eng  | 2025 | 90   |\n| eng  | 2026 | 140  |\n+------+------+------+",
+            "rawOutput": "{\"dept\":[\"eng\",\"eng\"],\"year\":{\"0\":2025,\"1\":2026},\"goal\":{\"0\":90,\"1\":140}}"
+          },
+          {
+            "code": "sales.join(targets, { on: [\"dept\", \"year\"] });",
+            "output": "shape: (2, 4)\n+------+------+-----+------+\n| dept | year | rev | goal |\n+------+------+-----+------+\n| eng  | 2025 | 100 | 90   |\n| eng  | 2026 | 150 | 140  |\n+------+------+-----+------+",
+            "rawOutput": "{\"dept\":[\"eng\",\"eng\"],\"year\":[2025,2026],\"rev\":[100,150],\"goal\":[90,140]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L950-L1032",
-      "lineEnd": 1032,
-      "lineStart": 950,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L975-L1057",
+      "lineEnd": 1057,
+      "lineStart": 975,
       "namespace": "df",
       "params": [
         {
@@ -10570,13 +10643,30 @@
             "output": "shape: (3, 4)\n+------+--------+-------+-------+\n| time | ticker | price | bid   |\n+------+--------+-------+-------+\n| 1000 | AAPL   | 150   | 149.9 |\n| 1005 | AAPL   | 150.5 | 150.4 |\n| 1015 | AAPL   | 151   | 150.8 |\n+------+--------+-------+-------+",
             "rawOutput": "{\"time\":[1000,1005,1015],\"ticker\":[\"AAPL\",\"AAPL\",\"AAPL\"],\"price\":[150,150.5,151],\"bid\":[149.9,150.4,150.8]}"
           }
+        ],
+        [
+          {
+            "code": "const events = $df.dataFrame({ ts: [10, 25], event: [\"click\", \"buy\"] });",
+            "output": "shape: (2, 2)\n+----+-------+\n| ts | event |\n+----+-------+\n| 10 | click |\n| 25 | buy   |\n+----+-------+",
+            "rawOutput": "{\"ts\":{\"0\":10,\"1\":25},\"event\":[\"click\",\"buy\"]}"
+          },
+          {
+            "code": "const prices = $df.dataFrame({ ts: [12, 20], price: [9.99, 14.99] });",
+            "output": "shape: (2, 2)\n+----+-------+\n| ts | price |\n+----+-------+\n| 12 | 9.99  |\n| 20 | 14.99 |\n+----+-------+",
+            "rawOutput": "{\"ts\":{\"0\":12,\"1\":20},\"price\":{\"0\":9.99,\"1\":14.99}}"
+          },
+          {
+            "code": "events.joinAsof(prices, { on: \"ts\", strategy: \"nearest\", tolerance: 5 });",
+            "output": "shape: (2, 3)\n+----+-------+-------+\n| ts | event | price |\n+----+-------+-------+\n| 10 | click | 9.99  |\n| 25 | buy   | 14.99 |\n+----+-------+-------+",
+            "rawOutput": "{\"ts\":[10,25],\"event\":[\"click\",\"buy\"],\"price\":[9.99,14.99]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1056-L1135",
-      "lineEnd": 1135,
-      "lineStart": 1056,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1087-L1166",
+      "lineEnd": 1166,
+      "lineStart": 1087,
       "namespace": "df",
       "params": [
         {
@@ -10764,13 +10854,30 @@
             "output": "shape: (5, 8)\n+-----+-----+-----+-------+------+------+------+-------------+\n| id  | dur | rev | cores | t_id | time | cost | cores_right |\n+-----+-----+-----+-------+------+------+------+-------------+\n| 100 | 120 | 12  | 2     | 498  | 130  | 13   | 2           |\n| 100 | 120 | 12  | 2     | 676  | 150  | 15   | 1           |\n| 100 | 120 | 12  | 2     | 742  | 170  | 16   | 4           |\n| 101 | 140 | 14  | 8     | 676  | 150  | 15   | 1           |\n| 101 | 140 | 14  | 8     | 742  | 170  | 16   | 4           |\n+-----+-----+-----+-------+------+------+------+-------------+",
             "rawOutput": "{\"id\":[100,100,100,101,101],\"dur\":[120,120,120,140,140],\"rev\":[12,12,12,14,14],\"cores\":[2,2,2,8,8],\"t_id\":[498,676,742,676,742],\"time\":[130,150,170,150,170],\"cost\":[13,15,16,15,16],\"cores_right\":[2,1,4,1,4]}"
           }
+        ],
+        [
+          {
+            "code": "const left = $df.dataFrame({ id: [1, 2], val: [10, 50] });",
+            "output": "shape: (2, 2)\n+----+-----+\n| id | val |\n+----+-----+\n| 1  | 10  |\n| 2  | 50  |\n+----+-----+",
+            "rawOutput": "{\"id\":{\"0\":1,\"1\":2},\"val\":{\"0\":10,\"1\":50}}"
+          },
+          {
+            "code": "const right = $df.dataFrame({ id: [10, 20], val: [20, 30] });",
+            "output": "shape: (2, 2)\n+----+-----+\n| id | val |\n+----+-----+\n| 10 | 20  |\n| 20 | 30  |\n+----+-----+",
+            "rawOutput": "{\"id\":{\"0\":10,\"1\":20},\"val\":{\"0\":20,\"1\":30}}"
+          },
+          {
+            "code": "left.joinWhere(\n  right,\n  $df.col(\"val\").lt($df.col(\"val_right\")),\n  { how: \"left\", suffix: \"_right\" }\n);",
+            "output": "shape: (3, 4)\n+----+-----+----------+-----------+\n| id | val | id_right | val_right |\n+----+-----+----------+-----------+\n| 1  | 10  | 10       | 20        |\n| 1  | 10  | 20       | 30        |\n| 2  | 50  | null     | null      |\n+----+-----+----------+-----------+",
+            "rawOutput": "{\"id\":[1,1,2],\"val\":[10,10,50],\"id_right\":[10,20,null],\"val_right\":[20,30,null]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1165-L1218",
-      "lineEnd": 1218,
-      "lineStart": 1165,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1206-L1259",
+      "lineEnd": 1259,
+      "lineStart": 1206,
       "namespace": "df",
       "params": [
         {
@@ -10923,9 +11030,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1239-L1258",
-      "lineEnd": 1258,
-      "lineStart": 1239,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1280-L1299",
+      "lineEnd": 1299,
+      "lineStart": 1280,
       "namespace": "df",
       "params": [
         {
@@ -11040,9 +11147,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1269-L1286",
-      "lineEnd": 1286,
-      "lineStart": 1269,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1310-L1327",
+      "lineEnd": 1327,
+      "lineStart": 1310,
       "namespace": "df",
       "params": [
         {
@@ -11152,13 +11259,25 @@
             "output": "shape: (2, 3)\n+------+-----+-----+\n| year | Jan | Feb |\n+------+-----+-----+\n| 2020 | 100 | 150 |\n| 2021 | 120 | 180 |\n+------+-----+-----+",
             "rawOutput": "{\"year\":[2020,2021],\"Jan\":[100,120],\"Feb\":[150,180]}"
           }
+        ],
+        [
+          {
+            "code": "const df = $df.dataFrame({ dept: [\"eng\", \"eng\", \"sales\"], q: [\"Q2\", \"Q1\", \"Q1\"], rev: [10, 20, 30] });",
+            "output": "shape: (3, 3)\n+-------+----+-----+\n| dept  | q  | rev |\n+-------+----+-----+\n| eng   | Q2 | 10  |\n| eng   | Q1 | 20  |\n| sales | Q1 | 30  |\n+-------+----+-----+",
+            "rawOutput": "{\"dept\":[\"eng\",\"eng\",\"sales\"],\"q\":[\"Q2\",\"Q1\",\"Q1\"],\"rev\":{\"0\":10,\"1\":20,\"2\":30}}"
+          },
+          {
+            "code": "df.pivot({ index: \"dept\", columns: \"q\", values: \"rev\", aggregateFunction: \"sum\", sortColumns: true });",
+            "output": "shape: (2, 3)\n+-------+------+----+\n| dept  | Q2   | Q1 |\n+-------+------+----+\n| eng   | 10   | 20 |\n| sales | null | 30 |\n+-------+------+----+",
+            "rawOutput": "{\"dept\":[\"eng\",\"sales\"],\"Q2\":[10,null],\"Q1\":[20,30]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1295-L1349",
-      "lineEnd": 1349,
-      "lineStart": 1295,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1341-L1395",
+      "lineEnd": 1395,
+      "lineStart": 1341,
       "namespace": "df",
       "params": [
         {
@@ -11266,9 +11385,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1358-L1370",
-      "lineEnd": 1370,
-      "lineStart": 1358,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1404-L1416",
+      "lineEnd": 1416,
+      "lineStart": 1404,
       "namespace": "df",
       "params": [
         {
@@ -11344,9 +11463,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1378-L1380",
-      "lineEnd": 1380,
-      "lineStart": 1378,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1424-L1426",
+      "lineEnd": 1426,
+      "lineStart": 1424,
       "namespace": "df",
       "propertyAccess": "reverse",
       "returns": "DataFrame<T>",
@@ -11400,9 +11519,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1388-L1390",
-      "lineEnd": 1390,
-      "lineStart": 1388,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1434-L1436",
+      "lineEnd": 1436,
+      "lineStart": 1434,
       "namespace": "df",
       "propertyAccess": "schema",
       "returns": "DataFrameSchema",
@@ -11496,9 +11615,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1405-L1504",
-      "lineEnd": 1504,
-      "lineStart": 1405,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1451-L1550",
+      "lineEnd": 1550,
+      "lineStart": 1451,
       "namespace": "df",
       "params": [
         {
@@ -11645,9 +11764,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1512-L1514",
-      "lineEnd": 1514,
-      "lineStart": 1512,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1558-L1560",
+      "lineEnd": 1560,
+      "lineStart": 1558,
       "namespace": "df",
       "propertyAccess": "shape",
       "returns": "DataFrameShape",
@@ -11716,9 +11835,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1530-L1539",
-      "lineEnd": 1539,
-      "lineStart": 1530,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1576-L1585",
+      "lineEnd": 1585,
+      "lineStart": 1576,
       "namespace": "df",
       "params": [
         {
@@ -11739,9 +11858,15 @@
       "tests": {
         "test": {
           "cases": [
-            "/** 1. Basic slice */\n{\n    const dfSlice = df.slice(1, 4);\n    if (dfSlice.height !== 3) throw new Error(\"Slice height mismatch\");\n    const collectedSlice = dfSlice.toDicts();\n    if (collectedSlice[0].val !== 2 || collectedSlice[2].val !== 4) {\n        throw new Error(\"Slice values mismatch\");\n    }\n}"
+            "/** 1. Basic slice */\n{\n    const dfSlice = df.slice(1, 4);\n    if (dfSlice.height !== 3) throw new Error(\"Slice height mismatch\");\n    const collectedSlice = dfSlice.toDicts();\n    if (collectedSlice[0].val !== 2 || collectedSlice[2].val !== 4) {\n        throw new Error(\"Slice values mismatch\");\n    }\n}",
+            "/** 2. Omitted end & negative indices */\n{\n    const tail = df.slice(-2).toDicts();\n    if (tail.length !== 2 || tail[0].val !== 4 || tail[1].val !== 5) {\n        throw new Error(\"slice(-2) tail failed\");\n    }\n\n    const middle = df.slice(1, -1).toDicts();\n    if (middle.length !== 3 || middle[0].val !== 2 || middle[2].val !== 4) {\n        throw new Error(\"slice(1, -1) mixed positive/negative failed\");\n    }\n\n    const clampedNeg = df.slice(-10, -2).toDicts();\n    if (clampedNeg.length !== 3 || clampedNeg[0].val !== 1 || clampedNeg[2].val !== 3) {\n        throw new Error(\"slice(-10, -2) negative start clamping failed\");\n    }\n}",
+            "/** 3. Inverted, equal, and out-of-bounds empty ranges */\n{\n    if (df.slice(3, 1).height !== 0) throw new Error(\"slice(3, 1) should return 0 rows\");\n    if (df.slice(2, 2).height !== 0) throw new Error(\"slice(2, 2) should return 0 rows\");\n    if (df.slice(10, 20).height !== 0) throw new Error(\"slice(10, 20) should return 0 rows\");\n    if (df.slice(-10, -10).height !== 0) throw new Error(\"slice(-10, -10) should return 0 rows\");\n    if (df.slice(3, 1).columns.join(\",\") !== \"val\") throw new Error(\"Empty slice should preserve columns\");\n}",
+            "/** 4. Empty DataFrame (0 rows) */\n{\n    const empty = new DataFrame({ val: [] as number[], name: [] as string[] });\n    const s1 = empty.slice(0);\n    const s2 = empty.slice(-1, 1);\n    if (s1.height !== 0 || s2.height !== 0) throw new Error(\"Empty DataFrame slice should have 0 rows\");\n    if (s1.columns.join(\",\") !== \"val,name\") throw new Error(\"Empty DataFrame slice should preserve schema\");\n}",
+            "/** 5. Float, Infinity, -Infinity, and NaN indices */\n{\n    const floatSlice = df.slice(1.7, 3.9).toDicts();\n    if (floatSlice.length !== 2 || floatSlice[0].val !== 2 || floatSlice[1].val !== 3) {\n        throw new Error(`Float slice(1.7, 3.9) failed: got ${JSON.stringify(floatSlice)}`);\n    }\n\n    const infSlice = df.slice(-Infinity, Infinity);\n    if (infSlice.height !== 5) throw new Error(\"slice(-Infinity, Infinity) should return all 5 rows\");\n\n    const nanSlice = df.slice(NaN, 2);\n    if (nanSlice.height !== 2) throw new Error(`slice(NaN, 2) expected 2 rows, got ${nanSlice.height}`);\n}",
+            "/** 6. TypedArray backing & schema preservation */\n{\n    const typedDf = new DataFrame({\n        id: new Int32Array([10, 20, 30, 40]),\n        score: new Float64Array([1.5, 2.5, 3.5, 4.5]),\n    });\n    const sliced = typedDf.slice(1, 3);\n    if (sliced.height !== 2) throw new Error(\"TypedArray slice height mismatch\");\n    if (sliced.schema.id !== typedDf.schema.id || sliced.schema.score !== typedDf.schema.score) {\n        throw new Error(\"TypedArray slice did not preserve schema\");\n    }\n    const rows = sliced.toDicts();\n    if (rows[0].id !== 20 || rows[1].score !== 3.5) throw new Error(\"TypedArray slice values mismatch\");\n}",
+            "/** 7. Source immutability */\n{\n    const sliced = df.slice(0, 2);\n    if (df.height !== 5) throw new Error(\"Source DataFrame height was mutated\");\n    if (sliced.height !== 2) throw new Error(\"Sliced DataFrame height mismatch\");\n}"
           ],
-          "count": 1,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/slice.test.ts"
         },
         "test-d": {
@@ -11815,13 +11940,25 @@
             "output": "shape: (3, 2)\n+---+----+\n| a | b  |\n+---+----+\n| 3 | 30 |\n| 2 | 20 |\n| 1 | 10 |\n+---+----+",
             "rawOutput": "{\"a\":[3,2,1],\"b\":[30,20,10]}"
           }
+        ],
+        [
+          {
+            "code": "const df = $df.dataFrame({ grp: [\"a\", \"a\", \"b\"], val: [null, 2, 1] });",
+            "output": "shape: (3, 2)\n+-----+------+\n| grp | val  |\n+-----+------+\n| a   | null |\n| a   | 2    |\n| b   | 1    |\n+-----+------+",
+            "rawOutput": "{\"grp\":[\"a\",\"a\",\"b\"],\"val\":[null,2,1]}"
+          },
+          {
+            "code": "df.sort({ by: [\"grp\", \"val\"], descending: [false, true], nullsLast: true });",
+            "output": "shape: (3, 2)\n+-----+------+\n| grp | val  |\n+-----+------+\n| a   | 2    |\n| a   | null |\n| b   | 1    |\n+-----+------+",
+            "rawOutput": "{\"grp\":[\"a\",\"a\",\"b\"],\"val\":[2,null,1]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1553-L1588",
-      "lineEnd": 1588,
-      "lineStart": 1553,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1604-L1639",
+      "lineEnd": 1639,
+      "lineStart": 1604,
       "namespace": "df",
       "params": [
         {
@@ -11948,9 +12085,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1597-L1599",
-      "lineEnd": 1599,
-      "lineStart": 1597,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1648-L1650",
+      "lineEnd": 1650,
+      "lineStart": 1648,
       "namespace": "df",
       "params": [
         {
@@ -12033,9 +12170,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1607-L1609",
-      "lineEnd": 1609,
-      "lineStart": 1607,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1658-L1660",
+      "lineEnd": 1660,
+      "lineStart": 1658,
       "namespace": "df",
       "propertyAccess": "toDict",
       "returns": "DataFrameColumns<T>",
@@ -12087,9 +12224,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1617-L1619",
-      "lineEnd": 1619,
-      "lineStart": 1617,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1668-L1670",
+      "lineEnd": 1670,
+      "lineStart": 1668,
       "namespace": "df",
       "propertyAccess": "toDicts",
       "returns": "T[]",
@@ -12165,9 +12302,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1628-L1684",
-      "lineEnd": 1684,
-      "lineStart": 1628,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1679-L1735",
+      "lineEnd": 1735,
+      "lineStart": 1679,
       "namespace": "df",
       "params": [
         {
@@ -12291,13 +12428,25 @@
             "output": "shape: (3, 2)\n+---+---+\n| a | b |\n+---+---+\n| 1 | x |\n| 2 | y |\n| 3 | z |\n+---+---+",
             "rawOutput": "{\"a\":[1,2,3],\"b\":[\"x\",\"y\",\"z\"]}"
           }
+        ],
+        [
+          {
+            "code": "const df = $df.dataFrame({ id: [1, 1, 2], tag: [\"a\", \"b\", \"c\"] });",
+            "output": "shape: (3, 2)\n+----+-----+\n| id | tag |\n+----+-----+\n| 1  | a   |\n| 1  | b   |\n| 2  | c   |\n+----+-----+",
+            "rawOutput": "{\"id\":{\"0\":1,\"1\":1,\"2\":2},\"tag\":[\"a\",\"b\",\"c\"]}"
+          },
+          {
+            "code": "df.unique(\"id\");",
+            "output": "shape: (2, 2)\n+----+-----+\n| id | tag |\n+----+-----+\n| 1  | a   |\n| 2  | c   |\n+----+-----+",
+            "rawOutput": "{\"id\":[1,2],\"tag\":[\"a\",\"c\"]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1693-L1696",
-      "lineEnd": 1696,
-      "lineStart": 1693,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1749-L1752",
+      "lineEnd": 1752,
+      "lineStart": 1749,
       "namespace": "df",
       "params": [
         {
@@ -12387,13 +12536,25 @@
             "output": "shape: (4, 3)\n+------+-------+-------------+\n| year | month | revenue_amt |\n+------+-------+-------------+\n| 2020 | jan   | 100         |\n| 2020 | feb   | 150         |\n| 2021 | jan   | 120         |\n| 2021 | feb   | 180         |\n+------+-------+-------------+",
             "rawOutput": "{\"year\":[2020,2020,2021,2021],\"month\":[\"jan\",\"feb\",\"jan\",\"feb\"],\"revenue_amt\":[100,150,120,180]}"
           }
+        ],
+        [
+          {
+            "code": "const df = $df.dataFrame({ a: [1, 2], b: [3, 4] });",
+            "output": "shape: (2, 2)\n+---+---+\n| a | b |\n+---+---+\n| 1 | 3 |\n| 2 | 4 |\n+---+---+",
+            "rawOutput": "{\"a\":{\"0\":1,\"1\":2},\"b\":{\"0\":3,\"1\":4}}"
+          },
+          {
+            "code": "df.unpivot({ idVars: [], valueVars: [\"a\", \"b\"] });",
+            "output": "shape: (4, 2)\n+----------+-------+\n| variable | value |\n+----------+-------+\n| a        | 1     |\n| b        | 3     |\n| a        | 2     |\n| b        | 4     |\n+----------+-------+",
+            "rawOutput": "{\"variable\":[\"a\",\"b\",\"a\",\"b\"],\"value\":[1,3,2,4]}"
+          }
         ]
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1705-L1752",
-      "lineEnd": 1752,
-      "lineStart": 1705,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1766-L1813",
+      "lineEnd": 1813,
+      "lineStart": 1766,
       "namespace": "df",
       "params": [
         {
@@ -12409,9 +12570,21 @@
       "tests": {
         "test": {
           "cases": [
-            "/** 1. Basic unpivot */\n{\n    const df = new DataFrame([\n        { id: 1, math: 90, science: 85 },\n        { id: 2, math: 80, science: 95 }\n    ]);\n\n    const dfUnpivoted = df.unpivot({ idVars: \"id\", valueVars: [\"math\", \"science\"], varName: \"subject\", valueName: \"score\" });\n\n    if (dfUnpivoted.height !== 4) {\n        throw new Error(`Expected height 4, got ${dfUnpivoted.height}`);\n    }\n\n    const schema = dfUnpivoted.schema;\n    if (schema.id === undefined || schema.subject === undefined || schema.score === undefined) {\n        throw new Error(\"Schema keys missing on unpivot\");\n    }\n    if (schema.subject.name !== \"Utf8\") {\n        throw new Error(`Expected subject type Utf8, got ${schema.subject.name}`);\n    }\n\n    const collected = dfUnpivoted.toDicts();\n    const row1math = collected.find(r => r.id === 1 && r.subject === \"math\");\n    const row2sci = collected.find(r => r.id === 2 && r.subject === \"science\");\n\n    if (!row1math || row1math.score !== 90) {\n        throw new Error(\"Row 1 math score mismatch\");\n    }\n    if (!row2sci || row2sci.score !== 95) {\n        throw new Error(\"Row 2 science score mismatch\");\n    }\n}"
+            "/** 1. Basic unpivot */\n{\n    const df = new DataFrame([\n        { id: 1, math: 90, science: 85 },\n        { id: 2, math: 80, science: 95 }\n    ]);\n\n    const dfUnpivoted = df.unpivot({ idVars: \"id\", valueVars: [\"math\", \"science\"], varName: \"subject\", valueName: \"score\" });\n\n    if (dfUnpivoted.height !== 4) {\n        throw new Error(`Expected height 4, got ${dfUnpivoted.height}`);\n    }\n\n    const schema = dfUnpivoted.schema;\n    if (schema.id === undefined || schema.subject === undefined || schema.score === undefined) {\n        throw new Error(\"Schema keys missing on unpivot\");\n    }\n    if (schema.subject.name !== \"Utf8\") {\n        throw new Error(`Expected subject type Utf8, got ${schema.subject.name}`);\n    }\n\n    const collected = dfUnpivoted.toDicts();\n    const row1math = collected.find(r => r.id === 1 && r.subject === \"math\");\n    const row2sci = collected.find(r => r.id === 2 && r.subject === \"science\");\n\n    if (!row1math || row1math.score !== 90) {\n        throw new Error(\"Row 1 math score mismatch\");\n    }\n    if (!row2sci || row2sci.score !== 95) {\n        throw new Error(\"Row 2 science score mismatch\");\n    }\n}",
+            "/** 2. varName / valueName colliding with an idVars column */\n{\n    const df = $df.dataFrame([\n        { variable: \"id1\", a: 1, b: 2 },\n        { variable: \"id2\", a: 3, b: 4 },\n    ]);\n    let threw = false;\n    try {\n        df.unpivot({ idVars: [\"variable\"], valueVars: [\"a\", \"b\"] });\n    } catch {\n        threw = true;\n    }\n    if (!threw) throw new Error(\"Expected error when varName collides with idVars\");\n}",
+            "/** 3. Overlapping idVars & valueVars, and duplicate valueVars */\n{\n    const df = $df.dataFrame([{ id: 1, a: 10, b: 20 }]);\n    const resOverlap = df.unpivot({ idVars: [\"id\", \"a\"], valueVars: [\"a\", \"b\"] }).toDicts() as any[];\n    if (resOverlap.length !== 2) throw new Error(`Expected 2 rows on overlap, got ${resOverlap.length}`);\n\n    const resDup = df.unpivot({ idVars: [\"id\"], valueVars: [\"a\", \"a\"] }).toDicts() as any[];\n    if (resDup.length !== 2 && resDup.length !== 1) throw new Error(\"Unexpected row count for duplicate valueVars\");\n}",
+            "/** 4. Heterogeneous valueVars dtypes (number, string, BigInt, boolean, Date) */\n{\n    const dt = new Date(\"2026-01-01T00:00:00Z\");\n    const df = $df.dataFrame([\n        { id: 1, num: 42, str: \"hi\", big: 9007199254740993n, flag: true, dt },\n    ]);\n    const res = df.unpivot({\n        idVars: [\"id\"],\n        valueVars: [\"num\", \"str\", \"big\", \"flag\", \"dt\"],\n    }).toDicts() as any[];\n    const byVar = Object.fromEntries(res.map(r => [r.variable, r.value]));\n    if (byVar.num !== 42) throw new Error(\"Number corrupted during heterogeneous unpivot\");\n    if (byVar.str !== \"hi\") throw new Error(\"String corrupted during heterogeneous unpivot\");\n    if (byVar.big !== 9007199254740993n) throw new Error(\"BigInt lost precision or type\");\n    if (byVar.flag !== true) throw new Error(\"Boolean corrupted\");\n    if (!(byVar.dt instanceof Date) || byVar.dt.getTime() !== dt.getTime()) throw new Error(\"Date corrupted\");\n}",
+            "/** 5. Explicit empty valueVars: [] */\n{\n    const df = $df.dataFrame([{ id: 1, a: 10, b: 20 }]);\n    const explicitEmpty = df.unpivot({ idVars: [\"id\"], valueVars: [] });\n    if (explicitEmpty.toDicts().length !== 0) {\n        throw new Error(\"Explicit valueVars: [] must return 0 rows\");\n    }\n    if (explicitEmpty.columns.join(\",\") !== \"id,variable,value\") {\n        throw new Error(`Expected schema [id, variable, value], got [${explicitEmpty.columns.join(\", \")}]`);\n    }\n}",
+            "/** 6. Empty idVars: [] (melt entire DataFrame) */\n{\n    const df = $df.dataFrame([\n        { a: 1, b: 2 },\n        { a: 3, b: 4 },\n    ]);\n    const res = df.unpivot({ idVars: [], valueVars: [\"a\", \"b\"] }).toDicts() as any[];\n    if (res.length !== 4) throw new Error(`Expected 4 rows, got ${res.length}`);\n    if (Object.keys(res[0]).length !== 2) throw new Error(\"Expected only variable and value columns\");\n}",
+            "/** 7. Empty 0-row DataFrame preserves output schema */\n{\n    const df = $df.dataFrame({ id: [] as number[], a: [] as number[], b: [] as number[] });\n    const out = df.unpivot({\n        idVars: [\"id\"],\n        valueVars: [\"a\", \"b\"],\n        varName: \"metric\",\n        valueName: \"amount\",\n    });\n    if (out.toDicts().length !== 0) throw new Error(\"Empty input must yield 0 rows\");\n    if (out.columns.join(\",\") !== \"id,metric,amount\") {\n        throw new Error(`Expected schema [id, metric, amount], got [${out.columns.join(\", \")}]`);\n    }\n}",
+            "/** 8. Null & undefined propagation in both idVars and valueVars */\n{\n    const df = $df.dataFrame([\n        { id: null, a: null, b: 5 },\n        { id: \"x\", a: undefined, b: null },\n    ]);\n    const res = df.unpivot({ idVars: [\"id\"], valueVars: [\"a\", \"b\"] }).toDicts() as any[];\n    if (res.length !== 4) throw new Error(\"Null valueVars must not be silently dropped\");\n    const nullIdRows = res.filter(r => r.id === null);\n    if (nullIdRows.length !== 2) throw new Error(\"Null idVar was not repeated across melted rows\");\n}",
+            "/** 9. Nested arrays and objects in valueVars (no accidental exploding) */\n{\n    const df = $df.dataFrame([\n        { id: 1, tags: [\"x\", \"y\"], meta: { k: 1 } },\n    ]);\n    const res = df.unpivot({ idVars: [\"id\"], valueVars: [\"tags\", \"meta\"] }).toDicts() as any[];\n    if (res.length !== 2) throw new Error(\"Nested array was accidentally exploded during unpivot\");\n    const tagsRow = res.find(r => r.variable === \"tags\");\n    if (!Array.isArray(tagsRow.value) || tagsRow.value.length !== 2) {\n        throw new Error(\"Array value corrupted during unpivot\");\n    }\n}",
+            "/** 10. Non-existent column names in idVars or valueVars throw */\n{\n    const df = $df.dataFrame([{ id: 1, a: 10 }]);\n    let threwId = false;\n    let threwVal = false;\n    try {\n        df.unpivot({ idVars: [\"missing\" as any], valueVars: [\"a\"] });\n    } catch {\n        threwId = true;\n    }\n    try {\n        df.unpivot({ idVars: [\"id\"], valueVars: [\"missing\" as any] });\n    } catch {\n        threwVal = true;\n    }\n    if (!threwId || !threwVal) throw new Error(\"Missing column in idVars or valueVars must throw\");\n}",
+            "/** 11. Reserved JS property names and empty string column names */\n{\n    const df = $df.dataFrame({ \"constructor\": [1], \"a.b\": [10], \"\": [20] });\n    const res = df.unpivot({\n        idVars: [\"constructor\"],\n        valueVars: [\"a.b\", \"\"],\n    }).toDicts() as any[];\n    if (res.length !== 2) throw new Error(\"Special column names broke unpivot\");\n    if (res[0].constructor !== 1) throw new Error(\"idVar named 'constructor' was corrupted\");\n    if (!res.some(r => r.variable === \"\" && r.value === 20)) {\n        throw new Error(\"Empty-string valueVar name was lost\");\n    }\n}",
+            "/** 12. Row-major ordering (all valueVars for row 0 before row 1) */\n{\n    const df = $df.dataFrame([\n        { id: 1, a: \"a1\", b: \"b1\" },\n        { id: 2, a: \"a2\", b: \"b2\" },\n    ]);\n    const res = df.unpivot({ idVars: \"id\", valueVars: [\"a\", \"b\"] }).toDicts() as any[];\n    const order = res.map(r => `${r.id}:${r.variable}:${r.value}`).join(\",\");\n    if (order !== \"1:a:a1,1:b:b1,2:a:a2,2:b:b2\") {\n        throw new Error(`Unexpected row-major order: ${order}`);\n    }\n}",
+            "/** 13. TypedArray columns and output dtypes */\n{\n    const df = $df.dataFrame({\n        id: new Int32Array([1, 2]),\n        x: new Float64Array([1.5, 2.5]),\n        y: new Float64Array([3.5, 4.5]),\n    });\n    const out = df.unpivot({ idVars: \"id\", valueVars: [\"x\", \"y\"] });\n    if (out.height !== 4) throw new Error(\"TypedArray unpivot row count mismatch\");\n    if (out.schema.variable !== $df.Utf8) throw new Error(`Expected variable dtype Utf8, got ${out.schema.variable}`);\n}"
           ],
-          "count": 1,
+          "count": 13,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unpivot.test.ts"
         },
         "test-d": {
@@ -12500,9 +12673,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1764-L1820",
-      "lineEnd": 1820,
-      "lineStart": 1764,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1825-L1881",
+      "lineEnd": 1881,
+      "lineStart": 1825,
       "namespace": "df",
       "params": [
         {
@@ -12616,9 +12789,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1828-L1830",
-      "lineEnd": 1830,
-      "lineStart": 1828,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1889-L1891",
+      "lineEnd": 1891,
+      "lineStart": 1889,
       "namespace": "df",
       "propertyAccess": "width",
       "returns": "number",
@@ -12700,9 +12873,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1847-L1878",
-      "lineEnd": 1878,
-      "lineStart": 1847,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1908-L1939",
+      "lineEnd": 1939,
+      "lineStart": 1908,
       "namespace": "df",
       "params": [
         {
@@ -12813,9 +12986,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1888-L1898",
-      "lineEnd": 1898,
-      "lineStart": 1888,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1949-L1959",
+      "lineEnd": 1959,
+      "lineStart": 1949,
       "namespace": "df",
       "params": [
         {
@@ -12913,9 +13086,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1910-L1946",
-      "lineEnd": 1946,
-      "lineStart": 1910,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1971-L2007",
+      "lineEnd": 2007,
+      "lineStart": 1971,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -13325,9 +13498,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1958-L1985",
-      "lineEnd": 1985,
-      "lineStart": 1958,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L2019-L2046",
+      "lineEnd": 2046,
+      "lineStart": 2019,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -16159,9 +16332,23 @@
       "tests": {
         "test": {
           "cases": [
-            "/** 1. abs basic behavior */\n{\n    const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: null }]);\n    const res = df.select([$df.col(\"val\").abs().alias(\"a\")]).toDicts() as any[];\n    if (res[0].a !== 5.5 || res[1].a !== 4.88 || res[2].a !== null) throw new Error(\"abs failed\");\n}"
+            "/** 1. abs basic behavior */\n{\n    const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: null }]);\n    const res = df.select([$df.col(\"val\").abs().alias(\"a\")]).toDicts() as any[];\n    if (res[0].a !== 5.5 || res[1].a !== 4.88 || res[2].a !== null) throw new Error(\"abs failed\");\n}",
+            "/** 2. Null & undefined propagation (must not coerce null -> 0) */\n{\n    const df = $df.dataFrame([\n        { a: null },\n        { a: undefined },\n        { a: -5 },\n    ]);\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (res[0].r !== null) throw new Error(`Expected null, got ${res[0].r} (raw Math.abs(null) === 0 trap)`);\n    if (res[1].r !== null) throw new Error(`Expected null for undefined, got ${res[1].r}`);\n    if (res[2].r !== 5) throw new Error(\"Negative number abs failed\");\n}",
+            "/** 3. Signed zero normalization (-0 -> +0) */\n{\n    const df = $df.dataFrame([{ a: -0 }, { a: 0 }]);\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (!Object.is(res[0].r, 0)) throw new Error(\"abs(-0) must normalize to +0, not -0\");\n    if (!Object.is(res[1].r, 0)) throw new Error(\"abs(+0) must remain +0\");\n}",
+            "/** 4. Signed TypedArray minimum-value overflow upcasting */\n{\n    const df = $df.dataFrame({\n        i8: new Int8Array([-128, -127, 0]),\n        i16: new Int16Array([-32768, -1, 0]),\n        i32: new Int32Array([-2147483648, -1, 0]),\n    });\n    const res = df.select([\n        $df.col(\"i8\").abs().alias(\"r8\"),\n        $df.col(\"i16\").abs().alias(\"r16\"),\n        $df.col(\"i32\").abs().alias(\"r32\"),\n    ]).toDicts() as any[];\n    if (res[0].r8 !== 128) throw new Error(`Int8Array(-128) wrapped instead of upcasting: got ${res[0].r8}`);\n    if (res[0].r16 !== 32768) throw new Error(`Int16Array(-32768) wrapped: got ${res[0].r16}`);\n    if (res[0].r32 !== 2147483648) throw new Error(`Int32Array(-2147483648) wrapped: got ${res[0].r32}`);\n}",
+            "/** 5. BigInt precision and BigInt64Array min-value overflow */\n{\n    const bigNeg = -9007199254740993n; // -(MAX_SAFE_INTEGER + 2)\n    const minI64 = -9223372036854775808n; // -2^63\n    const df = $df.dataFrame({\n        b: [bigNeg, 0n, null],\n        i64: new BigInt64Array([minI64, -1n, 0n]),\n    });\n    const res = df.select([\n        $df.col(\"b\").abs().alias(\"rb\"),\n        $df.col(\"i64\").abs().alias(\"ri64\"),\n    ]).toDicts() as any[];\n    if (res[0].rb !== 9007199254740993n) throw new Error(\"BigInt abs lost precision\");\n    if (res[2].rb !== null) throw new Error(\"BigInt null propagation failed\");\n    if (res[0].ri64 !== 9223372036854775808n) throw new Error(`BigInt64Array min value wrapped: got ${res[0].ri64}`);\n}",
+            "/** 6. IEEE 754 special floats & subnormals */\n{\n    const df = $df.dataFrame([\n        { a: -Infinity },\n        { a: Infinity },\n        { a: NaN },\n        { a: -Number.MAX_VALUE },\n        { a: -Number.MIN_VALUE },\n    ]);\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (res[0].r !== Infinity) throw new Error(\"abs(-Infinity) should be Infinity\");\n    if (res[1].r !== Infinity) throw new Error(\"abs(Infinity) should be Infinity\");\n    if (!Number.isNaN(res[2].r)) throw new Error(\"abs(NaN) should be NaN\");\n    if (res[3].r !== Number.MAX_VALUE) throw new Error(\"abs(-MAX_VALUE) failed\");\n    if (res[4].r !== Number.MIN_VALUE) throw new Error(\"abs(-MIN_VALUE) underflowed\");\n}",
+            "/** 7. Non-numeric coercion guard */\n{\n    const df = $df.dataFrame([\n        { a: \"\" as any },\n        { a: \"-42\" as any },\n        { a: false as any },\n        { a: \"abc\" as any },\n    ]);\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (res[0].r === 0) throw new Error(\"abs('') silently coerced empty string to 0\");\n    if (res[2].r === 0) throw new Error(\"abs(false) silently coerced boolean to 0\");\n}",
+            "/** 8. Source buffer immutability & idempotency */\n{\n    const backing = new Float64Array([-1.5, -2.5, 3.5]);\n    const df = $df.dataFrame({ a: backing });\n    const res = df.withColumns([\n        $df.col(\"a\").abs().alias(\"abs1\"),\n        $df.col(\"a\").abs().abs().alias(\"abs2\"),\n    ]).toDicts() as any[];\n    if (backing[0] !== -1.5) throw new Error(\"Input TypedArray buffer was mutated in-place\");\n    if (res[0].abs1 !== 1.5 || res[0].abs2 !== 1.5) throw new Error(\"abs() idempotency failed\");\n}",
+            "/** 9. Empty DataFrame */\n{\n    const df = $df.dataFrame({ a: [] as number[] });\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (res.length !== 0) throw new Error(\"Empty DataFrame should return 0 rows\");\n}",
+            "/** 10. Nested array evaluation with empty lists and nulls */\n{\n    const df = $df.dataFrame({ a: [[-1, null, -0, 3], [], null] });\n    const res = df.select([$df.col(\"a\").arr.eval($df.element().abs()).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r[0] !== 1 || res[0].r[1] !== null || !Object.is(res[0].r[2], 0) || res[0].r[3] !== 3) {\n        throw new Error(\"arr.eval abs failed\");\n    }\n    if (!Array.isArray(res[1].r) || res[1].r.length !== 0) throw new Error(\"Empty array should stay []\");\n    if (res[2].r !== null) throw new Error(\"Null array cell should stay null\");\n}",
+            "/** 11. Chained expression composition (|x - mean(x)|) */\n{\n    const df = $df.dataFrame([{ a: 2 }, { a: 4 }, { a: 6 }]);\n    const res = df.select([\n        $df.col(\"a\").sub($df.col(\"a\").mean()).abs().alias(\"mad\"),\n    ]).toDicts() as any[];\n    if (res[0].mad !== 2 || res[1].mad !== 0 || res[2].mad !== 2) {\n        throw new Error(\"Composed expression .abs() failed\");\n    }\n}",
+            "/** 12. Using abs() inside filter() and groupBy().agg() */\n{\n    const df = $df.dataFrame([\n        { g: \"x\", a: -10 },\n        { g: \"x\", a: 2 },\n        { g: \"y\", a: -3 },\n    ]);\n    const filtered = df.filter($df.col(\"a\").abs().gt(5)).toDicts() as any[];\n    if (filtered.length !== 1 || filtered[0].a !== -10) throw new Error(\"abs() inside filter() failed\");\n\n    const grouped = df.groupBy(\"g\").agg([\n        $df.col(\"a\").abs().sum().alias(\"sum_abs\"),\n    ]).sort({ by: \"g\" }).toDicts() as any[];\n    if (grouped[0].sum_abs !== 12 || grouped[1].sum_abs !== 3) {\n        throw new Error(\"abs() inside groupBy().agg() failed\");\n    }\n}",
+            "/** 13. All-null column */\n{\n    const df = $df.dataFrame([{ a: null }, { a: null }]);\n    const res = df.select([$df.col(\"a\").abs().alias(\"r\")]).toDicts() as any[];\n    if (res.length !== 2 || res[0].r !== null || res[1].r !== null) {\n        throw new Error(\"abs() on all-null column failed\");\n    }\n}",
+            "/** 14. Unsigned TypedArrays (Uint8Array, Uint32Array) */\n{\n    const df = $df.dataFrame({\n        u8: new Uint8Array([0, 255]),\n        u32: new Uint32Array([0, 4294967295]),\n    });\n    const res = df.select([\n        $df.col(\"u8\").abs().alias(\"r8\"),\n        $df.col(\"u32\").abs().alias(\"r32\"),\n    ]).toDicts() as any[];\n    if (res[0].r8 !== 0 || res[1].r8 !== 255) throw new Error(\"abs() on Uint8Array failed\");\n    if (res[0].r32 !== 0 || res[1].r32 !== 4294967295) throw new Error(\"abs() on Uint32Array failed\");\n}",
+            "/** 15. Conditional expression (when/then/otherwise) */\n{\n    const df = $df.dataFrame([{ a: -5 }, { a: 3 }, { a: null }]);\n    const res = df.select([\n        $df.when($df.col(\"a\").lt(0)).then($df.col(\"a\").abs()).otherwise($df.col(\"a\")).alias(\"r\"),\n    ]).toDicts() as any[];\n    if (res[0].r !== 5 || res[1].r !== 3 || res[2].r !== null) {\n        throw new Error(\"abs() inside when/then/otherwise failed\");\n    }\n}"
           ],
-          "count": 1,
+          "count": 15,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/abs.test.ts"
         },
         "test-d": {
@@ -16225,9 +16412,22 @@
       "tests": {
         "test": {
           "cases": [
-            "/** 1. add basic behavior */\n{\n    const df = $df.dataFrame([{ a: 10, b: 3 }, { a: -20, b: 5 }, { a: null, b: 5 }]);\n    const res = df.select([\n        $df.col(\"a\").add($df.col(\"b\")).alias(\"c1\"),\n        $df.col(\"a\").add(5).alias(\"c2\"),\n        $df.col(\"a\").add($df.lit(5)).alias(\"c3\")\n    ]).toDicts() as any[];\n    if (res[0].c1 !== 13 || res[0].c2 !== 15 || res[0].c3 !== 15) throw new Error(\"add failed\");\n    if (res[1].c1 !== -15 || res[2].c1 !== null) throw new Error(\"add edge failed\");\n}"
+            "/** 1. add basic behavior */\n{\n    const df = $df.dataFrame([{ a: 10, b: 3 }, { a: -20, b: 5 }, { a: null, b: 5 }]);\n    const res = df.select([\n        $df.col(\"a\").add($df.col(\"b\")).alias(\"c1\"),\n        $df.col(\"a\").add(5).alias(\"c2\"),\n        $df.col(\"a\").add($df.lit(5)).alias(\"c3\")\n    ]).toDicts() as any[];\n    if (res[0].c1 !== 13 || res[0].c2 !== 15 || res[0].c3 !== 15) throw new Error(\"add failed\");\n    if (res[1].c1 !== -15 || res[2].c1 !== null) throw new Error(\"add edge failed\");\n}",
+            "/** 2. Null & undefined propagation (scalar, lit(null), col-to-col, all-null) */\n{\n    const df = $df.dataFrame([\n        { a: 10, b: null },\n        { a: null, b: 20 },\n        { a: null, b: null },\n        { a: 5, b: undefined },\n    ]);\n    const res = df.select([\n        $df.col(\"a\").add(null).alias(\"add_null_scalar\"),\n        $df.col(\"a\").add($df.lit(null)).alias(\"add_lit_null\"),\n        $df.col(\"a\").add($df.col(\"b\")).alias(\"add_col\"),\n    ]).toDicts() as any[];\n    if (res.some(r => r.add_null_scalar !== null)) throw new Error(\"add(null) must return all nulls\");\n    if (res.some(r => r.add_lit_null !== null)) throw new Error(\"add(lit(null)) must return all nulls\");\n    if (res.some(r => r.add_col !== null)) throw new Error(\"col + null/undefined must propagate null\");\n}",
+            "/** 3. IEEE 754 special float values (NaN, Infinity, -Infinity, -0, overflow) */\n{\n    const df = $df.dataFrame([\n        { a: Infinity, b: -Infinity },\n        { a: Infinity, b: 10 },\n        { a: NaN, b: 5 },\n        { a: -0, b: -0 },\n        { a: Number.MAX_VALUE, b: Number.MAX_VALUE },\n    ]);\n    const res = df.select([$df.col(\"a\").add($df.col(\"b\")).alias(\"r\")]).toDicts() as any[];\n    if (!Number.isNaN(res[0].r)) throw new Error(\"Infinity + -Infinity should be NaN\");\n    if (res[1].r !== Infinity) throw new Error(\"Infinity + 10 should be Infinity\");\n    if (!Number.isNaN(res[2].r)) throw new Error(\"NaN + 5 should be NaN\");\n    if (!Object.is(res[3].r, -0)) throw new Error(\"-0 + -0 should preserve -0\");\n    if (res[4].r !== Infinity) throw new Error(\"MAX_VALUE + MAX_VALUE should overflow to Infinity\");\n}",
+            "/** 4. BigInt precision beyond MAX_SAFE_INTEGER */\n{\n    const big = 9007199254740993n; // MAX_SAFE_INTEGER + 2\n    const df = $df.dataFrame([{ a: big }, { a: -big }, { a: null }]);\n    const res = df.select([$df.col(\"a\").add(1n).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r !== 9007199254740994n) throw new Error(\"BigInt lost precision\");\n    if (res[1].r !== -9007199254740992n) throw new Error(\"Negative BigInt add failed\");\n    if (res[2].r !== null) throw new Error(\"BigInt null propagation failed\");\n}",
+            "/** 5. Mixed BigInt + Number behavior */\n{\n    const df = $df.dataFrame([{ a: 10n, b: 5 }]);\n    let threw = false;\n    try {\n        df.select([$df.col(\"a\").add($df.col(\"b\")).alias(\"r\")]).toDicts();\n    } catch {\n        threw = true;\n    }\n    if (!threw) throw new Error(\"Expected TypeError when mixing BigInt and Number\");\n}",
+            "/** 6. Self-addition and source immutability */\n{\n    const df = $df.dataFrame([{ a: 2 }, { a: -3 }]);\n    const res = df.withColumns([\n        $df.col(\"a\").add($df.col(\"a\")).alias(\"doubled\"),\n        $df.col(\"a\").add($df.col(\"a\")).add(1).alias(\"chained\"),\n    ]).toDicts() as any[];\n    if (res[0].a !== 2 || res[1].a !== -3) throw new Error(\"Source column was mutated\");\n    if (res[0].doubled !== 4 || res[1].doubled !== -6) throw new Error(\"Self-addition failed\");\n    if (res[0].chained !== 5 || res[1].chained !== -5) throw new Error(\"Chained add failed\");\n}",
+            "/** 7. Broadcasting a length-1 aggregation expression as RHS */\n{\n    const df = $df.dataFrame([{ a: 1 }, { a: 2 }, { a: 3 }]);\n    const res = df.select([$df.col(\"a\").add($df.col(\"a\").sum()).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r !== 7 || res[1].r !== 8 || res[2].r !== 9) {\n        throw new Error(\"Broadcast aggregation add failed\");\n    }\n}",
+            "/** 8. TypedArray overflow upcasting */\n{\n    const df = $df.dataFrame({ a: new Uint8Array([250, 255]) });\n    const res = df.select([$df.col(\"a\").add(10).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r !== 260 || res[1].r !== 265) {\n        throw new Error(`Uint8Array overflowed/wrapped instead of upcasting: got ${res[0].r}, ${res[1].r}`);\n    }\n}",
+            "/** 9. Empty DataFrame (0 rows) */\n{\n    const df = $df.dataFrame({ a: [] as number[] });\n    const res = df.select([$df.col(\"a\").add(5).alias(\"r\")]).toDicts() as any[];\n    if (res.length !== 0) throw new Error(\"Empty DataFrame should return 0 rows\");\n}",
+            "/** 10. Nested array evaluation with empty lists and nulls */\n{\n    const df = $df.dataFrame({ a: [[1, null, 3], [], null] });\n    const res = df.select([$df.col(\"a\").arr.eval($df.element().add(10)).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r[0] !== 11 || res[0].r[1] !== null || res[0].r[2] !== 13) throw new Error(\"arr.eval add failed\");\n    if (!Array.isArray(res[1].r) || res[1].r.length !== 0) throw new Error(\"Empty array should stay []\");\n    if (res[2].r !== null) throw new Error(\"Null array cell should stay null\");\n}",
+            "/** 11. Non-numeric string guard (no silent string concatenation) */\n{\n    const df = $df.dataFrame([{ a: 5, b: \"5\" as any }, { a: 5, b: \"abc\" as any }]);\n    const res = df.select([$df.col(\"a\").add($df.col(\"b\")).alias(\"r\")]).toDicts() as any[];\n    if (res[0].r === \"55\") throw new Error(\"add() silently concatenated string instead of numeric/null handling\");\n}",
+            "/** 12. Using add() inside filter() and groupBy().agg() */\n{\n    const df = $df.dataFrame([\n        { g: \"x\", a: 4, b: 7 },\n        { g: \"x\", a: 1, b: 2 },\n        { g: \"y\", a: 10, b: 5 },\n    ]);\n    const filtered = df.filter($df.col(\"a\").add($df.col(\"b\")).gt(10)).toDicts() as any[];\n    if (filtered.length !== 2) throw new Error(\"add() inside filter() failed\");\n\n    const grouped = df.groupBy(\"g\").agg([\n        $df.col(\"a\").add($df.col(\"b\")).sum().alias(\"sum_ab\"),\n    ]).sort({ by: \"g\" }).toDicts() as any[];\n    if (grouped[0].sum_ab !== 14 || grouped[1].sum_ab !== 15) {\n        throw new Error(\"add() inside groupBy().agg() failed\");\n    }\n}",
+            "/** 13. All-null column */\n{\n    const df = $df.dataFrame([{ a: null }, { a: null }]);\n    const res = df.select([\n        $df.col(\"a\").add(5).alias(\"r_scalar\"),\n        $df.col(\"a\").add($df.col(\"a\")).alias(\"r_col\"),\n    ]).toDicts() as any[];\n    if (res.some(r => r.r_scalar !== null || r.r_col !== null)) {\n        throw new Error(\"add() on all-null column must return all nulls\");\n    }\n}",
+            "/** 14. Conditional expression (when/then/otherwise) */\n{\n    const df = $df.dataFrame([{ a: -5 }, { a: 3 }, { a: null }]);\n    const res = df.select([\n        $df.when($df.col(\"a\").lt(0)).then($df.col(\"a\").add(10)).otherwise($df.col(\"a\")).alias(\"r\"),\n    ]).toDicts() as any[];\n    if (res[0].r !== 5 || res[1].r !== 3 || res[2].r !== null) {\n        throw new Error(\"add() inside when/then/otherwise failed\");\n    }\n}"
           ],
-          "count": 1,
+          "count": 14,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/add.test.ts"
         },
         "test-d": {
@@ -19837,16 +20037,16 @@
       "url": "https://df-script.js.org/docs/ewmSum",
       "visibility": "public"
     },
-    "StandardExpr.ewmVar": {
-      "callExpression": ".ewmVar()",
-      "code": "ewmVar(options: EwmVarOptions): ColumnExpr<number | null> {\n        return this._ewmUnary(options, s => s.count < 2 ? null : s.variance);\n    }",
+    "StandardExpr.ewmVariance": {
+      "callExpression": ".ewmVariance()",
+      "code": "ewmVariance(options: EwmVarianceOptions): ColumnExpr<number | null> {\n        return this._ewmUnary(options, s => s.count < 2 ? null : s.variance);\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
         ],
         "types": [
           "ColumnExpr",
-          "EwmVarOptions"
+          "EwmVarianceOptions"
         ]
       },
       "desc": "Window: Computes exponentially weighted moving variance.",
@@ -19858,7 +20058,7 @@
             "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3}}"
           },
           {
-            "code": "df.withColumns($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"ewm_var\"));",
+            "code": "df.withColumns($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"ewm_var\"));",
             "output": "shape: (3, 2)\n+---+--------------------+\n| a | ewm_var            |\n+---+--------------------+\n| 1 | null               |\n| 2 | 0.2222222222222222 |\n| 3 | 0.5306122448979592 |\n+---+--------------------+",
             "rawOutput": "{\"a\":{\"0\":1,\"1\":2,\"2\":3},\"ewm_var\":[null,0.2222222222222222,0.5306122448979592]}"
           }
@@ -19876,33 +20076,33 @@
           "name": "options"
         }
       ],
-      "propertyAccess": "ewmVar",
+      "propertyAccess": "ewmVariance",
       "returns": "ColumnExpr<number | null>",
-      "signature": "$df.col(<column_name>).ewmVar(options: EwmVarOptions): ColumnExpr<number | null>",
-      "signatureDetailed": "$df.col(<column_name>).ewmVar(\n  options: {\n    adjust?: boolean | undefined = true,\n    alpha?: number | undefined,\n    by?: ColumnOrExprArg | undefined,\n    com?: number | undefined,\n    halfLife?: DurationValueArg | undefined,\n    ignoreNulls?: boolean | undefined = false,\n    minSamples?: number | undefined = 1,\n    span?: number | undefined\n  }\n): ColumnExpr<number | null>",
+      "signature": "$df.col(<column_name>).ewmVariance(options: EwmVarianceOptions): ColumnExpr<number | null>",
+      "signatureDetailed": "$df.col(<column_name>).ewmVariance(\n  options: {\n    adjust?: boolean | undefined = true,\n    alpha?: number | undefined,\n    by?: ColumnOrExprArg | undefined,\n    com?: number | undefined,\n    halfLife?: DurationValueArg | undefined,\n    ignoreNulls?: boolean | undefined = false,\n    minSamples?: number | undefined = 1,\n    span?: number | undefined\n  }\n): ColumnExpr<number | null>",
       "tests": {
         "test": {
           "cases": [
-            "/** 1. Identical values yield 0 variance once count >= 2, first is null */\n{\n    const df = $df.dataFrame({ a: [7, 7, 7] });\n    const res = df.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== 0 || res[2].v !== 0) {\n        throw new Error(`Test 1 Failed: constant var must be 0 for count >= 2, got ${JSON.stringify(res)}`);\n    }\n}",
-            "/** 2. Relation with Std (Var = Std^2) */\n{\n    const df = $df.dataFrame({ a: [1, 5, 2, 8, 3] });\n    const resVar = df.select($df.col(\"a\").ewmVar({ span: 3 }).alias(\"v\")).toDicts() as any[];\n    const resStd = df.select($df.col(\"a\").ewmStd({ span: 3 }).alias(\"s\")).toDicts() as any[];\n    if (resVar[0].v !== null || resStd[0].s !== null) {\n        throw new Error(\"Test 2 Failed: first observation must be null\");\n    }\n    for (let i = 1; i < 5; i++) {\n        if (Math.abs(Math.sqrt(resVar[i].v) - resStd[i].s) > 1e-5) {\n            throw new Error(`Test 2 Failed at index ${i}: std=${resStd[i].s}, var=${resVar[i].v}`);\n        }\n    }\n}",
-            "/** 3. minSamples constraint */\n{\n    const df = $df.dataFrame({ a: [1, 2, 3, 4] });\n    const res = df.select($df.col(\"a\").ewmVar({ alpha: 0.5, minSamples: 3 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || typeof res[2].v !== \"number\" || typeof res[3].v !== \"number\") {\n        throw new Error(\"Test 3 Failed: minSamples=3 was not respected\");\n    }\n}",
-            "/** 4. Scale variance property: var(c * X) == c^2 * var(X) */\n{\n    const df = $df.dataFrame({ a: [10, 20, 30] });\n    const df10x = $df.dataFrame({ a: [100, 200, 300] });\n    const res1 = df.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    const res10x = df10x.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (Math.abs(res1[2].v * 100 - res10x[2].v) > 1e-3) {\n        throw new Error(\"Test 4 Failed: scale property violated\");\n    }\n}",
-            "/** 5. Options validation guard */\n{\n    let caught = false;\n    try {\n        const df = $df.dataFrame({ a: [1, 2] });\n        df.select($df.col(\"a\").ewmVar(null as any));\n    } catch (e: any) {\n        if (e instanceof InvalidArgumentError) caught = true;\n    }\n    if (!caught) throw new Error(\"Test 5 Failed: expected InvalidArgumentError\");\n}",
-            "/** 6. Empty DataFrame */\n{\n    const df = $df.dataFrame({ a: [] });\n    const res = df.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res.length !== 0) throw new Error(\"Test 6 Failed: expected empty array\");\n}",
-            "/** 7. All nulls column */\n{\n    const df = $df.dataFrame({ a: [null, null, null] });\n    const res = df.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || res[2].v !== null) {\n        throw new Error(`Test 7 Failed: all nulls must produce null`);\n    }\n}",
-            "/** 8. Single valid value surrounded by nulls (count < 2 returns null) */\n{\n    const df = $df.dataFrame({ a: [null, 50, null] });\n    const res = df.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || res[2].v !== null) {\n        throw new Error(`Test 8 Failed: single observation must yield null variance, got ${JSON.stringify(res)}`);\n    }\n}",
-            "/** 9. By parameter with timestamp halfLife */\n{\n    const df = $df.dataFrame({\n        t: [0, 100, 200],\n        a: [10, 30, 20]\n    });\n    const res = df.select($df.col(\"a\").ewmVar({ halfLife: 100, by: \"t\" }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v <= 0 || res[2].v <= 0) {\n        throw new Error(`Test 9 Failed: variance should be positive after varying values`);\n    }\n}",
-            "/** 10. Translation invariance: var(X + c) == var(X) */\n{\n    const df1 = $df.dataFrame({ a: [10, 20, 30] });\n    const df2 = $df.dataFrame({ a: [1010, 1020, 1030] });\n    const res1 = df1.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    const res2 = df2.select($df.col(\"a\").ewmVar({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (Math.abs(res1[2].v - res2[2].v) > 1e-4) {\n        throw new Error(\"Test 10 Failed: translation invariance violated\");\n    }\n}"
+            "/** 1. Identical values yield 0 variance once count >= 2, first is null */\n{\n    const df = $df.dataFrame({ a: [7, 7, 7] });\n    const res = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== 0 || res[2].v !== 0) {\n        throw new Error(`Test 1 Failed: constant var must be 0 for count >= 2, got ${JSON.stringify(res)}`);\n    }\n}",
+            "/** 2. Relation with Std (Var = Std^2) */\n{\n    const df = $df.dataFrame({ a: [1, 5, 2, 8, 3] });\n    const resVar = df.select($df.col(\"a\").ewmVariance({ span: 3 }).alias(\"v\")).toDicts() as any[];\n    const resStd = df.select($df.col(\"a\").ewmStd({ span: 3 }).alias(\"s\")).toDicts() as any[];\n    if (resVar[0].v !== null || resStd[0].s !== null) {\n        throw new Error(\"Test 2 Failed: first observation must be null\");\n    }\n    for (let i = 1; i < 5; i++) {\n        if (Math.abs(Math.sqrt(resVar[i].v) - resStd[i].s) > 1e-5) {\n            throw new Error(`Test 2 Failed at index ${i}: std=${resStd[i].s}, var=${resVar[i].v}`);\n        }\n    }\n}",
+            "/** 3. minSamples constraint */\n{\n    const df = $df.dataFrame({ a: [1, 2, 3, 4] });\n    const res = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5, minSamples: 3 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || typeof res[2].v !== \"number\" || typeof res[3].v !== \"number\") {\n        throw new Error(\"Test 3 Failed: minSamples=3 was not respected\");\n    }\n}",
+            "/** 4. Scale variance property: var(c * X) == c^2 * var(X) */\n{\n    const df = $df.dataFrame({ a: [10, 20, 30] });\n    const df10x = $df.dataFrame({ a: [100, 200, 300] });\n    const res1 = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    const res10x = df10x.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (Math.abs(res1[2].v * 100 - res10x[2].v) > 1e-3) {\n        throw new Error(\"Test 4 Failed: scale property violated\");\n    }\n}",
+            "/** 5. Options validation guard */\n{\n    let caught = false;\n    try {\n        const df = $df.dataFrame({ a: [1, 2] });\n        df.select($df.col(\"a\").ewmVariance(null as any));\n    } catch (e: any) {\n        if (e instanceof InvalidArgumentError) caught = true;\n    }\n    if (!caught) throw new Error(\"Test 5 Failed: expected InvalidArgumentError\");\n}",
+            "/** 6. Empty DataFrame */\n{\n    const df = $df.dataFrame({ a: [] });\n    const res = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res.length !== 0) throw new Error(\"Test 6 Failed: expected empty array\");\n}",
+            "/** 7. All nulls column */\n{\n    const df = $df.dataFrame({ a: [null, null, null] });\n    const res = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || res[2].v !== null) {\n        throw new Error(`Test 7 Failed: all nulls must produce null`);\n    }\n}",
+            "/** 8. Single valid value surrounded by nulls (count < 2 returns null) */\n{\n    const df = $df.dataFrame({ a: [null, 50, null] });\n    const res = df.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v !== null || res[2].v !== null) {\n        throw new Error(`Test 8 Failed: single observation must yield null variance, got ${JSON.stringify(res)}`);\n    }\n}",
+            "/** 9. By parameter with timestamp halfLife */\n{\n    const df = $df.dataFrame({\n        t: [0, 100, 200],\n        a: [10, 30, 20]\n    });\n    const res = df.select($df.col(\"a\").ewmVariance({ halfLife: 100, by: \"t\" }).alias(\"v\")).toDicts() as any[];\n    if (res[0].v !== null || res[1].v <= 0 || res[2].v <= 0) {\n        throw new Error(`Test 9 Failed: variance should be positive after varying values`);\n    }\n}",
+            "/** 10. Translation invariance: var(X + c) == var(X) */\n{\n    const df1 = $df.dataFrame({ a: [10, 20, 30] });\n    const df2 = $df.dataFrame({ a: [1010, 1020, 1030] });\n    const res1 = df1.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    const res2 = df2.select($df.col(\"a\").ewmVariance({ alpha: 0.5 }).alias(\"v\")).toDicts() as any[];\n    if (Math.abs(res1[2].v - res2[2].v) > 1e-4) {\n        throw new Error(\"Test 10 Failed: translation invariance violated\");\n    }\n}"
           ],
           "count": 10,
-          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVar.test.ts"
+          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVariance.test.ts"
         },
         "test-d": {
           "cases": [
-            "/** 1. Method exists on ColumnExpr */\n{\n    const fn = numCol.ewmVar;\n    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.ewmVar>>;\n}"
+            "/** 1. Method exists on ColumnExpr */\n{\n    const fn = numCol.ewmVariance;\n    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.ewmVariance>>;\n}"
           ],
           "count": 1,
-          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVar.test-d.ts"
+          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/standardExpr/ewmVariance.test-d.ts"
         }
       },
       "typeTree": {
@@ -19954,10 +20154,10 @@
               "type": "number | undefined"
             }
           },
-          "type": "EwmVarOptions"
+          "type": "EwmVarianceOptions"
         }
       },
-      "url": "https://df-script.js.org/docs/ewmVar",
+      "url": "https://df-script.js.org/docs/ewmVariance",
       "visibility": "public"
     },
     "StandardExpr.exp": {
@@ -39751,7 +39951,7 @@
       "visibility": "internal"
     },
     "toValidBigInt": {
-      "code": "export function toValidBigInt(\n    v: unknown,\n    { range = \"Int64\", truncate = false }: toValidBigIntOptions = {}\n): bigint | null {\n    if (v == null || typeof v === \"symbol\") return null;\n    v = unboxPrimitiveObj(v);\n\n    let bigintVal: bigint | null = null;\n\n    if (typeof v === \"bigint\") {\n        bigintVal = v;\n    } else if (typeof v === \"string\") {\n        const clean = _cleanNumericString(v, false);\n        if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;\n\n        const [mantissaRaw, expStr] = clean.split(_EXPONENT_INDICATOR_REGEX);\n        const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;\n        if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;\n\n        let mantissaStr = mantissaRaw;\n        const isNegative = mantissaStr.startsWith(\"-\");\n        if (isNegative || mantissaStr.startsWith(\"+\")) {\n            mantissaStr = mantissaStr.slice(1);\n        }\n\n        const dotIdx = mantissaStr.indexOf(\".\");\n        const decPlaces = dotIdx !== -1 ? mantissaStr.length - dotIdx - 1 : 0;\n        const baseIntStr = (dotIdx !== -1\n            ? mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1)\n            : mantissaStr) || \"0\";\n\n        let baseBI: bigint;\n        try {\n            baseBI = BigInt(baseIntStr);\n        } catch {\n            return null;\n        }\n\n        const shift = exp - decPlaces;\n        if (baseBI === 0n) {\n            bigintVal = 0n;\n        } else if (shift >= 0) {\n            bigintVal = (isNegative ? -baseBI : baseBI) * (10n ** BigInt(shift));\n        } else {\n            const divisor = 10n ** BigInt(-shift);\n            if (!truncate && baseBI % divisor !== 0n) return null;\n            bigintVal = (isNegative ? -baseBI : baseBI) / divisor;\n        }\n    } else {\n        const num = toValidNumber(v);\n        if (num === null) return null;\n        if (!truncate && !Number.isInteger(num)) return null;\n        bigintVal = BigInt(Math.trunc(num));\n    }\n\n    const limits = _resolveRangeLimits(range, BIGINT_RANGES, \"bigint\");\n    if (!limits || bigintVal < limits.min || bigintVal > limits.max) return null;\n    return bigintVal;\n}",
+      "code": "export function toValidBigInt(\n    v: unknown,\n    { range = \"Int64\", truncate = false }: ToValidBigIntOptions = {}\n): bigint | null {\n    if (v == null || typeof v === \"symbol\") return null;\n    v = unboxPrimitiveObj(v);\n\n    let bigintVal: bigint | null = null;\n\n    if (typeof v === \"bigint\") {\n        bigintVal = v;\n    } else if (typeof v === \"string\") {\n        const clean = _cleanNumericString(v, false);\n        if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;\n\n        const [mantissaRaw, expStr] = clean.split(_EXPONENT_INDICATOR_REGEX);\n        const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;\n        if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;\n\n        let mantissaStr = mantissaRaw;\n        const isNegative = mantissaStr.startsWith(\"-\");\n        if (isNegative || mantissaStr.startsWith(\"+\")) {\n            mantissaStr = mantissaStr.slice(1);\n        }\n\n        const dotIdx = mantissaStr.indexOf(\".\");\n        const decPlaces = dotIdx !== -1 ? mantissaStr.length - dotIdx - 1 : 0;\n        const baseIntStr = (dotIdx !== -1\n            ? mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1)\n            : mantissaStr) || \"0\";\n\n        let baseBI: bigint;\n        try {\n            baseBI = BigInt(baseIntStr);\n        } catch {\n            return null;\n        }\n\n        const shift = exp - decPlaces;\n        if (baseBI === 0n) {\n            bigintVal = 0n;\n        } else if (shift >= 0) {\n            bigintVal = (isNegative ? -baseBI : baseBI) * (10n ** BigInt(shift));\n        } else {\n            const divisor = 10n ** BigInt(-shift);\n            if (!truncate && baseBI % divisor !== 0n) return null;\n            bigintVal = (isNegative ? -baseBI : baseBI) / divisor;\n        }\n    } else {\n        const num = toValidNumber(v);\n        if (num === null) return null;\n        if (!truncate && !Number.isInteger(num)) return null;\n        bigintVal = BigInt(Math.trunc(num));\n    }\n\n    const limits = _resolveRangeLimits(range, BIGINT_RANGES, \"bigint\");\n    if (!limits || bigintVal < limits.min || bigintVal > limits.max) return null;\n    return bigintVal;\n}",
       "dependencies": {
         "constants": [
           "BIGINT_RANGES",
@@ -39771,7 +39971,7 @@
           "unboxPrimitiveObj"
         ],
         "types": [
-          "toValidBigIntOptions"
+          "ToValidBigIntOptions"
         ]
       },
       "exported": true,
@@ -39779,7 +39979,7 @@
       "lineEnd": 377,
       "lineStart": 319,
       "returns": "bigint | null",
-      "signature": "toValidBigInt(v: unknown, { range = \"Int64\", truncate = false }: toValidBigIntOptions = {}): bigint | null",
+      "signature": "toValidBigInt(v: unknown, { range = \"Int64\", truncate = false }: ToValidBigIntOptions = {}): bigint | null",
       "tests": {
         "test": {
           "cases": [
@@ -40914,10 +41114,10 @@
           "optional": false,
           "type": "(options: EwmSumOptions) => ColumnExpr<number | null>"
         },
-        "ewmVar": {
+        "ewmVariance": {
           "desc": "Window: Computes exponentially weighted moving variance.",
           "optional": false,
-          "type": "(options: EwmVarOptions) => ColumnExpr<number | null>"
+          "type": "(options: EwmVarianceOptions) => ColumnExpr<number | null>"
         },
         "exp": {
           "desc": "Computes natural exponent (e^x) of the column values.",
@@ -42515,13 +42715,13 @@
       "signature": "export type EwmSumOptions = Omit<EwmOptions, \"adjust\" | \"bias\" | \"fisher\">;",
       "visibility": "public"
     },
-    "EwmVarOptions": {
+    "EwmVarianceOptions": {
       "dependencies": {
         "types": [
           "EwmOptions"
         ]
       },
-      "desc": "Configuration options for exponentially weighted moving variance (`$df.col().ewmVar()`).",
+      "desc": "Configuration options for exponentially weighted moving variance (`$df.col().ewmVariance()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
       "lineEnd": 166,
@@ -42571,7 +42771,7 @@
           "type": "number | undefined"
         }
       },
-      "signature": "export type EwmVarOptions = Omit<EwmOptions, \"bias\" | \"fisher\">;",
+      "signature": "export type EwmVarianceOptions = Omit<EwmOptions, \"bias\" | \"fisher\">;",
       "visibility": "public"
     },
     "ExplodeOptions": {
@@ -43881,10 +44081,10 @@
           "optional": false,
           "type": "(options: EwmSumOptions) => ColumnExpr<number | null>"
         },
-        "ewmVar": {
+        "ewmVariance": {
           "desc": "Window: Computes exponentially weighted moving variance.",
           "optional": false,
-          "type": "(options: EwmVarOptions) => ColumnExpr<number | null>"
+          "type": "(options: EwmVarianceOptions) => ColumnExpr<number | null>"
         },
         "exp": {
           "desc": "Computes natural exponent (e^x) of the column values.",
@@ -47012,6 +47212,47 @@
       "signature": "export interface ToValidArrayOptions {\n    /**\n     * If `true`, returns a shallow copy of an existing array. If `false`, returns the input array directly without cloning.\n     * @default true\n     */\n    clone?: boolean;\n    /**\n     * If `true`, wraps `null` or `undefined` into a single-element array. If `false`, returns an empty array `[]`.\n     * @default false\n     */\n    wrapNull?: boolean;\n}",
       "visibility": "public"
     },
+    "ToValidBigIntOptions": {
+      "dependencies": {
+        "types": [
+          "BigIntRange",
+          "IsValidBigIntOptions"
+        ]
+      },
+      "desc": "Configuration options for `toValidBigInt()`.",
+      "exported": true,
+      "filePath": "utils/types.ts",
+      "lineEnd": 807,
+      "lineStart": 796,
+      "properties": {
+        "range": {
+          "default": "\"Int64\"",
+          "desc": "64-bit integer range bounds to validate against.",
+          "optional": true,
+          "properties": {
+            "max": {
+              "desc": "Maximum inclusive BigInt value.",
+              "optional": false,
+              "type": "bigint"
+            },
+            "min": {
+              "desc": "Minimum inclusive BigInt value.",
+              "optional": false,
+              "type": "bigint"
+            }
+          },
+          "type": "BigIntRange | undefined"
+        },
+        "truncate": {
+          "default": "false",
+          "desc": "When `true`, truncates fractional numbers/strings toward zero before converting to `bigint`.",
+          "optional": true,
+          "type": "boolean | undefined"
+        }
+      },
+      "signature": "export interface ToValidBigIntOptions extends IsValidBigIntOptions {\n    /**\n     * 64-bit integer range bounds to validate against.\n     * @default \"Int64\"\n     */\n    range?: BigIntRange;\n    /**\n     * When `true`, truncates fractional numbers/strings toward zero before converting to `bigint`.\n     * @default false\n     */\n    truncate?: boolean;\n}",
+      "visibility": "public"
+    },
     "TransposeColumnNamesArg": {
       "desc": "Column header source for `DataFrame.transpose()`. Accepts the name of an existing column whose values become headers, or an iterable of header strings.",
       "exported": true,
@@ -47826,47 +48067,6 @@
         }
       },
       "signature": "export interface WriteJSONOptions {\n    /**\n     * The format of the JSON output (`\"json\"` or `\"ndjson\"`).\n     * @default \"json\"\n     */\n    format?: JSONFormat;\n    /**\n     * Options for the safe JSON replacer.\n     */\n    replacerOptions?: SafeJsonReplacerOptions;\n}",
-      "visibility": "public"
-    },
-    "toValidBigIntOptions": {
-      "dependencies": {
-        "types": [
-          "BigIntRange",
-          "IsValidBigIntOptions"
-        ]
-      },
-      "desc": "Configuration options for `toValidBigInt()`.",
-      "exported": true,
-      "filePath": "utils/types.ts",
-      "lineEnd": 807,
-      "lineStart": 796,
-      "properties": {
-        "range": {
-          "default": "\"Int64\"",
-          "desc": "64-bit integer range bounds to validate against.",
-          "optional": true,
-          "properties": {
-            "max": {
-              "desc": "Maximum inclusive BigInt value.",
-              "optional": false,
-              "type": "bigint"
-            },
-            "min": {
-              "desc": "Minimum inclusive BigInt value.",
-              "optional": false,
-              "type": "bigint"
-            }
-          },
-          "type": "BigIntRange | undefined"
-        },
-        "truncate": {
-          "default": "false",
-          "desc": "When `true`, truncates fractional numbers/strings toward zero before converting to `bigint`.",
-          "optional": true,
-          "type": "boolean | undefined"
-        }
-      },
-      "signature": "export interface toValidBigIntOptions extends IsValidBigIntOptions {\n    /**\n     * 64-bit integer range bounds to validate against.\n     * @default \"Int64\"\n     */\n    range?: BigIntRange;\n    /**\n     * When `true`, truncates fractional numbers/strings toward zero before converting to `bigint`.\n     * @default false\n     */\n    truncate?: boolean;\n}",
       "visibility": "public"
     }
   }

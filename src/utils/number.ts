@@ -7,7 +7,7 @@ import type {
     FloatOptions,
     IntOptions,
     IsValidBigIntOptions,
-    toValidBigIntOptions,
+    ToValidBigIntOptions,
     DecimalOptions
 } from "./types";
 import {
@@ -318,7 +318,7 @@ export function isValidBigInt(
 
 export function toValidBigInt(
     v: unknown,
-    { range = "Int64", truncate = false }: toValidBigIntOptions = {}
+    { range = "Int64", truncate = false }: ToValidBigIntOptions = {}
 ): bigint | null {
     if (v == null || typeof v === "symbol") return null;
     v = unboxPrimitiveObj(v);

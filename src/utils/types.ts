@@ -793,7 +793,7 @@ export interface ToValidArrayOptions {
 /**
  * Configuration options for `toValidBigInt()`.
  */
-export interface toValidBigIntOptions extends IsValidBigIntOptions {
+export interface ToValidBigIntOptions extends IsValidBigIntOptions {
     /**
      * 64-bit integer range bounds to validate against.
      * @default "Int64"
