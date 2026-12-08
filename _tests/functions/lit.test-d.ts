@@ -32,11 +32,14 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof l5, ColumnExpr<number | null>>>;
 }
 
-/** 6. Negative type tests */
+/** 6. Negative: missing value argument */
 {
     // @ts-expect-error - missing value argument
     $df.lit();
+}
 
+/** 7. Negative: invalid options object */
+{
     // @ts-expect-error - invalid options object
     $df.lit(1, { strict: "yes" });
 }

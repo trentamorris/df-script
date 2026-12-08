@@ -580,13 +580,10 @@ const dfR = new DataFrame([
     if (kleeneRows[1].item_id !== "X2" || kleeneRows[1].ref_id !== "R1") {
         throw new Error("Kleene left join: matched row mismatch");
     }
-
-    // -----------------------------------------------------------------------------------------
 }
 
 /** 28. THE TITAN ADVERSARIAL STRESS TEST */
 {
-    // -----------------------------------------------------------------------------------------
 
     const dfAlpha = new DataFrame([
         {

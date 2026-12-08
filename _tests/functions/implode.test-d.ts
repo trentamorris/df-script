@@ -20,11 +20,14 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof i3, ColumnExpr<string[]>>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative: missing argument */
 {
     // @ts-expect-error - missing argument
     $df.implode();
+}
 
+/** 5. Negative: invalid argument type */
+{
     // @ts-expect-error - invalid argument type
     $df.implode(123);
 }

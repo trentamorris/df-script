@@ -32,10 +32,12 @@ declare const df: DataFrame<SalesRow>;
     >>;
 }
 
-/** 4. Negative type tests */ {
+/** 4. Negative type test: invalid index column */ {
     // @ts-expect-error - invalid index column
     df.pivot({ index: "missing", columns: "region", values: "revenue" });
+}
 
+/** 5. Negative type test: invalid columns key */ {
     // @ts-expect-error - invalid columns key
     df.pivot({ index: "year", columns: "missing", values: "revenue" });
 }

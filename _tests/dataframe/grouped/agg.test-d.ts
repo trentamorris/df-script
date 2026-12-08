@@ -33,11 +33,14 @@ declare const df: DataFrame<SalesRow>;
     type _Test3_ChainedItem = Expect<Equal<typeof totalVal, number>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative type test: invalid grouping key */
 {
     // @ts-expect-error - invalid grouping key
     df.groupBy("missing");
+}
 
+/** 5. Negative type test: invalid argument to agg() */
+{
     // @ts-expect-error - invalid argument to agg()
     df.groupBy("region").agg(123);
 }

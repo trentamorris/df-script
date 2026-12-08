@@ -37,14 +37,20 @@ interface UserRow {
     type _Test = Expect<Equal<typeof withSchema, DataFrame<UserRow>>>;
 }
 
-/** 6. Negative type tests */
+/** 6. Negative: primitive is not valid DataFrameDataArg */
 {
     // @ts-expect-error - primitive is not valid DataFrameDataArg
     $df.dataFrame(123);
+}
 
+/** 7. Negative: string is not valid DataFrameDataArg */
+{
     // @ts-expect-error - string is not valid DataFrameDataArg
     $df.dataFrame("invalid");
+}
 
+/** 8. Negative: invalid schema type */
+{
     // @ts-expect-error - invalid schema type
     $df.dataFrame([{ id: 1 }], { id: "not_a_datatype" });
 }

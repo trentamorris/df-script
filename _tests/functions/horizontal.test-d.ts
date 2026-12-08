@@ -20,11 +20,14 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof h3, HorizontalExpr>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative: boolean is not valid IntoExprArg */
 {
     // @ts-expect-error - boolean is not valid IntoExprArg
     $df.horizontal(true);
+}
 
+/** 5. Negative: number is not valid IntoExprArg */
+{
     // @ts-expect-error - number is not valid IntoExprArg
     $df.horizontal(123);
 }

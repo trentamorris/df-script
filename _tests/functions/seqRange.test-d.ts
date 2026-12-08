@@ -20,11 +20,14 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof s3, ColumnExpr<number | null>>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative: missing value argument */
 {
     // @ts-expect-error - missing value argument
     $df.seqRange();
+}
 
+/** 5. Negative: invalid mode */
+{
     // @ts-expect-error - invalid mode
     $df.seqRange(1, { mode: "invalid" });
 }

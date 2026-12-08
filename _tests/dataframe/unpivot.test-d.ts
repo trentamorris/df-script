@@ -33,10 +33,12 @@ declare const df: DataFrame<WideRow>;
     >>;
 }
 
-/** 4. Negative type tests */ {
+/** 4. Negative type test: invalid idVars key */ {
     // @ts-expect-error - invalid idVars key
     df.unpivot({ idVars: "missing", valueVars: ["q1"] });
+}
 
+/** 5. Negative type test: invalid valueVars key */ {
     // @ts-expect-error - invalid valueVars key
     df.unpivot({ idVars: "id", valueVars: ["missing"] });
 }

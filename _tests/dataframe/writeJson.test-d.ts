@@ -23,10 +23,12 @@ declare const df: DataFrame<UserRow>;
     type _Test3_WithWritable = Expect<Equal<typeof jsonStream, string>>;
 }
 
-/** 4. Negative type tests */ {
+/** 4. Negative type test: file target cannot be a number */ {
     // @ts-expect-error - file target cannot be a number
     df.writeJson(123);
+}
 
+/** 5. Negative type test: unknown option is rejected */ {
     // @ts-expect-error - unknown option is rejected
     df.writeJson(undefined, { unknownOpt: true });
 }

@@ -1,21 +1,28 @@
 import { $df } from "df-script";
 import type { Expect, Equal } from "../testTypeHelper";
 
-/** 1. when().then() returns WhenThen (extending ColumnExpr<unknown>) */
+/** 1. when().then().otherwise() preserves WhenThen type */
 {
     const w1 = $df.when($df.col("a").gt(0)).then("pos");
     const w2 = w1.otherwise("non-pos");
-    const w3 = w1.when($df.col("a").lt(0)).then("neg").otherwise("zero");
-
-    type _Test1_SameType = Expect<Equal<typeof w1, typeof w2>>;
-    type _Test2_ChainedType = Expect<Equal<typeof w1, typeof w3>>;
+    type _Test = Expect<Equal<typeof w1, typeof w2>>;
 }
 
-/** 2. Negative type tests */
+/** 2. Chained when().then().otherwise() preserves WhenThen type */
+{
+    const w1 = $df.when($df.col("a").gt(0)).then("pos");
+    const w3 = w1.when($df.col("a").lt(0)).then("neg").otherwise("zero");
+    type _Test = Expect<Equal<typeof w1, typeof w3>>;
+}
+
+/** 3. Negative: missing predicate */
 {
     // @ts-expect-error - missing predicate
     $df.when();
+}
 
+/** 4. Negative: cannot call otherwise before then */
+{
     // @ts-expect-error - cannot call otherwise before then
     $df.when($df.col("a").gt(0)).otherwise("x");
 }

@@ -134,17 +134,25 @@ benchCompare(
 );
 }
 
-/** 7. Breakdown: expr eval vs DataFrame rebuild */
+/** 7. Breakdown: select(price * quantity) [expr eval only] */
 {
 console.log("\n📌 Breakdown (100k rows):");
 // Baseline (min / avg): 4.14 ms / 4.38 ms
 bench("select(price * quantity) [expr eval only]", () => {
     df.select($df.col("price").mul($df.col("quantity")).alias("total"));
 });
+}
+
+/** 8. Breakdown: withColumns(price * quantity) [expr + df] */
+{
 // Baseline (min / avg): 4.61 ms / 5.72 ms
 bench("withColumns(price * quantity) [expr + df]", () => {
     df.withColumns($df.col("price").mul($df.col("quantity")).alias("total"));
 });
+}
+
+/** 9. Breakdown: withColumns(lit(1)) [df rebuild only] */
+{
 // Baseline (min / avg): 4.98 ms / 6.01 ms
 bench("withColumns(lit(1)) [df rebuild only]", () => {
     df.withColumns($df.lit(1).alias("ones"));

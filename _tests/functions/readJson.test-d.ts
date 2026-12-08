@@ -32,14 +32,20 @@ declare const jsonStr: string;
     type _Test = Expect<Equal<typeof ndjsonDf, DataFrame<UserRecord>>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative: content must be string */
 {
     // @ts-expect-error - content must be string
     $df.readJson(123);
+}
 
+/** 5. Negative: invalid format option */
+{
     // @ts-expect-error - invalid format option
     $df.readJson(jsonStr, { format: "yaml" });
+}
 
+/** 6. Negative: invalid trimBeforeParse type */
+{
     // @ts-expect-error - invalid trimBeforeParse type
     $df.readJson(jsonStr, { trimBeforeParse: "yes" });
 }

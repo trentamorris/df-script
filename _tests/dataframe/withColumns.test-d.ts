@@ -24,21 +24,25 @@ declare const df: DataFrame<BaseUser>;
     type _Test2_MultiNew = Expect<Equal<typeof dfMultiNew, DataFrame<BaseUser & { score: number; tags: string[] }>>>;
 }
 
-/** 3. Default withColumns (no generic specified) preserves original type T and allows arbitrary extension */ {
+/** 3. Default withColumns (no generic specified) preserves original id type */ {
     const dfDefault = df.withColumns($df.col("id").alias("extra"));
     type OriginalId = (typeof dfDefault extends DataFrame<infer R> ? R["id"] : never);
-    type OriginalUsername = (typeof dfDefault extends DataFrame<infer R> ? R["username"] : never);
     type _Test3_OriginalIdPreserved = Expect<Equal<OriginalId, number>>;
+}
+
+/** 4. Default withColumns (no generic specified) preserves original username type */ {
+    const dfDefault = df.withColumns($df.col("id").alias("extra"));
+    type OriginalUsername = (typeof dfDefault extends DataFrame<infer R> ? R["username"] : never);
     type _Test3_OriginalUsernamePreserved = Expect<Equal<OriginalUsername, string>>;
 }
 
-/** 4. Overriding existing column type: overriding a number column with a string column */ {
+/** 5. Overriding existing column type: overriding a number column with a string column */ {
     const dfOverridden = df.withColumns<{ id: string }>($df.col("id").cast($df.Utf8).alias("id"));
     type OverriddenIdType = (typeof dfOverridden extends DataFrame<infer R> ? R["id"] : never);
     type _Test4_OverriddenId = Expect<Equal<OverriddenIdType, number & string>>;
 }
 
-/** 5. Zero-argument withColumns preserves schema cleanly */ {
+/** 6. Zero-argument withColumns preserves schema cleanly */ {
     const dfNoArgs = df.withColumns();
     type _Test5_NoArgsPreserves = Expect<Equal<
         (typeof dfNoArgs extends DataFrame<infer R> ? R["username"] : never),
@@ -46,7 +50,7 @@ declare const df: DataFrame<BaseUser>;
     >>;
 }
 
-/** 6. Sequential chaining of withColumns accumulates schema fields cumulatively */ {
+/** 7. Sequential chaining of withColumns accumulates schema fields cumulatively */ {
     const dfChained = df
         .withColumns<{ step1: number }>($df.lit(1).alias("step1"))
         .withColumns<{ step2: string }>($df.lit("done").alias("step2"));
@@ -56,7 +60,7 @@ declare const df: DataFrame<BaseUser>;
     >>;
 }
 
-/** 7. Adding complex nested structure and nullable union fields */ {
+/** 8. Adding complex nested structure and nullable union fields */ {
     interface ComplexMeta {
         createdAt: Date;
         settings: { theme: "light" | "dark" } | null;
@@ -66,20 +70,24 @@ declare const df: DataFrame<BaseUser>;
     type _Test7_ComplexNested = Expect<Equal<ExtractedMeta, ComplexMeta>>;
 }
 
-/** 8. Row extraction via toDicts() reflects accumulated types correctly */ {
+/** 9. Row extraction via toDicts() reflects original field type */ {
     const rows = df.withColumns<{ rank: number }>($df.lit(1).alias("rank")).toDicts();
     type _Test8_RowFieldId = Expect<Equal<typeof rows[0]["id"], number>>;
+}
+
+/** 10. Row extraction via toDicts() reflects added field type */ {
+    const rows = df.withColumns<{ rank: number }>($df.lit(1).alias("rank")).toDicts();
     type _Test8_RowFieldRank = Expect<Equal<typeof rows[0]["rank"], number>>;
 }
 
-/** 9. withColumns on an untyped DataFrame<any> naturally preserves any-propagation */ {
+/** 11. withColumns on an untyped DataFrame<any> naturally preserves any-propagation */ {
     const dfAny: DataFrame<any> = null!;
     const dfAnyExtended = dfAny.withColumns<{ total: number }>($df.lit(42).alias("total"));
     type AnyExtendedTotal = (typeof dfAnyExtended extends DataFrame<infer R> ? R["total"] : never);
     type _Test9_AnyPropagatesAny = Expect<Equal<AnyExtendedTotal, any>>;
 }
 
-/** 10. Columns getter reflects accumulated keys union on extended DataFrame */ {
+/** 12. Columns getter reflects accumulated keys union on extended DataFrame */ {
     const extendedCols = df.withColumns<{ score: number }>($df.lit(100).alias("score")).columns;
     type _Test10_ColumnsType = Expect<Equal<
         typeof extendedCols,
@@ -87,7 +95,7 @@ declare const df: DataFrame<BaseUser>;
     >>;
 }
 
-/** 11. Negative type tests */ {
+/** 13. Negative type tests */ {
     // @ts-expect-error - invalid argument type to withColumns
     df.withColumns(123);
 }

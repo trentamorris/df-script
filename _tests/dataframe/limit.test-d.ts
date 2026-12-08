@@ -29,10 +29,12 @@ declare const dfGeneric: DataFrame<RowRecord>;
     type _Test4_RowRecord = Expect<Equal<typeof genericLimited, DataFrame<RowRecord>>>;
 }
 
-/** 5. Negative type tests */ {
+/** 5. Negative type test: n must be a number */ {
     // @ts-expect-error - n must be a number
     df.limit("5");
+}
 
+/** 6. Negative type test: invalid "from" option */ {
     // @ts-expect-error - invalid "from" option
     df.limit(5, { from: "middle" });
 }

@@ -30,10 +30,12 @@ declare const dfGeneric: DataFrame<RowRecord>;
     type _Test4_RowRecord = Expect<Equal<typeof genericSorted, DataFrame<RowRecord>>>;
 }
 
-/** 5. Negative type tests */ {
+/** 5. Negative type test: invalid descending type */ {
     // @ts-expect-error - invalid descending type
     df.sort({ by: "id", descending: "yes" });
+}
 
+/** 6. Negative type test: "missing" is not a key of UserRow */ {
     // @ts-expect-error - "missing" is not a key of UserRow
     df.sort({ by: "missing" });
 }

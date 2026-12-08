@@ -26,14 +26,20 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof d4, ColumnExpr<number>>>;
 }
 
-/** 5. Negative type tests */
+/** 5. Negative: number is not valid DurationArg */
 {
     // @ts-expect-error - number is not valid DurationArg
     $df.duration(123);
+}
 
+/** 6. Negative: boolean is not valid DurationArg */
+{
     // @ts-expect-error - boolean is not valid DurationArg
     $df.duration(true);
+}
 
+/** 7. Negative: invalid component value */
+{
     // @ts-expect-error - invalid component value
     $df.duration({ days: true });
 }

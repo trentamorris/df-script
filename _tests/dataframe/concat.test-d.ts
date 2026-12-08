@@ -63,29 +63,44 @@ declare const dfGeneric: DataFrame<RowRecord>;
     type _Test7_HorizNonStrict = Expect<Equal<typeof horizNonStrict, DataFrame<UserRow & ExtraCols>>>;
 }
 
-/** 8. Top-level $df.concat preserves explicit generic U and defaults to RowRecord */
+/** 8. Top-level $df.concat preserves explicit generic U */
 {
     const topVert = $df.concat<UserRow>([df1, df2]);
     type _Test8_TopLevelExplicit = Expect<Equal<typeof topVert, DataFrame<UserRow>>>;
+}
 
+/** 9. Top-level $df.concat defaults to RowRecord */
+{
     const topDefault = $df.concat([df1, dfExtra], { how: "diagonal" });
     type _Test9_TopLevelDefaultRowRecord = Expect<Equal<typeof topDefault, DataFrame<RowRecord>>>;
+}
 
+/** 10. Top-level $df.concat accepts a single DataFrame and preserves explicit generic U */
+{
     const topSingle = $df.concat<UserRow>(df1);
     type _Test10_TopLevelSingle = Expect<Equal<typeof topSingle, DataFrame<UserRow>>>;
 }
 
-/** 9. Negative type tests */
+/** 11. Negative type test: invalid concat item */
 {
     // @ts-expect-error - invalid concat item
     df1.concat("not_a_dataframe");
+}
 
+/** 12. Negative type test: invalid how option */
+{
     // @ts-expect-error - invalid how option
     df1.concat(df2, { how: "invalid" });
+}
 
+/** 13. Negative type test: invalid horizontal.strict type */
+{
     // @ts-expect-error - invalid horizontal.strict type
     df1.concat(dfExtra, { how: "horizontal", horizontal: { strict: "yes" } });
+}
 
+/** 14. Negative type test: array containing non-DataFrame */
+{
     // @ts-expect-error - array containing non-DataFrame
     df1.concat([df2, 123]);
 }

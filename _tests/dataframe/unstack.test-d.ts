@@ -30,10 +30,12 @@ declare const df: DataFrame<BaseRow>;
     >>;
 }
 
-/** 4. Negative type tests */ {
+/** 4. Negative type test: options with step is required */ {
     // @ts-expect-error - options with step is required
     df.unstack("a");
+}
 
+/** 5. Negative type test: invalid "how" option */ {
     // @ts-expect-error - invalid "how" option
     df.unstack("a", { step: 2, how: "diagonal" });
 }

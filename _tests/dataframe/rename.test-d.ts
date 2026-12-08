@@ -33,11 +33,13 @@ declare const df: DataFrame<UserRow>;
     type _Test4_ChainedItem = Expect<Equal<typeof usernameVal, string>>;
 }
 
-/** 5. Negative type tests */ {
-    const renamedOne = df.rename({ name: "username" } as const);
-
+/** 5. Negative type test: "missing" is not a key of UserRow */ {
     // @ts-expect-error - "missing" is not a key of UserRow
     df.rename({ missing: "new_name" });
+}
+
+/** 6. Negative type test: old key "name" no longer exists after rename */ {
+    const renamedOne = df.rename({ name: "username" } as const);
 
     // @ts-expect-error - old key "name" no longer exists after rename
     renamedOne.item(0, "name");

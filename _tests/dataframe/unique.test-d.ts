@@ -30,10 +30,12 @@ declare const dfGeneric: DataFrame<RowRecord>;
     type _Test4_RowRecord = Expect<Equal<typeof uniqGeneric, DataFrame<RowRecord>>>;
 }
 
-/** 5. Negative type tests */ {
+/** 5. Negative type test: "missing" is not a key of UserRow */ {
     // @ts-expect-error - "missing" is not a key of UserRow
     df.unique("missing");
+}
 
+/** 6. Negative type test: numeric index is not a valid column key */ {
     // @ts-expect-error - numeric index is not a valid column key
     df.unique(0);
 }

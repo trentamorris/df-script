@@ -36,16 +36,21 @@ declare const df: DataFrame<TimeRow>;
     type _Test4_AggTyped = Expect<Equal<typeof aggedTyped, DataFrame<{ ts: Date; total: number }>>>;
 }
 
-/** 5. Delegated aggregation methods (sum, count, mean) return DataFrame */
+/** 5. Delegated aggregation method sum() returns DataFrame */
 {
     const grouped = df.groupByDynamic("ts", { every: "1d" });
     const summed = grouped.sum();
-    const counted = grouped.count();
     type _Test5_DelegatedSum = Expect<Equal<typeof summed, DataFrame<TimeRow>>>;
+}
+
+/** 6. Delegated aggregation method count() returns DataFrame */
+{
+    const grouped = df.groupByDynamic("ts", { every: "1d" });
+    const counted = grouped.count();
     type _Test6_DelegatedCount = Expect<Equal<typeof counted, DataFrame<TimeRow>>>;
 }
 
-/** 6. Negative type tests */
+/** 7. Negative type tests */
 {
     // @ts-expect-error - options with "every" is required
     df.groupByDynamic("ts");

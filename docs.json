@@ -3720,9 +3720,11 @@
             "/** 3. Explicit generic T */\n{\n    const explicit = $df.dataFrame<UserRow>([{ id: 1, name: \"Alice\" }]);\n    type _Test = Expect<Equal<typeof explicit, DataFrame<UserRow>>>;\n}",
             "/** 4. Empty row array infers DataFrame<never> */\n{\n    const emptyRows = $df.dataFrame([]);\n    type _Test = Expect<Equal<typeof emptyRows, DataFrame<never>>>;\n}",
             "/** 5. With explicit schema */\n{\n    const withSchema = $df.dataFrame<UserRow>({ id: [1], name: [\"Alice\"] }, { id: DataTypeRegistry.Int32 });\n    type _Test = Expect<Equal<typeof withSchema, DataFrame<UserRow>>>;\n}",
-            "/** 6. Negative type tests */\n{\n    // @ts-expect-error - primitive is not valid DataFrameDataArg\n    $df.dataFrame(123);\n\n    // @ts-expect-error - string is not valid DataFrameDataArg\n    $df.dataFrame(\"invalid\");\n\n    // @ts-expect-error - invalid schema type\n    $df.dataFrame([{ id: 1 }], { id: \"not_a_datatype\" });\n}"
+            "/** 6. Negative: primitive is not valid DataFrameDataArg */\n{\n    // @ts-expect-error - primitive is not valid DataFrameDataArg\n    $df.dataFrame(123);\n}",
+            "/** 7. Negative: string is not valid DataFrameDataArg */\n{\n    // @ts-expect-error - string is not valid DataFrameDataArg\n    $df.dataFrame(\"invalid\");\n}",
+            "/** 8. Negative: invalid schema type */\n{\n    // @ts-expect-error - invalid schema type\n    $df.dataFrame([{ id: 1 }], { id: \"not_a_datatype\" });\n}"
           ],
-          "count": 6,
+          "count": 8,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/dataFrame.test-d.ts"
         }
       },
@@ -3850,9 +3852,11 @@
             "/** 2. Options object returns ColumnExpr<number> */\n{\n    const d2 = $df.duration({ days: 1, hours: 2 });\n    type _Test = Expect<Equal<typeof d2, ColumnExpr<number>>>;\n}",
             "/** 3. Dynamic expression component returns ColumnExpr<number> */\n{\n    const d3 = $df.duration({ seconds: $df.col(\"n\") });\n    type _Test = Expect<Equal<typeof d3, ColumnExpr<number>>>;\n}",
             "/** 4. Default call returns ColumnExpr<number> */\n{\n    const d4 = $df.duration();\n    type _Test = Expect<Equal<typeof d4, ColumnExpr<number>>>;\n}",
-            "/** 5. Negative type tests */\n{\n    // @ts-expect-error - number is not valid DurationArg\n    $df.duration(123);\n\n    // @ts-expect-error - boolean is not valid DurationArg\n    $df.duration(true);\n\n    // @ts-expect-error - invalid component value\n    $df.duration({ days: true });\n}"
+            "/** 5. Negative: number is not valid DurationArg */\n{\n    // @ts-expect-error - number is not valid DurationArg\n    $df.duration(123);\n}",
+            "/** 6. Negative: boolean is not valid DurationArg */\n{\n    // @ts-expect-error - boolean is not valid DurationArg\n    $df.duration(true);\n}",
+            "/** 7. Negative: invalid component value */\n{\n    // @ts-expect-error - invalid component value\n    $df.duration({ days: true });\n}"
           ],
-          "count": 5,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/duration.test-d.ts"
         }
       },
@@ -4075,9 +4079,11 @@
           "cases": [
             "/** 1. Single column name returns ColumnExpr<unknown> */\n{\n    const ex1 = $df.exclude(\"a\");\n    type _Test = Expect<Equal<typeof ex1, ColumnExpr<unknown>>>;\n}",
             "/** 2. Array of column names returns ColumnExpr<unknown> */\n{\n    const ex2 = $df.exclude([\"a\", \"b\"]);\n    type _Test = Expect<Equal<typeof ex2, ColumnExpr<unknown>>>;\n}",
-            "/** 3. Negative type tests */\n{\n    // @ts-expect-error - missing argument\n    $df.exclude();\n\n    // @ts-expect-error - invalid argument type\n    $df.exclude(123);\n\n    // @ts-expect-error - array with non-string\n    $df.exclude([\"a\", 123]);\n}"
+            "/** 3. Negative: missing argument */\n{\n    // @ts-expect-error - missing argument\n    $df.exclude();\n}",
+            "/** 4. Negative: invalid argument type */\n{\n    // @ts-expect-error - invalid argument type\n    $df.exclude(123);\n}",
+            "/** 5. Negative: array with non-string */\n{\n    // @ts-expect-error - array with non-string\n    $df.exclude([\"a\", 123]);\n}"
           ],
-          "count": 3,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/exclude.test-d.ts"
         }
       },
@@ -4201,9 +4207,10 @@
             "/** 1. Variadic column names return HorizontalExpr */\n{\n    const h1 = $df.horizontal(\"a\", \"b\");\n    type _Test = Expect<Equal<typeof h1, HorizontalExpr>>;\n}",
             "/** 2. Array of column names returns HorizontalExpr */\n{\n    const h2 = $df.horizontal([\"a\", \"b\"]);\n    type _Test = Expect<Equal<typeof h2, HorizontalExpr>>;\n}",
             "/** 3. Selector ($df.all()) returns HorizontalExpr */\n{\n    const h3 = $df.horizontal($df.all());\n    type _Test = Expect<Equal<typeof h3, HorizontalExpr>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - boolean is not valid IntoExprArg\n    $df.horizontal(true);\n\n    // @ts-expect-error - number is not valid IntoExprArg\n    $df.horizontal(123);\n}"
+            "/** 4. Negative: boolean is not valid IntoExprArg */\n{\n    // @ts-expect-error - boolean is not valid IntoExprArg\n    $df.horizontal(true);\n}",
+            "/** 5. Negative: number is not valid IntoExprArg */\n{\n    // @ts-expect-error - number is not valid IntoExprArg\n    $df.horizontal(123);\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/horizontal.test-d.ts"
         }
       },
@@ -4289,9 +4296,10 @@
             "/** 1. Default generic returns ColumnExpr<unknown[]> */\n{\n    const i1 = $df.implode(\"val\");\n    type _Test = Expect<Equal<typeof i1, ColumnExpr<unknown[]>>>;\n}",
             "/** 2. Explicit generic T = number returns ColumnExpr<number[]> */\n{\n    const i2 = $df.implode<number>(\"val\");\n    type _Test = Expect<Equal<typeof i2, ColumnExpr<number[]>>>;\n}",
             "/** 3. Expression argument returns ColumnExpr<string[]> */\n{\n    const i3 = $df.implode<string>($df.col(\"name\"));\n    type _Test = Expect<Equal<typeof i3, ColumnExpr<string[]>>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - missing argument\n    $df.implode();\n\n    // @ts-expect-error - invalid argument type\n    $df.implode(123);\n}"
+            "/** 4. Negative: missing argument */\n{\n    // @ts-expect-error - missing argument\n    $df.implode();\n}",
+            "/** 5. Negative: invalid argument type */\n{\n    // @ts-expect-error - invalid argument type\n    $df.implode(123);\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/implode.test-d.ts"
         }
       },
@@ -4395,9 +4403,10 @@
             "/** 3. Literal boolean infers ColumnExpr<boolean> */\n{\n    const l3 = $df.lit(true);\n    type _Test = Expect<Equal<typeof l3, ColumnExpr<boolean>>>;\n}",
             "/** 4. Literal null infers ColumnExpr<null> */\n{\n    const l4 = $df.lit(null);\n    type _Test = Expect<Equal<typeof l4, ColumnExpr<null>>>;\n}",
             "/** 5. Explicit generic overrides inferred type */\n{\n    const l5 = $df.lit<number | null>(null);\n    type _Test = Expect<Equal<typeof l5, ColumnExpr<number | null>>>;\n}",
-            "/** 6. Negative type tests */\n{\n    // @ts-expect-error - missing value argument\n    $df.lit();\n\n    // @ts-expect-error - invalid options object\n    $df.lit(1, { strict: \"yes\" });\n}"
+            "/** 6. Negative: missing value argument */\n{\n    // @ts-expect-error - missing value argument\n    $df.lit();\n}",
+            "/** 7. Negative: invalid options object */\n{\n    // @ts-expect-error - invalid options object\n    $df.lit(1, { strict: \"yes\" });\n}"
           ],
-          "count": 6,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/lit.test-d.ts"
         }
       },
@@ -4515,9 +4524,12 @@
             "/** 1. Default generic returns DataFrame<RowRecord> (no any) */\n{\n    const c1 = $df.readCsv(\"a,b\\n1,x\");\n    type _Test = Expect<Equal<typeof c1, DataFrame<RowRecord>>>;\n}",
             "/** 2. Explicit generic T returns DataFrame<CsvRow> */\n{\n    const c2 = $df.readCsv<CsvRow>(\"a,b\\n1,x\");\n    type _Test = Expect<Equal<typeof c2, DataFrame<CsvRow>>>;\n}",
             "/** 3. With options object */\n{\n    const c3 = $df.readCsv<CsvRow>(\"a;b\\n1;x\", {\n        separator: \";\",\n        hasHeader: true,\n        inferSchema: true,\n        schema: { a: DataTypeRegistry.Int32 }\n    });\n    type _Test = Expect<Equal<typeof c3, DataFrame<CsvRow>>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - content must be string\n    $df.readCsv(123);\n\n    // @ts-expect-error - invalid separator type\n    $df.readCsv(\"a,b\\n1,x\", { separator: 123 });\n\n    // @ts-expect-error - invalid hasHeader type\n    $df.readCsv(\"a,b\\n1,x\", { hasHeader: \"yes\" });\n\n    // @ts-expect-error - invalid inferSchema type\n    $df.readCsv(\"a,b\\n1,x\", { inferSchema: 1 });\n}"
+            "/** 4. Negative: content must be string */\n{\n    // @ts-expect-error - content must be string\n    $df.readCsv(123);\n}",
+            "/** 5. Negative: invalid separator type */\n{\n    // @ts-expect-error - invalid separator type\n    $df.readCsv(\"a,b\\n1,x\", { separator: 123 });\n}",
+            "/** 6. Negative: invalid hasHeader type */\n{\n    // @ts-expect-error - invalid hasHeader type\n    $df.readCsv(\"a,b\\n1,x\", { hasHeader: \"yes\" });\n}",
+            "/** 7. Negative: invalid inferSchema type */\n{\n    // @ts-expect-error - invalid inferSchema type\n    $df.readCsv(\"a,b\\n1,x\", { inferSchema: 1 });\n}"
           ],
-          "count": 4,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/readCsv.test-d.ts"
         }
       },
@@ -4649,9 +4661,11 @@
             "/** 1. readJson preserves explicit generic record type */\n{\n    const typedDf = $df.readJson<UserRecord>(jsonStr);\n    type _Test = Expect<Equal<typeof typedDf, DataFrame<UserRecord>>>;\n}",
             "/** 2. Default readJson falls back to DataFrame<RowRecord> */\n{\n    const defaultDf = $df.readJson(jsonStr);\n    type _Test = Expect<Equal<typeof defaultDf, DataFrame<RowRecord>>>;\n}",
             "/** 3. NDJSON options */\n{\n    const ndjsonDf = $df.readJson<UserRecord>(jsonStr, {\n        format: \"ndjson\",\n        trimBeforeParse: false,\n        ndjson: { skipInvalidLines: true }\n    });\n    type _Test = Expect<Equal<typeof ndjsonDf, DataFrame<UserRecord>>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - content must be string\n    $df.readJson(123);\n\n    // @ts-expect-error - invalid format option\n    $df.readJson(jsonStr, { format: \"yaml\" });\n\n    // @ts-expect-error - invalid trimBeforeParse type\n    $df.readJson(jsonStr, { trimBeforeParse: \"yes\" });\n}"
+            "/** 4. Negative: content must be string */\n{\n    // @ts-expect-error - content must be string\n    $df.readJson(123);\n}",
+            "/** 5. Negative: invalid format option */\n{\n    // @ts-expect-error - invalid format option\n    $df.readJson(jsonStr, { format: \"yaml\" });\n}",
+            "/** 6. Negative: invalid trimBeforeParse type */\n{\n    // @ts-expect-error - invalid trimBeforeParse type\n    $df.readJson(jsonStr, { trimBeforeParse: \"yes\" });\n}"
           ],
-          "count": 4,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/readJson.test-d.ts"
         }
       },
@@ -4821,9 +4835,10 @@
             "/** 1. Numeric value infers ColumnExpr<number> */\n{\n    const s1 = $df.seqRange(1, { step: 2 });\n    type _Test = Expect<Equal<typeof s1, ColumnExpr<number>>>;\n}",
             "/** 2. String value in constant mode infers ColumnExpr<string> */\n{\n    const s2 = $df.seqRange(\"x\", { mode: \"constant\" });\n    type _Test = Expect<Equal<typeof s2, ColumnExpr<string>>>;\n}",
             "/** 3. Explicit generic overrides inferred type */\n{\n    const s3 = $df.seqRange<number | null>(null, { mode: \"constant\" });\n    type _Test = Expect<Equal<typeof s3, ColumnExpr<number | null>>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - missing value argument\n    $df.seqRange();\n\n    // @ts-expect-error - invalid mode\n    $df.seqRange(1, { mode: \"invalid\" });\n}"
+            "/** 4. Negative: missing value argument */\n{\n    // @ts-expect-error - missing value argument\n    $df.seqRange();\n}",
+            "/** 5. Negative: invalid mode */\n{\n    // @ts-expect-error - invalid mode\n    $df.seqRange(1, { mode: \"invalid\" });\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/seqRange.test-d.ts"
         }
       },
@@ -4995,9 +5010,10 @@
             "/** 1. Object mapping returns ColumnExpr<Record<string, unknown>> */\n{\n    const st1 = $df.struct({ x: \"a\", y: \"b\" });\n    type _Test = Expect<Equal<typeof st1, ColumnExpr<Record<string, unknown>>>>;\n}",
             "/** 2. Positional expressions return ColumnExpr<Record<string, unknown>> */\n{\n    const st2 = $df.struct($df.col(\"a\"), $df.col(\"b\"));\n    type _Test = Expect<Equal<typeof st2, ColumnExpr<Record<string, unknown>>>>;\n}",
             "/** 3. Array of expressions returns ColumnExpr<Record<string, unknown>> */\n{\n    const st3 = $df.struct([\"a\", \"b\"]);\n    type _Test = Expect<Equal<typeof st3, ColumnExpr<Record<string, unknown>>>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - missing fields argument\n    $df.struct();\n\n    // @ts-expect-error - number is not valid StructArg\n    $df.struct(123);\n}"
+            "/** 4. Negative: missing fields argument */\n{\n    // @ts-expect-error - missing fields argument\n    $df.struct();\n}",
+            "/** 5. Negative: number is not valid StructArg */\n{\n    // @ts-expect-error - number is not valid StructArg\n    $df.struct(123);\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/struct.test-d.ts"
         }
       },
@@ -5108,10 +5124,12 @@
         },
         "test-d": {
           "cases": [
-            "/** 1. when().then() returns WhenThen (extending ColumnExpr<unknown>) */\n{\n    const w1 = $df.when($df.col(\"a\").gt(0)).then(\"pos\");\n    const w2 = w1.otherwise(\"non-pos\");\n    const w3 = w1.when($df.col(\"a\").lt(0)).then(\"neg\").otherwise(\"zero\");\n\n    type _Test1_SameType = Expect<Equal<typeof w1, typeof w2>>;\n    type _Test2_ChainedType = Expect<Equal<typeof w1, typeof w3>>;\n}",
-            "/** 2. Negative type tests */\n{\n    // @ts-expect-error - missing predicate\n    $df.when();\n\n    // @ts-expect-error - cannot call otherwise before then\n    $df.when($df.col(\"a\").gt(0)).otherwise(\"x\");\n}"
+            "/** 1. when().then().otherwise() preserves WhenThen type */\n{\n    const w1 = $df.when($df.col(\"a\").gt(0)).then(\"pos\");\n    const w2 = w1.otherwise(\"non-pos\");\n    type _Test = Expect<Equal<typeof w1, typeof w2>>;\n}",
+            "/** 2. Chained when().then().otherwise() preserves WhenThen type */\n{\n    const w1 = $df.when($df.col(\"a\").gt(0)).then(\"pos\");\n    const w3 = w1.when($df.col(\"a\").lt(0)).then(\"neg\").otherwise(\"zero\");\n    type _Test = Expect<Equal<typeof w1, typeof w3>>;\n}",
+            "/** 3. Negative: missing predicate */\n{\n    // @ts-expect-error - missing predicate\n    $df.when();\n}",
+            "/** 4. Negative: cannot call otherwise before then */\n{\n    // @ts-expect-error - cannot call otherwise before then\n    $df.when($df.col(\"a\").gt(0)).otherwise(\"x\");\n}"
           ],
-          "count": 2,
+          "count": 4,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/functions/when.test-d.ts"
         }
       },
@@ -8397,10 +8415,15 @@
             "/** 5. toDicts() on horizontal concat reflects merged schema */\n{\n    const horizontal = df1.concat<UserRow & ExtraCols>(dfExtra, { how: \"horizontal\" });\n    const rowsHoriz = horizontal.toDicts();\n    type _Test5_ToDicts = Expect<Equal<typeof rowsHoriz, Array<UserRow & ExtraCols>>>;\n}",
             "/** 6. DataFrame<RowRecord> concat preserves RowRecord */\n{\n    const genericConcat = dfGeneric.concat(df1);\n    type _Test6_RowRecordPreserved = Expect<Equal<typeof genericConcat, DataFrame<RowRecord>>>;\n}",
             "/** 7. Non-strict horizontal concat option is accepted */\n{\n    const horizNonStrict = df1.concat<UserRow & ExtraCols>(dfExtra, {\n        how: \"horizontal\",\n        horizontal: { strict: false }\n    });\n    type _Test7_HorizNonStrict = Expect<Equal<typeof horizNonStrict, DataFrame<UserRow & ExtraCols>>>;\n}",
-            "/** 8. Top-level $df.concat preserves explicit generic U and defaults to RowRecord */\n{\n    const topVert = $df.concat<UserRow>([df1, df2]);\n    type _Test8_TopLevelExplicit = Expect<Equal<typeof topVert, DataFrame<UserRow>>>;\n\n    const topDefault = $df.concat([df1, dfExtra], { how: \"diagonal\" });\n    type _Test9_TopLevelDefaultRowRecord = Expect<Equal<typeof topDefault, DataFrame<RowRecord>>>;\n\n    const topSingle = $df.concat<UserRow>(df1);\n    type _Test10_TopLevelSingle = Expect<Equal<typeof topSingle, DataFrame<UserRow>>>;\n}",
-            "/** 9. Negative type tests */\n{\n    // @ts-expect-error - invalid concat item\n    df1.concat(\"not_a_dataframe\");\n\n    // @ts-expect-error - invalid how option\n    df1.concat(df2, { how: \"invalid\" });\n\n    // @ts-expect-error - invalid horizontal.strict type\n    df1.concat(dfExtra, { how: \"horizontal\", horizontal: { strict: \"yes\" } });\n\n    // @ts-expect-error - array containing non-DataFrame\n    df1.concat([df2, 123]);\n}"
+            "/** 8. Top-level $df.concat preserves explicit generic U */\n{\n    const topVert = $df.concat<UserRow>([df1, df2]);\n    type _Test8_TopLevelExplicit = Expect<Equal<typeof topVert, DataFrame<UserRow>>>;\n}",
+            "/** 9. Top-level $df.concat defaults to RowRecord */\n{\n    const topDefault = $df.concat([df1, dfExtra], { how: \"diagonal\" });\n    type _Test9_TopLevelDefaultRowRecord = Expect<Equal<typeof topDefault, DataFrame<RowRecord>>>;\n}",
+            "/** 10. Top-level $df.concat accepts a single DataFrame and preserves explicit generic U */\n{\n    const topSingle = $df.concat<UserRow>(df1);\n    type _Test10_TopLevelSingle = Expect<Equal<typeof topSingle, DataFrame<UserRow>>>;\n}",
+            "/** 11. Negative type test: invalid concat item */\n{\n    // @ts-expect-error - invalid concat item\n    df1.concat(\"not_a_dataframe\");\n}",
+            "/** 12. Negative type test: invalid how option */\n{\n    // @ts-expect-error - invalid how option\n    df1.concat(df2, { how: \"invalid\" });\n}",
+            "/** 13. Negative type test: invalid horizontal.strict type */\n{\n    // @ts-expect-error - invalid horizontal.strict type\n    df1.concat(dfExtra, { how: \"horizontal\", horizontal: { strict: \"yes\" } });\n}",
+            "/** 14. Negative type test: array containing non-DataFrame */\n{\n    // @ts-expect-error - array containing non-DataFrame\n    df1.concat([df2, 123]);\n}"
           ],
-          "count": 9,
+          "count": 14,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/concat.test-d.ts"
         }
       },
@@ -8778,10 +8801,11 @@
             "/** 1. Comparing two typed DataFrames returns boolean */\n{\n    const eq1 = dfA.equals(dfA);\n    type _Test1_SameSchema = Expect<Equal<typeof eq1, boolean>>;\n}",
             "/** 2. Comparing DataFrames with different schemas returns boolean */\n{\n    const eq2 = dfA.equals(dfB, { nullsEqual: false });\n    type _Test2_DiffSchema = Expect<Equal<typeof eq2, boolean>>;\n}",
             "/** 3. Comparing against DataFrame<RowRecord> returns boolean */\n{\n    const eq3 = dfA.equals(dfGeneric);\n    type _Test3_RowRecord = Expect<Equal<typeof eq3, boolean>>;\n}",
-            "/** 4. Comparing against Pick<UserA, \"id\"> and DataFrame<any> returns boolean */\n{\n    const dfAny = null as unknown as DataFrame<any>;\n    const eq4 = dfA.equals(dfA.select<Pick<UserA, \"id\">>(\"id\"));\n    const eq5 = dfA.equals(dfAny);\n    type _Test4_PickAndAny = Expect<Equal<typeof eq4, boolean>>;\n    type _Test5_Any = Expect<Equal<typeof eq5, boolean>>;\n}",
-            "/** 5. Negative type tests */\n{\n    // @ts-expect-error - equals requires a DataFrame\n    dfA.equals({ id: 1 });\n}"
+            "/** 4. Comparing against Pick<UserA, \"id\"> returns boolean */\n{\n    const eq4 = dfA.equals(dfA.select<Pick<UserA, \"id\">>(\"id\"));\n    type _Test4_PickAndAny = Expect<Equal<typeof eq4, boolean>>;\n}",
+            "/** 5. Comparing against DataFrame<any> returns boolean */\n{\n    const dfAny = null as unknown as DataFrame<any>;\n    const eq5 = dfA.equals(dfAny);\n    type _Test5_Any = Expect<Equal<typeof eq5, boolean>>;\n}",
+            "/** 6. Negative type test: equals requires a DataFrame */\n{\n    // @ts-expect-error - equals requires a DataFrame\n    dfA.equals({ id: 1 });\n}"
           ],
-          "count": 5,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/equals.test-d.ts"
         }
       },
@@ -9441,11 +9465,17 @@
         "test-d": {
           "cases": [
             "/** 1. DataFrame instance type check */\n{\n    type _Test1_DataFrame = Expect<Equal<typeof df, DataFrame<RowRecord>>>;\n}",
-            "/** 2. Positive: expression and mixed keys in groupBy */\n{\n    const g1 = df.groupBy($df.col(\"a\").add(1));\n    type _Test4_ExprGroupBy = Expect<Equal<typeof g1, ReturnType<typeof df.groupBy>>>;\n\n    const g2 = df.groupBy([\"a\", $df.col(\"b\").str.trim()]);\n    type _Test5_MixedGroupBy = Expect<Equal<typeof g2, ReturnType<typeof df.groupBy>>>;\n}",
-            "/** 3. Negative: invalid groupBy arguments */\n{\n    // @ts-expect-error - groupBy() does not accept number\n    df.groupBy(123);\n    // @ts-expect-error - groupBy() does not accept plain object\n    df.groupBy({ bad: true });\n    // @ts-expect-error - groupBy() does not accept boolean\n    df.groupBy(true);\n}",
-            "/** 4. Typed DataFrame key narrowing */\n{\n    interface Employee {\n        dept: string;\n        role: string;\n        salary: number;\n    }\n    const empDf = null as unknown as DataFrame<Employee>;\n    const gSingle = empDf.groupBy(\"dept\");\n    type _Test6_SingleKey = Expect<Equal<typeof gSingle, GroupedData<Employee, \"dept\">>>;\n    const gMulti = empDf.groupBy([\"dept\", \"role\"]);\n    type _Test7_MultiKey = Expect<Equal<typeof gMulti, GroupedData<Employee, \"dept\" | \"role\">>>;\n    // @ts-expect-error - non-existent column name on typed DataFrame\n    empDf.groupBy(\"non_existent_col\");\n    // @ts-expect-error - invalid column in multi-key array\n    empDf.groupBy([\"dept\", \"non_existent_col\"]);\n}"
+            "/** 2. Positive: expression key in groupBy */\n{\n    const g1 = df.groupBy($df.col(\"a\").add(1));\n    type _Test4_ExprGroupBy = Expect<Equal<typeof g1, ReturnType<typeof df.groupBy>>>;\n}",
+            "/** 3. Positive: mixed string and expression keys in groupBy */\n{\n    const g2 = df.groupBy([\"a\", $df.col(\"b\").str.trim()]);\n    type _Test5_MixedGroupBy = Expect<Equal<typeof g2, ReturnType<typeof df.groupBy>>>;\n}",
+            "/** 4. Negative: groupBy() does not accept number */\n{\n    // @ts-expect-error - groupBy() does not accept number\n    df.groupBy(123);\n}",
+            "/** 5. Negative: groupBy() does not accept plain object */\n{\n    // @ts-expect-error - groupBy() does not accept plain object\n    df.groupBy({ bad: true });\n}",
+            "/** 6. Negative: groupBy() does not accept boolean */\n{\n    // @ts-expect-error - groupBy() does not accept boolean\n    df.groupBy(true);\n}",
+            "/** 7. Typed DataFrame single-key narrowing */\n{\n    interface Employee {\n        dept: string;\n        role: string;\n        salary: number;\n    }\n    const empDf = null as unknown as DataFrame<Employee>;\n    const gSingle = empDf.groupBy(\"dept\");\n    type _Test6_SingleKey = Expect<Equal<typeof gSingle, GroupedData<Employee, \"dept\">>>;\n}",
+            "/** 8. Typed DataFrame multi-key narrowing */\n{\n    interface Employee {\n        dept: string;\n        role: string;\n        salary: number;\n    }\n    const empDf = null as unknown as DataFrame<Employee>;\n    const gMulti = empDf.groupBy([\"dept\", \"role\"]);\n    type _Test7_MultiKey = Expect<Equal<typeof gMulti, GroupedData<Employee, \"dept\" | \"role\">>>;\n}",
+            "/** 9. Negative: non-existent column name on typed DataFrame */\n{\n    interface Employee {\n        dept: string;\n        role: string;\n        salary: number;\n    }\n    const empDf = null as unknown as DataFrame<Employee>;\n    // @ts-expect-error - non-existent column name on typed DataFrame\n    empDf.groupBy(\"non_existent_col\");\n}",
+            "/** 10. Negative: invalid column in multi-key array on typed DataFrame */\n{\n    interface Employee {\n        dept: string;\n        role: string;\n        salary: number;\n    }\n    const empDf = null as unknown as DataFrame<Employee>;\n    // @ts-expect-error - invalid column in multi-key array\n    empDf.groupBy([\"dept\", \"non_existent_col\"]);\n}"
           ],
-          "count": 4,
+          "count": 10,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupBy.test-d.ts"
         }
       },
@@ -9692,10 +9722,11 @@
             "/** 2. groupByDynamic with groupBy option preserves T and K */\n{\n    const groupedBy = df.groupByDynamic(\"ts\", { every: \"1h\", groupBy: \"group\" });\n    type _Test2_GroupedWithGroupBy = Expect<Equal<typeof groupedBy, GroupedData<TimeRow, \"ts\">>>;\n}",
             "/** 3. Chaining groupByDynamic -> agg returns DataFrame<RowRecord> by default */\n{\n    const grouped = df.groupByDynamic(\"ts\", { every: \"1d\" });\n    const agged = grouped.agg($df.col(\"val\").sum().alias(\"total\"));\n    type _Test3_AggResult = Expect<Equal<typeof agged, DataFrame<RowRecord>>>;\n}",
             "/** 4. Explicit generic U on agg preserves full output schema */\n{\n    const grouped = df.groupByDynamic(\"ts\", { every: \"1d\" });\n    const aggedTyped = grouped.agg<{ ts: Date; total: number }>($df.col(\"val\").sum().alias(\"total\"));\n    type _Test4_AggTyped = Expect<Equal<typeof aggedTyped, DataFrame<{ ts: Date; total: number }>>>;\n}",
-            "/** 5. Delegated aggregation methods (sum, count, mean) return DataFrame */\n{\n    const grouped = df.groupByDynamic(\"ts\", { every: \"1d\" });\n    const summed = grouped.sum();\n    const counted = grouped.count();\n    type _Test5_DelegatedSum = Expect<Equal<typeof summed, DataFrame<TimeRow>>>;\n    type _Test6_DelegatedCount = Expect<Equal<typeof counted, DataFrame<TimeRow>>>;\n}",
-            "/** 6. Negative type tests */\n{\n    // @ts-expect-error - options with \"every\" is required\n    df.groupByDynamic(\"ts\");\n}"
+            "/** 5. Delegated aggregation method sum() returns DataFrame */\n{\n    const grouped = df.groupByDynamic(\"ts\", { every: \"1d\" });\n    const summed = grouped.sum();\n    type _Test5_DelegatedSum = Expect<Equal<typeof summed, DataFrame<TimeRow>>>;\n}",
+            "/** 6. Delegated aggregation method count() returns DataFrame */\n{\n    const grouped = df.groupByDynamic(\"ts\", { every: \"1d\" });\n    const counted = grouped.count();\n    type _Test6_DelegatedCount = Expect<Equal<typeof counted, DataFrame<TimeRow>>>;\n}",
+            "/** 7. Negative type tests */\n{\n    // @ts-expect-error - options with \"every\" is required\n    df.groupByDynamic(\"ts\");\n}"
           ],
-          "count": 6,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/groupByDynamic.test-d.ts"
         }
       },
@@ -9939,14 +9970,15 @@
             "/** 1. Default insertColumn without generic infers inserted key K with unknown value */ {\n    const dfDefault = df.insertColumn(0, \"score\", $df.lit(10));\n    type _Test1_InfersKeyK = Expect<Equal<typeof dfDefault, DataFrame<BaseRow & Record<\"score\", unknown>>>>;\n}",
             "/** 2. Explicit generic U extends T with the inserted column type */ {\n    const dfTyped = df.insertColumn<\"score\", { score: number }>(1, \"score\", $df.lit(100));\n    type _Test2_ExplicitInserted = Expect<Equal<typeof dfTyped, DataFrame<BaseRow & { score: number }>>>;\n}",
             "/** 3. .columns reflects original + inserted column keys */ {\n    const dfTyped = df.insertColumn<\"score\", { score: number }>(1, \"score\", $df.lit(100));\n    const colsTyped = dfTyped.columns;\n    type _Test3_Columns = Expect<Equal<typeof colsTyped, Array<\"id\" | \"name\" | \"score\">>>;\n}",
-            "/** 4. Chaining insertColumn -> item() preserves exact scalar types */ {\n    const dfTyped = df.insertColumn<\"score\", { score: number }>(1, \"score\", $df.lit(100));\n    const scoreVal = dfTyped.item(0, \"score\");\n    const nameVal = dfTyped.item(0, \"name\");\n    type _Test4_ChainedItemScore = Expect<Equal<typeof scoreVal, number>>;\n    type _Test5_ChainedItemName = Expect<Equal<typeof nameVal, string>>;\n}",
-            "/** 5. Sequential insertColumn calls accumulate schema fields */ {\n    const dfChained = df\n        .insertColumn<\"step1\", { step1: boolean }>(0, \"step1\", $df.lit(true))\n        .insertColumn<\"step2\", { step2: string }>(2, \"step2\", $df.lit(\"ok\"));\n    type _Test6_ChainedAccumulates = Expect<Equal<\n        typeof dfChained,\n        DataFrame<BaseRow & { step1: boolean } & { step2: string }>\n    >>;\n}",
-            "/** 6. Overwriting an existing column with a new type via insertColumn */ {\n    const dfOverwrite = df.insertColumn<\"id\", { id: string }>(0, \"id\", $df.col(\"id\").cast($df.Utf8));\n    type OverwrittenId = typeof dfOverwrite extends DataFrame<infer R> ? R[\"id\"] : never;\n    type _Test7_OverwriteId = Expect<Equal<OverwrittenId, number & string>>;\n}",
-            "/** 7. toDicts() on chained insertColumn reflects all accumulated fields */ {\n    const dfChained = df\n        .insertColumn<\"step1\", { step1: boolean }>(0, \"step1\", $df.lit(true))\n        .insertColumn<\"step2\", { step2: string }>(2, \"step2\", $df.lit(\"ok\"));\n    const rowsChained = dfChained.toDicts();\n    type _Test8_ToDictsChained = Expect<Equal<\n        typeof rowsChained,\n        Array<BaseRow & { step1: boolean } & { step2: string }>\n    >>;\n}",
-            "/** 8. insertColumn on DataFrame<any> naturally propagates any */ {\n    const dfAny: DataFrame<any> = null!;\n    const dfAnyInserted = dfAny.insertColumn<\"extra\", { extra: number }>(0, \"extra\", $df.lit(1));\n    type AnyExtra = typeof dfAnyInserted extends DataFrame<infer R> ? R[\"extra\"] : never;\n    type _Test9_AnyPropagates = Expect<Equal<AnyExtra, any>>;\n}",
-            "/** 9. Negative type tests */ {\n    // @ts-expect-error - index must be a number\n    df.insertColumn(\"0\", \"bad\", $df.lit(1));\n}"
+            "/** 4. Chaining insertColumn -> item() preserves exact scalar type for inserted column */ {\n    const dfTyped = df.insertColumn<\"score\", { score: number }>(1, \"score\", $df.lit(100));\n    const scoreVal = dfTyped.item(0, \"score\");\n    type _Test4_ChainedItemScore = Expect<Equal<typeof scoreVal, number>>;\n}",
+            "/** 5. Chaining insertColumn -> item() preserves exact scalar type for original column */ {\n    const dfTyped = df.insertColumn<\"score\", { score: number }>(1, \"score\", $df.lit(100));\n    const nameVal = dfTyped.item(0, \"name\");\n    type _Test5_ChainedItemName = Expect<Equal<typeof nameVal, string>>;\n}",
+            "/** 6. Sequential insertColumn calls accumulate schema fields */ {\n    const dfChained = df\n        .insertColumn<\"step1\", { step1: boolean }>(0, \"step1\", $df.lit(true))\n        .insertColumn<\"step2\", { step2: string }>(2, \"step2\", $df.lit(\"ok\"));\n    type _Test6_ChainedAccumulates = Expect<Equal<\n        typeof dfChained,\n        DataFrame<BaseRow & { step1: boolean } & { step2: string }>\n    >>;\n}",
+            "/** 7. Overwriting an existing column with a new type via insertColumn */ {\n    const dfOverwrite = df.insertColumn<\"id\", { id: string }>(0, \"id\", $df.col(\"id\").cast($df.Utf8));\n    type OverwrittenId = typeof dfOverwrite extends DataFrame<infer R> ? R[\"id\"] : never;\n    type _Test7_OverwriteId = Expect<Equal<OverwrittenId, number & string>>;\n}",
+            "/** 8. toDicts() on chained insertColumn reflects all accumulated fields */ {\n    const dfChained = df\n        .insertColumn<\"step1\", { step1: boolean }>(0, \"step1\", $df.lit(true))\n        .insertColumn<\"step2\", { step2: string }>(2, \"step2\", $df.lit(\"ok\"));\n    const rowsChained = dfChained.toDicts();\n    type _Test8_ToDictsChained = Expect<Equal<\n        typeof rowsChained,\n        Array<BaseRow & { step1: boolean } & { step2: string }>\n    >>;\n}",
+            "/** 9. insertColumn on DataFrame<any> naturally propagates any */ {\n    const dfAny: DataFrame<any> = null!;\n    const dfAnyInserted = dfAny.insertColumn<\"extra\", { extra: number }>(0, \"extra\", $df.lit(1));\n    type AnyExtra = typeof dfAnyInserted extends DataFrame<infer R> ? R[\"extra\"] : never;\n    type _Test9_AnyPropagates = Expect<Equal<AnyExtra, any>>;\n}",
+            "/** 10. Negative type tests */ {\n    // @ts-expect-error - index must be a number\n    df.insertColumn(\"0\", \"bad\", $df.lit(1));\n}"
           ],
-          "count": 9,
+          "count": 10,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/insertColumn.test-d.ts"
         }
       },
@@ -10039,12 +10071,16 @@
         },
         "test-d": {
           "cases": [
-            "/** 1. String column name infers exact column value type */ {\n    const idVal = df.item(0, \"id\");\n    type _Test1_ByNameNumber = Expect<Equal<typeof idVal, number>>;\n\n    const nameVal = df.item(0, \"name\");\n    type _Test2_ByNameString = Expect<Equal<typeof nameVal, string>>;\n\n    const activeVal = df.item(0, \"active\");\n    type _Test3_ByNameBoolean = Expect<Equal<typeof activeVal, boolean>>;\n}",
-            "/** 2. Numeric column index returns union of row value types T[keyof T] */ {\n    const byIndex = df.item(0, 0);\n    type _Test4_ByIndex = Expect<Equal<typeof byIndex, number | string | boolean>>;\n}",
-            "/** 3. DataFrame<RowRecord> falls back to any */ {\n    const genericVal = dfGeneric.item(0, \"anything\");\n    type _Test5_RowRecordFallback = Expect<Equal<typeof genericVal, any>>;\n}",
-            "/** 4. Negative type tests: invalid column name must fail to compile */ {\n    // @ts-expect-error - \"nonexistent\" is not a key of SampleRow\n    df.item(0, \"nonexistent\");\n\n    // @ts-expect-error - row index must be a number\n    df.item(\"0\", \"id\");\n\n    // @ts-expect-error - return type of \"id\" is number, not string\n    const wrongItemType: string = df.item(0, \"id\");\n}"
+            "/** 1. String column name infers exact number column value type */ {\n    const idVal = df.item(0, \"id\");\n    type _Test1_ByNameNumber = Expect<Equal<typeof idVal, number>>;\n}",
+            "/** 2. String column name infers exact string column value type */ {\n    const nameVal = df.item(0, \"name\");\n    type _Test2_ByNameString = Expect<Equal<typeof nameVal, string>>;\n}",
+            "/** 3. String column name infers exact boolean column value type */ {\n    const activeVal = df.item(0, \"active\");\n    type _Test3_ByNameBoolean = Expect<Equal<typeof activeVal, boolean>>;\n}",
+            "/** 4. Numeric column index returns union of row value types T[keyof T] */ {\n    const byIndex = df.item(0, 0);\n    type _Test4_ByIndex = Expect<Equal<typeof byIndex, number | string | boolean>>;\n}",
+            "/** 5. DataFrame<RowRecord> falls back to any */ {\n    const genericVal = dfGeneric.item(0, \"anything\");\n    type _Test5_RowRecordFallback = Expect<Equal<typeof genericVal, any>>;\n}",
+            "/** 6. Negative type test: invalid column name must fail to compile */ {\n    // @ts-expect-error - \"nonexistent\" is not a key of SampleRow\n    df.item(0, \"nonexistent\");\n}",
+            "/** 7. Negative type test: row index must be a number */ {\n    // @ts-expect-error - row index must be a number\n    df.item(\"0\", \"id\");\n}",
+            "/** 8. Negative type test: mismatched assigned return type must fail to compile */ {\n    // @ts-expect-error - return type of \"id\" is number, not string\n    const wrongItemType: string = df.item(0, \"id\");\n}"
           ],
-          "count": 4,
+          "count": 8,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/item.test-d.ts"
         }
       },
@@ -10427,9 +10463,11 @@
             "/** 3. Explicit result type R preserves full joined schema */ {\n    const joinedTyped = users.join<Order, User & { amount: number }>(orders, { on: \"id\", how: \"left\" });\n    type _Test3_ExplicitResult = Expect<Equal<typeof joinedTyped, DataFrame<User & { amount: number }>>>;\n}",
             "/** 4. toDicts() on explicitly typed join reflects merged record type */ {\n    const joinedTyped = users.join<Order, User & { amount: number }>(orders, { on: \"id\", how: \"left\" });\n    const rowsTyped = joinedTyped.toDicts();\n    type _Test4_ToDictsTyped = Expect<Equal<typeof rowsTyped, Array<User & { amount: number }>>>;\n}",
             "/** 5. Chaining join -> select transitions schema cleanly */ {\n    const chained = users\n        .join<Order, User & { amount: number }>(orders, { on: \"id\" })\n        .select<{ name: string; amount: number }>(\"name\", \"amount\");\n    type _Test5_ChainedSelect = Expect<Equal<typeof chained, DataFrame<{ name: string; amount: number }>>>;\n}",
-            "/** 6. Negative type tests */ {\n    // @ts-expect-error - join requires a DataFrame\n    users.join({ id: 1 }, { on: \"id\" });\n\n    // @ts-expect-error - invalid \"how\" join strategy\n    users.join(orders, { on: \"id\", how: \"invalid_how\" });\n\n    // @ts-expect-error - \"nonexistent\" is not a key of User\n    users.join(orders, { leftOn: \"nonexistent\", rightOn: \"id\" });\n}"
+            "/** 6. Negative type test: join requires a DataFrame */ {\n    // @ts-expect-error - join requires a DataFrame\n    users.join({ id: 1 }, { on: \"id\" });\n}",
+            "/** 7. Negative type test: invalid \"how\" join strategy */ {\n    // @ts-expect-error - invalid \"how\" join strategy\n    users.join(orders, { on: \"id\", how: \"invalid_how\" });\n}",
+            "/** 8. Negative type test: non-existent leftOn key */ {\n    // @ts-expect-error - \"nonexistent\" is not a key of User\n    users.join(orders, { leftOn: \"nonexistent\", rightOn: \"id\" });\n}"
           ],
-          "count": 6,
+          "count": 8,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/join.test-d.ts"
         }
       },
@@ -10593,9 +10631,11 @@
             "/** 2. Default joinAsof .columns reflects merged key union */ {\n    const asofDefault = trades.joinAsof(quotes, { on: \"ts\", by: \"ticker\" });\n    const colsDefault = asofDefault.columns;\n    type _Test2_DefaultColumns = Expect<Equal<typeof colsDefault, Array<\"ts\" | \"ticker\" | \"price\" | \"bid\">>>;\n}",
             "/** 3. Explicit result type R preserves merged schema */ {\n    const asofTyped = trades.joinAsof<Quote, Trade & { bid: number | null }>(quotes, {\n        on: \"ts\",\n        by: \"ticker\",\n        strategy: \"backward\"\n    });\n    type _Test3_ExplicitResult = Expect<Equal<typeof asofTyped, DataFrame<Trade & { bid: number | null }>>>;\n}",
             "/** 4. toDicts() on explicitly typed joinAsof reflects nullable matched columns */ {\n    const asofTyped = trades.joinAsof<Quote, Trade & { bid: number | null }>(quotes, {\n        on: \"ts\",\n        by: \"ticker\",\n        strategy: \"backward\"\n    });\n    const rowsTyped = asofTyped.toDicts();\n    type _Test4_ToDictsTyped = Expect<Equal<typeof rowsTyped, Array<Trade & { bid: number | null }>>>;\n}",
-            "/** 5. Negative type tests */ {\n    // @ts-expect-error - joinAsof requires options\n    trades.joinAsof(quotes);\n\n    // @ts-expect-error - invalid strategy\n    trades.joinAsof(quotes, { on: \"ts\", strategy: \"sideways\" });\n\n    // @ts-expect-error - \"nonexistent\" is not a key of Trade\n    trades.joinAsof(quotes, { leftOn: \"nonexistent\", rightOn: \"ts\" });\n}"
+            "/** 5. Negative type test: joinAsof requires options */ {\n    // @ts-expect-error - joinAsof requires options\n    trades.joinAsof(quotes);\n}",
+            "/** 6. Negative type test: invalid strategy */ {\n    // @ts-expect-error - invalid strategy\n    trades.joinAsof(quotes, { on: \"ts\", strategy: \"sideways\" });\n}",
+            "/** 7. Negative type test: non-existent leftOn key */ {\n    // @ts-expect-error - \"nonexistent\" is not a key of Trade\n    trades.joinAsof(quotes, { leftOn: \"nonexistent\", rightOn: \"ts\" });\n}"
           ],
-          "count": 5,
+          "count": 7,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinAsof.test-d.ts"
         }
       },
@@ -10785,8 +10825,8 @@
             "/** 24. Edge Case 3: Dynamic Regex Extraction Inside Non-Equi Predicate */\n{\n    const dfLogs = new DataFrame([\n        { log_id: \"L1\", raw: \"REQ_ID:1002 status:FAIL\" },\n        { log_id: \"L2\", raw: \"REQ_ID:2004 status:SUCCESS\" },\n        { log_id: \"L3\", raw: \"INVALID_FORMAT\" }\n    ]);\n    const dfAlerts = new DataFrame([\n        { alert_code: 1002, severity: \"CRITICAL\" },\n        { alert_code: 9999, severity: \"LOW\" }\n    ]);\n    const resRegex = dfLogs.joinWhere(\n        dfAlerts,\n        $df.col(\"raw\").str.extract(/REQ_ID:(\\d+)/, { groupIndex: 1 }).cast($df.Int32).eq($df.col(\"alert_code\"))\n    );\n    if (resRegex.height !== 1) {\n        throw new Error(`Expected 1 match for dynamic regex extraction join, got ${resRegex.height}`);\n    }\n    const regexRows = resRegex.toDicts() as any[];\n    if (regexRows[0].log_id !== \"L1\" || regexRows[0].alert_code !== 1002) {\n        throw new Error(\"Dynamic regex extraction match mismatch\");\n    }\n}",
             "/** 25. Edge Case 4: Triangular Cross Self-Join with Strict Deduplication (id < id_right) */\n{\n    const dfPoints = new DataFrame([\n        { id: 1, coord: 10 },\n        { id: 2, coord: 25 },\n        { id: 3, coord: 50 },\n        { id: 4, coord: 80 }\n    ]);\n    // Exactly N * (N - 1) / 2 = 4 * 3 / 2 = 6 pairwise combinations without reflexive or symmetric duplicates\n    const resTriangular = dfPoints.joinWhere(\n        dfPoints,\n        $df.col(\"id\").lt($df.col(\"id_right\")),\n        $df.col(\"coord_right\").sub($df.col(\"coord\")).le(40) // Distance <= 40\n    );\n    // Pairs:\n    // (1, 2): diff 15 <= 40 -> match\n    // (1, 3): diff 40 <= 40 -> match\n    // (1, 4): diff 70 > 40 -> no\n    // (2, 3): diff 25 <= 40 -> match\n    // (2, 4): diff 55 > 40 -> no\n    // (3, 4): diff 30 <= 40 -> match\n    // Total: 4 pairs\n    if (resTriangular.height !== 4) {\n        throw new Error(`Expected 4 matches for triangular self-join, got ${resTriangular.height}`);\n    }\n    const triRows = resTriangular.toDicts() as any[];\n    for (let i = 0; i < triRows.length; i++) {\n        if (triRows[i].id >= triRows[i].id_right) {\n            throw new Error(`Strict deduplication violated at row ${i}: id ${triRows[i].id} not < ${triRows[i].id_right}`);\n        }\n    }\n}",
             "/** 26. Edge Case 5: Multi-Column Simultaneous Overlap with Strict Inverted Ranges (Spatial / Trading Match) */\n{\n    const dfBids = new DataFrame([\n        { bid_id: \"B1\", bid_price: 105, min_qty: 10, max_qty: 50, expiry: 100 },\n        { bid_id: \"B2\", bid_price: 95, min_qty: 20, max_qty: 100, expiry: 80 }\n    ]);\n    const dfAsks = new DataFrame([\n        { ask_id: \"A1\", ask_price: 100, available_qty: 30, settlement: 90 }, // matches B1\n        { ask_id: \"A2\", ask_price: 100, available_qty: 5, settlement: 90 },  // qty too low for B1 (5 < 10)\n        { ask_id: \"A3\", ask_price: 110, available_qty: 40, settlement: 70 }  // price too high for B1 (110 > 105)\n    ]);\n    const resTrade = dfBids.joinWhere(\n        dfAsks,\n        $df.col(\"bid_price\").ge($df.col(\"ask_price\")),\n        $df.col(\"available_qty\").ge($df.col(\"min_qty\")),\n        $df.col(\"available_qty\").le($df.col(\"max_qty\")),\n        $df.col(\"expiry\").ge($df.col(\"settlement\"))\n    );\n    if (resTrade.height !== 1) {\n        throw new Error(`Expected exactly 1 trade match, got ${resTrade.height}`);\n    }\n    if ((resTrade.toDicts() as any[])[0].bid_id !== \"B1\" || (resTrade.toDicts() as any[])[0].ask_id !== \"A1\") {\n        throw new Error(\"Multi-column simultaneous range trade mismatch\");\n    }\n}",
-            "/** 27. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN) */\n{\n    const dfKleeneL = new DataFrame([\n        { item_id: \"X1\", val: 10, factor: null },\n        { item_id: \"X2\", val: 20, factor: 5 }\n    ]);\n    const dfKleeneR = new DataFrame([\n        { ref_id: \"R1\", limit: 50 }\n    ]);\n    // (val * factor) > limit:\n    // Row X1: (10 * null) = null. (null > 50) = null (Kleene UNKNOWN).\n    // Under LEFT JOIN, row X1 must be retained with null right columns!\n    const resKleeneLeft = dfKleeneL.joinWhere(\n        dfKleeneR,\n        $df.col(\"val\").mul($df.col(\"factor\")).gt($df.col(\"limit\")),\n        { how: \"left\" }\n    );\n    // Row X1 -> retained as unmatched (null ref_id)\n    // Row X2 -> (20 * 5 = 100 > 50) -> matches R1\n    if (resKleeneLeft.height !== 2) {\n        throw new Error(`Expected 2 rows in Kleene left join, got ${resKleeneLeft.height}`);\n    }\n    const kleeneRows = resKleeneLeft.toDicts() as any[];\n    if (kleeneRows[0].item_id !== \"X1\" || kleeneRows[0].ref_id !== null) {\n        throw new Error(\"Kleene left join: row with null predicate result must preserve left with null right\");\n    }\n    if (kleeneRows[1].item_id !== \"X2\" || kleeneRows[1].ref_id !== \"R1\") {\n        throw new Error(\"Kleene left join: matched row mismatch\");\n    }\n\n    // -----------------------------------------------------------------------------------------\n}",
-            "/** 28. THE TITAN ADVERSARIAL STRESS TEST */\n{\n    // -----------------------------------------------------------------------------------------\n\n    const dfAlpha = new DataFrame([\n        {\n            uuid: \"00000000-0000-0000-0000-000000000000\",\n            spread: 5e-324, // Subnormal floating point boundary\n            seq: 9007199254740991, // 2^53 - 1 safe integer boundary\n            flags: { is_hedged: true, risk_tier: 1 },\n            val_right: 42, // Pre-existing column that matches default right join suffix\n            val: 100,\n            epoch: new Date(\"1970-01-01T00:00:00.000Z\"),\n            k_val: null\n        },\n        {\n            uuid: \"FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\",\n            spread: NaN,\n            seq: -9007199254740991,\n            flags: { is_hedged: false, risk_tier: 9 },\n            val_right: 99,\n            val: 200,\n            epoch: new Date(\"2038-01-19T03:14:07.000Z\"),\n            k_val: true\n        },\n        {\n            uuid: \"7FFFFFFF-0000-0000-0000-000000000000\",\n            spread: 1.0,\n            seq: 0,\n            flags: null, // Null struct test\n            val_right: 0,\n            val: null,\n            epoch: new Date(\"9999-12-31T23:59:59.999Z\"),\n            k_val: false\n        }\n    ]);\n\n    const dfBeta = new DataFrame([\n        {\n            val: 100,\n            val_right: 84, // Will become val_right_rhs without collision\n            val_lhs: -1,   // Suffix collision trap\n            tick: 1e-323,  // Subnormal divisor\n            delta: -0,\n            target_uuid: \"00000000-0000-0000-0000-000000000000\",\n            rule: { allowed_risk: [1, 2, 3], active: true },\n            k_cond: null\n        },\n        {\n            val: 200,\n            val_right: 999,\n            val_lhs: -2,\n            tick: 0, // Div-by-zero bait\n            delta: +0,\n            target_uuid: \"FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\",\n            rule: { allowed_risk: [], active: false },\n            k_cond: true\n        }\n    ]);\n\n    // Predicate 1: Subnormal ratio and Float Sign Bit Preservation\n    const p1_subnormal = $df.col(\"spread\").div($df.col(\"tick\")).gt(0)\n        .and($df.col(\"spread\").isNotNull())\n        .and($df.col(\"tick\").gt(0));\n\n    // Predicate 2: Suffix collision predicate across virtual row\n    // Both tables have \"val_right\". With suffixes: [\"_lhs\", \"_rhs\"], they become \"val_right_lhs\" and \"val_right_rhs\"\n    const p2_suffix_clash = $df.col(\"val_right_lhs\").mul(2).eq($df.col(\"val_right_rhs\"));\n\n    // Predicate 3: Nested Struct Property Navigation & Array Bounds\n    const p3_deep_traversal = $df.col(\"flags\").struct.field(\"risk_tier\").isNotNull()\n        .and(\n            $df.col(\"rule\").struct.field(\"allowed_risk\").arr.contains(\n                $df.col(\"flags\").struct.field(\"risk_tier\")\n            )\n        );\n\n    // Predicate 4: Kleene 3-Valued Logic Rigor (Truth Tables with NULLs)\n    const p4_kleene_logic = $df.col(\"k_val\").eq($df.col(\"k_cond\"))\n        .or(\n            $df.col(\"k_val\").isNull().and($df.col(\"k_cond\").isNull())\n        );\n\n    const titanResult = dfAlpha.joinWhere(\n        dfBeta,\n        p1_subnormal\n            .and(p2_suffix_clash)\n            .and(p3_deep_traversal)\n            .and(p4_kleene_logic),\n        {\n            how: \"left\",\n            suffixes: [\"_lhs\", \"_rhs\"]\n        }\n    );\n\n    // Height check: Exactly 1 row matches (Alpha[0] with Beta[0]).\n    // Alpha[1] fails p3 (risk_tier 9 not in [])\n    // Alpha[2] fails p3 (flags is null, gracefully evaluates to null/false)\n    // Left join preserves all 3 left rows\n    if (titanResult.height !== 3) {\n        throw new Error(`CRITICAL ENGINE COLLAPSE: Expected height 3, got ${titanResult.height}`);\n    }\n\n    const titanRows = titanResult.toDicts() as any[];\n\n    // Test 1: Suffix De-duplication Sanitization\n    const colNames = titanResult.columns;\n    const expectedCols = [\n        \"val_right_lhs\", // Left table native `val_right` suffixed with left suffix\n        \"val_right_rhs\", // Right table native `val_right` suffixed with right suffix\n        \"val_lhs\",       // Left table native `val` suffixed with left suffix\n        \"val_rhs\"        // Right table native `val` suffixed with right suffix\n    ];\n    for (const col of expectedCols) {\n        if (!colNames.includes(col as any)) {\n            throw new Error(`SCHEMA INTEGRITY FAILURE: Column \"${col}\" missing or overwritten in ${colNames.join(\", \")}`);\n        }\n    }\n\n    // Test 2: Verification of Row 0 (Precision & Scope Resolution)\n    const r0 = titanRows[0];\n    if (r0.uuid !== \"00000000-0000-0000-0000-000000000000\") throw new Error(\"Row 0: Left UUID corrupted\");\n    if (r0.val_right_lhs !== 42 || r0.val_right_rhs !== 84) {\n        throw new Error(`Row 0: Scope collision occurred. LHS: ${r0.val_right_lhs}, RHS: ${r0.val_right_rhs}`);\n    }\n    if (r0.target_uuid !== \"00000000-0000-0000-0000-000000000000\") {\n        throw new Error(\"Row 0: Right table columns failed to map to match\");\n    }\n\n    // Test 3: Unmatched Row 2 with Null Struct Schema Preservation\n    const r2 = titanRows[2];\n    if (r2.uuid !== \"7FFFFFFF-0000-0000-0000-000000000000\") throw new Error(\"Row 2: UUID mismatch\");\n    if (r2.target_uuid !== null) throw new Error(\"Row 2: Unmatched right side should be null\");\n    if (r2.rule !== null) throw new Error(\"Row 2: Nested struct right column should be null\");\n\n    // Test 4: BigInt / SafeInteger 64-bit Bitmask Loss\n    if (r0.seq !== 9007199254740991) {\n        throw new Error(`PRECISION CORRUPTION: 64-bit sequence truncated to ${r0.seq}`);\n    }\n\n    console.log(\"🔥 SURVIVED THE TITAN TEST: Engine is genuinely robust.\");\n}"
+            "/** 27. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN) */\n{\n    const dfKleeneL = new DataFrame([\n        { item_id: \"X1\", val: 10, factor: null },\n        { item_id: \"X2\", val: 20, factor: 5 }\n    ]);\n    const dfKleeneR = new DataFrame([\n        { ref_id: \"R1\", limit: 50 }\n    ]);\n    // (val * factor) > limit:\n    // Row X1: (10 * null) = null. (null > 50) = null (Kleene UNKNOWN).\n    // Under LEFT JOIN, row X1 must be retained with null right columns!\n    const resKleeneLeft = dfKleeneL.joinWhere(\n        dfKleeneR,\n        $df.col(\"val\").mul($df.col(\"factor\")).gt($df.col(\"limit\")),\n        { how: \"left\" }\n    );\n    // Row X1 -> retained as unmatched (null ref_id)\n    // Row X2 -> (20 * 5 = 100 > 50) -> matches R1\n    if (resKleeneLeft.height !== 2) {\n        throw new Error(`Expected 2 rows in Kleene left join, got ${resKleeneLeft.height}`);\n    }\n    const kleeneRows = resKleeneLeft.toDicts() as any[];\n    if (kleeneRows[0].item_id !== \"X1\" || kleeneRows[0].ref_id !== null) {\n        throw new Error(\"Kleene left join: row with null predicate result must preserve left with null right\");\n    }\n    if (kleeneRows[1].item_id !== \"X2\" || kleeneRows[1].ref_id !== \"R1\") {\n        throw new Error(\"Kleene left join: matched row mismatch\");\n    }\n}",
+            "/** 28. THE TITAN ADVERSARIAL STRESS TEST */\n{\n\n    const dfAlpha = new DataFrame([\n        {\n            uuid: \"00000000-0000-0000-0000-000000000000\",\n            spread: 5e-324, // Subnormal floating point boundary\n            seq: 9007199254740991, // 2^53 - 1 safe integer boundary\n            flags: { is_hedged: true, risk_tier: 1 },\n            val_right: 42, // Pre-existing column that matches default right join suffix\n            val: 100,\n            epoch: new Date(\"1970-01-01T00:00:00.000Z\"),\n            k_val: null\n        },\n        {\n            uuid: \"FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\",\n            spread: NaN,\n            seq: -9007199254740991,\n            flags: { is_hedged: false, risk_tier: 9 },\n            val_right: 99,\n            val: 200,\n            epoch: new Date(\"2038-01-19T03:14:07.000Z\"),\n            k_val: true\n        },\n        {\n            uuid: \"7FFFFFFF-0000-0000-0000-000000000000\",\n            spread: 1.0,\n            seq: 0,\n            flags: null, // Null struct test\n            val_right: 0,\n            val: null,\n            epoch: new Date(\"9999-12-31T23:59:59.999Z\"),\n            k_val: false\n        }\n    ]);\n\n    const dfBeta = new DataFrame([\n        {\n            val: 100,\n            val_right: 84, // Will become val_right_rhs without collision\n            val_lhs: -1,   // Suffix collision trap\n            tick: 1e-323,  // Subnormal divisor\n            delta: -0,\n            target_uuid: \"00000000-0000-0000-0000-000000000000\",\n            rule: { allowed_risk: [1, 2, 3], active: true },\n            k_cond: null\n        },\n        {\n            val: 200,\n            val_right: 999,\n            val_lhs: -2,\n            tick: 0, // Div-by-zero bait\n            delta: +0,\n            target_uuid: \"FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF\",\n            rule: { allowed_risk: [], active: false },\n            k_cond: true\n        }\n    ]);\n\n    // Predicate 1: Subnormal ratio and Float Sign Bit Preservation\n    const p1_subnormal = $df.col(\"spread\").div($df.col(\"tick\")).gt(0)\n        .and($df.col(\"spread\").isNotNull())\n        .and($df.col(\"tick\").gt(0));\n\n    // Predicate 2: Suffix collision predicate across virtual row\n    // Both tables have \"val_right\". With suffixes: [\"_lhs\", \"_rhs\"], they become \"val_right_lhs\" and \"val_right_rhs\"\n    const p2_suffix_clash = $df.col(\"val_right_lhs\").mul(2).eq($df.col(\"val_right_rhs\"));\n\n    // Predicate 3: Nested Struct Property Navigation & Array Bounds\n    const p3_deep_traversal = $df.col(\"flags\").struct.field(\"risk_tier\").isNotNull()\n        .and(\n            $df.col(\"rule\").struct.field(\"allowed_risk\").arr.contains(\n                $df.col(\"flags\").struct.field(\"risk_tier\")\n            )\n        );\n\n    // Predicate 4: Kleene 3-Valued Logic Rigor (Truth Tables with NULLs)\n    const p4_kleene_logic = $df.col(\"k_val\").eq($df.col(\"k_cond\"))\n        .or(\n            $df.col(\"k_val\").isNull().and($df.col(\"k_cond\").isNull())\n        );\n\n    const titanResult = dfAlpha.joinWhere(\n        dfBeta,\n        p1_subnormal\n            .and(p2_suffix_clash)\n            .and(p3_deep_traversal)\n            .and(p4_kleene_logic),\n        {\n            how: \"left\",\n            suffixes: [\"_lhs\", \"_rhs\"]\n        }\n    );\n\n    // Height check: Exactly 1 row matches (Alpha[0] with Beta[0]).\n    // Alpha[1] fails p3 (risk_tier 9 not in [])\n    // Alpha[2] fails p3 (flags is null, gracefully evaluates to null/false)\n    // Left join preserves all 3 left rows\n    if (titanResult.height !== 3) {\n        throw new Error(`CRITICAL ENGINE COLLAPSE: Expected height 3, got ${titanResult.height}`);\n    }\n\n    const titanRows = titanResult.toDicts() as any[];\n\n    // Test 1: Suffix De-duplication Sanitization\n    const colNames = titanResult.columns;\n    const expectedCols = [\n        \"val_right_lhs\", // Left table native `val_right` suffixed with left suffix\n        \"val_right_rhs\", // Right table native `val_right` suffixed with right suffix\n        \"val_lhs\",       // Left table native `val` suffixed with left suffix\n        \"val_rhs\"        // Right table native `val` suffixed with right suffix\n    ];\n    for (const col of expectedCols) {\n        if (!colNames.includes(col as any)) {\n            throw new Error(`SCHEMA INTEGRITY FAILURE: Column \"${col}\" missing or overwritten in ${colNames.join(\", \")}`);\n        }\n    }\n\n    // Test 2: Verification of Row 0 (Precision & Scope Resolution)\n    const r0 = titanRows[0];\n    if (r0.uuid !== \"00000000-0000-0000-0000-000000000000\") throw new Error(\"Row 0: Left UUID corrupted\");\n    if (r0.val_right_lhs !== 42 || r0.val_right_rhs !== 84) {\n        throw new Error(`Row 0: Scope collision occurred. LHS: ${r0.val_right_lhs}, RHS: ${r0.val_right_rhs}`);\n    }\n    if (r0.target_uuid !== \"00000000-0000-0000-0000-000000000000\") {\n        throw new Error(\"Row 0: Right table columns failed to map to match\");\n    }\n\n    // Test 3: Unmatched Row 2 with Null Struct Schema Preservation\n    const r2 = titanRows[2];\n    if (r2.uuid !== \"7FFFFFFF-0000-0000-0000-000000000000\") throw new Error(\"Row 2: UUID mismatch\");\n    if (r2.target_uuid !== null) throw new Error(\"Row 2: Unmatched right side should be null\");\n    if (r2.rule !== null) throw new Error(\"Row 2: Nested struct right column should be null\");\n\n    // Test 4: BigInt / SafeInteger 64-bit Bitmask Loss\n    if (r0.seq !== 9007199254740991) {\n        throw new Error(`PRECISION CORRUPTION: 64-bit sequence truncated to ${r0.seq}`);\n    }\n\n    console.log(\"🔥 SURVIVED THE TITAN TEST: Engine is genuinely robust.\");\n}"
           ],
           "count": 28,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinWhere.test.ts"
@@ -10799,9 +10839,10 @@
             "/** 4. toDicts() on explicitly typed joinWhere reflects merged record type */ {\n    const whereTyped = events.joinWhere<RangeRow, EventRow & RangeRow>(\n        ranges,\n        $df.col(\"val\").ge($df.col(\"minVal\")),\n        $df.col(\"val\").le($df.col(\"maxVal\"))\n    );\n    const rowsTyped = whereTyped.toDicts();\n    type _Test4_ToDictsTyped = Expect<Equal<typeof rowsTyped, Array<EventRow & RangeRow>>>;\n}",
             "/** 5. Array of predicates + JoinWhereOptions preserves merged schema */ {\n    const whereArrayOpts = events.joinWhere(\n        ranges,\n        [$df.col(\"val\").ge($df.col(\"minVal\")), $df.col(\"val\").le($df.col(\"maxVal\"))],\n        { how: \"left\", suffixes: [\"\", \"_r\"] }\n    );\n    type _Test5_ArrayAndOptions = Expect<Equal<typeof whereArrayOpts, DataFrame<EventRow & RangeRow>>>;\n}",
             "/** 6. Chaining joinWhere -> filter -> select -> item preserves exact scalar type */ {\n    const chainedLabel = events\n        .joinWhere(ranges, $df.col(\"val\").ge($df.col(\"minVal\")))\n        .filter($df.col(\"id\").gt(0))\n        .select<{ id: number; label: string }>(\"id\", \"label\")\n        .item(0, \"label\");\n    type _Test6_ChainedItem = Expect<Equal<typeof chainedLabel, string>>;\n}",
-            "/** 7. Negative type tests */ {\n    // @ts-expect-error - joinWhere requires a DataFrame\n    events.joinWhere({ minVal: 0 }, $df.col(\"val\").ge(0));\n\n    // @ts-expect-error - invalid \"how\" option in joinWhere\n    events.joinWhere(ranges, $df.col(\"val\").ge(0), { how: \"outer\" });\n}"
+            "/** 7. Negative type test: joinWhere requires a DataFrame */ {\n    // @ts-expect-error - joinWhere requires a DataFrame\n    events.joinWhere({ minVal: 0 }, $df.col(\"val\").ge(0));\n}",
+            "/** 8. Negative type test: invalid \"how\" option in joinWhere */ {\n    // @ts-expect-error - invalid \"how\" option in joinWhere\n    events.joinWhere(ranges, $df.col(\"val\").ge(0), { how: \"outer\" });\n}"
           ],
-          "count": 7,
+          "count": 8,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/joinWhere.test-d.ts"
         }
       },
@@ -10925,9 +10966,10 @@
             "/** 2. limit(n, options) with offset and from: \"end\" preserves T */ {\n    const limitedOpts = df.limit(3, { offset: 1, from: \"end\" });\n    type _Test2_WithOptions = Expect<Equal<typeof limitedOpts, DataFrame<UserRow>>>;\n}",
             "/** 3. Chaining limit -> item preserves exact scalar type */ {\n    const firstId = df.limit(1).item(0, \"id\");\n    type _Test3_ChainedItem = Expect<Equal<typeof firstId, number>>;\n}",
             "/** 4. DataFrame<RowRecord> preserves RowRecord */ {\n    const genericLimited = dfGeneric.limit(2);\n    type _Test4_RowRecord = Expect<Equal<typeof genericLimited, DataFrame<RowRecord>>>;\n}",
-            "/** 5. Negative type tests */ {\n    // @ts-expect-error - n must be a number\n    df.limit(\"5\");\n\n    // @ts-expect-error - invalid \"from\" option\n    df.limit(5, { from: \"middle\" });\n}"
+            "/** 5. Negative type test: n must be a number */ {\n    // @ts-expect-error - n must be a number\n    df.limit(\"5\");\n}",
+            "/** 6. Negative type test: invalid \"from\" option */ {\n    // @ts-expect-error - invalid \"from\" option\n    df.limit(5, { from: \"middle\" });\n}"
           ],
-          "count": 5,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/limit.test-d.ts"
         }
       },
@@ -11149,9 +11191,10 @@
             "/** 1. Default pivot without generic falls back to DataFrame<RowRecord> (no any leak) */ {\n    const pivotedDefault = df.pivot({ index: \"year\", columns: \"region\", values: \"revenue\" });\n    type _Test1_DefaultRowRecord = Expect<Equal<typeof pivotedDefault, DataFrame<RowRecord>>>;\n}",
             "/** 2. Default pivot .columns is string[] */ {\n    const pivotedDefault = df.pivot({ index: \"year\", columns: \"region\", values: \"revenue\" });\n    const colsDefault = pivotedDefault.columns;\n    type _Test2_DefaultColumns = Expect<Equal<typeof colsDefault, string[]>>;\n}",
             "/** 3. Explicit generic U preserves pivoted schema */ {\n    const pivotedTyped = df.pivot<{ year: number; North: number | null; South: number | null }>({\n        index: \"year\",\n        columns: \"region\",\n        values: \"revenue\"\n    });\n    type _Test3_ExplicitSchema = Expect<Equal<\n        typeof pivotedTyped,\n        DataFrame<{ year: number; North: number | null; South: number | null }>\n    >>;\n}",
-            "/** 4. Negative type tests */ {\n    // @ts-expect-error - invalid index column\n    df.pivot({ index: \"missing\", columns: \"region\", values: \"revenue\" });\n\n    // @ts-expect-error - invalid columns key\n    df.pivot({ index: \"year\", columns: \"missing\", values: \"revenue\" });\n}"
+            "/** 4. Negative type test: invalid index column */ {\n    // @ts-expect-error - invalid index column\n    df.pivot({ index: \"missing\", columns: \"region\", values: \"revenue\" });\n}",
+            "/** 5. Negative type test: invalid columns key */ {\n    // @ts-expect-error - invalid columns key\n    df.pivot({ index: \"year\", columns: \"missing\", values: \"revenue\" });\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/pivot.test-d.ts"
         }
       },
@@ -11255,9 +11298,10 @@
             "/** 2. Renaming multiple columns updates all renamed keys */ {\n    const renamedMulti = df.rename({ id: \"user_id\", active: \"is_active\" } as const);\n    const multiCols = renamedMulti.columns;\n    type _Test2_MultiColumns = Expect<Equal<typeof multiCols, Array<\"name\" | \"user_id\" | \"is_active\">>>;\n}",
             "/** 3. .columns reflects renamed key union */ {\n    const renamedOne = df.rename({ name: \"username\" } as const);\n    const cols = renamedOne.columns;\n    type _Test3_Columns = Expect<Equal<typeof cols, Array<\"id\" | \"active\" | \"username\">>>;\n}",
             "/** 4. Chaining rename -> item() infers exact scalar type under new column name */ {\n    const renamedOne = df.rename({ name: \"username\" } as const);\n    const usernameVal = renamedOne.item(0, \"username\");\n    type _Test4_ChainedItem = Expect<Equal<typeof usernameVal, string>>;\n}",
-            "/** 5. Negative type tests */ {\n    const renamedOne = df.rename({ name: \"username\" } as const);\n\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.rename({ missing: \"new_name\" });\n\n    // @ts-expect-error - old key \"name\" no longer exists after rename\n    renamedOne.item(0, \"name\");\n}"
+            "/** 5. Negative type test: \"missing\" is not a key of UserRow */ {\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.rename({ missing: \"new_name\" });\n}",
+            "/** 6. Negative type test: old key \"name\" no longer exists after rename */ {\n    const renamedOne = df.rename({ name: \"username\" } as const);\n\n    // @ts-expect-error - old key \"name\" no longer exists after rename\n    renamedOne.item(0, \"name\");\n}"
           ],
-          "count": 5,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/rename.test-d.ts"
         }
       },
@@ -11832,9 +11876,10 @@
             "/** 2. sort({ by: [\"id\", \"score\"], descending: [false, true] }) preserves T */ {\n    const sortedMulti = df.sort({ by: [\"id\", \"score\"], descending: [false, true] });\n    type _Test2_SortMulti = Expect<Equal<typeof sortedMulti, DataFrame<UserRow>>>;\n}",
             "/** 3. Chaining sort -> item preserves exact scalar type */ {\n    const topName = df.sort({ by: \"score\", descending: true }).item(0, \"name\");\n    type _Test3_ChainedItem = Expect<Equal<typeof topName, string>>;\n}",
             "/** 4. DataFrame<RowRecord> preserves RowRecord */ {\n    const genericSorted = dfGeneric.sort({ by: \"a\" });\n    type _Test4_RowRecord = Expect<Equal<typeof genericSorted, DataFrame<RowRecord>>>;\n}",
-            "/** 5. Negative type tests */ {\n    // @ts-expect-error - invalid descending type\n    df.sort({ by: \"id\", descending: \"yes\" });\n\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.sort({ by: \"missing\" });\n}"
+            "/** 5. Negative type test: invalid descending type */ {\n    // @ts-expect-error - invalid descending type\n    df.sort({ by: \"id\", descending: \"yes\" });\n}",
+            "/** 6. Negative type test: \"missing\" is not a key of UserRow */ {\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.sort({ by: \"missing\" });\n}"
           ],
-          "count": 5,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/sort.test-d.ts"
         }
       },
@@ -11937,13 +11982,19 @@
         },
         "test-d": {
           "cases": [
-            "/** 1. Primitive column names infer exact array types */ {\n    const ids = df.toArray(\"id\");\n    const names = df.toArray(\"name\");\n    const actives = df.toArray(\"active\");\n    type _Test1_NumberArr = Expect<Equal<typeof ids, number[]>>;\n    type _Test2_StringArr = Expect<Equal<typeof names, string[]>>;\n    type _Test3_BooleanArr = Expect<Equal<typeof actives, boolean[]>>;\n}",
-            "/** 2. Nullable, Date, BigInt, and nested array columns infer exact types */ {\n    const scores = df.toArray(\"score\");\n    const dates = df.toArray(\"createdAt\");\n    const bigIds = df.toArray(\"bigId\");\n    const tags = df.toArray(\"tags\");\n    type _Test4_NullableArr = Expect<Equal<typeof scores, Array<number | null>>>;\n    type _Test5_DateArr = Expect<Equal<typeof dates, Date[]>>;\n    type _Test6_BigIntArr = Expect<Equal<typeof bigIds, bigint[]>>;\n    type _Test7_NestedArr = Expect<Equal<typeof tags, string[][]>>;\n}",
-            "/** 3. Expression argument with explicit R override */ {\n    const doubled = df.toArray<keyof RichRow, number>($df.col(\"id\").mul(2));\n    type _Test8_ExprOverride = Expect<Equal<typeof doubled, number[]>>;\n}",
-            "/** 4. DataFrame<RowRecord> falls back to any[] */ {\n    const genericArr = dfGeneric.toArray(\"anything\");\n    type _Test9_RowRecordFallback = Expect<Equal<typeof genericArr, any[]>>;\n}",
-            "/** 5. Negative type tests: invalid column name must fail to compile */ {\n    // @ts-expect-error - \"missing\" is not a key of RichRow\n    df.toArray(\"missing\");\n\n    // @ts-expect-error - return type of \"id\" is number[], not string[]\n    const wrongArrType: string[] = df.toArray<\"id\">(\"id\");\n}"
+            "/** 1. Number column infers number[] */ {\n    const ids = df.toArray(\"id\");\n    type _Test1_NumberArr = Expect<Equal<typeof ids, number[]>>;\n}",
+            "/** 2. String column infers string[] */ {\n    const names = df.toArray(\"name\");\n    type _Test2_StringArr = Expect<Equal<typeof names, string[]>>;\n}",
+            "/** 3. Boolean column infers boolean[] */ {\n    const actives = df.toArray(\"active\");\n    type _Test3_BooleanArr = Expect<Equal<typeof actives, boolean[]>>;\n}",
+            "/** 4. Nullable column infers Array<number | null> */ {\n    const scores = df.toArray(\"score\");\n    type _Test4_NullableArr = Expect<Equal<typeof scores, Array<number | null>>>;\n}",
+            "/** 5. Date column infers Date[] */ {\n    const dates = df.toArray(\"createdAt\");\n    type _Test5_DateArr = Expect<Equal<typeof dates, Date[]>>;\n}",
+            "/** 6. BigInt column infers bigint[] */ {\n    const bigIds = df.toArray(\"bigId\");\n    type _Test6_BigIntArr = Expect<Equal<typeof bigIds, bigint[]>>;\n}",
+            "/** 7. Nested array column infers string[][] */ {\n    const tags = df.toArray(\"tags\");\n    type _Test7_NestedArr = Expect<Equal<typeof tags, string[][]>>;\n}",
+            "/** 8. Expression argument with explicit R override */ {\n    const doubled = df.toArray<keyof RichRow, number>($df.col(\"id\").mul(2));\n    type _Test8_ExprOverride = Expect<Equal<typeof doubled, number[]>>;\n}",
+            "/** 9. DataFrame<RowRecord> falls back to any[] */ {\n    const genericArr = dfGeneric.toArray(\"anything\");\n    type _Test9_RowRecordFallback = Expect<Equal<typeof genericArr, any[]>>;\n}",
+            "/** 10. Negative type test: invalid column name must fail to compile */ {\n    // @ts-expect-error - \"missing\" is not a key of RichRow\n    df.toArray(\"missing\");\n}",
+            "/** 11. Negative type test: mismatched assigned array type must fail to compile */ {\n    // @ts-expect-error - return type of \"id\" is number[], not string[]\n    const wrongArrType: string[] = df.toArray<\"id\">(\"id\");\n}"
           ],
-          "count": 5,
+          "count": 11,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/toArray.test-d.ts"
         }
       },
@@ -12283,9 +12334,10 @@
             "/** 2. unique(\"role\") with single column key preserves T */ {\n    const uniqOne = df.unique(\"role\");\n    type _Test2_SingleKeyPreservesT = Expect<Equal<typeof uniqOne, DataFrame<UserRow>>>;\n}",
             "/** 3. unique([\"id\", \"role\"]) with array of keys preserves T */ {\n    const uniqMulti = df.unique([\"id\", \"role\"]);\n    type _Test3_MultiKeyPreservesT = Expect<Equal<typeof uniqMulti, DataFrame<UserRow>>>;\n}",
             "/** 4. DataFrame<RowRecord> preserves RowRecord */ {\n    const uniqGeneric = dfGeneric.unique(\"a\");\n    type _Test4_RowRecord = Expect<Equal<typeof uniqGeneric, DataFrame<RowRecord>>>;\n}",
-            "/** 5. Negative type tests */ {\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.unique(\"missing\");\n\n    // @ts-expect-error - numeric index is not a valid column key\n    df.unique(0);\n}"
+            "/** 5. Negative type test: \"missing\" is not a key of UserRow */ {\n    // @ts-expect-error - \"missing\" is not a key of UserRow\n    df.unique(\"missing\");\n}",
+            "/** 6. Negative type test: numeric index is not a valid column key */ {\n    // @ts-expect-error - numeric index is not a valid column key\n    df.unique(0);\n}"
           ],
-          "count": 5,
+          "count": 6,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unique.test-d.ts"
         }
       },
@@ -12367,9 +12419,10 @@
             "/** 1. Default unpivot without generic falls back to DataFrame<RowRecord> (no any leak) */ {\n    const unpivotedDefault = df.unpivot({ idVars: \"id\", valueVars: [\"q1\", \"q2\"] });\n    type _Test1_DefaultRowRecord = Expect<Equal<typeof unpivotedDefault, DataFrame<RowRecord>>>;\n}",
             "/** 2. Default unpivot .columns is string[] */ {\n    const unpivotedDefault = df.unpivot({ idVars: \"id\", valueVars: [\"q1\", \"q2\"] });\n    const colsDefault = unpivotedDefault.columns;\n    type _Test2_DefaultColumns = Expect<Equal<typeof colsDefault, string[]>>;\n}",
             "/** 3. Explicit generic U preserves unpivoted schema */ {\n    const unpivotedTyped = df.unpivot<{ id: number; quarter: string; revenue: number }>({\n        idVars: \"id\",\n        valueVars: [\"q1\", \"q2\"],\n        varName: \"quarter\",\n        valueName: \"revenue\"\n    });\n    type _Test3_ExplicitSchema = Expect<Equal<\n        typeof unpivotedTyped,\n        DataFrame<{ id: number; quarter: string; revenue: number }>\n    >>;\n}",
-            "/** 4. Negative type tests */ {\n    // @ts-expect-error - invalid idVars key\n    df.unpivot({ idVars: \"missing\", valueVars: [\"q1\"] });\n\n    // @ts-expect-error - invalid valueVars key\n    df.unpivot({ idVars: \"id\", valueVars: [\"missing\"] });\n}"
+            "/** 4. Negative type test: invalid idVars key */ {\n    // @ts-expect-error - invalid idVars key\n    df.unpivot({ idVars: \"missing\", valueVars: [\"q1\"] });\n}",
+            "/** 5. Negative type test: invalid valueVars key */ {\n    // @ts-expect-error - invalid valueVars key\n    df.unpivot({ idVars: \"id\", valueVars: [\"missing\"] });\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unpivot.test-d.ts"
         }
       },
@@ -12502,9 +12555,10 @@
             "/** 1. Default unstack without generic falls back to DataFrame<RowRecord> (no any leak) */ {\n    const unstackedDefault = df.unstack(\"a\", { step: 2 });\n    type _Test1_DefaultRowRecord = Expect<Equal<typeof unstackedDefault, DataFrame<RowRecord>>>;\n}",
             "/** 2. Default unstack .columns is string[] */ {\n    const unstackedDefault = df.unstack(\"a\", { step: 2 });\n    const colsDefault = unstackedDefault.columns;\n    type _Test2_DefaultColumns = Expect<Equal<typeof colsDefault, string[]>>;\n}",
             "/** 3. Explicit generic U preserves unstacked schema */ {\n    const unstackedTyped = df.unstack<{ a_0: number; a_1: number | null }>(\"a\", {\n        step: 2,\n        how: \"vertical\",\n        fillValues: null\n    });\n    type _Test3_ExplicitSchema = Expect<Equal<\n        typeof unstackedTyped,\n        DataFrame<{ a_0: number; a_1: number | null }>\n    >>;\n}",
-            "/** 4. Negative type tests */ {\n    // @ts-expect-error - options with step is required\n    df.unstack(\"a\");\n\n    // @ts-expect-error - invalid \"how\" option\n    df.unstack(\"a\", { step: 2, how: \"diagonal\" });\n}"
+            "/** 4. Negative type test: options with step is required */ {\n    // @ts-expect-error - options with step is required\n    df.unstack(\"a\");\n}",
+            "/** 5. Negative type test: invalid \"how\" option */ {\n    // @ts-expect-error - invalid \"how\" option\n    df.unstack(\"a\", { step: 2, how: \"diagonal\" });\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/unstack.test-d.ts"
         }
       },
@@ -12670,9 +12724,11 @@
             "/** 4. Add literal column */\n{\nbenchCompare(\n    \"Add literal column lit(1) (100k rows)\",\n    () => {\n        const ones = new Float64Array(ROW_COUNT);\n        ones.fill(1);\n        return { id: ids, price: prices, quantity: quantities, ones };\n    },\n    () => df.withColumns($df.lit(1).alias(\"ones\"))\n);\n}",
             "/** 5. Add conditional column (when/then/otherwise) */\n{\nbenchCompare(\n    \"Add conditional column (100k rows)\",\n    () => {\n        const discounted = new Float64Array(ROW_COUNT);\n        for (let i = 0; i < ROW_COUNT; i++) {\n            const p = prices[i];\n            discounted[i] = p > 50 ? p * 0.9 : p;\n        }\n        return { id: ids, price: prices, quantity: quantities, discounted };\n    },\n    () => df.withColumns(\n        $df.when($df.col(\"price\").gt(50))\n            .then($df.col(\"price\").mul(0.9))\n            .otherwise($df.col(\"price\"))\n            .alias(\"discounted\")\n    )\n);\n}",
             "/** 6. Add 3 columns at once (mixed arithmetic + literal) */\n{\nbenchCompare(\n    \"Add 3 columns (2 arithmetic + 1 literal, 100k rows)\",\n    () => {\n        const totals = new Float64Array(ROW_COUNT);\n        const taxed = new Float64Array(ROW_COUNT);\n        const ones = new Float64Array(ROW_COUNT);\n        ones.fill(1);\n        for (let i = 0; i < ROW_COUNT; i++) {\n            const t = prices[i] * quantities[i];\n            totals[i] = t;\n            taxed[i] = t + 15;\n        }\n        return { id: ids, price: prices, quantity: quantities, total: totals, taxed, ones };\n    },\n    () => df.withColumns(\n        $df.col(\"price\").mul($df.col(\"quantity\")).alias(\"total\"),\n        $df.col(\"price\").mul($df.col(\"quantity\")).add(15).alias(\"taxed\"),\n        $df.lit(1).alias(\"ones\")\n    )\n);\n}",
-            "/** 7. Breakdown: expr eval vs DataFrame rebuild */\n{\nconsole.log(\"\\n📌 Breakdown (100k rows):\");\n// Baseline (min / avg): 4.14 ms / 4.38 ms\nbench(\"select(price * quantity) [expr eval only]\", () => {\n    df.select($df.col(\"price\").mul($df.col(\"quantity\")).alias(\"total\"));\n});\n// Baseline (min / avg): 4.61 ms / 5.72 ms\nbench(\"withColumns(price * quantity) [expr + df]\", () => {\n    df.withColumns($df.col(\"price\").mul($df.col(\"quantity\")).alias(\"total\"));\n});\n// Baseline (min / avg): 4.98 ms / 6.01 ms\nbench(\"withColumns(lit(1)) [df rebuild only]\", () => {\n    df.withColumns($df.lit(1).alias(\"ones\"));\n});\n}"
+            "/** 7. Breakdown: select(price * quantity) [expr eval only] */\n{\nconsole.log(\"\\n📌 Breakdown (100k rows):\");\n// Baseline (min / avg): 4.14 ms / 4.38 ms\nbench(\"select(price * quantity) [expr eval only]\", () => {\n    df.select($df.col(\"price\").mul($df.col(\"quantity\")).alias(\"total\"));\n});\n}",
+            "/** 8. Breakdown: withColumns(price * quantity) [expr + df] */\n{\n// Baseline (min / avg): 4.61 ms / 5.72 ms\nbench(\"withColumns(price * quantity) [expr + df]\", () => {\n    df.withColumns($df.col(\"price\").mul($df.col(\"quantity\")).alias(\"total\"));\n});\n}",
+            "/** 9. Breakdown: withColumns(lit(1)) [df rebuild only] */\n{\n// Baseline (min / avg): 4.98 ms / 6.01 ms\nbench(\"withColumns(lit(1)) [df rebuild only]\", () => {\n    df.withColumns($df.lit(1).alias(\"ones\"));\n});\n}"
           ],
-          "count": 7,
+          "count": 9,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withColumns.bench.ts"
         },
         "test": {
@@ -12698,17 +12754,19 @@
           "cases": [
             "/** 1. Appending a single new typed column preserves original schema and adds the new column */ {\n    const dfSingleNew = df.withColumns<{ age: number }>($df.col(\"id\").alias(\"age\"));\n    type _Test1_SingleNew = Expect<Equal<typeof dfSingleNew, DataFrame<BaseUser & { age: number }>>>;\n}",
             "/** 2. Appending multiple distinct columns in a single evaluation */ {\n    const dfMultiNew = df.withColumns<{ score: number; tags: string[] }>(\n        $df.col(\"id\").mul(10).alias(\"score\"),\n        $df.lit([\"admin\"]).alias(\"tags\")\n    );\n    type _Test2_MultiNew = Expect<Equal<typeof dfMultiNew, DataFrame<BaseUser & { score: number; tags: string[] }>>>;\n}",
-            "/** 3. Default withColumns (no generic specified) preserves original type T and allows arbitrary extension */ {\n    const dfDefault = df.withColumns($df.col(\"id\").alias(\"extra\"));\n    type OriginalId = (typeof dfDefault extends DataFrame<infer R> ? R[\"id\"] : never);\n    type OriginalUsername = (typeof dfDefault extends DataFrame<infer R> ? R[\"username\"] : never);\n    type _Test3_OriginalIdPreserved = Expect<Equal<OriginalId, number>>;\n    type _Test3_OriginalUsernamePreserved = Expect<Equal<OriginalUsername, string>>;\n}",
-            "/** 4. Overriding existing column type: overriding a number column with a string column */ {\n    const dfOverridden = df.withColumns<{ id: string }>($df.col(\"id\").cast($df.Utf8).alias(\"id\"));\n    type OverriddenIdType = (typeof dfOverridden extends DataFrame<infer R> ? R[\"id\"] : never);\n    type _Test4_OverriddenId = Expect<Equal<OverriddenIdType, number & string>>;\n}",
-            "/** 5. Zero-argument withColumns preserves schema cleanly */ {\n    const dfNoArgs = df.withColumns();\n    type _Test5_NoArgsPreserves = Expect<Equal<\n        (typeof dfNoArgs extends DataFrame<infer R> ? R[\"username\"] : never),\n        string\n    >>;\n}",
-            "/** 6. Sequential chaining of withColumns accumulates schema fields cumulatively */ {\n    const dfChained = df\n        .withColumns<{ step1: number }>($df.lit(1).alias(\"step1\"))\n        .withColumns<{ step2: string }>($df.lit(\"done\").alias(\"step2\"));\n    type _Test6_Chained = Expect<Equal<\n        typeof dfChained,\n        DataFrame<BaseUser & { step1: number } & { step2: string }>\n    >>;\n}",
-            "/** 7. Adding complex nested structure and nullable union fields */ {\n    interface ComplexMeta {\n        createdAt: Date;\n        settings: { theme: \"light\" | \"dark\" } | null;\n    }\n    const dfComplex = df.withColumns<{ meta: ComplexMeta }>($df.lit({} as any).alias(\"meta\"));\n    type ExtractedMeta = (typeof dfComplex extends DataFrame<infer R> ? R[\"meta\"] : never);\n    type _Test7_ComplexNested = Expect<Equal<ExtractedMeta, ComplexMeta>>;\n}",
-            "/** 8. Row extraction via toDicts() reflects accumulated types correctly */ {\n    const rows = df.withColumns<{ rank: number }>($df.lit(1).alias(\"rank\")).toDicts();\n    type _Test8_RowFieldId = Expect<Equal<typeof rows[0][\"id\"], number>>;\n    type _Test8_RowFieldRank = Expect<Equal<typeof rows[0][\"rank\"], number>>;\n}",
-            "/** 9. withColumns on an untyped DataFrame<any> naturally preserves any-propagation */ {\n    const dfAny: DataFrame<any> = null!;\n    const dfAnyExtended = dfAny.withColumns<{ total: number }>($df.lit(42).alias(\"total\"));\n    type AnyExtendedTotal = (typeof dfAnyExtended extends DataFrame<infer R> ? R[\"total\"] : never);\n    type _Test9_AnyPropagatesAny = Expect<Equal<AnyExtendedTotal, any>>;\n}",
-            "/** 10. Columns getter reflects accumulated keys union on extended DataFrame */ {\n    const extendedCols = df.withColumns<{ score: number }>($df.lit(100).alias(\"score\")).columns;\n    type _Test10_ColumnsType = Expect<Equal<\n        typeof extendedCols,\n        Array<\"id\" | \"username\" | \"isActive\" | \"score\">\n    >>;\n}",
-            "/** 11. Negative type tests */ {\n    // @ts-expect-error - invalid argument type to withColumns\n    df.withColumns(123);\n}"
+            "/** 3. Default withColumns (no generic specified) preserves original id type */ {\n    const dfDefault = df.withColumns($df.col(\"id\").alias(\"extra\"));\n    type OriginalId = (typeof dfDefault extends DataFrame<infer R> ? R[\"id\"] : never);\n    type _Test3_OriginalIdPreserved = Expect<Equal<OriginalId, number>>;\n}",
+            "/** 4. Default withColumns (no generic specified) preserves original username type */ {\n    const dfDefault = df.withColumns($df.col(\"id\").alias(\"extra\"));\n    type OriginalUsername = (typeof dfDefault extends DataFrame<infer R> ? R[\"username\"] : never);\n    type _Test3_OriginalUsernamePreserved = Expect<Equal<OriginalUsername, string>>;\n}",
+            "/** 5. Overriding existing column type: overriding a number column with a string column */ {\n    const dfOverridden = df.withColumns<{ id: string }>($df.col(\"id\").cast($df.Utf8).alias(\"id\"));\n    type OverriddenIdType = (typeof dfOverridden extends DataFrame<infer R> ? R[\"id\"] : never);\n    type _Test4_OverriddenId = Expect<Equal<OverriddenIdType, number & string>>;\n}",
+            "/** 6. Zero-argument withColumns preserves schema cleanly */ {\n    const dfNoArgs = df.withColumns();\n    type _Test5_NoArgsPreserves = Expect<Equal<\n        (typeof dfNoArgs extends DataFrame<infer R> ? R[\"username\"] : never),\n        string\n    >>;\n}",
+            "/** 7. Sequential chaining of withColumns accumulates schema fields cumulatively */ {\n    const dfChained = df\n        .withColumns<{ step1: number }>($df.lit(1).alias(\"step1\"))\n        .withColumns<{ step2: string }>($df.lit(\"done\").alias(\"step2\"));\n    type _Test6_Chained = Expect<Equal<\n        typeof dfChained,\n        DataFrame<BaseUser & { step1: number } & { step2: string }>\n    >>;\n}",
+            "/** 8. Adding complex nested structure and nullable union fields */ {\n    interface ComplexMeta {\n        createdAt: Date;\n        settings: { theme: \"light\" | \"dark\" } | null;\n    }\n    const dfComplex = df.withColumns<{ meta: ComplexMeta }>($df.lit({} as any).alias(\"meta\"));\n    type ExtractedMeta = (typeof dfComplex extends DataFrame<infer R> ? R[\"meta\"] : never);\n    type _Test7_ComplexNested = Expect<Equal<ExtractedMeta, ComplexMeta>>;\n}",
+            "/** 9. Row extraction via toDicts() reflects original field type */ {\n    const rows = df.withColumns<{ rank: number }>($df.lit(1).alias(\"rank\")).toDicts();\n    type _Test8_RowFieldId = Expect<Equal<typeof rows[0][\"id\"], number>>;\n}",
+            "/** 10. Row extraction via toDicts() reflects added field type */ {\n    const rows = df.withColumns<{ rank: number }>($df.lit(1).alias(\"rank\")).toDicts();\n    type _Test8_RowFieldRank = Expect<Equal<typeof rows[0][\"rank\"], number>>;\n}",
+            "/** 11. withColumns on an untyped DataFrame<any> naturally preserves any-propagation */ {\n    const dfAny: DataFrame<any> = null!;\n    const dfAnyExtended = dfAny.withColumns<{ total: number }>($df.lit(42).alias(\"total\"));\n    type AnyExtendedTotal = (typeof dfAnyExtended extends DataFrame<infer R> ? R[\"total\"] : never);\n    type _Test9_AnyPropagatesAny = Expect<Equal<AnyExtendedTotal, any>>;\n}",
+            "/** 12. Columns getter reflects accumulated keys union on extended DataFrame */ {\n    const extendedCols = df.withColumns<{ score: number }>($df.lit(100).alias(\"score\")).columns;\n    type _Test10_ColumnsType = Expect<Equal<\n        typeof extendedCols,\n        Array<\"id\" | \"username\" | \"isActive\" | \"score\">\n    >>;\n}",
+            "/** 13. Negative type tests */ {\n    // @ts-expect-error - invalid argument type to withColumns\n    df.withColumns(123);\n}"
           ],
-          "count": 11,
+          "count": 13,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withColumns.test-d.ts"
         }
       },
@@ -12790,13 +12848,14 @@
             "/** 1. Default withRowIndex() adds \"index\": number */ {\n    const dfDefault = df.withRowIndex();\n    type _Test1_DefaultIndex = Expect<Equal<typeof dfDefault, DataFrame<BaseRow & Record<\"index\", number>>>>;\n}",
             "/** 2. Custom name infers exact key K with number type */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    type _Test2_CustomName = Expect<Equal<typeof dfCustom, DataFrame<BaseRow & Record<\"row_id\", number>>>>;\n}",
             "/** 3. .columns reflects original + index key */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const cols = dfCustom.columns;\n    type _Test3_Columns = Expect<Equal<typeof cols, Array<\"name\" | \"score\" | \"row_id\">>>;\n}",
-            "/** 4. item() and toArray() infer number for the row index column */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const idxVal = dfCustom.item(0, \"row_id\");\n    const idxArr = dfCustom.toArray(\"row_id\");\n    type _Test4_ItemType = Expect<Equal<typeof idxVal, number>>;\n    type _Test5_ToArrayType = Expect<Equal<typeof idxArr, number[]>>;\n}",
-            "/** 5. toDicts() reflects original + row index fields */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const rows = dfCustom.toDicts();\n    type _Test6_ToDicts = Expect<Equal<typeof rows, Array<BaseRow & Record<\"row_id\", number>>>>;\n}",
-            "/** 6. Chaining withRowIndex -> select -> item preserves number type */ {\n    const selectedIdx = df.withRowIndex(\"seq\", 1).select<{ seq: number; name: string }>(\"seq\", \"name\").item(0, \"seq\");\n    type _Test7_ChainedSelectItem = Expect<Equal<typeof selectedIdx, number>>;\n}",
-            "/** 7. DataFrame<RowRecord> withRowIndex preserves RowRecord & Record<K, number> */ {\n    const dfGeneric: DataFrame<import(\"df-script\").RowRecord> = null!;\n    const genericWithIdx = dfGeneric.withRowIndex(\"idx\");\n    const genericIdxVal = genericWithIdx.item(0, \"idx\");\n    type _Test8_RowRecordIdx = Expect<Equal<typeof genericIdxVal, number>>;\n}",
-            "/** 8. Negative type tests */ {\n    // @ts-expect-error - offset must be a number\n    df.withRowIndex(\"idx\", \"0\");\n}"
+            "/** 4. item() infers number for the row index column */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const idxVal = dfCustom.item(0, \"row_id\");\n    type _Test4_ItemType = Expect<Equal<typeof idxVal, number>>;\n}",
+            "/** 5. toArray() infers number[] for the row index column */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const idxArr = dfCustom.toArray(\"row_id\");\n    type _Test5_ToArrayType = Expect<Equal<typeof idxArr, number[]>>;\n}",
+            "/** 6. toDicts() reflects original + row index fields */ {\n    const dfCustom = df.withRowIndex(\"row_id\", 10);\n    const rows = dfCustom.toDicts();\n    type _Test6_ToDicts = Expect<Equal<typeof rows, Array<BaseRow & Record<\"row_id\", number>>>>;\n}",
+            "/** 7. Chaining withRowIndex -> select -> item preserves number type */ {\n    const selectedIdx = df.withRowIndex(\"seq\", 1).select<{ seq: number; name: string }>(\"seq\", \"name\").item(0, \"seq\");\n    type _Test7_ChainedSelectItem = Expect<Equal<typeof selectedIdx, number>>;\n}",
+            "/** 8. DataFrame<RowRecord> withRowIndex preserves RowRecord & Record<K, number> */ {\n    const dfGeneric: DataFrame<import(\"df-script\").RowRecord> = null!;\n    const genericWithIdx = dfGeneric.withRowIndex(\"idx\");\n    const genericIdxVal = genericWithIdx.item(0, \"idx\");\n    type _Test8_RowRecordIdx = Expect<Equal<typeof genericIdxVal, number>>;\n}",
+            "/** 9. Negative type tests */ {\n    // @ts-expect-error - offset must be a number\n    df.withRowIndex(\"idx\", \"0\");\n}"
           ],
-          "count": 8,
+          "count": 9,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/withRowIndex.test-d.ts"
         }
       },
@@ -13308,9 +13367,10 @@
             "/** 1. writeJson() with no arguments returns string */ {\n    const jsonStr = df.writeJson();\n    type _Test1_ReturnsString = Expect<Equal<typeof jsonStr, string>>;\n}",
             "/** 2. writeJson(file, options) with file path and options returns string */ {\n    const jsonFile = df.writeJson(\"out.json\", {});\n    type _Test2_WithFileAndOptions = Expect<Equal<typeof jsonFile, string>>;\n}",
             "/** 3. writeJson(writable) with writable buffer object returns string */ {\n    const jsonStream = df.writeJson({ write: (_chunk: string) => {} });\n    type _Test3_WithWritable = Expect<Equal<typeof jsonStream, string>>;\n}",
-            "/** 4. Negative type tests */ {\n    // @ts-expect-error - file target cannot be a number\n    df.writeJson(123);\n\n    // @ts-expect-error - unknown option is rejected\n    df.writeJson(undefined, { unknownOpt: true });\n}"
+            "/** 4. Negative type test: file target cannot be a number */ {\n    // @ts-expect-error - file target cannot be a number\n    df.writeJson(123);\n}",
+            "/** 5. Negative type test: unknown option is rejected */ {\n    // @ts-expect-error - unknown option is rejected\n    df.writeJson(undefined, { unknownOpt: true });\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/writeJson.test-d.ts"
         }
       },
@@ -15982,9 +16042,10 @@
             "/** 1. Default groupBy().agg() without generic falls back to DataFrame<RowRecord> */\n{\n    const aggDefault = df.groupBy(\"region\").agg($df.col(\"amount\").sum().alias(\"total\"));\n    type _Test1_DefaultRowRecord = Expect<Equal<typeof aggDefault, DataFrame<RowRecord>>>;\n}",
             "/** 2. Explicit generic U on agg() preserves full aggregated schema */\n{\n    const aggTyped = df.groupBy(\"region\").agg<{ region: string; total: number }>(\n        $df.col(\"amount\").sum().alias(\"total\")\n    );\n    type _Test2_ExplicitSchema = Expect<Equal<typeof aggTyped, DataFrame<{ region: string; total: number }>>>;\n}",
             "/** 3. Chaining agg() -> item() preserves exact scalar type */\n{\n    const aggTyped = df.groupBy(\"region\").agg<{ region: string; total: number }>(\n        $df.col(\"amount\").sum().alias(\"total\")\n    );\n    const totalVal = aggTyped.item(0, \"total\");\n    type _Test3_ChainedItem = Expect<Equal<typeof totalVal, number>>;\n}",
-            "/** 4. Negative type tests */\n{\n    // @ts-expect-error - invalid grouping key\n    df.groupBy(\"missing\");\n\n    // @ts-expect-error - invalid argument to agg()\n    df.groupBy(\"region\").agg(123);\n}"
+            "/** 4. Negative type test: invalid grouping key */\n{\n    // @ts-expect-error - invalid grouping key\n    df.groupBy(\"missing\");\n}",
+            "/** 5. Negative type test: invalid argument to agg() */\n{\n    // @ts-expect-error - invalid argument to agg()\n    df.groupBy(\"region\").agg(123);\n}"
           ],
-          "count": 4,
+          "count": 5,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/grouped/agg.test-d.ts"
         }
       },

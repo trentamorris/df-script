@@ -20,11 +20,14 @@ import type { Expect, Equal } from "../testTypeHelper";
     type _Test = Expect<Equal<typeof st3, ColumnExpr<Record<string, unknown>>>>;
 }
 
-/** 4. Negative type tests */
+/** 4. Negative: missing fields argument */
 {
     // @ts-expect-error - missing fields argument
     $df.struct();
+}
 
+/** 5. Negative: number is not valid StructArg */
+{
     // @ts-expect-error - number is not valid StructArg
     $df.struct(123);
 }

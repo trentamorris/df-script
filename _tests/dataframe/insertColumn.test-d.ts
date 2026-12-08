@@ -25,15 +25,19 @@ declare const df: DataFrame<BaseRow>;
     type _Test3_Columns = Expect<Equal<typeof colsTyped, Array<"id" | "name" | "score">>>;
 }
 
-/** 4. Chaining insertColumn -> item() preserves exact scalar types */ {
+/** 4. Chaining insertColumn -> item() preserves exact scalar type for inserted column */ {
     const dfTyped = df.insertColumn<"score", { score: number }>(1, "score", $df.lit(100));
     const scoreVal = dfTyped.item(0, "score");
-    const nameVal = dfTyped.item(0, "name");
     type _Test4_ChainedItemScore = Expect<Equal<typeof scoreVal, number>>;
+}
+
+/** 5. Chaining insertColumn -> item() preserves exact scalar type for original column */ {
+    const dfTyped = df.insertColumn<"score", { score: number }>(1, "score", $df.lit(100));
+    const nameVal = dfTyped.item(0, "name");
     type _Test5_ChainedItemName = Expect<Equal<typeof nameVal, string>>;
 }
 
-/** 5. Sequential insertColumn calls accumulate schema fields */ {
+/** 6. Sequential insertColumn calls accumulate schema fields */ {
     const dfChained = df
         .insertColumn<"step1", { step1: boolean }>(0, "step1", $df.lit(true))
         .insertColumn<"step2", { step2: string }>(2, "step2", $df.lit("ok"));
@@ -43,13 +47,13 @@ declare const df: DataFrame<BaseRow>;
     >>;
 }
 
-/** 6. Overwriting an existing column with a new type via insertColumn */ {
+/** 7. Overwriting an existing column with a new type via insertColumn */ {
     const dfOverwrite = df.insertColumn<"id", { id: string }>(0, "id", $df.col("id").cast($df.Utf8));
     type OverwrittenId = typeof dfOverwrite extends DataFrame<infer R> ? R["id"] : never;
     type _Test7_OverwriteId = Expect<Equal<OverwrittenId, number & string>>;
 }
 
-/** 7. toDicts() on chained insertColumn reflects all accumulated fields */ {
+/** 8. toDicts() on chained insertColumn reflects all accumulated fields */ {
     const dfChained = df
         .insertColumn<"step1", { step1: boolean }>(0, "step1", $df.lit(true))
         .insertColumn<"step2", { step2: string }>(2, "step2", $df.lit("ok"));
@@ -60,14 +64,14 @@ declare const df: DataFrame<BaseRow>;
     >>;
 }
 
-/** 8. insertColumn on DataFrame<any> naturally propagates any */ {
+/** 9. insertColumn on DataFrame<any> naturally propagates any */ {
     const dfAny: DataFrame<any> = null!;
     const dfAnyInserted = dfAny.insertColumn<"extra", { extra: number }>(0, "extra", $df.lit(1));
     type AnyExtra = typeof dfAnyInserted extends DataFrame<infer R> ? R["extra"] : never;
     type _Test9_AnyPropagates = Expect<Equal<AnyExtra, any>>;
 }
 
-/** 9. Negative type tests */ {
+/** 10. Negative type tests */ {
     // @ts-expect-error - index must be a number
     df.insertColumn("0", "bad", $df.lit(1));
 }

@@ -46,13 +46,17 @@ declare const trades: DataFrame<Trade>;
     type _Test4_ToDictsTyped = Expect<Equal<typeof rowsTyped, Array<Trade & { bid: number | null }>>>;
 }
 
-/** 5. Negative type tests */ {
+/** 5. Negative type test: joinAsof requires options */ {
     // @ts-expect-error - joinAsof requires options
     trades.joinAsof(quotes);
+}
 
+/** 6. Negative type test: invalid strategy */ {
     // @ts-expect-error - invalid strategy
     trades.joinAsof(quotes, { on: "ts", strategy: "sideways" });
+}
 
+/** 7. Negative type test: non-existent leftOn key */ {
     // @ts-expect-error - "nonexistent" is not a key of Trade
     trades.joinAsof(quotes, { leftOn: "nonexistent", rightOn: "ts" });
 }

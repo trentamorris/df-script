@@ -64,10 +64,12 @@ declare const ranges: DataFrame<RangeRow>;
     type _Test6_ChainedItem = Expect<Equal<typeof chainedLabel, string>>;
 }
 
-/** 7. Negative type tests */ {
+/** 7. Negative type test: joinWhere requires a DataFrame */ {
     // @ts-expect-error - joinWhere requires a DataFrame
     events.joinWhere({ minVal: 0 }, $df.col("val").ge(0));
+}
 
+/** 8. Negative type test: invalid "how" option in joinWhere */ {
     // @ts-expect-error - invalid "how" option in joinWhere
     events.joinWhere(ranges, $df.col("val").ge(0), { how: "outer" });
 }

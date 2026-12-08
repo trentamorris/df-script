@@ -33,16 +33,20 @@ declare const dfGeneric: DataFrame<RowRecord>;
     type _Test3_RowRecord = Expect<Equal<typeof eq3, boolean>>;
 }
 
-/** 4. Comparing against Pick<UserA, "id"> and DataFrame<any> returns boolean */
+/** 4. Comparing against Pick<UserA, "id"> returns boolean */
+{
+    const eq4 = dfA.equals(dfA.select<Pick<UserA, "id">>("id"));
+    type _Test4_PickAndAny = Expect<Equal<typeof eq4, boolean>>;
+}
+
+/** 5. Comparing against DataFrame<any> returns boolean */
 {
     const dfAny = null as unknown as DataFrame<any>;
-    const eq4 = dfA.equals(dfA.select<Pick<UserA, "id">>("id"));
     const eq5 = dfA.equals(dfAny);
-    type _Test4_PickAndAny = Expect<Equal<typeof eq4, boolean>>;
     type _Test5_Any = Expect<Equal<typeof eq5, boolean>>;
 }
 
-/** 5. Negative type tests */
+/** 6. Negative type test: equals requires a DataFrame */
 {
     // @ts-expect-error - equals requires a DataFrame
     dfA.equals({ id: 1 });

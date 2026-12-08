@@ -43,13 +43,17 @@ declare const orders: DataFrame<Order>;
     type _Test5_ChainedSelect = Expect<Equal<typeof chained, DataFrame<{ name: string; amount: number }>>>;
 }
 
-/** 6. Negative type tests */ {
+/** 6. Negative type test: join requires a DataFrame */ {
     // @ts-expect-error - join requires a DataFrame
     users.join({ id: 1 }, { on: "id" });
+}
 
+/** 7. Negative type test: invalid "how" join strategy */ {
     // @ts-expect-error - invalid "how" join strategy
     users.join(orders, { on: "id", how: "invalid_how" });
+}
 
+/** 8. Negative type test: non-existent leftOn key */ {
     // @ts-expect-error - "nonexistent" is not a key of User
     users.join(orders, { leftOn: "nonexistent", rightOn: "id" });
 }
