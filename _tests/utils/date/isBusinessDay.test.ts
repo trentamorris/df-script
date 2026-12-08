@@ -56,23 +56,32 @@ const week2026 = [
     }
 }
 
-/** 4. excludeWeekdays permutations */
+/** 4. excludeWeekdays empty array allows all days */
+{
+    for (const w of week2026) {
+        assertEqual(isBusinessDay(w.date, { excludeWeekdays: [] }), true, `Expected ${w.day} with excludeWeekdays=[] to be true`);
+    }
+}
+
+/** 5. excludeWeekdays with all 7 days excluded rejects all days */
+{
+    for (const w of week2026) {
+        assertEqual(isBusinessDay(w.date, { excludeWeekdays: [0, 1, 2, 3, 4, 5, 6] }), false, `Expected ${w.day} with all days excluded to be false`);
+    }
+}
+
+/** 6. excludeWeekdays inverted work week (Sat/Sun only) */
 {
     const monDate = new Date("2026-05-18T12:00:00Z");
     const satDate = new Date("2026-05-23T12:00:00Z");
     const sunDate = new Date("2026-05-24T12:00:00Z");
-
-    for (const w of week2026) {
-        assertEqual(isBusinessDay(w.date, { excludeWeekdays: [] }), true, `Expected ${w.day} with excludeWeekdays=[] to be true`);
-        assertEqual(isBusinessDay(w.date, { excludeWeekdays: [0, 1, 2, 3, 4, 5, 6] }), false, `Expected ${w.day} with all days excluded to be false`);
-    }
 
     assertEqual(isBusinessDay(monDate, { excludeWeekdays: [1, 2, 3, 4, 5] }), false, "Expected Mon excluded in inverted week");
     assertEqual(isBusinessDay(satDate, { excludeWeekdays: [1, 2, 3, 4, 5] }), true, "Expected Sat to be business day in inverted week");
     assertEqual(isBusinessDay(sunDate, { excludeWeekdays: [1, 2, 3, 4, 5] }), true, "Expected Sun to be business day in inverted week");
 }
 
-/** 5. Holidays */
+/** 7. Holidays */
 {
     const mixedHolidayArray: any[] = [
         "2026-05-18",
@@ -94,7 +103,7 @@ const week2026 = [
     assertEqual(isBusinessDay(new Date("2026-05-25T00:00:00Z"), { holidays: mixedHolidayArray }), true, "next week not holiday");
 }
 
-/** 6. Holiday Set */
+/** 8. Holiday Set */
 {
     const holidaySet = new Set<number>([Date.UTC(2026, 4, 18), Date.UTC(2026, 4, 20)]);
     assertEqual(isBusinessDay(new Date("2026-05-18T00:00:00Z"), { holidays: holidaySet }), false, "Set holiday Mon");
@@ -102,7 +111,7 @@ const week2026 = [
     assertEqual(isBusinessDay(new Date("2026-05-20T00:00:00Z"), { holidays: holidaySet }), false, "Set holiday Wed");
 }
 
-/** 7. Leap day & new year */
+/** 9. Leap day & new year */
 {
     const leapDay = new Date("2024-02-29T12:00:00Z");
     assertEqual(isBusinessDay(leapDay), true, "leap day default");

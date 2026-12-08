@@ -56,25 +56,31 @@ console.log("Running functions/data.test.ts...");
     }
 }
 
-/** 5. Empty inputs (empty row array, empty column dict, 0-length columns with schema) */
+/** 5. Empty row array returns 0x0 DataFrame */
 {
     const emptyRowsDf = $df.dataFrame([]);
     if (emptyRowsDf.height !== 0 || emptyRowsDf.width !== 0) {
         throw new Error("$df.dataFrame([]) failed");
     }
+}
 
+/** 6. Empty column dictionary returns 0x0 DataFrame */
+{
     const emptyDictDf = $df.dataFrame({});
     if (emptyDictDf.height !== 0 || emptyDictDf.width !== 0) {
         throw new Error("$df.dataFrame({}) failed");
     }
+}
 
+/** 7. Empty row array with explicit schema returns 0-row DataFrame with schema columns */
+{
     const emptySchemaDf = $df.dataFrame([], { a: $df.Int32, b: $df.Utf8 });
     if (emptySchemaDf.height !== 0 || emptySchemaDf.width !== 2 || emptySchemaDf.columns.length !== 2) {
         throw new Error("$df.dataFrame([], schema) failed");
     }
 }
 
-/** 6. TypedArray columns inside column dictionary */
+/** 8. TypedArray columns inside column dictionary */
 {
     const typedArrDf = $df.dataFrame({
         i32: new Int32Array([10, 20, 30]),
@@ -85,7 +91,7 @@ console.log("Running functions/data.test.ts...");
     }
 }
 
-/** 7. Mismatched column lengths in dictionary should throw ShapeError */
+/** 9. Mismatched column lengths in dictionary should throw ShapeError */
 {
     let threwShape = false;
     try {

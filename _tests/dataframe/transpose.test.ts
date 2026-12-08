@@ -158,11 +158,9 @@ const df2 = new DataFrame({
     if (mixT.item(1, "column_1") !== "four") throw new Error("Expected 'four'");
 }
 
-/** 11. Custom iterables for columnNames (Set and Generator) */
-{
-}
+// Custom iterables for columnNames (Set and Generator) are tested below.
 
-/** 12. Edge Case: 10/10 BigInt64Array & TypedArrays transposition */
+/** 11. Edge Case: 10/10 BigInt64Array & TypedArrays transposition */
 {
     const dfBigInt = new DataFrame({
         a: new BigInt64Array([100n, 200n]),
@@ -180,7 +178,7 @@ const df2 = new DataFrame({
     }
 }
 
-/** 13. Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infinity) */
+/** 12. Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infinity) */
 {
     const dfFloats = new DataFrame({
         a: [NaN, -Infinity],
@@ -193,7 +191,7 @@ const df2 = new DataFrame({
     if (tFloats.item(1, "column_1") !== Infinity) throw new Error("Expected Infinity at (1, 1)");
 }
 
-/** 14. Edge Case: Homogeneous nested arrays & structs transposition */
+/** 13. Edge Case: Homogeneous nested arrays transposition */
 {
     const dfArrays = new DataFrame({
         a: [["x", "y"], ["z"]],
@@ -209,7 +207,10 @@ const df2 = new DataFrame({
     if (tArrays.item(0, "column_0")[0] !== "x" || tArrays.item(1, "column_0")[0] !== "1") {
         throw new Error("Arrays transpose values mismatch");
     }
+}
 
+/** 14. Edge Case: Homogeneous structs transposition */
+{
     const dfStructs = new DataFrame({
         row1: [{ x: 10, y: 20 }, { x: 30, y: 40 }],
         row2: [{ x: 50, y: 60 }, { x: 70, y: 80 }]

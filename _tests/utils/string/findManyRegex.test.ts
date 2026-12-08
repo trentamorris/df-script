@@ -3,20 +3,26 @@ import { assert, assertEqual } from "../../testHelper";
 
 console.log("Running utils/string/findManyRegex.test.ts...");
 
-/** 1. findManyRegex cases */
+/** 1. Basic multiple regex matches */
 {
     const res = findManyRegex("hello 123 world", [/\d+/, /world/]);
     assertEqual(res?.length, 2, "finds multiple regex matches");
+}
 
-    // literal: true respects non-overlapping filtering
+/** 2. literal: true respects non-overlapping filtering */
+{
     const litNonOverlap = findManyRegex("ab", ["a", "ab"], { literal: true, overlapping: false });
     assertEqual(litNonOverlap, [0, null], "literal: true respects overlapping: false");
+}
 
-    // literal: true escapes regex metacharacters when overlapping: false
+/** 3. literal: true escapes regex metacharacters */
+{
     const litDot = findManyRegex("a.b", ["."], { literal: true });
     assertEqual(litDot, [1], "literal: true escapes '.' instead of matching 'a'");
+}
 
-    // literal: true validates overlapping && leftmost
+/** 4. literal: true throws when overlapping && leftmost */
+{
     let threwOverlapLeftmost = false;
     try {
         findManyRegex("ab", ["a", "ab"], { literal: true, overlapping: true, leftmost: true });

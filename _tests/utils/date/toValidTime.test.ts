@@ -36,9 +36,17 @@ console.log("Running utils/date/toValidTime.test.ts...");
     assertEqual(toValidTime("14:30:15Z"), "14:30:15.000", "toValidTime Z zone offset failed");
 }
 
-/** 4. ISO date strings, Date objects, and timestamps */
+/** 4. ISO date string input */
 {
     assertEqual(toValidTime("2026-05-20T10:15:30.500Z"), "10:15:30.500", "toValidTime ISO date string failed");
+}
+
+/** 5. Date object input */
+{
     assertEqual(toValidTime(new Date("2026-05-20T08:00:00.123Z")), "08:00:00.123", "toValidTime Date object failed");
+}
+
+/** 6. Numeric timestamp input */
+{
     assertEqual(toValidTime(1700000000000), "22:13:20.000", "toValidTime timestamp failed");
 }

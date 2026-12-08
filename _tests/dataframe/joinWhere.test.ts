@@ -127,20 +127,28 @@ const dfR = new DataFrame([
     }
 }
 
-/** 7. Empty DataFrames */
+/** 7. Empty left DataFrame inner joinWhere returns 0 rows */
 {
     const emptyDf = new DataFrame<any>([]);
     const resEmptyLeft = emptyDf.joinWhere(west, $df.col("dur").lt($df.col("time")));
     if (resEmptyLeft.height !== 0) throw new Error("Expected 0 rows when joining empty left");
+}
 
+/** 8. Empty right DataFrame inner joinWhere returns 0 rows */
+{
+    const emptyDf = new DataFrame<any>([]);
     const resEmptyRight = east.joinWhere(emptyDf, $df.col("dur").lt($df.col("time")));
     if (resEmptyRight.height !== 0) throw new Error("Expected 0 rows when joining empty right");
+}
 
+/** 9. Empty right DataFrame left joinWhere preserves left rows */
+{
+    const emptyDf = new DataFrame<any>([]);
     const resEmptyRightLeftJoin = east.joinWhere(emptyDf, $df.col("dur").lt($df.col("time")), { how: "left" });
     if (resEmptyRightLeftJoin.height !== 3) throw new Error("Expected 3 rows when left joining empty right");
 }
 
-/** 8. Error handling */
+/** 10. Error handling: missing other DataFrame throws */
 {
     let threwMissingOther = false;
     try {
@@ -151,7 +159,10 @@ const dfR = new DataFrame([
         }
     }
     if (!threwMissingOther) throw new Error("Expected error for missing other");
+}
 
+/** 11. Error handling: invalid "how" option throws */
+{
     let threwInvalidHow = false;
     try {
         east.joinWhere(west, { how: "outer" as any });
@@ -163,7 +174,7 @@ const dfR = new DataFrame([
     if (!threwInvalidHow) throw new Error("Expected error for invalid how");
 }
 
-/** 9. Null values in operands (SQL Kleene 3-valued logic check) */
+/** 12. Null values in operands (SQL Kleene 3-valued logic check) */
 {
     const dfNullL = new DataFrame([
         { id: 1, val: null },
@@ -189,7 +200,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 10. Complex Arithmetic expressions across sides: (val * 2 + 10) >= (threshold / 2) */
+/** 13. Complex Arithmetic expressions across sides: (val * 2 + 10) >= (threshold / 2) */
 {
     const dfNullL = new DataFrame([{ id: 1, val: null }, { id: 2, val: 50 }, { id: 3, val: 100 }]);
     const dfNullR = new DataFrame([{ r_id: 1, threshold: 40 }, { r_id: 2, threshold: null }, { r_id: 3, threshold: 60 }]);
@@ -204,7 +215,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 11. String methods and operations: str.concat, str.toUpperCase, and exact matching */
+/** 14. String methods and operations: str.concat, str.toUpperCase, and exact matching */
 {
     const dfStrL = new DataFrame([
         { prefix: "auth", code: "admin" },
@@ -229,7 +240,7 @@ const dfR = new DataFrame([
     if (strDicts[1].prefix !== "user" || strDicts[1].tag !== "GUEST") throw new Error("Mismatch row 1 in string join");
 }
 
-/** 12. DateTime comparisons and temporal intervals */
+/** 15. DateTime comparisons and temporal intervals */
 {
     const dfDateL = new DataFrame([
         { event: "E1", date: new Date("2026-01-01T10:00:00Z") },
@@ -255,7 +266,7 @@ const dfR = new DataFrame([
     if (dateRows[2].event !== "E3" || dateRows[2].window_id !== "W_EVENING") throw new Error("Date window match 3 error");
 }
 
-/** 13. Suffix collision when both tables share exact column names (e.g. "time", "date") */
+/** 16. Suffix collision when both tables share exact column names (e.g. "time", "date") */
 {
     const dfCollisionL = new DataFrame([
         { time: 10, category: "A" },
@@ -279,7 +290,7 @@ const dfR = new DataFrame([
     if (colRows[1].time !== 20 || colRows[1].time_right !== 25) throw new Error("Collision row 1 values mismatch");
 }
 
-/** 14. Nested Kleene logic: (P1 & P2) | (!P3 & P4) */
+/** 17. Nested Kleene logic: (P1 & P2) | (!P3 & P4) */
 {
     const dfLogicL = new DataFrame([
         { a: 1, b: 10, flag: true },
@@ -315,7 +326,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 15. Literal Comparisons against constant values */
+/** 18. Literal Comparisons against constant values */
 {
     const dfLogicL = new DataFrame([{ a: 1, x: 10 }, { a: 2, x: 20 }, { a: 3, x: 30 }]);
     const dfLogicR = new DataFrame([{ b: 1, y: 15 }, { b: 2, y: 25 }, { b: 3, y: 35 }]);
@@ -332,7 +343,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 16. Right join keeping multiple unmatched right rows */
+/** 19. Right join keeping multiple unmatched right rows */
 {
     const dfSingleL = new DataFrame([{ k: 100, v: "only_one" }]);
     const dfMultiR = new DataFrame([
@@ -354,7 +365,7 @@ const dfR = new DataFrame([
     if (multiRightDicts[2].k !== null || multiRightDicts[2].r_val !== "unmatched_2") throw new Error("Unmatched 2 row mismatch");
 }
 
-/** 17. Left join keeping multiple unmatched left rows when 0 predicates match */
+/** 20. Left join keeping multiple unmatched left rows when 0 predicates match */
 {
     const dfSingleL = new DataFrame([{ k: 100, v: "only_one" }]);
     const dfMultiR = new DataFrame([
@@ -376,7 +387,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 18. Type coercion during expression evaluation (e.g. numeric string vs number) */
+/** 21. Type coercion during expression evaluation (e.g. numeric string vs number) */
 {
     const dfCoerceL = new DataFrame([{ str_num: "42", label: "A" }]);
     const dfCoerceR = new DataFrame([
@@ -395,7 +406,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 19. Edge Case 1: Vectorized Short-Circuiting & Null-Safe Division by Zero */
+/** 22. Edge Case 1: Vectorized Short-Circuiting & Null-Safe Division by Zero */
 {
     const dfDivL = new DataFrame([
         { id: 1, numerator: 100 },
@@ -426,7 +437,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 20. Edge Case 2: Nested Structural Types (Struct deep property traversal across joined rows) */
+/** 23. Edge Case 2: Nested Structural Types (Struct deep property traversal across joined rows) */
 {
     const dfStructL = new DataFrame([
         { agent: "A1", meta: { rating: 4.8, active: true } },
@@ -457,7 +468,7 @@ const dfR = new DataFrame([
     if (structRows[1].agent !== "A2" || structRows[1].policy !== "P2") throw new Error("Struct join match 2 mismatch");
 }
 
-/** 21. Edge Case 3: Dynamic Regex Extraction Inside Non-Equi Predicate */
+/** 24. Edge Case 3: Dynamic Regex Extraction Inside Non-Equi Predicate */
 {
     const dfLogs = new DataFrame([
         { log_id: "L1", raw: "REQ_ID:1002 status:FAIL" },
@@ -481,7 +492,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 22. Edge Case 4: Triangular Cross Self-Join with Strict Deduplication (id < id_right) */
+/** 25. Edge Case 4: Triangular Cross Self-Join with Strict Deduplication (id < id_right) */
 {
     const dfPoints = new DataFrame([
         { id: 1, coord: 10 },
@@ -514,7 +525,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 23. Edge Case 5: Multi-Column Simultaneous Overlap with Strict Inverted Ranges (Spatial / Trading Match) */
+/** 26. Edge Case 5: Multi-Column Simultaneous Overlap with Strict Inverted Ranges (Spatial / Trading Match) */
 {
     const dfBids = new DataFrame([
         { bid_id: "B1", bid_price: 105, min_qty: 10, max_qty: 50, expiry: 100 },
@@ -540,7 +551,7 @@ const dfR = new DataFrame([
     }
 }
 
-/** 24. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN) */
+/** 27. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN) */
 {
     const dfKleeneL = new DataFrame([
         { item_id: "X1", val: 10, factor: null },
@@ -573,28 +584,7 @@ const dfR = new DataFrame([
     // -----------------------------------------------------------------------------------------
 }
 
-/** 25. THE TITAN ADVERSARIAL STRESS TEST */
-{
-    // Subsystems stressed:
-}
-
-/** 26. Kleene 3-Valued Logic Inversion with Nested NULLs: (NULL XOR TRUE) & !(NULL) */
-{
-}
-
-/** 27. IEEE 754 Subnormal & Boundary Math: (5e-324 / 1e-323) vs MAX_SAFE_INTEGER truncation */
-{
-}
-
-/** 28. Scope Collision: Columns with pre-existing suffix clash ("val_right", "val_lhs") */
-{
-}
-
-/** 29. Bidirectional Struct Field Deserialization across cross-evaluated predicates */
-{
-}
-
-/** 30. Left Join Preserving Empty Nested Schema on Kleene Undetermined Outcomes */
+/** 28. THE TITAN ADVERSARIAL STRESS TEST */
 {
     // -----------------------------------------------------------------------------------------
 

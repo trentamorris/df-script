@@ -2,23 +2,33 @@ import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
 
-/** 1. Basic numeric filter */
+/** 1. Filter out null elements with isNotNull */
 {
     const df1 = $df.dataFrame([
         { numbers: [3, 1, 4, 1, 5, 9, null, 2] },
         { numbers: null }
     ]);
     const res1 = df1.select([
-        $df.col("numbers").arr.filter($df.element().isNotNull()).alias("no_nulls"),
-        $df.col("numbers").arr.filter($df.element().gt(3)).alias("gt_3")
+        $df.col("numbers").arr.filter($df.element().isNotNull()).alias("no_nulls")
     ]).toDicts() as any[];
 
     if (res1[0].no_nulls.length !== 7 || res1[0].no_nulls.includes(null)) throw new Error("1. no_nulls failed");
-    if (res1[0].gt_3.length !== 3 || res1[0].gt_3[0] !== 4 || res1[0].gt_3[1] !== 5 || res1[0].gt_3[2] !== 9) throw new Error("1. gt_3 failed");
     if (res1[1].no_nulls !== null) throw new Error("1. null array failed");
 }
 
-/** 2. Empty array rows */
+/** 2. Basic numeric filter (gt) */
+{
+    const df1 = $df.dataFrame([
+        { numbers: [3, 1, 4, 1, 5, 9, null, 2] }
+    ]);
+    const res1 = df1.select([
+        $df.col("numbers").arr.filter($df.element().gt(3)).alias("gt_3")
+    ]).toDicts() as any[];
+
+    if (res1[0].gt_3.length !== 3 || res1[0].gt_3[0] !== 4 || res1[0].gt_3[1] !== 5 || res1[0].gt_3[2] !== 9) throw new Error("2. gt_3 failed");
+}
+
+/** 3. Empty array rows */
 {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resEmpty = dfEmpty.select([$df.col("a").arr.filter($df.element().gt(0)).alias("f")]).toDicts() as any[];
@@ -27,7 +37,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 3. Filter matches none in array */
+/** 4. Filter matches none in array */
 {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resNone = dfEmpty.select([$df.col("a").arr.filter($df.element().gt(100)).alias("f")]).toDicts() as any[];
@@ -36,7 +46,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 4. Filter matches all in array */
+/** 5. Filter matches all in array */
 {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resAll = dfEmpty.select([$df.col("a").arr.filter($df.element().lt(100)).alias("f")]).toDicts() as any[];
@@ -45,7 +55,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 5. String element filtering with .str namespace */
+/** 6. String element filtering with .str namespace */
 {
     const dfStr = $df.dataFrame({
         tags: [["apple", "banana", "avocado"], ["cherry", "apricot"], []]
@@ -58,7 +68,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resStr[2].a_tags) !== JSON.stringify([])) throw new Error("5. String startsWith failed for empty row");
 }
 
-/** 6. Filtering NaNs inside array */
+/** 7. Filtering NaNs inside array */
 {
     const dfNans = $df.dataFrame({
         vals: [[1, NaN, 2, NaN, 3], [NaN, NaN], [4, 5]]
@@ -71,7 +81,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resNans[2].clean) !== JSON.stringify([4, 5])) throw new Error("6. NaN filter failed for row 2");
 }
 
-/** 7. Boolean elements in array (falsy preservation: false !== null) */
+/** 8. Boolean elements in array (falsy preservation: false !== null) */
 {
     const dfBools = $df.dataFrame({
         flags: [[true, false, true, false], [false, false], [null, true]]
@@ -84,7 +94,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resBools[2].falses) !== JSON.stringify([])) throw new Error("7. Falsy boolean filter failed row 2");
 }
 
-/** 8. Zero and signed zero preservation */
+/** 9. Zero and signed zero preservation */
 {
     const dfZeros = $df.dataFrame({
         nums: [[0, -0, 1, 2, 0], [-1, 0, 1]]
@@ -96,7 +106,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (resZeros[1].zeros.length !== 1) throw new Error("8. Zero elements filter failed row 1");
 }
 
-/** 9. TypedArray inside cells (Float64Array, Int32Array) */
+/** 10. TypedArray inside cells (Float64Array, Int32Array) */
 {
     const dfTyped = $df.dataFrame({
         floats: [new Float64Array([10.5, 20.5, 30.5]), new Int32Array([1, 2, 3, 4])]
@@ -108,7 +118,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resTyped[1].gt15) !== JSON.stringify([])) throw new Error("9. Int32Array filter failed");
 }
 
-/** 10. Chained array operations: .arr.filter(...).arr.len() */
+/** 11. Chained array operations: .arr.filter(...).arr.len() */
 {
     const dfChain = $df.dataFrame({
         items: [[1, 2, 3, 4, 5], [10, 20], [100]]
@@ -121,7 +131,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 11. Array filter + explode */
+/** 12. Array filter + explode */
 {
     const dfExplode = $df.dataFrame({
         id: [1, 2],
@@ -136,7 +146,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 12. Non-array row cell values (null, undefined, arrays) */
+/** 13. Non-array row cell values (null, undefined, arrays) */
 {
     const dfMixed = $df.dataFrame({
         v: [[1, 2, 3], null, undefined, [4, 5]]
@@ -150,7 +160,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resMixed[3].f) !== JSON.stringify([4, 5])) throw new Error("12. Mixed row 3 failed");
 }
 
-/** 13. Logical AND condition on elements */
+/** 14. Logical AND condition on elements */
 {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
@@ -162,7 +172,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resAnd[1].between) !== JSON.stringify([6, 8])) throw new Error("13. AND filter row 1 failed");
 }
 
-/** 14. Logical OR condition on elements */
+/** 15. Logical OR condition on elements */
 {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
@@ -174,7 +184,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resOr[1].ends) !== JSON.stringify([2])) throw new Error("14. OR filter row 1 failed");
 }
 
-/** 15. Element .between() test */
+/** 16. Element .between() test */
 {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
@@ -185,7 +195,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resBetween[0].between) !== JSON.stringify([5, 10, 15])) throw new Error("15. Between filter failed");
 }
 
-/** 16. Negative values filtering */
+/** 17. Negative values filtering */
 {
     const dfNeg = $df.dataFrame({
         v: [[-10, -5, 0, 5, 10], [-1, -2, -3]]
@@ -197,7 +207,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resNeg[1].negs) !== JSON.stringify([-1, -2, -3])) throw new Error("16. Neg filter row 1 failed");
 }
 
-/** 17. Single element arrays */
+/** 18. Single element arrays */
 {
     const dfSingle = $df.dataFrame({ v: [[1], [2], [3]] });
     const resSingle = dfSingle.select([
@@ -208,7 +218,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resSingle[2].two) !== JSON.stringify([])) throw new Error("17. Single mismatch 2 failed");
 }
 
-/** 18. Large array in cell (1000 items) */
+/** 19. Large array in cell (1000 items) */
 {
     const largeArr = Array.from({ length: 1000 }, (_, i) => i);
     const dfLarge = $df.dataFrame({ v: [largeArr] });
@@ -220,7 +230,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     }
 }
 
-/** 19. Empty strings in string arrays */
+/** 20. Empty strings in string arrays */
 {
     const dfEmptyStrs = $df.dataFrame({
         s: [["", "hello", "", "world"], ["", ""]]
@@ -232,7 +242,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
     if (JSON.stringify(resEmptyStrs[1].non_empty) !== JSON.stringify([])) throw new Error("19. Empty string filter failed row 1");
 }
 
-/** 20. Immutability check: original data untouched */
+/** 21. Immutability check: original data untouched */
 {
     const originalArr = [1, 2, 3, 4];
     const dfImmut = $df.dataFrame({ a: [originalArr] });

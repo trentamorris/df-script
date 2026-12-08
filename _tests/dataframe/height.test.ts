@@ -29,24 +29,44 @@ console.log("Running height tests...");
     if (!didThrowMismatch) throw new Error("Expected mismatched column heights to throw");
 }
 
-/** 4. Height-0 DataFrame schema preservation and operations */
+/** 4. Height-0 DataFrame preserves original schema */
 {
     const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     if (dfHeight0.height !== 0 || Object.keys(dfHeight0.schema).length !== 2) {
         throw new Error("Height-0 should preserve original schema");
     }
+}
+
+/** 5. Height-0 DataFrame select operation preserves 0 height and updates schema */
+{
+    const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     const dfH0Selected = dfHeight0.select("a");
     if (dfH0Selected.height !== 0 || Object.keys(dfH0Selected.schema).length !== 1) {
         throw new Error("Select on height-0 failed");
     }
+}
+
+/** 6. Height-0 DataFrame drop operation preserves 0 height and updates schema */
+{
+    const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     const dfH0Dropped = dfHeight0.drop("a");
     if (dfH0Dropped.height !== 0 || Object.keys(dfH0Dropped.schema).length !== 1) {
         throw new Error("Drop on height-0 failed");
     }
+}
+
+/** 7. Height-0 DataFrame rename operation preserves 0 height and updates schema */
+{
+    const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     const dfH0Renamed = dfHeight0.rename({ a: "c" });
     if (dfH0Renamed.height !== 0 || !("c" in dfH0Renamed.schema)) {
         throw new Error("Rename on height-0 failed");
     }
+}
+
+/** 8. Height-0 DataFrame withColumns operation preserves 0 height and updates schema */
+{
+    const dfHeight0 = new DataFrame([{ a: 1, b: 2 }]).limit(0);
     const dfH0WithCols = dfHeight0.withColumns({ c: 5 });
     if (dfH0WithCols.height !== 0 || Object.keys(dfH0WithCols.schema).length !== 3) {
         throw new Error("withColumns on height-0 failed");

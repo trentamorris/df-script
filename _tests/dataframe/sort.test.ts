@@ -184,18 +184,24 @@ const df = new DataFrame([
     }
 }
 
-/** 11. Degenerate DataFrames (0 rows, 1 row, all-null columns) */
+/** 11. Degenerate DataFrame: 0 rows */
 {
     const dfEmpty = new DataFrame([]);
     const sortedEmpty = dfEmpty.sort({ by: "any" as any });
     if (sortedEmpty.height !== 0) throw new Error("Empty DataFrame sort failed");
+}
 
+/** 12. Degenerate DataFrame: 1 row */
+{
     const dfSingle = new DataFrame([{ a: 42, b: "solo" }]);
     const sortedSingle = dfSingle.sort({ by: "a" });
     if (sortedSingle.height !== 1 || sortedSingle.item(0, "a") !== 42) {
         throw new Error("Single row DataFrame sort failed");
     }
+}
 
+/** 13. Degenerate DataFrame: all-null column */
+{
     const dfAllNulls = new DataFrame({
         x: [null, null, null],
         y: [1, 2, 3]
@@ -204,7 +210,7 @@ const df = new DataFrame([
     if (sortedAllNulls.height !== 3) throw new Error("All-null column sort height mismatch");
 }
 
-/** 12. Non-existent column error propagation from select */
+/** 14. Non-existent column error propagation from select */
 {
     const dfMulti = new DataFrame([{ group: "B", score: 10 }]);
     let threwOnMissing = false;
@@ -218,7 +224,7 @@ const df = new DataFrame([
     }
 }
 
-/** 13. TypedArray Int32Array & Float64Array Column Sorting */
+/** 15. TypedArray Int32Array & Float64Array Column Sorting */
 {
     const dfTyped = new DataFrame({
         vals: new Int32Array([50, -20, 100, 0, -500]),
@@ -231,7 +237,7 @@ const df = new DataFrame([
     }
 }
 
-/** 14. Unicode Accents & Natural String Ordering */
+/** 16. Unicode Accents & Natural String Ordering */
 {
     const dfUnicode = new DataFrame({
         word: ["éclair", "apple", "banana", "écho", "cat"]
@@ -243,7 +249,7 @@ const df = new DataFrame([
     }
 }
 
-/** 15. Nested Arithmetic and When/Then Expressions as Sort Keys */
+/** 17. Nested Arithmetic and When/Then Expressions as Sort Keys */
 {
     const dfComplexExpr = new DataFrame({
         score: [10, 50, 20, 80],
@@ -259,7 +265,7 @@ const df = new DataFrame([
     }
 }
 
-/** 16. Fast-path single column sort with BigInt */
+/** 18. Fast-path single column sort with BigInt */
 {
     const dfBigIntFast = new DataFrame({
         id: [300n, 100n, 200n],
@@ -272,7 +278,7 @@ const df = new DataFrame([
     }
 }
 
-/** 17. Single-column sort with NaNs and nullsLast: false */
+/** 19. Single-column sort with NaNs and nullsLast: false */
 {
     const dfNaNs = new DataFrame({
         val: [10, NaN, 5, null]
@@ -285,7 +291,7 @@ const df = new DataFrame([
     }
 }
 
-/** 18. Single-column Date sorting */
+/** 20. Single-column Date sorting */
 {
     const dateValA = new Date("2024-03-01");
     const dateValB = new Date("2024-01-01");

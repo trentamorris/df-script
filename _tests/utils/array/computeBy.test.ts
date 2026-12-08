@@ -2,7 +2,7 @@ import { computeBy } from "../../../src/utils/array";
 
 console.log("Running utils/array/computeBy.test.ts...");
 
-/** 1. Compute minIdx and maxIdx targets */
+/** 1. Compute minIdx target */
 {
     const pairs: [string, number][] = [
         ["Alice", 30],
@@ -11,12 +11,20 @@ console.log("Running utils/array/computeBy.test.ts...");
     ];
     const minTarget = computeBy(pairs, "minIdx");
     if (minTarget !== "Bob") throw new Error(`Expected min by target 'Bob', got ${minTarget}`);
+}
 
+/** 2. Compute maxIdx target */
+{
+    const pairs: [string, number][] = [
+        ["Alice", 30],
+        ["Bob", 25],
+        ["Charlie", 35]
+    ];
     const maxTarget = computeBy(pairs, "maxIdx");
     if (maxTarget !== "Charlie") throw new Error(`Expected max by target 'Charlie', got ${maxTarget}`);
 }
 
-/** 2. Empty pairs returns null */
+/** 3. Empty pairs returns null */
 {
     if (computeBy([], "minIdx") !== null) throw new Error("Empty pairs should return null");
 }

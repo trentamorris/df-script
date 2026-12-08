@@ -28,23 +28,29 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(extractRegexEngine("no digits here", /\d+/, { global: true }), null, "returns null when global pattern does not match");
 }
 
-/** 4. Empty String Inputs and Patterns */
+/** 4. Empty string matching ^$ */
 {
     const res = extractRegexEngine("", /^$/);
     assert(res !== null && res.length === 1, "matches empty string on ^$");
     assertEqual(res![0]["0"], "", "group 0 is empty string");
     assertEqual((res![0] as any)._index, "0", "_index is 0");
+}
 
+/** 5. Empty string on non-matching pattern returns null */
+{
     const noMatch = extractRegexEngine("", /\w+/);
     assertEqual(noMatch, null, "empty string on non-matching pattern returns null");
+}
 
+/** 6. Zero-width lookahead match */
+{
     const zeroWidth = extractRegexEngine("abc", /(?=b)/);
     assert(zeroWidth !== null && zeroWidth.length === 1, "lookahead matches zero width");
     assertEqual(zeroWidth![0]["0"], "", "zero-width match value is empty string");
-    assertEqual((res![0] as any)._index, "0", "_index is start of lookahead");
+    assertEqual((zeroWidth![0] as any)._index, "1", "_index is start of lookahead");
 }
 
-/** 5. Multiple Capture Groups and Unmatched Groups */
+/** 7. Multiple Capture Groups all matched */
 {
     const res = extractRegexEngine("user:john:30", /(\w+):(\w+)(?::(\d+))?/);
     assert(res !== null && res.length === 1, "matches multi-group");
@@ -52,8 +58,10 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(res![0]["1"], "user", "group 1");
     assertEqual(res![0]["2"], "john", "group 2");
     assertEqual(res![0]["3"], "30", "group 3");
+}
 
-    // Optional capture group not matched
+/** 8. Multiple Capture Groups with unmatched optional group */
+{
     const resOpt = extractRegexEngine("user:john", /(\w+):(\w+)(?::(\d+))?/);
     assert(resOpt !== null && resOpt.length === 1, "matches with optional group");
     assertEqual(resOpt![0]["1"], "user", "group 1 matched");
@@ -61,7 +69,7 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(resOpt![0]["3"], null, "unmatched optional group is null");
 }
 
-/** 6. Named Capture Groups */
+/** 9. Named Capture Groups */
 {
     const res = extractRegexEngine("2026-09-11", /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/);
     assert(res !== null && res.length === 1, "matches named groups");
@@ -73,7 +81,7 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(res![0]["3"], "11", "indexed group 3 matches named group 3");
 }
 
-/** 7. Global Matching ({ global: true }) */
+/** 10. Global Matching ({ global: true }) */
 {
     const res = extractRegexEngine("item10 item20 item30", /item(\d+)/, { global: true });
     assert(res !== null && res.length === 3, "returns 3 items for global match");
@@ -90,24 +98,27 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual((res![2] as any)._index, "14", "third index");
 }
 
-/** 8. String Patterns & Escaped Metacharacters */
+/** 11. String Patterns & Escaped Metacharacters */
 {
     const res = extractRegexEngine("price is $100.50 today", "\\$([0-9]+\\.[0-9]+)");
     assert(res !== null && res.length === 1, "string pattern with regex escapes");
     assertEqual(res![0]["1"], "100.50", "extracts group 1 from string pattern");
 }
 
-/** 9. asciiCaseInsensitive Option */
+/** 12. asciiCaseInsensitive: true matches lowercase pattern on uppercase input */
 {
     const resLower = extractRegexEngine("UPPERCASE", /upper([a-z]+)/, { asciiCaseInsensitive: true });
     assert(resLower !== null && resLower.length === 1, "asciiCaseInsensitive matches lowercase pattern on uppercase");
     assertEqual(resLower![0]["1"], "CASE", "extracts captured group preserving original input casing");
+}
 
+/** 13. Default case sensitivity returns null on case mismatch */
+{
     const resDefault = extractRegexEngine("UPPERCASE", /upper([a-z]+)/);
     assertEqual(resDefault, null, "without asciiCaseInsensitive, case mismatch returns null");
 }
 
-/** 10. Unicode and Emoji Handling */
+/** 14. Unicode and Emoji Handling */
 {
     const res = extractRegexEngine("🚀 rocket and 🌟 star", /([🚀🌟])\s+(\w+)/u, { global: true });
     assert(res !== null && res.length === 2, "matches emojis globally");
@@ -117,7 +128,7 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(res![1]["2"], "star", "second word captured");
 }
 
-/** 11. Multiline and Newlines */
+/** 15. Multiline and Newlines */
 {
     const text = "line1: alpha\nline2: beta\nline3: gamma";
     const res = extractRegexEngine(text, /^line\d+:\s+(\w+)$/m, { global: true });
@@ -127,7 +138,7 @@ console.log("Running utils/string/extractRegexEngine.test.ts...");
     assertEqual(res![2]["1"], "gamma", "line 3 captured");
 }
 
-/** 12. Non-Enumerable Properties Verification */
+/** 16. Non-Enumerable Properties Verification */
 {
     const res = extractRegexEngine("foo 999 bar", /(\d+)/);
     assert(res !== null, "matches number");

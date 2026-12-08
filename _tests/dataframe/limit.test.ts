@@ -57,17 +57,21 @@ const df = new DataFrame([
     }
 }
 
-/** 7. n > height and offset >= height */
+/** 7. Limit with n > height returns all rows */
 {
     if (df.limit(100).height !== 5) {
         throw new Error("Limit with n > height should return all rows");
     }
+}
+
+/** 8. Limit with offset >= height returns 0 rows */
+{
     if (df.limit(2, { offset: 10 }).height !== 0 || df.limit(2, { offset: 10, from: "end" }).height !== 0) {
         throw new Error("Limit with offset >= height should return 0 rows");
     }
 }
 
-/** 8. Fractional n and offset are floored */
+/** 9. Fractional n and offset are floored */
 {
     const dfLimFrac = df.limit(2.9, { offset: 1.7 });
     const rowsFrac = dfLimFrac.toDicts();
@@ -76,7 +80,7 @@ const df = new DataFrame([
     }
 }
 
-/** 9. Empty DataFrame */
+/** 10. Empty DataFrame */
 {
     const emptyDf = new DataFrame({ val: [] as number[] });
     if (emptyDf.limit(5).height !== 0 || emptyDf.limit(5, { from: "end" }).height !== 0) {

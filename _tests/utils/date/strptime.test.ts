@@ -87,55 +87,69 @@ console.log("Running utils/date/strptime.test.ts...");
     assertEqual(pOrd365?.toISOString(), "2026-12-31T00:00:00.000Z", "%j day 365 of 2026 is Dec 31");
 }
 
-/** 12. Milliseconds with %ms and %f */
+/** 12. Milliseconds with %ms */
 {
     const pMs = strptime("2026-05-20 10:00:00.5", { format: "%Y-%m-%d %H:%M:%S.%ms" });
     assertEqual(pMs?.getUTCMilliseconds(), 500, ".5 with %ms normalizes to 500ms");
+}
+
+/** 13. Microseconds with %f */
+{
     const pMicro = strptime("2026-05-20 10:00:00.123456", { format: "%Y-%m-%d %H:%M:%S.%f" });
     assertEqual(pMicro?.getUTCMilliseconds(), 123, "microsecond string with %f normalizes to 123ms");
 }
 
-/** 13. Timezone offset with colon vs without colon in %z */
+/** 14. Timezone offset with colon in %z */
 {
     const pZoneColon = strptime("2026-05-20 10:00:00 -04:00", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pZoneColon?.toISOString(), "2026-05-20T14:00:00.000Z", "-04:00 offset parsed accurately");
+}
+
+/** 15. Timezone offset without colon in %z */
+{
     const pZoneNoColon = strptime("2026-05-20 10:00:00 +0200", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pZoneNoColon?.toISOString(), "2026-05-20T08:00:00.000Z", "+0200 offset parsed accurately");
 }
 
-/** 14. Space-padded day (%e) */
+/** 16. Space-padded day (%e) */
 {
     const pSpaceDay = strptime("2026-05- 7", { format: "%Y-%m-%e" });
     assertEqual(pSpaceDay?.getUTCDate(), 7, "space padded %e parses single digit day");
 }
 
-/** 15. Literal percent sign %% in format */
+/** 17. Literal percent sign %% in format */
 {
     const pPercent = strptime("2026%05%20", { format: "%Y%%%m%%%d" });
     assertEqual(pPercent?.toISOString(), "2026-05-20T00:00:00.000Z", "escaped %% matches literal %");
 }
 
-/** 16. Strict rejection on calendar overflow (leap day in non-leap year, month > 12, day > 31) */
+/** 18. Strict rejection on calendar overflow (leap day in non-leap year, month > 12, day > 31) */
 {
     assertEqual(strptime("2023-02-29", { format: "%Y-%m-%d", strict: true }), null, "strict rejects Feb 29 in non-leap year");
     assertEqual(strptime("2026-13-01", { format: "%Y-%m-%d", strict: true }), null, "strict rejects month 13");
     assertEqual(strptime("2026-04-31", { format: "%Y-%m-%d", strict: true }), null, "strict rejects April 31");
 }
 
-/** 17. 11. Additional %z offset edge cases: short offsets (+05, -08), fractional offsets (+05:45, -03:30), zero offsets (+00:00, -0000) */
+/** 19. %z short offsets (+05, -08) */
 {
     const pShortOffsetPlus = strptime("2026-05-20 12:00:00 +05", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pShortOffsetPlus?.toISOString(), "2026-05-20T07:00:00.000Z", "+05 short offset parses as 5 hours");
 
     const pShortOffsetMinus = strptime("2026-05-20 12:00:00 -08", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pShortOffsetMinus?.toISOString(), "2026-05-20T20:00:00.000Z", "-08 short offset parses as -8 hours");
+}
 
+/** 20. %z fractional offsets (+05:45, -03:30) */
+{
     const pFractionalOffsetKathmandu = strptime("2026-05-20 12:00:00 +05:45", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pFractionalOffsetKathmandu?.toISOString(), "2026-05-20T06:15:00.000Z", "+05:45 Kathmandu fractional offset");
 
     const pFractionalOffsetNewfoundland = strptime("2026-05-20 12:00:00 -03:30", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pFractionalOffsetNewfoundland?.toISOString(), "2026-05-20T15:30:00.000Z", "-03:30 Newfoundland fractional offset");
+}
 
+/** 21. %z zero offsets (+00:00, -0000) */
+{
     const pZeroOffsetIso = strptime("2026-05-20 12:00:00 +00:00", { format: "%Y-%m-%d %H:%M:%S %z" });
     assertEqual(pZeroOffsetIso?.toISOString(), "2026-05-20T12:00:00.000Z", "+00:00 zero offset");
 
@@ -143,20 +157,26 @@ console.log("Running utils/date/strptime.test.ts...");
     assertEqual(pNegativeZeroOffset?.toISOString(), "2026-05-20T12:00:00.000Z", "-0000 zero offset");
 }
 
-/** 18. 12. Combined full round-trip: %Y-%m-%dT%H:%M:%S.%ms%z */
+/** 22. Combined full round-trip: %Y-%m-%dT%H:%M:%S.%ms%z */
 {
     const pFullIso = strptime("2026-12-31T23:59:59.999-0500", { format: "%Y-%m-%dT%H:%M:%S.%ms%z" });
     assertEqual(pFullIso?.toISOString(), "2027-01-01T04:59:59.999Z", "full ISO format with ms and offset");
 }
 
-/** 19. 13. Combined shorthands: %F (equivalent to %Y-%m-%d) and %T (%H:%M:%S) */
+/** 23. Combined shorthands: %F %T */
 {
     const pShorthands = strptime("2026-05-20 15:30:45", { format: "%F %T" });
     assertEqual(pShorthands?.toISOString(), "2026-05-20T15:30:45.000Z", "%F %T shorthands parsing");
+}
 
+/** 24. Combined shorthands: %F %R */
+{
     const pShorthandR = strptime("2026-05-20 15:30", { format: "%F %R" });
     assertEqual(pShorthandR?.toISOString(), "2026-05-20T15:30:00.000Z", "%F %R shorthands parsing");
+}
 
+/** 25. Combined shorthand: %D */
+{
     const pShorthandD = strptime("05/20/26", { format: "%D" });
     assertEqual(pShorthandD?.toISOString(), "2026-05-20T00:00:00.000Z", "%D shorthand parsing");
 }

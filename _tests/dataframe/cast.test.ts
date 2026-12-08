@@ -63,7 +63,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 5. Integer & unsigned integer widths (Int8, Int16, Int32, Int64, UInt8, UInt16, UInt32, UInt64) */
+/** 5. Integer casting from string (Int32) */
 {
     const dfInts = new DataFrame([
         { v: "42" },
@@ -76,7 +76,10 @@ console.log("Running dataframe/cast.test.ts...");
     if (rowsInt[0].v !== 42 || rowsInt[1].v !== 0) {
         throw new Error("Int32 cast from string failed");
     }
+}
 
+/** 6. BigInt casting from string (Int64 and UInt64) */
+{
     const dfBig = new DataFrame([{ a: "123456789012345", b: "9876543210" }]).cast({
         a: $df.Int64,
         b: $df.UInt64
@@ -87,7 +90,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 6. Float32 and Float64 precision casting */
+/** 7. Float32 and Float64 precision casting */
 {
     const dfFloats = new DataFrame([{ f32: "1.5", f64: "3.141592653589793" }]).cast({
         f32: $df.Float32,
@@ -99,7 +102,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 7. Boolean casting from numbers */
+/** 8. Boolean casting from numbers */
 {
     const dfBool = new DataFrame([
         { n: 1 },
@@ -113,7 +116,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 8. Temporal types: Date, Datetime, Time, Duration */
+/** 9. Temporal types: Date, Datetime, Time, Duration */
 {
     const dfTemp = new DataFrame([
         { d: "2026-05-25", dt: "2026-05-25T10:30:00.000Z", t: "10:30:00", dur: 5000 }
@@ -132,7 +135,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 9. Binary and Null DataTypes */
+/** 10. Binary and Null DataTypes */
 {
     const dfBinNull = new DataFrame([{ b: "hello", n: 123 }]).cast({
         b: $df.Binary,
@@ -147,7 +150,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 10. Null preservation across casts */
+/** 11. Null preservation across casts */
 {
     const dfNulls = new DataFrame([{ a: "10" }, { a: null }]).cast({ a: $df.Int32 });
     const rowsNulls = dfNulls.toDicts();
@@ -156,7 +159,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 11. Non-strict cast (strict: false) turns invalid values into null */
+/** 12. Non-strict cast (strict: false) turns invalid values into null */
 {
     const dfNonStrict = new DataFrame([{ a: "123" }, { a: "not_a_number" }]).cast(
         { a: $df.Int32 },
@@ -168,7 +171,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 12. Empty DataFrame (height === 0) returns cleanly without throwing */
+/** 13. Empty DataFrame (height === 0) returns cleanly without throwing */
 {
     const dfEmpty2 = new DataFrame({ a: [] as string[], b: [] as number[] });
     const dfEmptyCast2 = dfEmpty2.cast({ a: $df.Int32 });
@@ -177,7 +180,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 13. Invalid cast target throws InvalidArgumentError */
+/** 14. Invalid cast target throws InvalidArgumentError */
 {
     const dfInts = new DataFrame([{ a: 1 }]);
     let threwInvalid = false;
@@ -193,7 +196,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 14. All signed & unsigned integer boundary widths */
+/** 15. All signed & unsigned integer boundary widths */
 {
     const dfBounds = new DataFrame([
         { i8: -128, i16: -32768, u8: 0, u16: 0, u32: 0 },
@@ -217,7 +220,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 15. BigInt negative, max UInt64, and Int64 -> Utf8 -> Int64 round-trip */
+/** 16. BigInt negative, max UInt64, and Int64 -> Utf8 -> Int64 round-trip */
 {
     const dfBigEdge = new DataFrame([
         { neg: "-1234567890123456789", maxU64: "18446744073709551615" }
@@ -235,7 +238,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 16. Float special values (NaN, Infinity, -Infinity, scientific notation) */
+/** 17. Float special values (NaN, Infinity, -Infinity, scientific notation) */
 {
     const dfFloatSpecial = new DataFrame([
         { f: "1.25e-4" },
@@ -254,7 +257,7 @@ console.log("Running dataframe/cast.test.ts...");
     }
 }
 
-/** 17. Temporal round-trips: Date -> Int64 (epoch ms) -> Datetime, and Duration edge values */
+/** 18. Temporal round-trips: Date -> Int64 (epoch ms) -> Datetime, and Duration edge values */
 {
     const epochMs = Date.UTC(2026, 4, 25, 12, 0, 0);
     const dfTempRound = new DataFrame([{ dt: new Date(epochMs), dur: -1500 }])

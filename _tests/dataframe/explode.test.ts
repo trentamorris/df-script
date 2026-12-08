@@ -50,7 +50,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 4. Explode TypedArray columns");
 }
 
-/** 5. Options combinations: emptyAsNull & keepNulls */
+/** 5. Options combinations: default emptyAsNull=true and keepNulls=true */
 {
         const mixedDf = $df.dataFrame({
             id: [1, 2, 3, 4],
@@ -60,20 +60,47 @@ console.log("Running dataframe/explode.test.ts...");
         const defaultExplode = mixedDf.explode("arr").toDicts();
         if (defaultExplode.length !== 5) throw new Error(`Default options expected 5 rows, got ${defaultExplode.length}`);
         if (defaultExplode[2].arr !== null || defaultExplode[3].arr !== null) throw new Error("Default options null mapping failed");
+        console.log("✓ Pass: Explode default options (emptyAsNull=true & keepNulls=true)");
+}
+
+/** 6. Options combinations: emptyAsNull=false */
+{
+        const mixedDf = $df.dataFrame({
+            id: [1, 2, 3, 4],
+            arr: [[1, 2], [], null, [3]]
+        });
 
         const noEmpty = mixedDf.explode("arr", { emptyAsNull: false }).toDicts();
         if (noEmpty.length !== 4) throw new Error(`emptyAsNull=false expected 4 rows, got ${noEmpty.length}`);
+        console.log("✓ Pass: Explode emptyAsNull=false");
+}
+
+/** 7. Options combinations: keepNulls=false */
+{
+        const mixedDf = $df.dataFrame({
+            id: [1, 2, 3, 4],
+            arr: [[1, 2], [], null, [3]]
+        });
 
         const noNulls = mixedDf.explode("arr", { keepNulls: false }).toDicts();
         if (noNulls.length !== 4) throw new Error(`keepNulls=false expected 4 rows, got ${noNulls.length}`);
+        console.log("✓ Pass: Explode keepNulls=false");
+}
+
+/** 8. Options combinations: emptyAsNull=false and keepNulls=false */
+{
+        const mixedDf = $df.dataFrame({
+            id: [1, 2, 3, 4],
+            arr: [[1, 2], [], null, [3]]
+        });
 
         const strictExplode = mixedDf.explode("arr", { emptyAsNull: false, keepNulls: false }).toDicts();
         if (strictExplode.length !== 3) throw new Error(`strict expected 3 rows, got ${strictExplode.length}`);
         if (strictExplode[2].id !== 4 || strictExplode[2].arr !== 3) throw new Error("strict options result failed");
-        console.log("✓ Pass: 5. Explode options (emptyAsNull & keepNulls)");
+        console.log("✓ Pass: Explode emptyAsNull=false & keepNulls=false");
 }
 
-/** 6. Exploding mixed array sizes and nulls */
+/** 9. Exploding mixed array sizes and nulls */
 {
         const mixedListsDf = $df.dataFrame({
             id: [1, 2, 3],
@@ -85,7 +112,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 6. Exploding mixed array sizes and nulls");
 }
 
-/** 7. Parallel explode mismatch assertion */
+/** 10. Parallel explode mismatch assertion */
 {
         const mismatchDf = $df.dataFrame({
             a: [[1, 2], [3]],
@@ -103,7 +130,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 7. Parallel explode mismatch throws ShapeError");
 }
 
-/** 8. Non-existent column assertion */
+/** 11. Non-existent column assertion */
 {
         const df1 = $df.dataFrame({ id: [1, 2], list1: [[10, 20], [30]] });
         let dfErrorThrown = false;
@@ -118,7 +145,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 8. Non-existent column explode throws DataFrameError");
 }
 
-/** 9. col().arr.explode() with .alias() in select() */
+/** 12. col().arr.explode() with .alias() in select() */
 {
         const df1 = $df.dataFrame({ id: [1, 2], list1: [[10, 20], [30]] });
         const selectAlias = df1.select([
@@ -130,7 +157,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 9. ColumnExpression.arr.explode() with alias");
 }
 
-/** 10. Single-row DataFrame explosion */
+/** 13. Single-row DataFrame explosion */
 {
         const singleRowDf = $df.dataFrame({ id: [1], items: [[10, 20, 30, 40]] });
         const singleExploded = singleRowDf.explode("items").toDicts();
@@ -139,7 +166,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 10. Single-row DataFrame explosion");
 }
 
-/** 11. Arrays with internal nulls/undefined values */
+/** 14. Arrays with internal nulls/undefined values */
 {
         const internalNullsDf = $df.dataFrame({ id: [1, 2], val: [[10, null, 30], [null, 40]] });
         const explodedInternalNulls = internalNullsDf.explode("val").toDicts();
@@ -148,7 +175,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 11. Arrays with internal null elements");
 }
 
-/** 12. Arrays of objects / structs */
+/** 15. Arrays of objects / structs */
 {
         const structArrayDf = $df.dataFrame({
             id: [1, 2],
@@ -160,7 +187,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 12. Arrays of objects / structs");
 }
 
-/** 13. Arrays of Date objects & booleans */
+/** 16. Arrays of Date objects & booleans */
 {
         const d1 = new Date("2026-01-01");
         const d2 = new Date("2026-02-02");
@@ -175,7 +202,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 13. Arrays of Date objects and booleans");
 }
 
-/** 14. Nested multi-dimensional arrays */
+/** 17. Nested multi-dimensional arrays */
 {
         const nestedArrayDf = $df.dataFrame({
             id: [1, 2],
@@ -187,7 +214,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 14. Nested multi-dimensional arrays");
 }
 
-/** 15. Exploding unnamed literal expression error assertion */
+/** 18. Exploding unnamed literal expression error assertion */
 {
         const singleRowDf = $df.dataFrame({ id: [1], arr: [[1, 2, 3]] });
         let litErrorThrown = false;
@@ -202,7 +229,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 15. Exploding unnamed literal expression throws DataFrameError");
 }
 
-/** 16. Chaining expressions on exploded DataFrame */
+/** 19. Chaining expressions on exploded DataFrame */
 {
         const df1 = $df.dataFrame({ id: [1, 2], list1: [[10, 20], [30]] });
         const chainedDf = df1.explode("list1").withColumns($df.col("list1").add(100).alias("list1_plus_100")).toDicts();
@@ -211,7 +238,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 16. Chaining arithmetic on exploded DataFrame");
 }
 
-/** 17. Exploding in withColumns() */
+/** 20. Exploding in withColumns() */
 {
         const df1 = $df.dataFrame({ id: [1, 2], list1: [[10, 20], [30]] });
         const withColsDf = df1.withColumns($df.col("list1").arr.explode().alias("exploded_val")).toDicts();
@@ -220,7 +247,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 17. Exploding in withColumns()");
 }
 
-/** 18. String column str.explode() */
+/** 21. String column str.explode() */
 {
         const strDf = $df.dataFrame({ word: ["cat", "dog"] });
         const explodedStr = strDf.withColumns($df.col("word").str.explode().alias("chars")).toDicts();
@@ -229,30 +256,40 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 18. String column str.explode()");
 }
 
-/** 19. All empty arrays [ [], [], [] ] with options */
+/** 22. All empty arrays [ [], [], [] ] with default options */
 {
         const allEmptyDf = $df.dataFrame({ id: [1, 2, 3], list: [[], [], []] });
         const allEmptyDefault = allEmptyDf.explode("list").toDicts();
         if (allEmptyDefault.length !== 3) throw new Error(`All empty default expected 3 rows of null, got ${allEmptyDefault.length}`);
         if (allEmptyDefault[0].list !== null) throw new Error("All empty default row 0 failed");
-
-        const allEmptyDrop = allEmptyDf.explode("list", { emptyAsNull: false }).toDicts();
-        if (allEmptyDrop.length !== 0) throw new Error(`All empty drop expected 0 rows, got ${allEmptyDrop.length}`);
-        console.log("✓ Pass: 19. All empty arrays [ [], [], [] ] with options");
+        console.log("✓ Pass: All empty arrays [ [], [], [] ] with default options");
 }
 
-/** 20. All null rows [ null, null, null ] with options */
+/** 23. All empty arrays [ [], [], [] ] with emptyAsNull=false */
+{
+        const allEmptyDf = $df.dataFrame({ id: [1, 2, 3], list: [[], [], []] });
+        const allEmptyDrop = allEmptyDf.explode("list", { emptyAsNull: false }).toDicts();
+        if (allEmptyDrop.length !== 0) throw new Error(`All empty drop expected 0 rows, got ${allEmptyDrop.length}`);
+        console.log("✓ Pass: All empty arrays [ [], [], [] ] with emptyAsNull=false");
+}
+
+/** 24. All null rows [ null, null, null ] with default options */
 {
         const allNullDf = $df.dataFrame({ id: [1, 2, 3], list: [null, null, null] });
         const allNullDefault = allNullDf.explode("list").toDicts();
         if (allNullDefault.length !== 3) throw new Error(`All null default expected 3 rows of null, got ${allNullDefault.length}`);
-
-        const allNullDrop = allNullDf.explode("list", { keepNulls: false }).toDicts();
-        if (allNullDrop.length !== 0) throw new Error(`All null drop expected 0 rows, got ${allNullDrop.length}`);
-        console.log("✓ Pass: 20. All null rows [ null, null, null ] with options");
+        console.log("✓ Pass: All null rows [ null, null, null ] with default options");
 }
 
-/** 21. Single multi-column expression $df.col(["list1", "list2"]) */
+/** 25. All null rows [ null, null, null ] with keepNulls=false */
+{
+        const allNullDf = $df.dataFrame({ id: [1, 2, 3], list: [null, null, null] });
+        const allNullDrop = allNullDf.explode("list", { keepNulls: false }).toDicts();
+        if (allNullDrop.length !== 0) throw new Error(`All null drop expected 0 rows, got ${allNullDrop.length}`);
+        console.log("✓ Pass: All null rows [ null, null, null ] with keepNulls=false");
+}
+
+/** 26. Single multi-column expression $df.col(["list1", "list2"]) */
 {
         const df1 = $df.dataFrame({ id: [1, 2], list1: [[10, 20], [30]], list2: [["a", "b"], ["c"]] });
         const multiColExprDf = df1.explode($df.col(["list1", "list2"])).toDicts();
@@ -261,7 +298,7 @@ console.log("Running dataframe/explode.test.ts...");
         console.log("✓ Pass: 21. Single multi-column expression $df.col(['list1', 'list2'])");
 }
 
-/** 22. Large array explosion (10,000 elements) */
+/** 27. Large array explosion (10,000 elements) */
 {
         const largeArr = Array.from({ length: 10000 }, (_, i) => i);
         const largeDf = $df.dataFrame({ id: [1], items: [largeArr] });

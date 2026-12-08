@@ -135,7 +135,7 @@ const quotes = new DataFrame([
     }
 }
 
-/** 10. checkSorted validation: throws on unsorted "on" column */
+/** 10. checkSorted validation: throws on unsorted left "on" column */
 {
     let threwLeftUnsorted = false;
     try {
@@ -147,7 +147,10 @@ const quotes = new DataFrame([
         }
     }
     if (!threwLeftUnsorted) throw new Error("Expected error for unsorted left DataFrame");
+}
 
+/** 11. checkSorted validation: throws on unsorted right "on" column */
+{
     let threwRightUnsorted = false;
     try {
         const unsortedQuotes = new DataFrame([{ time: 20 }, { time: 10 }]);
@@ -160,21 +163,21 @@ const quotes = new DataFrame([
     if (!threwRightUnsorted) throw new Error("Expected error for unsorted right DataFrame");
 }
 
-/** 11. checkSorted: false allows bypassing sorting assertion */
+/** 12. checkSorted: false allows bypassing sorting assertion */
 {
     const unsortedQuotesAllowed = new DataFrame([{ time: 30, bid: 99 }, { time: 10, bid: 100 }]);
     const dfBypass = trades.joinAsof(unsortedQuotesAllowed, { on: "time", checkSorted: false });
     if (dfBypass.height !== 3) throw new Error("Expected height 3 when checkSorted is false");
 }
 
-/** 12. Empty Left DataFrame produces empty output */
+/** 13. Empty Left DataFrame produces empty output */
 {
     const emptyTrades = new DataFrame<any>([]);
     const dfEmptyLeft = emptyTrades.joinAsof(quotes, { on: "time" });
     if (dfEmptyLeft.height !== 0) throw new Error("Expected 0 rows for empty left DataFrame");
 }
 
-/** 13. Empty Right DataFrame produces Left rows padded with nulls */
+/** 14. Empty Right DataFrame produces Left rows padded with nulls */
 {
     const emptyQuotes = new DataFrame<any>([]);
     const dfEmptyRight = trades.joinAsof(emptyQuotes, { on: "time" });
@@ -185,7 +188,7 @@ const quotes = new DataFrame([
     }
 }
 
-/** 14. Nearest tie-breaking (equal distance chooses nearest candidate) */
+/** 15. Nearest tie-breaking (equal distance chooses nearest candidate) */
 {
     const dfTieL = new DataFrame([{ time: 15, val: "mid" }]);
     const dfTieR = new DataFrame([
@@ -196,7 +199,7 @@ const quotes = new DataFrame([
     const dfTieRes = dfTieL.joinAsof(dfTieR, { on: "time", strategy: "nearest" });
 }
 
-/** 15. Edge Case: Left row earlier than any Right row & partitioned by key yielding nulls */
+/** 16. Edge Case: Left row earlier than any Right row & partitioned by key yielding nulls */
 {
     const dfEarlyTrades = new DataFrame([
         { time: 2, symbol: "AAPL", price: 95.0 },     // Earlier than any quote (earliest is 5) -> null

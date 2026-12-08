@@ -4,7 +4,7 @@ import { assert, assertEqual } from "../../testHelper";
 
 console.log("Running utils/json/jsonPathMatch.test.ts...");
 
-/** 1. Direct parsed object and JSON string input */
+/** 1. Direct parsed object input */
 {
     const sampleData = {
         store: {
@@ -14,24 +14,70 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
             ]
         }
     };
-    const sampleDataJson = JSON.stringify(sampleData);
-
     assertEqual(jsonPathMatch(sampleData, "$.store.book[0].title"), "Sayings of the Century", "matches nested string property from object input");
-    assertEqual(jsonPathMatch(sampleDataJson, "$.store.book[0].title"), "Sayings of the Century", "matches nested string property from string input");
     assertEqual(jsonPathMatch(sampleData, "$.store.book[0].price"), "8.95", "matches nested number property");
+}
+
+/** 2. JSON string input */
+{
+    const sampleData = {
+        store: {
+            book: [
+                { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+                { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 }
+            ]
+        }
+    };
+    assertEqual(jsonPathMatch(JSON.stringify(sampleData), "$.store.book[0].title"), "Sayings of the Century", "matches nested string property from string input");
+}
+
+/** 3. Negative index from end */
+{
+    const sampleData = {
+        store: {
+            book: [
+                { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+                { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 }
+            ]
+        }
+    };
     assertEqual(jsonPathMatch(sampleData, "$.store.book[-1].author"), "Evelyn Waugh", "matches negative index from end");
+}
+
+/** 4. Recursive descent returns first matched item */
+{
+    const sampleData = {
+        store: {
+            book: [
+                { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+                { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 }
+            ]
+        }
+    };
     assertEqual(jsonPathMatch(sampleData, "$..author"), "Nigel Rees", "recursive descent returns first matched item");
+}
+
+/** 5. Matched object result serialized as JSON string */
+{
+    const sampleData = {
+        store: {
+            book: [
+                { category: "reference", author: "Nigel Rees", title: "Sayings of the Century", price: 8.95 },
+                { category: "fiction", author: "Evelyn Waugh", title: "Sword of Honour", price: 12.99 }
+            ]
+        }
+    };
     assertEqual(jsonPathMatch(sampleData, "$.store.book[0]"), JSON.stringify(sampleData.store.book[0]), "returns object result serialized as JSON string");
 }
 
-/** 2. Root-level array and root-level match */
+/** 6. Root-level array and root-level match */
 {
     const rootArr = [{ id: 1 }, { id: 2 }];
     assertEqual(jsonPathMatch(rootArr, "$[1].id"), "2", "matches root level array indexing");
     assertEqual(jsonPathMatch(rootArr, "$"), JSON.stringify(rootArr), "returns entire root when path is $");
 }
 
-/** 3. Circular object returned by jsonPathMatch uses safe serialization */
+/** 7. Circular object returned by jsonPathMatch uses safe serialization */
 {
     const cyclicMatchTarget: any = { name: "cyclicNode" };
     cyclicMatchTarget.loop = cyclicMatchTarget;
@@ -42,15 +88,22 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     );
 }
 
-/** 4. Boundary & invalid inputs */
+/** 8. Null, undefined, and blank path inputs return null */
 {
     assertEqual(jsonPathMatch(null, "$.a"), null, "null input returns null");
     assertEqual(jsonPathMatch(undefined, "$.a"), null, "undefined input returns null");
     assertEqual(jsonPathMatch({}, ""), null, "empty path returns null");
     assertEqual(jsonPathMatch({}, "   "), null, "blank whitespace path returns null");
+}
+
+/** 9. Nonexistent path and null-valued path return null */
+{
     assertEqual(jsonPathMatch({ a: 1 }, "$.nonexistent"), null, "nonexistent path returns null");
     assertEqual(jsonPathMatch({ a: null }, "$.a"), null, "path pointing to null value returns null");
+}
 
+/** 10. Malformed JSON string input throws InvalidArgumentError */
+{
     let invalidJsonThrew = false;
     try {
         jsonPathMatch("{ malformed: json }", "$.a");
@@ -60,18 +113,12 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     assert(invalidJsonThrew, "jsonPathMatch throws InvalidArgumentError on malformed JSON string input");
 }
 
-/** 5. Extreme & Insane Edge Case Battery */
+/** 11. Unicode, Emoji, and special characters in bracket notation keys */
 {
-
-    // 1. Unicode, Emoji, and whitespace keys in bracket notation
     const emojiAndWeirdKeys = {
         "🚀 rocket": {
             "hello\nworld": {
-                "key with spaces and.dots": "found me!",
-                "": "empty key value",
-                "null": "literal null key",
-                "true": "literal true key",
-                "123": "numeric string key"
+                "key with spaces and.dots": "found me!"
             }
         }
     };
@@ -80,24 +127,21 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
         "found me!",
         "matches unicode emoji keys and keys with newlines and dots"
     );
-    assertEqual(
-        jsonPathMatch(emojiAndWeirdKeys, "$['🚀 rocket']['hello\\nworld']['']"),
-        "empty key value",
-        "matches empty string object key"
-    );
-    assertEqual(
-        jsonPathMatch(emojiAndWeirdKeys, "$['🚀 rocket']['hello\\nworld']['null']"),
-        "literal null key",
-        "matches string key named 'null'"
-    );
-    assertEqual(
-        jsonPathMatch(emojiAndWeirdKeys, "$['🚀 rocket']['hello\\nworld']['123']"),
-        "numeric string key",
-        "matches numeric string key in bracket notation"
-    );
 }
 
-/** 6. Deep slice & reverse slice on empty and single-element arrays */
+/** 12. Empty, keyword-named, and numeric string keys in bracket notation */
+{
+    const weirdKeys = {
+        "": "empty key value",
+        "null": "literal null key",
+        "123": "numeric string key"
+    };
+    assertEqual(jsonPathMatch(weirdKeys, "$['']"), "empty key value", "matches empty string object key");
+    assertEqual(jsonPathMatch(weirdKeys, "$['null']"), "literal null key", "matches string key named 'null'");
+    assertEqual(jsonPathMatch(weirdKeys, "$['123']"), "numeric string key", "matches numeric string key in bracket notation");
+}
+
+/** 13. Deep slice & reverse slice on empty and single-element arrays */
 {
     assertEqual(jsonPathMatch({ arr: [] }, "$.arr[0]"), null, "index 0 on empty array returns null");
     assertEqual(jsonPathMatch({ arr: [] }, "$.arr[-1]"), null, "index -1 on empty array returns null");
@@ -106,7 +150,7 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     assertEqual(jsonPathMatch({ arr: [1, 2, 3, 4, 5] }, "$.arr[10:20]"), null, "slice completely out of bounds returns null");
 }
 
-/** 7. Object with prototype null or weird prototype properties */
+/** 14. Object with prototype null */
 {
     const nullProto: any = Object.create(null);
     nullProto.nested = { deep: "null-proto-val" };
@@ -117,7 +161,7 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     );
 }
 
-/** 8. Recursive search matching multiple levels including arrays of objects */
+/** 15. Recursive search matching multiple levels including arrays of objects */
 {
     const deepTree = {
         level1: {
@@ -135,7 +179,7 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     );
 }
 
-/** 9. Deep nested structure with primitive JSON string input */
+/** 16. Top-level primitive JSON string inputs */
 {
     assertEqual(jsonPathMatch('"plain string json"', "$"), "plain string json", "jsonPathMatch parses and returns top-level string JSON");
     assertEqual(jsonPathMatch('12345', "$"), "12345", "jsonPathMatch parses and returns top-level number JSON");
@@ -143,7 +187,7 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     assertEqual(jsonPathMatch('null', "$"), null, "jsonPathMatch parses top-level null JSON and returns null");
 }
 
-/** 10. Mutated prototype attempts (verifying prototype isolation) */
+/** 17. Mutated prototype attempts (verifying prototype isolation) */
 {
     const pollutedPayload: any = JSON.parse('{"__proto__": {"injected": "dangerous"}, "normal": "ok"}');
     assertEqual(jsonPathMatch(pollutedPayload, "$.__proto__.injected"), null, "blocks attempts to query __proto__ via dot notation");
@@ -152,7 +196,7 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     assertEqual(jsonPathMatch(pollutedPayload, "$..__proto__"), null, "blocks attempts to query __proto__ via recursive scan");
 }
 
-/** 11. Highly recursive array nests */
+/** 18. Highly recursive array nests */
 {
     const nestedArrays = [[[[["deepestValue"]]]]];
     assertEqual(
@@ -162,56 +206,70 @@ console.log("Running utils/json/jsonPathMatch.test.ts...");
     );
 }
 
-/** 12. JSONPath Syntax & Tokenization Variations (indirectly testing _tokenizeJsonPath) */
+/** 19. Root and empty path tokenization */
 {
     assertEqual(jsonPathMatch({ user: { name: "Alice" } }, ""), null, "empty path returns null");
     assertEqual(jsonPathMatch({ user: { name: "Alice" } }, "$"), '{"user":{"name":"Alice"}}', "single $ returns root object");
     assertEqual(jsonPathMatch({ user: { name: "Alice" } }, "   $   "), '{"user":{"name":"Alice"}}', "padded $ returns root object");
+}
+
+/** 20. Dot, bracket quoted, and escaped quote property tokenization */
+{
     assertEqual(jsonPathMatch({ user: { name: "Alice" } }, "$.user.name"), "Alice", "parses dot properties");
     assertEqual(jsonPathMatch({ user: { name: "Alice" } }, "$['user'][\"name\"]"), "Alice", "parses bracket quoted properties");
     assertEqual(jsonPathMatch({ "escaped'quote": "found" }, "$['escaped\\'quote']"), "found", "parses escaped quotes inside brackets");
+}
+
+/** 21. Array indexing and wildcards tokenization */
+{
     assertEqual(jsonPathMatch({ items: ["first", "second"] }, "$.items[0]"), "first", "parses array index [0]");
     assertEqual(jsonPathMatch({ items: ["first", "second"] }, "$.items[-1]"), "second", "parses negative array index [-1]");
     assertEqual(jsonPathMatch({ items: [10, 20] }, "$.items[*]"), "10", "bracket wildcard returns first item");
     assertEqual(jsonPathMatch({ items: [10, 20] }, "$.items.*"), "10", "dot wildcard returns first item");
+}
+
+/** 22. Recursive descent and wildcard tokenization */
+{
     assertEqual(jsonPathMatch({ a: { name: "match" } }, "$..name"), "match", "recursive dot key finds match");
     assertEqual(jsonPathMatch({ a: { val: 42 } }, "$..*"), '{"val":42}', "recursive star wildcard finds first value");
     assertEqual(jsonPathMatch({ a: { deep: "nested_val" } }, "$..['deep']"), "nested_val", "recursive bracket single quote");
     assertEqual(jsonPathMatch({ a: { deep: "nested_val" } }, "$..[\"deep\"]"), "nested_val", "recursive bracket double quote");
+}
+
+/** 23. Slice tokenization variations (step, omitted bounds, reverse) */
+{
     assertEqual(jsonPathMatch({ items: [0, 10, 20, 30, 40, 50] }, "$.items[1:5:2]"), "10", "slice with start, end, and step");
     assertEqual(jsonPathMatch({ items: [100, 200, 300] }, "$.items[:2]"), "100", "slice with omitted start");
     assertEqual(jsonPathMatch({ items: [100, 200, 300] }, "$.items[1:]"), "200", "slice with omitted end");
     assertEqual(jsonPathMatch({ items: [100, 200, 300] }, "$.items[::-1]"), "300", "reverse slice [::-1]");
 }
 
-/** 13. Invalid syntax handling (returns null) */
+/** 24. Invalid syntax handling (returns null) */
 {
     assertEqual(jsonPathMatch({ user: "Alice" }, "$.user..[invalid"), null, "invalid bracket syntax returns null");
     assertEqual(jsonPathMatch({ user: "Alice" }, "$.user[abc]"), null, "unquoted identifier in brackets returns null");
     assertEqual(jsonPathMatch({ user: "Alice" }, "$.user.@#$!"), null, "illegal characters in path return null");
 }
 
-/** 14. Evaluation details (indirectly testing _evaluateJsonToken) */
+/** 25. Out-of-bounds array indexing returns null */
 {
-    // Out-of-bounds indexing
     assertEqual(jsonPathMatch({ items: [1, 2, 3] }, "$.items[99]"), null, "out-of-bounds positive array index returns null");
     assertEqual(jsonPathMatch({ items: [1, 2, 3] }, "$.items[-99]"), null, "out-of-bounds negative array index returns null");
 }
 
-/** 15. Wildcard across objects vs arrays */
+/** 26. Wildcard across objects vs arrays */
 {
     assertEqual(jsonPathMatch(["x", "y"], "$[*]"), "x", "array wildcard returns first item");
     assertEqual(jsonPathMatch({ k1: "v1", k2: "v2" }, "$.*"), "v1", "object wildcard returns first value");
 }
 
-/** 16. Cyclic objects traversed with recursive token */
+/** 27. Cyclic objects traversed with recursive token */
 {
     const recCyclicObj: any = { tag: "root", child: { tag: "nested" } };
     recCyclicObj.self = recCyclicObj;
     assertEqual(jsonPathMatch(recCyclicObj, "$..tag"), "root", "recursive path traversal safely handles cyclic object references without infinite recursion");
 }
 
-/** 17. Identifiers with dashes, underscores, and dollar signs */
 const complexObj = {
     users: [
         { id: 101, details: { "first name": "John", "last.name": "Doe", nested: { val: "alpha" } } },
@@ -226,7 +284,7 @@ const complexObj = {
     }
 };
 
-/** 17. Complex property names, dashes, underscores, dollar signs, escaped quotes */
+/** 28. Complex property names, dashes, underscores, dollar signs, escaped quotes */
 {
     assertEqual(jsonPathMatch(complexObj, "$.special.key-with-dash"), "dash-val", "matches identifier with dash");
     assertEqual(jsonPathMatch(complexObj, "$.special.key_with_underscore"), "underscore-val", "matches identifier with underscore");
@@ -235,14 +293,14 @@ const complexObj = {
     assertEqual(jsonPathMatch(complexObj, "$.special['escaped\\\"dq']"), "dq-val", "matches escaped double quote inside bracket");
 }
 
-/** 18. Recursive search with bracketed property names containing dots, spaces, or special characters */
+/** 29. Recursive search with bracketed property names containing dots, spaces, or special characters */
 {
     assertEqual(jsonPathMatch(complexObj, "$..['first name']"), "John", "recursive bracket search with spaces");
     assertEqual(jsonPathMatch(complexObj, "$..['last.name']"), "Doe", "recursive bracket search with dot in property name");
     assertEqual(jsonPathMatch(complexObj, "$..[\"val\"]"), "alpha", "recursive double quoted bracket search");
 }
 
-/** 19. Multiple slices and matrix indexing */
+/** 30. Multiple slices and matrix indexing */
 {
     assertEqual(jsonPathMatch(complexObj, "$.special.matrix[1][0]"), "3", "nested 2D matrix indexing");
     assertEqual(jsonPathMatch(complexObj, "$.users[:1]"), JSON.stringify(complexObj.users[0]), "slice with omitted start [:1]");
@@ -251,14 +309,14 @@ const complexObj = {
     assertEqual(jsonPathMatch(complexObj, "$.special.matrix[ * ]"), JSON.stringify([1, 2]), "tolerates whitespace in wildcard bracket");
 }
 
-/** 20. Whitespace variations inside brackets */
+/** 31. Whitespace variations inside brackets */
 {
     assertEqual(jsonPathMatch(complexObj, "$[ 'special' ][ 'key-with-dash' ]"), "dash-val", "tolerates whitespace in brackets");
     assertEqual(jsonPathMatch(complexObj, "$.special.matrix[ 0 ][ 1 ]"), "2", "tolerates whitespace in array index brackets");
     assertEqual(jsonPathMatch(complexObj, "$.special.matrix[ * ]"), JSON.stringify([1, 2]), "tolerates whitespace in wildcard bracket");
 }
 
-/** 21. Trailing / leading dots and invalid tokens return null */
+/** 32. Trailing / leading dots and invalid tokens return null */
 {
     assertEqual(jsonPathMatch(complexObj, "$.special."), null, "trailing dot is invalid and returns null");
     assertEqual(jsonPathMatch(complexObj, "$.special.."), null, "trailing double dot is invalid and returns null");
@@ -269,10 +327,14 @@ const complexObj = {
     assertEqual(jsonPathMatch(complexObj, "$.users[0].details.nonexistent.val"), null, "deep nonexistent property path safely returns null");
 }
 
-/** 22. Primitives at root and JSON matching */
+/** 33. Primitive false and 0 at root */
 {
     assertEqual(jsonPathMatch(false, "$"), "false", "boolean false returns 'false'");
     assertEqual(jsonPathMatch(0, "$"), "0", "number 0 returns '0'");
+}
+
+/** 34. Empty string vs JSON empty string at root */
+{
     assertEqual(jsonPathMatch("", "$"), null, "empty string input returns null");
     assertEqual(jsonPathMatch('""', "$"), "", "JSON string with empty string returns empty string");
 }
@@ -300,7 +362,7 @@ const extremeData = {
     ]
 };
 
-/** 23. Extreme quote unescaping inside brackets */
+/** 35. Extreme quote unescaping inside brackets */
 {
     assertEqual(jsonPathMatch(extremeData, "$['nested']['a.b.c']"), "dotted-prop", "matches literal dots inside brackets");
     assertEqual(jsonPathMatch(extremeData, "$['nested']['[\\'brackets\\']']"), "bracket-named-prop", "matches literal brackets and quotes in key");
@@ -311,7 +373,7 @@ const extremeData = {
     assertEqual(jsonPathMatch(extremeData, "$['escapes']['single\\'quote']"), "sq-val", "matches escaped single quote in single quote brackets");
 }
 
-/** 24. Root edge cases & empty keys */
+/** 36. Root edge cases & empty keys */
 {
     assertEqual(jsonPathMatch(extremeData, "$['']['']"), "empty-in-empty", "matches empty string keys nested in brackets");
     assertEqual(jsonPathMatch(extremeData, "$['0'][1]"), "item1", "matches numeric string property followed by array index");
@@ -319,20 +381,28 @@ const extremeData = {
     assertEqual(jsonPathMatch(extremeData, "$['null']['undefined']"), "null-undef-keys", "matches null and undefined string keys");
 }
 
-/** 25. Extreme Slice Edge Cases */
+/** 37. Negative slice indices and step */
 {
     assertEqual(jsonPathMatch(extremeData, "$.arr[-3:-1]"), "30", "negative start and negative end slice returns first match");
     assertEqual(jsonPathMatch(extremeData, "$.arr[-1:-4:-1]"), "50", "negative step reverse slice with negative indices");
+}
+
+/** 38. Out-of-bounds and inverted slice ranges return null */
+{
     assertEqual(jsonPathMatch(extremeData, "$.arr[10:20]"), null, "slice out of bounds positive returns null");
     assertEqual(jsonPathMatch(extremeData, "$.arr[-20:-10]"), null, "slice out of bounds negative returns null");
     assertEqual(jsonPathMatch(extremeData, "$.arr[3:1]"), null, "slice with start > end on positive step returns null");
     assertEqual(jsonPathMatch(extremeData, "$.arr[1:3:-1]"), null, "slice with start < end on negative step returns null");
+}
+
+/** 39. Huge and zero slice steps */
+{
     assertEqual(jsonPathMatch(extremeData, "$.arr[::999]"), "10", "huge step returns first element");
     assertEqual(jsonPathMatch(extremeData, "$.arr[::-999]"), "50", "huge negative step returns last element");
     assertEqual(jsonPathMatch(extremeData, "$.arr[0:5:0]"), null, "zero step slice is invalid and returns null");
 }
 
-/** 26. Recursive traversal with deep combinations */
+/** 40. Recursive traversal with deep combinations */
 {
     assertEqual(jsonPathMatch(extremeData, "$..sub[1].val"), "d2", "recursive descent with trailing index and prop");
     assertEqual(jsonPathMatch(extremeData, "$..sub[*].val"), "d1", "recursive descent into array wildcard");
@@ -340,7 +410,7 @@ const extremeData = {
     assertEqual(jsonPathMatch(extremeData, "$..['a.b.c']"), "dotted-prop", "recursive descent matching property with dots");
 }
 
-/** 27. Malformed syntax variations (must strictly return null without crashing) */
+/** 41. Malformed syntax variations (must strictly return null without crashing) */
 {
     assertEqual(jsonPathMatch(extremeData, "$."), null, "path with only dot returns null");
     assertEqual(jsonPathMatch(extremeData, "$.."), null, "path with only double dot returns null");
@@ -352,6 +422,10 @@ const extremeData = {
     assertEqual(jsonPathMatch(extremeData, "$.arr[1:2:3:4]"), null, "three colons in slice returns null");
     assertEqual(jsonPathMatch(extremeData, "$...arr"), null, "triple dot returns null");
     assertEqual(jsonPathMatch(extremeData, "$.arr.0"), null, "dot property on array does not index into array");
+}
+
+/** 42. Bracket indexing vs chained wildcards on array */
+{
     assertEqual(jsonPathMatch(extremeData, "$.arr[0]"), "10", "bracket indexing retrieves array element");
     assertEqual(jsonPathMatch(extremeData, "$..*.*"), "item0", "chained wildcards return first match");
 }

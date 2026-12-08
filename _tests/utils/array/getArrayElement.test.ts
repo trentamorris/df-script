@@ -18,7 +18,7 @@ console.log("Running utils/array/getArrayElement.test.ts...");
     if (getArrayElement(arr, -5, true) !== null) throw new Error("nullOnOob: true negative failed");
 }
 
-/** 3. Out-of-bounds with nullOnOob: false throws */
+/** 3. Positive out-of-bounds with nullOnOob: false throws */
 {
     const arr = [10, 20, 30];
     let threw = false;
@@ -28,8 +28,12 @@ console.log("Running utils/array/getArrayElement.test.ts...");
         threw = true;
     }
     if (!threw) throw new Error("nullOnOob: false should throw on positive OOB");
+}
 
-    threw = false;
+/** 4. Negative out-of-bounds with nullOnOob: false throws */
+{
+    const arr = [10, 20, 30];
+    let threw = false;
     try {
         getArrayElement(arr, -4, false);
     } catch {

@@ -31,22 +31,28 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     if (df.item(1, 1) !== "y") throw new Error("Expected 'y'");
 }
 
-/** 3. Error boundaries */
+/** 3. Error boundary: row index out of bounds */
 {
     assertThrows(() => {
         df.item(2, "a");
     }, "Row 2 is out of bounds");
+}
 
+/** 4. Error boundary: column index out of bounds */
+{
     assertThrows(() => {
         df.item(0, 2);
     }, "Column 2 is out of bounds");
+}
 
+/** 5. Error boundary: non-existent column name */
+{
     assertThrows(() => {
         df.item(0, "c" as any);
     }, "Column \"c\" does not exist");
 }
 
-/** 4. Polars Documentation Examples */
+/** 6. Polars Documentation Examples */
 {
     const dfPolars = new DataFrame([
         { a: 1, b: 4 },
@@ -63,7 +69,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }
 }
 
-/** 5. Negative and boundary edge cases */
+/** 7. Negative and boundary edge cases */
 {
     assertThrows(() => {
         df.item(-1, "a");
@@ -74,7 +80,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }, "Row -1 is out of bounds");
 }
 
-/** 6. Null value in (1, 1) DataFrame */
+/** 8. Null value in (1, 1) DataFrame */
 {
     const dfNull = new DataFrame([{ val: null }]);
     if (dfNull.item(0, 0) !== null) {
@@ -82,7 +88,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }
 }
 
-/** 7. Empty DataFrame (0 rows) throws out of bounds */
+/** 9. Empty DataFrame (0 rows) throws out of bounds */
 {
     const dfEmpty = new DataFrame({ a: [] as number[] });
     assertThrows(() => {
@@ -90,7 +96,7 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     }, "Row 0 is out of bounds");
 }
 
-/** 8. BigInt and Date values preserved */
+/** 10. BigInt and Date values preserved */
 {
     const d = new Date("2026-01-01T00:00:00.000Z");
     const dfTyped = new DataFrame([{ big: 9007199254740993n, dt: d }]);
@@ -100,7 +106,10 @@ function assertThrows(fn: () => void, expectedPhrase: string) {
     if (!(dfTyped.item(0, "dt") instanceof Date) || dfTyped.item(0, "dt").getTime() !== d.getTime()) {
         throw new Error("Expected Date value");
     }
+}
 
+/** 11. Negative column index throws out of bounds */
+{
     assertThrows(() => {
         df.item(0, -1);
     }, "Column -1 is out of bounds");

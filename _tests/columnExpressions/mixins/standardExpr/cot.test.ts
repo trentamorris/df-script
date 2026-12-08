@@ -60,26 +60,29 @@ console.log("Running columnExpressions/mixins/standardExpr/cot.test.ts...");
     if (Math.abs(resLarge[2].c - (1 / Math.tan(1e6))) > 1e-6) throw new Error("cot(1e6) failed");
 }
 
-/** 6. NaN in pure numeric column & Non-Finite Edge Cases */
+/** 6. NaN in pure numeric column */
 {
     const dfNan = $df.dataFrame({ val: [NaN] });
     const resNan = dfNan.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
     if (!Number.isNaN(resNan[0].c)) throw new Error("cot(NaN) should be NaN");
+}
 
+/** 7. Non-Finite Edge Cases (Infinity and -Infinity) */
+{
     const dfInf = $df.dataFrame({ val: [Infinity, -Infinity] });
     const resInf = dfInf.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
     if (resInf[0].c !== null) throw new Error("cot(Infinity) should be null");
     if (resInf[1].c !== null) throw new Error("cot(-Infinity) should be null");
 }
 
-/** 7. Empty DataFrame */
+/** 8. Empty DataFrame */
 {
     const dfEmpty = $df.dataFrame({ val: [] });
     const resEmpty = dfEmpty.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
     if (resEmpty.length !== 0) throw new Error("cot on empty DataFrame should return empty array");
 }
 
-/** 8. Grouped / Window Column Expression Context */
+/** 9. Grouped / Window Column Expression Context */
 {
     const dfGrouped = $df.dataFrame({
         grp: ["A", "A", "B", "B"],

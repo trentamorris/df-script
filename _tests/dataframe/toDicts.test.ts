@@ -29,21 +29,27 @@ const df = new DataFrame(data);
     }
 }
 
-/** 2. Edge cases: empty arrays, empty objects, and invalid inputs */
+/** 2. Edge case: empty array constructor */
 {
     const dfEmptyArr = new DataFrame([]);
     if (dfEmptyArr.height !== 0) throw new Error("Empty array constructor height != 0");
     if (Object.keys(dfEmptyArr.schema).length !== 0) throw new Error("Empty array schema should be empty");
+}
 
+/** 3. Edge case: empty object constructor */
+{
     const dfEmptyObj = new DataFrame({});
     if (dfEmptyObj.height !== 0) throw new Error("Empty object constructor height != 0");
     if (Object.keys(dfEmptyObj.schema).length !== 0) throw new Error("Empty obj schema should be empty");
+}
 
+/** 4. Edge case: null input constructor fallback */
+{
     const dfNullData = new DataFrame(null as any);
     if (dfNullData.height !== 0) throw new Error("Null data fallback height != 0");
 }
 
-/** 3. Explicit schema with partial/missing columns */
+/** 5. Explicit schema with partial/missing columns */
 {
     const dfPartialSchema = new DataFrame<{ a: number; b: string | null }>([{ a: 1 } as any], {
         a: DataTypeRegistry.Int32,
@@ -54,19 +60,25 @@ const df = new DataFrame(data);
     if (dfPartialSchema._columns.b[0] !== null) throw new Error("Missing schema column should be null-padded");
 }
 
-/** 4. toArray edge cases */
+/** 6. toArray on populated DataFrame column */
 {
     const resArray = df.toArray("name");
     if (!Array.isArray(resArray) || resArray.length !== 2 || resArray[0] !== "Alice") {
         throw new Error("toArray string column mismatch");
     }
+}
 
+/** 7. toArray on empty DataFrame with defined column */
+{
     const dfEmptyWithCols = new DataFrame({ id: [] });
     const emptyArrRes = dfEmptyWithCols.toArray("id");
     if (!Array.isArray(emptyArrRes) || emptyArrRes.length !== 0) {
         throw new Error("toArray on empty df should be []");
     }
+}
 
+/** 8. toArray on empty DataFrame with non-existent column throws ColumnNotFoundError */
+{
     const dfEmptyArr = new DataFrame([]);
     let threwMissingOnEmpty = false;
     try {

@@ -65,17 +65,19 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 7. Non-Overlapping Greedy / Leftmost (default behavior) */
+/** 7. Non-overlapping greedy / leftmost skips overlapping candidate */
 {
     // In "abcde", pattern 0 matches "abc" (indices 0..3).
     // Pattern 1 /cde/ starts at index 2, which conflicts with "abc" [0, 3).
-    // Therefore pattern 1 cannot be selected because pattern 0 started earlier (leftmost).
     assertEqual(
         extractRegexMany("abcde", [/abc/, /cde/]),
         ["abc", null],
         "default non-overlapping skips candidate that overlaps with earlier leftmost match"
     );
+}
 
+/** 8. Non-overlapping selects disjoint match after earlier match */
+{
     // If pattern 1 starts strictly after pattern 0 ends:
     assertEqual(
         extractRegexMany("abc_xyz_cde", [/abc/, /cde/]),
@@ -84,7 +86,7 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 8. Tie-Breaking on Identical Start Index */
+/** 9. Tie-Breaking on Identical Start Index */
 {
     // Two patterns matching starting at index 0: /ab/ and /a/
     // Pattern 0 (/ab/) starts at 0, Pattern 1 (/a/) starts at 0.
@@ -103,29 +105,36 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 9. groupIndex Support with extractRegexMany */
+/** 10. Default groupIndex: 0 extracts full matches */
 {
-    // extractRegexMany defaults to groupIndex: 0
     assertEqual(
         extractRegexMany("user:john id:42", [/user:(\w+)/, /id:(\d+)/]),
         ["user:john", "id:42"],
         "default groupIndex is 0 (full match)"
     );
+}
+
+/** 11. Positive groupIndex: 1 extracts first capture group */
+{
     assertEqual(
         extractRegexMany("user:john id:42", [/user:(\w+)/, /id:(\d+)/], { groupIndex: 1 }),
         ["john", "42"],
         "groupIndex: 1 extracts first capture group of each matched pattern"
     );
+}
 
-    // Named groups in extractRegexMany:
+/** 12. Named groupIndex extracts only from matching pattern */
+{
     const namedPatterns = [/(?<name>[a-z]+):/, /:(?<val>\d+)/];
     assertEqual(
         extractRegexMany("foo:100", namedPatterns, { groupIndex: "val", overlapping: true }),
         [null, "100"],
         "named group index extracts only from pattern containing that named group"
     );
+}
 
-    // Negative groupIndex:
+/** 13. Negative groupIndex resolves from end of capture groups */
+{
     assertEqual(
         extractRegexMany("a-10 b-20", [/([a-z])-(\d+)/, /([a-z])-(\d+)/], { groupIndex: -1, overlapping: true }),
         ["10", "10"],
@@ -133,7 +142,7 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 10. String Patterns (mixed with RegExp) */
+/** 14. String Patterns (mixed with RegExp) */
 {
     assertEqual(
         extractRegexMany("key=value; 123", ["key=([a-z]+)", /([0-9]+)/], { groupIndex: 1 }),
@@ -142,7 +151,7 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 11. asciiCaseInsensitive Option */
+/** 15. asciiCaseInsensitive Option */
 {
     assertEqual(
         extractRegexMany("ALPHA beta", [/alpha/, /BETA/], { asciiCaseInsensitive: true }),
@@ -151,7 +160,7 @@ console.log("Running utils/string/extractRegexMany.test.ts...");
     );
 }
 
-/** 12. Emojis and Unicode Strings */
+/** 16. Emojis and Unicode Strings */
 {
     assertEqual(
         extractRegexMany("🚀 rocket and 🌟 star", [/🚀\s+(\w+)/, /🌟\s+(\w+)/], { groupIndex: 1 }),

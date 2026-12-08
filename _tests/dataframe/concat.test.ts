@@ -36,7 +36,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 4. Horizontal Concat Strictness Options */
+/** 4. Horizontal Concat Strictness: strict true throws on height mismatch */
 {
     const dfHorizShort = new DataFrame([{ val: "X" }]);
     const dfHorizTall = new DataFrame([{ other: 10 }, { other: 20 }]);
@@ -50,16 +50,16 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
         }
     }
     if (!didThrow) throw new Error("Expected horizontal strict check to throw on height mismatch");
+}
+
+/** 5. Horizontal Concat Strictness: strict false pads shorter DataFrame with null */
+{
+    const dfHorizShort = new DataFrame([{ val: "X" }]);
+    const dfHorizTall = new DataFrame([{ other: 10 }, { other: 20 }]);
 
     const dfHorizPadded = $df.concat([dfHorizShort, dfHorizTall], { how: "horizontal", horizontal: { strict: false } });
     if (dfHorizPadded.height !== 2) throw new Error("Padded horizontal concat should have height of tallest DataFrame");
     const collectedHorizPadded = dfHorizPadded.toDicts() as any[];
-    if (collectedHorizPadded[0].val !== "X" || collectedHorizPadded[0].other !== 10) {
-        // Wait, let's verify collectedHorizPadded values:
-        // dfHorizShort has val="X", dfHorizTall has other=10, 20
-        // so row 0: val="X", other=10
-        // row 1: val=null, other=20
-    }
     if (collectedHorizPadded[0].val !== "X" || collectedHorizPadded[0].other !== 10) {
         throw new Error("Padded horizontal concat row 0 mismatch");
     }
@@ -68,30 +68,39 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 5. Generalized concat input tests */
+/** 6. Generalized concat with single DataFrame */
 {
     const dfGen1 = $df.concat(df1);
     if (dfGen1.height !== 1 || dfGen1.toDicts()[0].name !== "Alice") {
         throw new Error("Generalized concat with single DataFrame failed");
     }
+}
 
+/** 7. Generalized instance horizontal concat with single DataFrame */
+{
     const dfGen2 = df1.concat($df.dataFrame({ age: [25] }), { how: "horizontal" });
     if (dfGen2.height !== 1 || (dfGen2.toDicts() as any[])[0].age !== 25) {
         throw new Error("Generalized instance concat with DataFrame failed");
     }
+}
 
+/** 8. Generalized instance vertical concat with single DataFrame */
+{
     const dfGen3 = df1.concat($df.dataFrame([{ id: 2, name: "Bob" }]), { how: "vertical" });
     if (dfGen3.height !== 2 || dfGen3.toDicts()[1].name !== "Bob") {
         throw new Error("Generalized instance concat with DataFrame failed");
     }
+}
 
+/** 9. Generalized top-level diagonal concat with DataFrames */
+{
     const dfGen4 = $df.concat([df1, $df.dataFrame({ id: [2], name: ["Bob"] })], { how: "diagonal" });
     if (dfGen4.height !== 2 || dfGen4.toDicts()[1].name !== "Bob") {
         throw new Error("Generalized top-level concat with DataFrames failed");
     }
 }
 
-/** 6. Defensive verification */
+/** 10. Defensive verification: concat(null) throws */
 {
     let threw = false;
     try {
@@ -100,24 +109,33 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
         if (e.message.includes("cannot be null or undefined")) threw = true;
     }
     if (!threw) throw new Error("Expected concat(null) to throw");
+}
 
-    threw = false;
+/** 11. Defensive verification: concat([df, null]) throws */
+{
+    let threw = false;
     try {
         $df.concat([df1, null as any]);
     } catch (e: any) {
         if (e.message.includes("expected DataFrame")) threw = true;
     }
     if (!threw) throw new Error("Expected concat([df, null]) to throw");
+}
 
-    threw = false;
+/** 12. Defensive verification: non-DataFrame array element throws */
+{
+    let threw = false;
     try {
         $df.concat([{ a: [1] } as any]);
     } catch (e: any) {
         if (e.message.includes("expected DataFrame")) threw = true;
     }
     if (!threw) throw new Error("Expected non-DataFrame item to throw");
+}
 
-    threw = false;
+/** 13. Defensive verification: invalid input type throws */
+{
+    let threw = false;
     try {
         $df.concat("invalid" as any);
     } catch (e: any) {
@@ -126,11 +144,9 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     if (!threw) throw new Error("Expected invalid input type to throw");
 }
 
-/** 7. Complex Edge Cases & Robustness */
-{
-}
+// --- Complex Edge Cases & Robustness ---
 
-/** 8. 1 TypedArray vs Non-TypedArray Vertical Concatenation */
+/** 14. TypedArray vs Non-TypedArray Vertical Concatenation */
 {
     const dfTyped1 = new DataFrame({
         a: new Int32Array([10, 20]),
@@ -148,7 +164,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 9. 2 Mixed TypedArray and Nullable / Standard Array Vertical Concatenation */
+/** 15. Mixed TypedArray and Nullable / Standard Array Vertical Concatenation */
 {
     const dfTyped1 = new DataFrame({
         a: new Int32Array([10, 20]),
@@ -166,7 +182,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 10. 3 Multiple Empty DataFrames Interspersed with Non-Empty DataFrames */
+/** 16. Multiple Empty DataFrames Interspersed with Non-Empty DataFrames */
 {
     const dfEmpty1 = new DataFrame({ a: [] as number[], b: [] as string[] });
     const dfEmpty2 = new DataFrame({ a: [] as number[], b: [] as string[] });
@@ -177,7 +193,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 11. 4 Diagonal Concatenation with 4+ Multi-way DataFrames & Typed Columns */
+/** 17. Diagonal Concatenation with 4+ Multi-way DataFrames & Typed Columns */
 {
     const dfDiagA = new DataFrame({ colA: new Float64Array([1.1, 2.2]) });
     const dfDiagB = new DataFrame({ colB: ["alpha", "beta"] });
@@ -196,7 +212,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 12. 5 Horizontal Concatenation with Non-Strict Padding of Varying Heights */
+/** 18. Horizontal Concatenation with Non-Strict Padding of Varying Heights */
 {
     const dfPaddedH1 = new DataFrame({ h_a: [1, 2, 3] });
     const dfPaddedH2 = new DataFrame({ h_b: ["single"] });
@@ -213,11 +229,9 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 13. Extreme 10/10 Difficulty Edge Cases */
-{
-}
+// --- Extreme 10/10 Difficulty Edge Cases ---
 
-/** 14. 1 Zero-Row TypedArray DataFrames Stacked with Non-Empty Typed DataFrames */
+/** 19. Zero-Row TypedArray DataFrames Stacked with Non-Empty Typed DataFrames */
 {
     const dfEmptyTyped1 = new DataFrame({ a: new Int32Array(0), b: new Float64Array(0) });
     const dfEmptyTyped2 = new DataFrame({ a: new Int32Array(0), b: new Float64Array(0) });
@@ -229,7 +243,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 15. 2 All-Zero Height DataFrames Vertical & Diagonal (Preserving Schema) */
+/** 20. All-Zero Height DataFrames Vertical & Diagonal (Preserving Schema) */
 {
     const dfAllZeroDiag = $df.concat([
         new DataFrame({ colA: new Int32Array(0) }),
@@ -242,7 +256,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 16. 3 Deep Complex Nested Structs and Arrays in Diagonal Concat */
+/** 21. Deep Complex Nested Structs and Arrays in Diagonal Concat */
 {
     const dfNestedA = new DataFrame([{
         meta: { user: { id: 1, roles: ["admin", "editor"] }, active: true },
@@ -269,7 +283,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 17. 4 BigInt64Array and Uint8ClampedArray Binary Precision Stack */
+/** 22. BigInt64Array and Uint8ClampedArray Binary Precision Stack */
 {
     const big1 = new DataFrame({ id: new BigInt64Array([9007199254740993n, 9007199254740995n]) });
     const big2 = new DataFrame({ id: new BigInt64Array([9007199254740997n]) });
@@ -281,7 +295,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 18. 5 Strict Schema Incompatibility Detection in Vertical & Diagonal Stacking */
+/** 23. Strict Schema Incompatibility Detection in Vertical Stacking */
 {
     let didCatchVerticalTypeMismatch = false;
     try {
@@ -294,7 +308,10 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
         }
     }
     if (!didCatchVerticalTypeMismatch) throw new Error("Expected strict vertical type mismatch error");
+}
 
+/** 24. Strict Schema Incompatibility Detection in Diagonal Stacking */
+{
     let didCatchDiagonalTypeMismatch = false;
     try {
         const dfFloat = new DataFrame({ y: new Float64Array([1.1, 2.2]) });
@@ -308,7 +325,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     if (!didCatchDiagonalTypeMismatch) throw new Error("Expected strict diagonal type mismatch error");
 }
 
-/** 19. 6 Large Scale Chained Concat Stress Test (100 DataFrames) */
+/** 25. Large Scale Chained Concat Stress Test (100 DataFrames) */
 {
     const manyDfs: DataFrame<any>[] = [];
     for (let i = 0; i < 100; i++) {
@@ -322,7 +339,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     const massRows = dfMassive.toDicts() as any[];
 }
 
-/** 20. 7 Temporal & Duration Precision Preservation Across Vertical & Diagonal Concat */
+/** 26. Temporal & Duration Precision Preservation Across Vertical & Diagonal Concat */
 {
     const date1 = new Date("2026-01-01T12:00:00.000Z");
     const date2 = new Date("2026-06-15T08:30:00.000Z");
@@ -336,7 +353,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 21. 8 Horizontal Concat with Zero-Row DataFrames (Preserving Schema and Output Column Width) */
+/** 27. Horizontal Concat with Zero-Row DataFrames (Preserving Schema and Output Column Width) */
 {
     const dfHZero1 = new DataFrame({ col1: [] as number[], col2: [] as string[] });
     const dfHZero2 = new DataFrame({ col3: [] as boolean[] });
@@ -347,7 +364,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 22. 9 Diagonal Concat with Completely Disjoint Schema Sets (Sparse Matrix Representation) */
+/** 28. Diagonal Concat with Completely Disjoint Schema Sets (Sparse Matrix Representation) */
 {
     const sparseA = new DataFrame({ c1: [10], c2: [20] });
     const sparseB = new DataFrame({ c3: [30], c4: [40] });
@@ -364,7 +381,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 23. 11 Binary / Uint8Array Buffer Preservation Across Vertical & Diagonal Concat */
+/** 29. Binary / Uint8Array Buffer Preservation Across Vertical & Diagonal Concat */
 {
     const u8_1 = new Uint8Array([1, 2, 3]);
     const u8_2 = new Uint8Array([4, 5, 6]);
@@ -378,7 +395,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 24. 12 All Float32Array, Int16Array, and Uint32Array Variants Stacking */
+/** 30. All Float32Array, Int16Array, and Uint32Array Variants Stacking */
 {
     const dfF32_1 = new DataFrame({ f32: new Float32Array([1.5, 2.5]), i16: new Int16Array([100, 200]) });
     const dfF32_2 = new DataFrame({ f32: new Float32Array([3.5, 4.5]), i16: new Int16Array([300, 400]) });
@@ -390,7 +407,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 25. 13 Polymorphic Input Mix (DataFrame + ColumnDict + Array of RowRecords) in Single Concat */
+/** 31. Polymorphic Input Mix (DataFrame + ColumnDict + Array of RowRecords) in Single Concat */
 {
     const mixedInputConcat = $df.concat([
         new DataFrame({ a: [1], b: ["first"] }),
@@ -405,7 +422,7 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
     }
 }
 
-/** 26. 14 Chained Concat with Post-Concat DataFrame Operations (Filter, Select, Sort) */
+/** 32. Chained Concat with Post-Concat DataFrame Operations (Filter, Select, Sort) */
 {
     const chainDf1 = new DataFrame({ score: [50, 80], name: ["A", "B"] });
     const chainDf2 = new DataFrame({ score: [95, 30], name: ["C", "D"] });

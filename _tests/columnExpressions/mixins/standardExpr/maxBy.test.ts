@@ -137,7 +137,7 @@ const dfBasic = $df.dataFrame([
     }
 }
 
-/** 10. Single-row DataFrame & negative numeric values */
+/** 10. Negative numeric values in `by` column */
 {
     const dfNeg = $df.dataFrame([
         { tag: "neg_twenty", temp: -20 },
@@ -150,12 +150,15 @@ const dfBasic = $df.dataFrame([
     if (resNeg[0].warmest !== "neg_five") {
         throw new Error("Case 10 failed: negative values in by column");
     }
+}
 
+/** 11. Single-row DataFrame */
+{
     const dfSingle = $df.dataFrame([{ label: "only", score: 42 }]);
     const resSingle = dfSingle.select([
         $df.col("label").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     if (resSingle[0].top !== "only") {
-        throw new Error("Case 10b failed: single-row DataFrame maxBy");
+        throw new Error("Case 11 failed: single-row DataFrame maxBy");
     }
 }

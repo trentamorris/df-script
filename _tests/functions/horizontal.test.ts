@@ -31,7 +31,7 @@ const df = $df.dataFrame({
     if (resMean[2].mean !== 200) throw new Error("Row 2 mean failed: " + resMean[2].mean);
 }
 
-/** 3. Horizontal evaluation with boolean checks (gt and all / any) */
+/** 3. Horizontal evaluation with boolean check (gt and all) */
 {
     const boolDf = $df.dataFrame({
         x: [5, -2, 10],
@@ -40,42 +40,98 @@ const df = $df.dataFrame({
     });
 
     const resBool = boolDf.select([
-        $df.horizontal("x", "y", "z").eval($df.element().gt(0).all()).alias("all_pos"),
-        $df.horizontal("x", "y", "z").eval($df.element().gt(0).any()).alias("any_pos")
+        $df.horizontal("x", "y", "z").eval($df.element().gt(0).all()).alias("all_pos")
     ]).toDicts();
 
-    if (resBool[0].all_pos !== true || resBool[0].any_pos !== true) throw new Error("Row 0 bool failed");
-    if (resBool[1].all_pos !== false || resBool[1].any_pos !== false) throw new Error("Row 1 bool failed");
-    if (resBool[2].all_pos !== false || resBool[2].any_pos !== true) throw new Error("Row 2 bool failed");
-}
-
-/** 4. Raw array chaining via .arr */
-{
-    const resArr = df.select([
-        $df.horizontal("a", "b", "c").arr.min().alias("min_val"),
-        $df.horizontal("a", "b", "c").arr.max().alias("max_val")
-    ]).toDicts();
-
-    if (resArr[0].min_val !== 1 || resArr[0].max_val !== 3) throw new Error("Row 0 min/max failed");
-    if (resArr[1].min_val !== 10 || resArr[1].max_val !== 30) throw new Error("Row 1 min/max failed");
-    if (resArr[2].min_val !== 100 || resArr[2].max_val !== 300) throw new Error("Row 2 min/max failed");
-}
-
-/** 5. Direct methods forwarded automatically via Proxy without typing .arr */
-{
-    const resDirect = df.select([
-        $df.horizontal("a", "b", "c").min().alias("min_val"),
-        $df.horizontal("a", "b", "c").max().alias("max_val"),
-        $df.horizontal("a", "b", "c").sum().alias("sum_val"),
-        $df.horizontal("a", "b", "c").mean().alias("mean_val")
-    ]).toDicts();
-
-    if (resDirect[0].min_val !== 1 || resDirect[0].max_val !== 3 || resDirect[0].sum_val !== 6 || resDirect[0].mean_val !== 2) {
-        throw new Error("Direct horizontal forwarded methods failed on row 0");
+    if (resBool[0].all_pos !== true || resBool[1].all_pos !== false || resBool[2].all_pos !== false) {
+        throw new Error("Horizontal boolean all() failed");
     }
 }
 
-/** 6. Array arguments and selectors ($df.all()) */
+/** 4. Horizontal evaluation with boolean check (gt and any) */
+{
+    const boolDf = $df.dataFrame({
+        x: [5, -2, 10],
+        y: [8, -3, -1],
+        z: [1, -5, 4]
+    });
+
+    const resBool = boolDf.select([
+        $df.horizontal("x", "y", "z").eval($df.element().gt(0).any()).alias("any_pos")
+    ]).toDicts();
+
+    if (resBool[0].any_pos !== true || resBool[1].any_pos !== false || resBool[2].any_pos !== true) {
+        throw new Error("Horizontal boolean any() failed");
+    }
+}
+
+/** 5. Raw array chaining via .arr.min() */
+{
+    const resArr = df.select([
+        $df.horizontal("a", "b", "c").arr.min().alias("min_val")
+    ]).toDicts();
+
+    if (resArr[0].min_val !== 1 || resArr[1].min_val !== 10 || resArr[2].min_val !== 100) {
+        throw new Error("Horizontal .arr.min() failed");
+    }
+}
+
+/** 6. Raw array chaining via .arr.max() */
+{
+    const resArr = df.select([
+        $df.horizontal("a", "b", "c").arr.max().alias("max_val")
+    ]).toDicts();
+
+    if (resArr[0].max_val !== 3 || resArr[1].max_val !== 30 || resArr[2].max_val !== 300) {
+        throw new Error("Horizontal .arr.max() failed");
+    }
+}
+
+/** 7. Direct .min() forwarded automatically via Proxy without typing .arr */
+{
+    const resDirect = df.select([
+        $df.horizontal("a", "b", "c").min().alias("min_val")
+    ]).toDicts();
+
+    if (resDirect[0].min_val !== 1 || resDirect[1].min_val !== 10 || resDirect[2].min_val !== 100) {
+        throw new Error("Direct horizontal .min() failed");
+    }
+}
+
+/** 8. Direct .max() forwarded automatically via Proxy without typing .arr */
+{
+    const resDirect = df.select([
+        $df.horizontal("a", "b", "c").max().alias("max_val")
+    ]).toDicts();
+
+    if (resDirect[0].max_val !== 3 || resDirect[1].max_val !== 30 || resDirect[2].max_val !== 300) {
+        throw new Error("Direct horizontal .max() failed");
+    }
+}
+
+/** 9. Direct .sum() forwarded automatically via Proxy without typing .arr */
+{
+    const resDirect = df.select([
+        $df.horizontal("a", "b", "c").sum().alias("sum_val")
+    ]).toDicts();
+
+    if (resDirect[0].sum_val !== 6 || resDirect[1].sum_val !== 60 || resDirect[2].sum_val !== 600) {
+        throw new Error("Direct horizontal .sum() failed");
+    }
+}
+
+/** 10. Direct .mean() forwarded automatically via Proxy without typing .arr */
+{
+    const resDirect = df.select([
+        $df.horizontal("a", "b", "c").mean().alias("mean_val")
+    ]).toDicts();
+
+    if (resDirect[0].mean_val !== 2 || resDirect[1].mean_val !== 20 || resDirect[2].mean_val !== 200) {
+        throw new Error("Direct horizontal .mean() failed");
+    }
+}
+
+/** 11. Array arguments and selectors ($df.all()) */
 {
     const resAll = df.select([
         $df.horizontal($df.all()).eval($df.element().sum()).alias("all_sum")
@@ -86,7 +142,7 @@ const df = $df.dataFrame({
     }
 }
 
-/** 7. Regex column selection */
+/** 12. Regex column selection */
 {
     const resRegex = df.select([
         $df.horizontal([/^[ab]$/]).eval($df.element().sum()).alias("ab_sum")
@@ -97,7 +153,7 @@ const df = $df.dataFrame({
     }
 }
 
-/** 8. Single column input (wraps each row in 1-element array) */
+/** 13. Single column input (wraps each row in 1-element array) */
 {
     const resSingle = df.select([
         $df.horizontal("a").alias("single_arr")
@@ -107,7 +163,7 @@ const df = $df.dataFrame({
     }
 }
 
-/** 9. Empty dataframe / 0 rows */
+/** 14. Empty dataframe / 0 rows */
 {
     const emptyDf = $df.dataFrame({
         a: [] as number[],
@@ -121,23 +177,34 @@ const df = $df.dataFrame({
     }
 }
 
-/** 10. Null and undefined handling */
+/** 15. Null and undefined raw array preservation */
 {
     const nullDf = $df.dataFrame({
         a: [1, null, undefined, 4],
         b: [null, 2, undefined, 5]
     });
     const resNull = nullDf.select([
-        $df.horizontal("a", "b").alias("raw"),
-        $df.horizontal("a", "b").arr.sum().alias("sum")
+        $df.horizontal("a", "b").alias("raw")
     ]).toDicts();
 
     if (resNull[0].raw[0] !== 1 || resNull[0].raw[1] !== null) throw new Error("Null raw row 0 failed");
     if (resNull[1].raw[0] !== null || resNull[1].raw[1] !== 2) throw new Error("Null raw row 1 failed");
+}
+
+/** 16. Null and undefined handling in .arr.sum() */
+{
+    const nullDf = $df.dataFrame({
+        a: [1, null, undefined, 4],
+        b: [null, 2, undefined, 5]
+    });
+    const resNull = nullDf.select([
+        $df.horizontal("a", "b").arr.sum().alias("sum")
+    ]).toDicts();
+
     if (resNull[3].sum !== 9) throw new Error("Null sum row 3 failed");
 }
 
-/** 11. Mixed literals and column expressions */
+/** 17. Mixed literals and column expressions */
 {
     const resLit = df.select([
         $df.horizontal("a", $df.lit(100), "b").eval($df.element().sum()).alias("mixed_sum")
@@ -146,7 +213,7 @@ const df = $df.dataFrame({
     if (resLit[1].mixed_sum !== 130) throw new Error("Mixed literal horizontal row 1 failed: " + resLit[1].mixed_sum);
 }
 
-/** 12. Excluding columns with $df.exclude() */
+/** 18. Excluding columns with $df.exclude() */
 {
     const resExclude = df.select([
         $df.horizontal($df.exclude("c")).eval($df.element().sum()).alias("no_c_sum")
@@ -154,7 +221,7 @@ const df = $df.dataFrame({
     if (resExclude[0].no_c_sum !== 3) throw new Error("Exclude horizontal row 0 failed");
 }
 
-/** 13. Non-aggregating element-wise transformation returning arrays */
+/** 19. Non-aggregating element-wise transformation returning arrays */
 {
     const resTransform = df.select([
         $df.horizontal("a", "b").eval($df.element().mul(2)).alias("doubled")
@@ -164,7 +231,7 @@ const df = $df.dataFrame({
     }
 }
 
-/** 14. Mixed string/numeric data (array coerces to common Utf8 array type) */
+/** 20. Mixed string/numeric data (array coerces to common Utf8 array type) */
 {
     const mixedTypeDf = $df.dataFrame({
         name: ["Alice", "Bob"],
@@ -181,66 +248,69 @@ const df = $df.dataFrame({
 
 const dfEdge = $df.dataFrame({ a: [1, 2, null], b: [10, null, 30], c: [100, 200, 300] });
 
-/** 15. Horizontal sum across columns with nulls */
+/** 21. Horizontal sum across columns with nulls */
 {
     const r1 = dfEdge.select($df.horizontal("a", "b").sum().alias("s")).toDicts() as any[];
     assert(r1[0].s === 11 && r1[1].s === 2 && r1[2].s === 30, "1: Horizontal sum with nulls failed");
 }
 
-/** 16. Horizontal min and max */
+/** 22. Horizontal min with nulls */
 {
-    const r2 = dfEdge.select(
-        $df.horizontal("a", "b", "c").min().alias("mn"),
-        $df.horizontal("a", "b", "c").max().alias("mx")
-    ).toDicts() as any[];
-    assert(r2[0].mn === 1 && r2[0].mx === 100 && r2[1].mn === 2 && r2[1].mx === 200, "2: Horizontal min/max failed");
+    const r2 = dfEdge.select($df.horizontal("a", "b", "c").min().alias("mn")).toDicts() as any[];
+    assert(r2[0].mn === 1 && r2[1].mn === 2, "2: Horizontal min failed");
 }
 
-/** 17. Horizontal mean */
+/** 23. Horizontal max with nulls */
+{
+    const r2 = dfEdge.select($df.horizontal("a", "b", "c").max().alias("mx")).toDicts() as any[];
+    assert(r2[0].mx === 100 && r2[1].mx === 200, "2: Horizontal max failed");
+}
+
+/** 24. Horizontal mean */
 {
     const r3 = dfEdge.select($df.horizontal("a", "b").mean().alias("m")).toDicts() as any[];
     assert(r3[0].m === 5.5 && r3[1].m === 2 && r3[2].m === 30, "3: Horizontal mean failed");
 }
 
-/** 18. Array argument syntax $df.horizontal(["a", "b"]) */
+/** 25. Array argument syntax $df.horizontal(["a", "b"]) */
 {
     const r4 = dfEdge.select($df.horizontal(["a", "b"]).sum().alias("s")).toDicts() as any[];
     assert(r4[0].s === 11, "4: Array arg syntax failed");
 }
 
-/** 19. Selector syntax $df.horizontal($df.all()) */
+/** 26. Selector syntax $df.horizontal($df.all()) */
 {
     const r5 = dfEdge.select($df.horizontal($df.all()).sum().alias("s")).toDicts() as any[];
     assert(r5[0].s === 111 && r5[1].s === 202 && r5[2].s === 330, "5: Selector $df.all() failed");
 }
 
-/** 20. Horizontal eval with $df.element() */
+/** 27. Horizontal eval with $df.element() */
 {
     const r6 = dfEdge.select($df.horizontal("a", "c").eval($df.element<number>().mul(2)).alias("e")).toDicts() as any[];
     assert(JSON.stringify(r6[0].e) === "[2,200]", "6: Horizontal eval failed");
 }
 
-/** 21. Horizontal with literal expression */
+/** 28. Horizontal with literal expression */
 {
     const r7 = dfEdge.select($df.horizontal("a", $df.lit(5)).sum().alias("s")).toDicts() as any[];
     assert(r7[0].s === 6 && r7[2].s === 5, "7: Horizontal with lit() failed");
 }
 
-/** 22. Horizontal on all-null row */
+/** 29. Horizontal on all-null row */
 {
     const dfAllNull = $df.dataFrame({ a: [null], b: [null] });
     const r8 = dfAllNull.select($df.horizontal("a", "b").min().alias("mn")).toDicts() as any[];
     assert(r8[0].mn === null, "8: All-null row horizontal min should be null");
 }
 
-/** 23. Horizontal on 0-row DataFrame */
+/** 30. Horizontal on 0-row DataFrame */
 {
     const dfEmpty = $df.dataFrame({ a: [], b: [] });
     const r9 = dfEmpty.select($df.horizontal("a", "b").sum().alias("s"));
     assert(r9.height === 0 && r9.width === 1, "9: 0-row DataFrame horizontal failed");
 }
 
-/** 24. Single column horizontal sum */
+/** 31. Single column horizontal sum */
 {
     const r10 = dfEdge.select($df.horizontal("c").sum().alias("s")).toDicts() as any[];
     assert(r10[0].s === 100 && r10[2].s === 300, "10: Single column horizontal failed");

@@ -482,7 +482,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 33. Non-positive every / period validation */
+/** 33. Non-positive every validation throws InvalidArgumentError */
 {
         let threwEvery = false;
         try {
@@ -491,7 +491,10 @@ const underlapDf = new DataFrame([
             threwEvery = true;
         }
         if (!threwEvery) throw new Error("every <= 0 must throw InvalidArgumentError");
+}
 
+/** 34. Non-positive period validation throws InvalidArgumentError */
+{
         let threwPeriod = false;
         try {
             underlapDf.groupByDynamic("time", { every: 10, period: -5 });
@@ -501,7 +504,7 @@ const underlapDf = new DataFrame([
         if (!threwPeriod) throw new Error("period <= 0 must throw InvalidArgumentError");
 }
 
-/** 34. Sparse dataset with huge gap (fast-forwards without loop freeze) */
+/** 35. Sparse dataset with huge gap (fast-forwards without loop freeze) */
 {
         const sparseDf = new DataFrame([
             { time: 0, val: 1 },
@@ -515,7 +518,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 35. Sparse gap fast-forward when closed: "right" and next point lands exactly on boundary */
+/** 36. Sparse gap fast-forward when closed: "right" and next point lands exactly on boundary */
 {
         const sparseRightDf = new DataFrame([
             { time: 10, val: 1 },
@@ -528,7 +531,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 36. Overlapping windows with multi-row capturing (period > every) */
+/** 37. Overlapping windows with multi-row capturing (period > every) */
 {
         const overlapMultiDf = new DataFrame([
             { time: 10, val: 10 },
@@ -542,7 +545,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 37. Overlapping windows across a sparse gap (period > every) */
+/** 38. Overlapping windows across a sparse gap (period > every) */
 {
         const overlapSparseDf = new DataFrame([
             { time: 0, val: 1 },
@@ -563,7 +566,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 38. `groupBy` alias key (vs `by`) — both should behave identically */
+/** 39. `groupBy` alias key (vs `by`) — both should behave identically */
 {
         const groupByAliasDf = new DataFrame([
             { cat: "A", time: 10, v: 1 },
@@ -583,7 +586,7 @@ const underlapDf = new DataFrame([
         if (!groupByB || groupByB.sum !== 3) throw new Error(`groupBy alias row B mismatch: ${JSON.stringify(groupByB)}`);
 }
 
-/** 39. offset + startBy: "datapoint" — offset should shift the datapoint anchor */
+/** 40. offset + startBy: "datapoint" — offset should shift the datapoint anchor */
 {
         const offsetDatapointDf = new DataFrame([
             { time: 13, val: 10 },
@@ -602,7 +605,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 40. closed: "none" + startBy: "datapoint" — both interact; fast-forward guard skipped */
+/** 41. closed: "none" + startBy: "datapoint" — both interact; fast-forward guard skipped */
 {
         const closedNoneDpDf = new DataFrame([
             { time: 5, val: 1 },
@@ -622,7 +625,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 41. Partition where ALL rows have null/NaN timestamps → 0 groups, no throw */
+/** 42. Partition where ALL rows have null/NaN timestamps → 0 groups, no throw */
 {
         const allNullPartDf = new DataFrame([
             { sym: "X", time: null, val: 1 },
@@ -644,7 +647,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 42. truncate: false + label: "right" — truncate:false wins (uses first datapoint, not window end) */
+/** 43. truncate: false + label: "right" — truncate:false wins (uses first datapoint, not window end) */
 {
         const truncRightDf = new DataFrame([
             { time: 14, val: 10 },
@@ -662,7 +665,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 43. startBy: day-of-week on a non-date integer column — should fall through to "window" startBy silently */
+/** 44. startBy: day-of-week on a non-date integer column — should fall through to "window" startBy silently */
 {
         const intColDf = new DataFrame([
             { time: 100, val: 1 },
@@ -677,7 +680,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 44. startBy: day-of-week with closed: "right" where first date lands exactly on Monday midnight (dayStart) */
+/** 45. startBy: day-of-week with closed: "right" where first date lands exactly on Monday midnight (dayStart) */
 {
         // Jan 1 2024 is Monday 00:00:00Z. With closed="right", (dayStart - 1w, dayStart] captures Jan 1, and (dayStart, dayStart + 1w] captures Jan 2.
         const mondayRightDf = new DataFrame([
@@ -699,7 +702,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 45. startBy: day-of-week with custom offset */
+/** 46. startBy: day-of-week with custom offset */
 {
         const mondayOffsetDf = new DataFrame([
             { dt: new Date("2024-01-01T02:00:00Z"), val: 10 },
@@ -718,7 +721,7 @@ const underlapDf = new DataFrame([
 
 }
 
-/** 46. Sub-millisecond / Microsecond Precision Windowing (float milliseconds: 0.25ms = 250us) */
+/** 47. Sub-millisecond / Microsecond Precision Windowing (float milliseconds: 0.25ms = 250us) */
 {
         const microDf = new DataFrame([
             { time: 100.0, val: 1 },
@@ -740,7 +743,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 47. Extreme Leap Year Boundary (Feb 28 to Feb 29 to Mar 1 across 2024 leap year) */
+/** 48. Extreme Leap Year Boundary (Feb 28 to Feb 29 to Mar 1 across 2024 leap year) */
 {
         const leapDf = new DataFrame([
             { dt: new Date("2024-02-28T12:00:00Z"), v: 10 },
@@ -759,7 +762,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 48. Negative Epoch Timestamps with startBy: "datapoint" and non-zero offset */
+/** 49. Negative Epoch Timestamps with startBy: "datapoint" and non-zero offset */
 {
         // Testing negative time coordinates (-1050ms, -500ms)
         const negDpDf = new DataFrame([
@@ -781,7 +784,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 49. Massive Number of Repeated Identical Timestamps with Out-of-Order Secondary Keys */
+/** 50. Massive Number of Repeated Identical Timestamps with Out-of-Order Secondary Keys */
 {
         // Stress test binary search boundary stability and secondary key collation
         const stressRows = [];
@@ -808,7 +811,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 50. Ultra-Sparse Multi-Partition with Mixed Infinite / Finite Windows */
+/** 51. Ultra-Sparse Multi-Partition with Mixed Infinite / Finite Windows */
 {
         // One partition has points at 0 and 100_000_000, another has points at 50 and 60
         const mixedSparseDf = new DataFrame([
@@ -830,7 +833,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 51. Schema Stability Check with includeBoundaries and toDataframe() */
+/** 52. Schema Stability Check with includeBoundaries and toDataframe() */
 {
         const schemaCheckDf = new DataFrame([
             { date: new Date("2025-01-01T00:00:00Z"), score: 100 },
@@ -846,7 +849,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 52. Invalid duration string (non-numeric / unparseable) throwing InvalidArgumentError */
+/** 53. Invalid duration string for 'every' throws InvalidArgumentError */
 {
         let caughtInvalidEvery = false;
         try {
@@ -857,7 +860,10 @@ const underlapDf = new DataFrame([
         if (!caughtInvalidEvery) {
             throw new Error("Unparseable duration string for 'every' must throw InvalidArgumentError");
         }
+}
 
+/** 54. Invalid duration string for 'period' throws InvalidArgumentError */
+{
         let caughtInvalidPeriod = false;
         try {
             df1.groupByDynamic("time", { every: 10, period: "not_a_duration" });
@@ -869,7 +875,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 53. Duplicate secondary keys in `by` options (deduplication) */
+/** 55. Duplicate secondary keys in `by` options (deduplication) */
 {
         const dupByDf = new DataFrame([
             { symbol: "AAPL", time: 10, price: 100 },
@@ -883,7 +889,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 54. Closed right sparse gap with O(1) jump fast-forward */
+/** 56. Closed right sparse gap with O(1) jump fast-forward */
 {
         const sparseRightJumpDf = new DataFrame([
             { time: 0, val: 1 },
@@ -897,7 +903,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 55. Case-insensitive startBy day of week (e.g. "Monday", "SUNDAY") */
+/** 57. Case-insensitive startBy day of week (e.g. "Monday", "SUNDAY") */
 {
         const caseStartDf = new DataFrame([
             { dt: new Date("2024-01-03T10:00:00Z"), val: 100 },
@@ -912,7 +918,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 56. Secondary key deduplication with 3+ repeated keys */
+/** 58. Secondary key deduplication with 3+ repeated keys */
 {
         const multiDupByDf = new DataFrame([
             { symbol: "AAPL", time: 10, price: 100 },
@@ -927,7 +933,7 @@ const underlapDf = new DataFrame([
 
 }
 
-/** 57. DST Transition across 1-hour clocks shift (fall back / spring forward) */
+/** 59. DST Transition across 1-hour clocks shift (fall back / spring forward) */
 {
         // Testing UTC timeline across US Daylight Savings transition (Nov 3 2024: 01:00 UTC-4 -> 01:00 UTC-5)
         const dstDf = new DataFrame([
@@ -948,7 +954,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 58. Dense non-uniform sparse clusters with period >> every (sliding window across dense cluster then vast emptiness) */
+/** 60. Dense non-uniform sparse clusters with period >> every (sliding window across dense cluster then vast emptiness) */
 {
         // Cluster 1: at t=0..5 (6 points), Gap of 5,000,000, Cluster 2: at t=5,000,000..5,000,005 (6 points)
         const clusterRows: { t: number; v: number }[] = [];
@@ -973,7 +979,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 59. Multi-partition interleaved with null timestamps and disparate time ranges */
+/** 61. Multi-partition interleaved with null timestamps and disparate time ranges */
 {
         // Partition A: [100, 200], Partition B: [10, 20], Partition C: all nulls
         const interDf = new DataFrame([
@@ -1002,7 +1008,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 60. Negative modulo day-of-week boundary with pre-epoch negative timestamps */
+/** 62. Negative modulo day-of-week boundary with pre-epoch negative timestamps */
 {
         // Jan 1 1970 was a Thursday (day 4). Dec 31 1969 was Wednesday (day 3).
         // Testing startBy: "monday" for a timestamp in 1969.
@@ -1024,7 +1030,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 61. Sub-microsecond (nanosecond scale) float step intervals */
+/** 63. Sub-microsecond (nanosecond scale) float step intervals */
 {
         // Window width: 0.0001 (100ns). Points at 0.00005, 0.00015, 0.00025
         const nanoDf = new DataFrame([
@@ -1046,7 +1052,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 62. Massive duplicate clusters where 1000 identical timestamps straddle the boundary of closed: "both" */
+/** 64. Massive duplicate clusters where 1000 identical timestamps straddle the boundary of closed: "both" */
 {
         const boundaryDupes: { t: number; v: number }[] = [];
         for (let i = 0; i < 500; i++) boundaryDupes.push({ t: 10, v: 1 });
@@ -1067,7 +1073,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 63. Underlapping jumping windows across huge empty gap with startBy: "datapoint" */
+/** 65. Underlapping jumping windows across huge empty gap with startBy: "datapoint" */
 {
         // Period < every (e.g. sample 5 units every 100 units across gap of 1,000,000)
         const underlapGapDf = new DataFrame([
@@ -1094,7 +1100,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 64. Complex secondary grouping where secondary columns contain nulls, symbols, and booleans */
+/** 66. Complex secondary grouping where secondary columns contain nulls, symbols, and booleans */
 {
         const complexByDf = new DataFrame([
             { flag: true, sym: null, time: 10, val: 1 },
@@ -1117,7 +1123,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 65. Floating-point non-integer offsets combined with label: "right" and closed: "none" */
+/** 67. Floating-point non-integer offsets combined with label: "right" and closed: "none" */
 {
         const floatOffsetDf = new DataFrame([
             { t: 1.25, v: 10 },
@@ -1140,7 +1146,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 66. Unsorted validation on non-contiguous partition blocks (checkSorted: true throws on unsorted within partition) */
+/** 68. Unsorted validation on non-contiguous partition blocks (checkSorted: true throws on unsorted within partition) */
 {
         const partUnsortedDf = new DataFrame([
             { cat: "A", t: 10, v: 1 },
@@ -1159,7 +1165,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 67. Edge case: byKeys containing indexColName throws InvalidArgumentError */
+/** 69. Edge case: byKeys containing indexColName throws InvalidArgumentError */
 {
         const overlapByDf = new DataFrame([
             { t: 10, v: 100 },
@@ -1176,7 +1182,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 68. Empty DataFrame (height 0) */
+/** 70. Empty DataFrame (height 0) */
 {
         const zeroRowDf = new DataFrame({ t: [], v: [] });
         const zeroRowRes = zeroRowDf.groupByDynamic("t", { every: 10 }).agg($df.col("v").sum());
@@ -1185,7 +1191,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 69. Sparse jump on large negative epoch timestamps (fast forward across negative gap) */
+/** 71. Sparse jump on large negative epoch timestamps (fast forward across negative gap) */
 {
         const negSparseDf = new DataFrame([
             { time: -1_000_000_000, val: 1 },
@@ -1203,7 +1209,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 70. Large negative offset (|offset| > every) */
+/** 72. Large negative offset (|offset| > every) */
 {
         const largeNegOffsetDf = new DataFrame([
             { time: 100, val: 1 },
@@ -1221,7 +1227,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 71. IEEE 754 precision boundary on closed="right" */
+/** 73. IEEE 754 precision boundary on closed="right" */
 {
         const floatBoundDf = new DataFrame([
             { time: 0.30000000000000004, val: 42 }, // common float imprecision of 0.1 * 3
@@ -1239,7 +1245,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 72. Invalid enum option values must throw InvalidArgumentError */
+/** 74. Invalid enum option values must throw InvalidArgumentError */
 {
         const invalidOptions = [
             { closed: "center" },
@@ -1259,7 +1265,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 73. Composite partition keys collision resistance (prevent delimiter collision e.g. "a_b" vs "a" + "b") */
+/** 75. Composite partition keys collision resistance (prevent delimiter collision e.g. "a_b" vs "a" + "b") */
 {
         const collisionDf = new DataFrame([
             { a: "1", b: "2", time: 10, val: 10 },
@@ -1275,7 +1281,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 74. Calendar duration units handling */
+/** 76. Calendar duration units handling */
 {
         const calDf = new DataFrame([
             { dt: new Date("2024-01-15T00:00:00Z"), val: 1 },
@@ -1288,7 +1294,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 75. Entire index column is null / NaN */
+/** 77. Entire index column is null / NaN */
 {
         const allNullDf = new DataFrame([
             { time: null, val: 1 },
@@ -1303,7 +1309,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 76. Negative string offset support (e.g. offset: "-2h") */
+/** 78. Negative string offset support (e.g. offset: "-2h") */
 {
         const negStrOffsetDf = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
@@ -1318,7 +1324,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 77. Day of week startBy alignment test */
+/** 79. Day of week startBy alignment test */
 {
         const dowDf = new DataFrame([
             { dt: new Date("2024-01-03T12:00:00Z"), val: 10 }, // Wednesday
@@ -1333,7 +1339,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 78. Unsorted data when checkSorted: false automatically sorts partition indices correctly */
+/** 80. Unsorted data when checkSorted: false automatically sorts partition indices correctly */
 {
         const unsortedDf = new DataFrame([
             { time: 30, val: 3 },
@@ -1349,7 +1355,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 79. Index column containing Infinity and -Infinity */
+/** 81. Index column containing Infinity and -Infinity */
 {
         const infDf = new DataFrame([
             { time: -Infinity, val: 1 },
@@ -1365,7 +1371,7 @@ const underlapDf = new DataFrame([
         }
 }
 
-/** 80. Sparse window jump with startBy: "datapoint" */
+/** 82. Sparse window jump with startBy: "datapoint" */
 {
         const sparseDatapointDf = new DataFrame([
             { time: 5, val: 10 },
@@ -1386,7 +1392,7 @@ const negSparseFreezeDf = new DataFrame([
     { time: -50, val: 2 }
 ]);
 
-/** 81. Negative Sparse Gap Loop Freeze: fast forward jump across huge negative ranges */
+/** 83. Negative Sparse Gap Loop Freeze: fast forward jump across huge negative ranges */
 {
         const negSparseFreezeRes = negSparseFreezeDf.groupByDynamic("time", { every: 10, period: 10 }).agg(
             $df.col("val").sum().alias("sum")
@@ -1397,7 +1403,7 @@ const negSparseFreezeDf = new DataFrame([
         }
 }
 
-/** 82. Period Larger Than Gap in Sparse Data (overlapping trailing windows across sparse gap) */
+/** 84. Period Larger Than Gap in Sparse Data (overlapping trailing windows across sparse gap) */
 {
         const largePeriodDf = new DataFrame([
             { time: 10, val: 100 },
@@ -1411,7 +1417,7 @@ const negSparseFreezeDf = new DataFrame([
         }
 }
 
-/** 83. Underlapping Skipping Windows Across Sparse Gaps (period < every) */
+/** 85. Underlapping Skipping Windows Across Sparse Gaps (period < every) */
 {
         const underlapSkipDf = new DataFrame([
             { time: 0, val: 1 },
@@ -1426,7 +1432,7 @@ const negSparseFreezeDf = new DataFrame([
         }
 }
 
-/** 84. Zero-Width / Sub-Epsilon Step Degeneracy Guard */
+/** 86. Zero-Width / Sub-Epsilon Step Degeneracy Guard */
 {
         let threwZeroWidth = false;
         try {
@@ -1438,7 +1444,7 @@ const negSparseFreezeDf = new DataFrame([
 
 }
 
-/** 85. Epsilon Boundary Inclusion on closed: "right" (e.g. 0.30000000000000004 with every: 0.1) */
+/** 87. Epsilon Boundary Inclusion on closed: "right" (e.g. 0.30000000000000004 with every: 0.1) */
 {
         const floatBoundPrecDf = new DataFrame([
             { time: 0.1, val: 1 },
@@ -1453,7 +1459,7 @@ const negSparseFreezeDf = new DataFrame([
         }
 }
 
-/** 86. Epsilon Boundary Inclusion on closed: "left" (timestamp on windowEnd - 1e-15) */
+/** 88. Epsilon Boundary Inclusion on closed: "left" (timestamp on windowEnd - 1e-15) */
 {
         const epsLeftDf = new DataFrame([
             { time: 10 - 1e-15, val: 5 }
@@ -1466,7 +1472,7 @@ const negSparseFreezeDf = new DataFrame([
         }
 }
 
-/** 87. Large Negative Offsets Exceeding Interval (|offset| > every, e.g. offset: -35, every: 10) */
+/** 89. Large Negative Offsets Exceeding Interval (|offset| > every, e.g. offset: -35, every: 10) */
 {
         const largeNegStepOffsetDf = new DataFrame([
             { time: 0, val: 10 },
@@ -1484,7 +1490,7 @@ const preEpochDf = new DataFrame([
     { time: -100, val: 42 }
 ]);
 
-/** 88. Exact Multiples on Pre-Epoch Timestamps (-100 with every: 10 under closed: "right" vs "left") */
+/** 90. Exact Multiples on Pre-Epoch Timestamps (-100 with every: 10 under closed: "right" vs "left") */
 {
         const preEpochRight = preEpochDf.groupByDynamic("time", { every: 10, closed: "right" }).agg(
             $df.col("val").sum().alias("sum")
@@ -1498,7 +1504,7 @@ const preEpochDf = new DataFrame([
 
 }
 
-/** 89. Partition Map Key Collision (type-safe composite key hashing in buildGroupMap) */
+/** 91. Partition Map Key Collision (type-safe composite key hashing in buildGroupMap) */
 {
         const partCollDf = new DataFrame([
             { a: "1", b: 2, time: 10, val: 1 },
@@ -1517,7 +1523,7 @@ const preEpochDf = new DataFrame([
         }
 }
 
-/** 90. Null / Boolean / String Mix in Secondary Keys */
+/** 92. Null / Boolean / String Mix in Secondary Keys */
 {
         const mixSecDf = new DataFrame([
             { cat: null, time: 10, val: 1 },
@@ -1536,7 +1542,7 @@ const preEpochDf = new DataFrame([
         }
 }
 
-/** 91. All-Null Partition Alongside Valid Partitions */
+/** 93. All-Null Partition Alongside Valid Partitions */
 {
         const halfNullDf = new DataFrame([
             { group: "A", time: null, val: 1 },
@@ -1552,7 +1558,7 @@ const preEpochDf = new DataFrame([
         }
 }
 
-/** 92. Secondary Key Sharing Name with Index Column throws InvalidArgumentError */
+/** 94. Secondary Key Sharing Name with Index Column throws InvalidArgumentError */
 {
         let threwSecondaryKeySharing = false;
         try {
@@ -1569,7 +1575,7 @@ const missingIndexDf = new DataFrame([
     { time: NaN, val: 2 }
 ]);
 
-/** 93. 100% Missing Index Column returns 0 height with schema preserved */
+/** 95. 100% Missing Index Column returns 0 height with schema preserved */
 {
         const missingIndexRes = missingIndexDf.groupByDynamic("time", { every: 10, checkSorted: false }).agg(
             $df.col("val").sum().alias("sum")
@@ -1579,7 +1585,7 @@ const missingIndexDf = new DataFrame([
         }
 }
 
-/** 94. Datetime Sniffing with Leading Nulls */
+/** 96. Datetime Sniffing with Leading Nulls */
 {
         const leadingNullDateDf = new DataFrame([
             { dt: null, val: 1 },
@@ -1596,7 +1602,7 @@ const missingIndexDf = new DataFrame([
         }
 }
 
-/** 95. Option Enum Strict Validation (closed, label, startBy) */
+/** 97. Option Enum Strict Validation: invalid closed option throws */
 {
         let threwInvalidClosed = false;
         try {
@@ -1605,7 +1611,10 @@ const missingIndexDf = new DataFrame([
             threwInvalidClosed = true;
         }
         if (!threwInvalidClosed) throw new Error("Failed to reject invalid closed enum 'center'");
+}
 
+/** 98. Option Enum Strict Validation: invalid label option throws */
+{
         let threwInvalidLabel = false;
         try {
             missingIndexDf.groupByDynamic("time", { every: 10, label: "middle" as any });
@@ -1613,7 +1622,10 @@ const missingIndexDf = new DataFrame([
             threwInvalidLabel = true;
         }
         if (!threwInvalidLabel) throw new Error("Failed to reject invalid label enum 'middle'");
+}
 
+/** 99. Option Enum Strict Validation: invalid startBy option throws */
+{
         let threwInvalidStartBy = false;
         try {
             missingIndexDf.groupByDynamic("time", { every: 10, startBy: "epoch" as any });
@@ -1623,7 +1635,7 @@ const missingIndexDf = new DataFrame([
         if (!threwInvalidStartBy) throw new Error("Failed to reject invalid startBy enum 'epoch'");
 }
 
-/** 96. Index Unit 'i' in Integer Axis Windowing */
+/** 100. Index Unit 'i' in Integer Axis Windowing */
 {
         const dfIndexSteps = new DataFrame([
             { idx: 0, val: 10 },
@@ -1641,7 +1653,7 @@ const missingIndexDf = new DataFrame([
         }
 }
 
-/** 97. Calendar Month String Grouping */
+/** 101. Calendar Month String Grouping */
 {
         const dfMonthly = new DataFrame([
             { dt: new Date("2023-01-15T00:00:00Z"), val: 100 },
@@ -1656,7 +1668,7 @@ const missingIndexDf = new DataFrame([
         }
 }
 
-/** 98. Calendar Month Stepping Across Leap Year February (startBy: 'window') */
+/** 102. Calendar Month Stepping Across Leap Year February (startBy: 'window') */
 {
         const dfLeap = new DataFrame([
             { dt: new Date("2024-01-10T00:00:00Z"), val: 1 },
@@ -1686,7 +1698,7 @@ const dfQuarterly = new DataFrame([
     { dt: new Date("2023-05-15T00:00:00Z"), val: 50 },
 ]);
 
-/** 99. Multi-month Calendar Grouping ("1q" = 3mo, "1y" = 12mo) */
+/** 103. Multi-month Calendar Grouping ("1q" = 3mo, "1y" = 12mo) */
 {
         const resQuarterly = dfQuarterly.groupByDynamic("dt", { every: "1q", period: "1q", includeBoundaries: true }).agg(
             $df.col("val").sum().alias("sum")
@@ -1700,7 +1712,7 @@ const dfQuarterly = new DataFrame([
         }
 }
 
-/** 100. Overlapping Calendar Windows (period > every, e.g. every: "1mo", period: "2mo") */
+/** 104. Overlapping Calendar Windows (period > every, e.g. every: "1mo", period: "2mo") */
 {
         const resOverlappingCal = dfQuarterly.groupByDynamic("dt", { every: "1mo", period: "2mo" }).agg(
             $df.col("val").sum().alias("sum")
@@ -1712,7 +1724,7 @@ const dfQuarterly = new DataFrame([
         }
 }
 
-/** 101. Calendar Dynamic with Secondary Partition Grouping (by / groupBy) */
+/** 105. Calendar Dynamic with Secondary Partition Grouping (by / groupBy) */
 {
         const dfPartitionedCal = new DataFrame([
             { dt: new Date("2023-01-10T00:00:00Z"), dept: "sales", val: 100 },
@@ -1728,7 +1740,7 @@ const dfQuarterly = new DataFrame([
         }
 }
 
-/** 102. Calendar Dynamic with label: "right" and label: "datapoint" */
+/** 106. Calendar Dynamic with label: "right" and label: "datapoint" */
 {
         const resCalLabelRight = dfQuarterly.groupByDynamic("dt", { every: "1mo", period: "1mo", label: "right" }).agg(
             $df.col("val").count().alias("cnt")
@@ -1739,7 +1751,7 @@ const dfQuarterly = new DataFrame([
         }
 }
 
-/** 103. Calendar Dynamic with closed: "right" */
+/** 107. Calendar Dynamic with closed: "right" */
 {
         const dfClosedRight = new DataFrame([
             { dt: new Date("2023-01-01T00:00:00Z"), val: 1 },
@@ -1763,7 +1775,7 @@ const dfMultiYear = new DataFrame([
     { dt: new Date("2023-08-15T00:00:00Z"), val: 40 }
 ]);
 
-/** 104. Calendar Dynamic Multi-year Grouping ("2y" = 24mo) */
+/** 108. Calendar Dynamic Multi-year Grouping ("2y" = 24mo) */
 {
         const resMultiYear = dfMultiYear.groupByDynamic("dt", { every: "2y", period: "2y", includeBoundaries: true }).agg(
             $df.col("val").sum().alias("sum")
@@ -1774,7 +1786,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 105. Fractional Unit Duration Strings ("1.5s", "0.5m", "2.5h") */
+/** 109. Fractional Unit Duration Strings ("1.5s", "0.5m", "2.5h") */
 {
         const dfFractional = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00.000Z"), val: 1 },
@@ -1792,7 +1804,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 106. Microsecond / Micro Sign ("µs", "μs") Duration Support */
+/** 110. Microsecond / Micro Sign ("µs", "μs") Duration Support */
 {
         const dfMicro = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00.000Z"), val: 10 },
@@ -1809,7 +1821,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 107. ColumnExpr as indexColumn selector ($df.col("dt")) */
+/** 111. ColumnExpr as indexColumn selector ($df.col("dt")) */
 {
         const resExprIndex = dfMultiYear.groupByDynamic($df.col("dt"), { every: "2y" }).agg(
             $df.col("val").sum().alias("sum")
@@ -1819,7 +1831,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 108. Array of Secondary Keys with Duplicates (deduplication check) */
+/** 112. Array of Secondary Keys with Duplicates (deduplication check) */
 {
         const dfDupKeys = new DataFrame([
             { region: "US", time: 10, val: 1 },
@@ -1834,7 +1846,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 109. All Points Excluded with closed: "none" when every datapoint lands exactly on boundaries */
+/** 113. All Points Excluded with closed: "none" when every datapoint lands exactly on boundaries */
 {
         const dfExactBounds = new DataFrame([
             { time: 10, val: 1 },
@@ -1850,7 +1862,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 110. Negative and Pre-1970 UTC Dates with Calendar Month Grouping */
+/** 114. Negative and Pre-1970 UTC Dates with Calendar Month Grouping */
 {
         const dfPre1970 = new DataFrame([
             { dt: new Date("1960-01-15T00:00:00Z"), val: 100 },
@@ -1866,7 +1878,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 111. Calendar Sparse Multi-decade Gap Correctness */
+/** 115. Calendar Sparse Multi-decade Gap Correctness */
 {
         const dfCalGap = new DataFrame([
             { dt: new Date("1980-01-15T00:00:00Z"), val: 10 },
@@ -1884,7 +1896,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 112. Empty DataFrame with includeBoundaries and secondary by keys */
+/** 116. Empty DataFrame with includeBoundaries and secondary by keys */
 {
         const dfEmpty = new DataFrame<{ grp: string; time: number; val: number }>({
             grp: [],
@@ -1903,7 +1915,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 113. All NaN / null in index column */
+/** 117. All NaN / null in index column */
 {
         const dfAllNaN = new DataFrame([
             { time: null as any, val: 1 },
@@ -1918,7 +1930,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 114. Single-row DataFrame with window skipping logic */
+/** 118. Single-row DataFrame with window skipping logic */
 {
         const dfSingle = new DataFrame([
             { time: 50, val: 999 }
@@ -1935,7 +1947,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 115. Case-insensitive startBy Day of Week */
+/** 119. Case-insensitive startBy Day of Week */
 {
         const dfDays = new DataFrame([
             { date: new Date("2024-01-01T12:00:00Z"), val: 10 }, // Monday
@@ -1950,7 +1962,7 @@ const dfMultiYear = new DataFrame([
         }
 }
 
-/** 116. Fractional floating point steps with offset */
+/** 120. Fractional floating point steps with offset */
 {
         const dfFloat = new DataFrame([
             { x: 0.25, val: 1 },
@@ -1971,7 +1983,7 @@ const dfMixedFixedEvery = new DataFrame([
     { dt: new Date("2024-02-01T00:00:00Z"), val: 30 },
 ]);
 
-/** 117. Mixed fixed `every` (numeric/day) + calendar `period` ("1mo") — must not crash on null everyInterval */
+/** 121. Mixed fixed `every` (numeric/day) + calendar `period` ("1mo") — must not crash on null everyInterval */
 {
         const resMixedFixedEvery = dfMixedFixedEvery.groupByDynamic("dt", {
             every: 86_400_000 * 15,
@@ -1984,7 +1996,7 @@ const dfMixedFixedEvery = new DataFrame([
         }
 }
 
-/** 118. Mixed calendar `every` ("1mo") + fixed `period` ("15d") */
+/** 122. Mixed calendar `every` ("1mo") + fixed `period` ("15d") */
 {
         const resMixedCalEvery = dfMixedFixedEvery.groupByDynamic("dt", {
             every: "1mo",
@@ -1997,7 +2009,7 @@ const dfMixedFixedEvery = new DataFrame([
         }
 }
 
-/** 119. Calendar `closed: "right"` must NOT drop a datapoint on the exact first boundary */
+/** 123. Calendar `closed: "right"` must NOT drop a datapoint on the exact first boundary */
 {
         const dfCalRightExact = new DataFrame([
             { dt: new Date("2023-01-01T00:00:00Z"), val: 1 },
@@ -2026,7 +2038,7 @@ const dfCalOffset = new DataFrame([
     { dt: new Date("2024-01-20T00:00:00Z"), val: 20 },
 ]);
 
-/** 120. Calendar `offset` shifts window anchor properly */
+/** 124. Calendar `offset` shifts window anchor properly */
 {
         const resCalOffset = dfCalOffset.groupByDynamic("dt", {
             every: "1mo",
@@ -2043,7 +2055,7 @@ const dfCalOffset = new DataFrame([
         }
 }
 
-/** 121. Non-positive calendar durations must throw InvalidArgumentError */
+/** 125. Non-positive calendar durations must throw InvalidArgumentError */
 {
         for (const badOpts of [
             { every: "0mo" },
@@ -2063,7 +2075,7 @@ const dfCalOffset = new DataFrame([
         }
 }
 
-/** 122. Quarter ("1q") alignment when first datapoint is mid-quarter */
+/** 126. Quarter ("1q") alignment when first datapoint is mid-quarter */
 {
         const dfMidQuarter = new DataFrame([
             { dt: new Date("2023-02-15T00:00:00Z"), val: 10 },
@@ -2087,7 +2099,7 @@ const dfCalOffset = new DataFrame([
         }
 }
 
-/** 123. Calendar `every` ("1mo") + numeric `period` (ms) */
+/** 127. Calendar `every` ("1mo") + numeric `period` (ms) */
 {
         const dfCalNumericPeriod = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
@@ -2111,7 +2123,7 @@ const dfCalOffset = new DataFrame([
         }
 }
 
-/** 124. Calendar `every` + positive `offset` where shifted anchor lands AFTER minVal */
+/** 128. Calendar `every` + positive `offset` where shifted anchor lands AFTER minVal */
 {
         const dfPosOffsetShift = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
@@ -2134,7 +2146,7 @@ const dfCalOffset = new DataFrame([
         }
 }
 
-/** 125. Calendar `every` + large positive `offset` (> 1 month) */
+/** 129. Calendar `every` + large positive `offset` (> 1 month) */
 {
         const dfLargePosOffset = new DataFrame([
             { dt: new Date("2024-03-01T00:00:00Z"), val: 100 },

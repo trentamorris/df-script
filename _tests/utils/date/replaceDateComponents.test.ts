@@ -6,15 +6,19 @@ console.log("Running utils/date/replaceDateComponents.test.ts...");
 
 const baseD = new Date("2026-05-20T14:30:15.500Z");
 
-/** 1. Basic component replacement */
+/** 1. Basic year component replacement */
 {
     const replacedYear = replaceDateComponents(baseD, { year: 2030, timeZone: "UTC" });
     assertEqual(replacedYear.toISOString(), "2030-05-20T14:30:15.500Z", "replace year failed");
+}
+
+/** 2. Full component replacement to leap day */
+{
     const replacedAll = replaceDateComponents(baseD, { year: 2024, month: 2, day: 29, hour: 0, minute: 0, second: 0, ms: 0, timeZone: "UTC" });
     assertEqual(replacedAll.toISOString(), "2024-02-29T00:00:00.000Z", "replace leap day failed");
 }
 
-/** 2. negative day indexing (from month end) */
+/** 3. negative day indexing (from month end) */
 {
     const lastDayMay = replaceDateComponents(baseD, { day: -1, timeZone: "UTC" });
     assertEqual(lastDayMay.toISOString(), "2026-05-31T14:30:15.500Z", "replace day: -1 failed");
@@ -26,15 +30,19 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     assertEqual(lastDayFebNonLeap.toISOString(), "2023-02-28T14:30:15.500Z", "replace Feb non-leap -1 failed");
 }
 
-/** 3. negative month and time component indexing */
+/** 4. End of year via all-negative component indexing */
 {
     const endOfYear = replaceDateComponents(baseD, { month: -1, day: -1, hour: -1, minute: -1, second: -1, ms: -1, timeZone: "UTC" });
     assertEqual(endOfYear.toISOString(), "2026-12-31T23:59:59.999Z", "replace end of year failed");
+}
+
+/** 5. Second-to-last month via negative month indexing */
+{
     const secondToLastMonth = replaceDateComponents(baseD, { month: -2, timeZone: "UTC" });
     assertEqual(secondToLastMonth.toISOString(), "2026-11-20T14:30:15.500Z", "replace month: -2 failed");
 }
 
-/** 4. Full negative month spectrum (-1 to -12) */
+/** 6. Full negative month spectrum (-1 to -12) */
 {
     const expectedMonths = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
     for (let i = 1; i <= 12; i++) {
@@ -44,7 +52,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 5. All 12 months last day (-1) with leap/non-leap year checks */
+/** 7. All 12 months last day (-1) with leap/non-leap year checks */
 {
     const daysIn2024 = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     const daysIn2025 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -57,7 +65,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 6. Deep negative day offsets within a month (-1 to -31) */
+/** 8. Deep negative day offsets within a month (-1 to -31) */
 {
     for (let offset = 1; offset <= 31; offset++) {
         const janDay = replaceDateComponents(baseD, { month: 1, day: -offset, timeZone: "UTC" });
@@ -66,7 +74,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 7. Hour negative indexing (-1 = 23, -24 = 0) */
+/** 9. Hour negative indexing (-1 = 23, -24 = 0) */
 {
     for (let h = 1; h <= 24; h++) {
         const rHour = replaceDateComponents(baseD, { hour: -h, timeZone: "UTC" });
@@ -74,7 +82,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 8. Minute negative indexing (-1 = 59, -60 = 0) */
+/** 10. Minute negative indexing (-1 = 59, -60 = 0) */
 {
     for (let min = 1; min <= 60; min++) {
         const rMin = replaceDateComponents(baseD, { minute: -min, timeZone: "UTC" });
@@ -82,7 +90,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 9. Second negative indexing (-1 = 59, -60 = 0) */
+/** 11. Second negative indexing (-1 = 59, -60 = 0) */
 {
     for (let s = 1; s <= 60; s++) {
         const rSec = replaceDateComponents(baseD, { second: -s, timeZone: "UTC" });
@@ -90,7 +98,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 10. Millisecond negative indexing */
+/** 12. Millisecond negative indexing */
 {
     const msChecks = [
         { neg: -1, expected: 999 },
@@ -105,7 +113,7 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     }
 }
 
-/** 11. Complex combination of negative and positive components */
+/** 13. Complex combination of negative and positive components */
 {
     const combo1 = replaceDateComponents(baseD, {
         year: 2028,
@@ -120,14 +128,14 @@ const baseD = new Date("2026-05-20T14:30:15.500Z");
     assertEqual(combo1.toISOString(), "2028-02-29T23:59:59.999Z", "Complex negative leap combo failed");
 }
 
-/** 12. Preserving unspecified fields while replacing negative fields */
+/** 14. Preserving unspecified fields while replacing negative fields */
 {
     const morningD = new Date("2026-07-04T08:15:30.100Z");
     const replacedOnlyDay = replaceDateComponents(morningD, { day: -1, timeZone: "UTC" });
     assertEqual(replacedOnlyDay.toISOString(), "2026-07-31T08:15:30.100Z", "Preserving hours/mins with negative day failed");
 }
 
-/** 13. Timezone awareness with negative components */
+/** 15. Timezone awareness with negative components */
 {
     const nyDate = new Date("2026-01-15T00:00:00Z");
     const nyMonthEnd = replaceDateComponents(nyDate, { day: -1, timeZone: "America/New_York" });

@@ -142,19 +142,23 @@ const df = new DataFrame([
     }
 }
 
-/** 13. Edge Case: Filter with boolean expression ($df.lit(true) / $df.lit(false)) & predicate functions */
+/** 13. Edge Case: Filter with boolean literal expressions ($df.lit(true) / $df.lit(false)) */
 {
     const dfLitTrue = df.filter($df.lit(true));
     if (dfLitTrue.height !== 3) throw new Error("12. Filter true literal failed");
     const dfLitFalse = df.filter($df.lit(false));
     if (dfLitFalse.height !== 0) throw new Error("12. Filter false literal failed");
+}
+
+/** 14. Edge Case: Filter with constant boolean predicate functions */
+{
     const dfFnTrue = df.filter(() => true);
     if (dfFnTrue.height !== 3) throw new Error("12. Filter fn true failed");
     const dfFnFalse = df.filter(() => false);
     if (dfFnFalse.height !== 0) throw new Error("12. Filter fn false failed");
 }
 
-/** 14. Edge Case: Filter with TypedArray columns */
+/** 15. Edge Case: Filter with TypedArray columns */
 {
     const dfTypedCols = new DataFrame({
         floats: new Float64Array([10.5, 20.5, 30.5, 40.5]),
@@ -166,7 +170,7 @@ const df = new DataFrame([
     if (typedDicts[0].floats !== 30.5 || typedDicts[1].ints !== 4) throw new Error("13. Filter TypedArray values failed");
 }
 
-/** 15. Edge Case: Filter with Date objects */
+/** 16. Edge Case: Filter with Date objects */
 {
     const d1 = new Date("2026-01-01T00:00:00Z");
     const d2 = new Date("2026-06-01T00:00:00Z");
@@ -180,7 +184,7 @@ const df = new DataFrame([
     }
 }
 
-/** 16. Edge Case: Filter with multiple columns having mixed nulls/NaNs */
+/** 17. Edge Case: Filter with multiple columns having mixed nulls/NaNs */
 {
     const dfMixedCols = new DataFrame({
         a: [1, null, 3, NaN, 5],
@@ -192,7 +196,7 @@ const df = new DataFrame([
     }
 }
 
-/** 17. Edge Case: Chained .filter().filter() calls */
+/** 18. Edge Case: Chained .filter().filter() calls */
 {
     const dfChained = df.filter($df.col("age").gt(20)).filter($df.col("name").eq("Alice"));
     if (dfChained.height !== 1 || dfChained.toDicts()[0].name !== "Alice") {
@@ -200,7 +204,7 @@ const df = new DataFrame([
     }
 }
 
-/** 18. Edge Case: Zero and signed zero preservation */
+/** 19. Edge Case: Zero and signed zero preservation */
 {
     const dfZeroTable = new DataFrame({
         v: [0, -0, +0, 10, -5],
@@ -212,7 +216,7 @@ const df = new DataFrame([
     }
 }
 
-/** 19. Edge Case: Empty strings vs null strings */
+/** 20. Edge Case: Empty strings vs null strings */
 {
     const dfStrTable = new DataFrame({
         s: ["", "hello", "", "world", null]
@@ -223,14 +227,14 @@ const df = new DataFrame([
     }
 }
 
-/** 20. Edge Case: Single row DataFrame */
+/** 21. Edge Case: Single row DataFrame */
 {
     const dfSingleRow = new DataFrame([{ x: 42, y: "single" }]);
     if (dfSingleRow.filter($df.col("x").eq(42)).height !== 1) throw new Error("19. Single row match failed");
     if (dfSingleRow.filter($df.col("x").ne(42)).height !== 0) throw new Error("19. Single row mismatch failed");
 }
 
-/** 21. Edge Case: Large scale 10,000 row DataFrame filtering */
+/** 22. Edge Case: Large scale 10,000 row DataFrame filtering */
 {
     const largeN = 10000;
     const dfLargeTable = new DataFrame({
@@ -246,7 +250,7 @@ const df = new DataFrame([
     }
 }
 
-/** 22. Edge Case: DataFrame immutability check */
+/** 23. Edge Case: DataFrame immutability check */
 {
     const origHeight = df.height;
     df.filter($df.col("age").gt(25));
@@ -255,7 +259,7 @@ const df = new DataFrame([
     }
 }
 
-/** 23. Edge Case: Nested expression arrays & string column names (via _normalizeArgs) */
+/** 24. Edge Case: Nested expression arrays & string column names (via _normalizeArgs) */
 {
     const dfNestedFilter = df.filter([
         $df.col("age").gt(20),
@@ -266,7 +270,7 @@ const df = new DataFrame([
     }
 }
 
-/** 24. Edge Case: BigInt filter in DataFrame */
+/** 25. Edge Case: BigInt filter in DataFrame */
 {
     const dfBigInt = new DataFrame({
         id: [1, 2, 3],
@@ -278,7 +282,7 @@ const df = new DataFrame([
     }
 }
 
-/** 25. Edge Case: Filter empty DataFrame returns self with height 0 */
+/** 26. Edge Case: Filter empty DataFrame returns self with height 0 */
 {
     const dfEmptyBase = new DataFrame([] as any[]);
     const dfEmptyFiltered = dfEmptyBase.filter($df.col("any").gt(10));
@@ -287,7 +291,7 @@ const df = new DataFrame([
     }
 }
 
-/** 26. Edge Case: Filter matching no rows */
+/** 27. Edge Case: Filter matching no rows */
 {
     const dfNoMatch = df.filter($df.col("age").gt(9999));
     if (dfNoMatch.height !== 0) {
@@ -298,7 +302,7 @@ const df = new DataFrame([
     }
 }
 
-/** 27. Edge Case: Filter matching all rows */
+/** 28. Edge Case: Filter matching all rows */
 {
     const dfAllMatch = df.filter($df.col("age").gt(0));
     if (dfAllMatch.height !== df.height) {
@@ -306,7 +310,7 @@ const df = new DataFrame([
     }
 }
 
-/** 28. Edge Case: Filter with boolean column containing true, false, and null */
+/** 29. Edge Case: Filter with boolean column containing true, false, and null */
 {
     const dfBoolNull = new DataFrame({
         a: [1, 2, 3, 4],
@@ -318,7 +322,7 @@ const df = new DataFrame([
     }
 }
 
-/** 29. Edge Case: Multi-argument filter where one argument filters to empty */
+/** 30. Edge Case: Multi-argument filter where one argument filters to empty */
 {
     const dfMultiArgEmpty = df.filter($df.col("age").ge(20), $df.col("age").lt(10));
     if (dfMultiArgEmpty.height !== 0) {
@@ -326,7 +330,7 @@ const df = new DataFrame([
     }
 }
 
-/** 30. Edge Case: Filter with array of expressions */
+/** 31. Edge Case: Filter with array of expressions */
 {
     const dfDeepNested = df.filter([
         $df.col("age").ge(20),
@@ -337,7 +341,7 @@ const df = new DataFrame([
     }
 }
 
-/** 31. Edge Case: Filter preserving TypedArrays */
+/** 32. Edge Case: Filter preserving TypedArrays (Int32Array & Float64Array) */
 {
     const dfTyped = new DataFrame({
         idx: new Int32Array([10, 20, 30, 40]),
@@ -349,8 +353,10 @@ const df = new DataFrame([
     if (typedDictsRes[0].idx !== 30 || typedDictsRes[1].idx !== 40) {
         throw new Error("30. TypedArray filter values failed");
     }
+}
 
-    // All-false predicate returns 0-row DataFrame with preserved schema
+/** 33. Edge Case: All-false predicate returns 0-row DataFrame with preserved schema */
+{
     const dfZeroMatch = new DataFrame([
         { a: 1, b: "x" },
         { a: 2, b: "y" }
@@ -358,8 +364,10 @@ const df = new DataFrame([
     if (dfZeroMatch.height !== 0 || dfZeroMatch.width !== 2 || dfZeroMatch.schema.a === undefined) {
         throw new Error("All-false filter should preserve schema with 0 height");
     }
+}
 
-    // TypedArray column preservation after filter
+/** 34. Edge Case: Float64Array column preservation after filter */
+{
     const dfTypedFilter = new DataFrame({
         nums: new Float64Array([10.5, 20.5, 30.5]),
         tags: ["a", "b", "c"]
@@ -367,8 +375,10 @@ const df = new DataFrame([
     if (dfTypedFilter.height !== 2 || dfTypedFilter.item(0, "nums") !== 20.5) {
         throw new Error("TypedArray filter failed");
     }
+}
 
-    // NaN and null three-valued logic in filter
+/** 35. Edge Case: NaN and null three-valued logic in filter */
+{
     const dfNanNull = new DataFrame([
         { v: 10 },
         { v: NaN },
@@ -377,8 +387,10 @@ const df = new DataFrame([
     if (dfNanNull.height !== 1 || dfNanNull.item(0, "v") !== 10) {
         throw new Error("NaN/null three-valued filter failed");
     }
+}
 
-    // Immutability: original DataFrame is unchanged
+/** 36. Edge Case: Immutability — original DataFrame is unchanged after filter */
+{
     const dfOrig = new DataFrame([{ x: 1 }, { x: 2 }]);
     const dfFilteredOrig = dfOrig.filter($df.col("x").eq(2));
     if (dfOrig.height !== 2 || dfFilteredOrig.height !== 1) {
@@ -386,19 +398,23 @@ const df = new DataFrame([
     }
 }
 
-/** 32. No-op filter: zero arguments and empty array */
+/** 37. No-op filter: zero arguments */
 {
     const dfNoArgs = df.filter();
     if (dfNoArgs.height !== 3 || dfNoArgs.width !== 2) {
         throw new Error(`31. Zero-arg filter failed: expected (3, 2), got (${dfNoArgs.height}, ${dfNoArgs.width})`);
     }
+}
+
+/** 38. No-op filter: empty array */
+{
     const dfEmptyArr = df.filter([]);
     if (dfEmptyArr.height !== 3 || dfEmptyArr.width !== 2) {
         throw new Error(`31. Empty-array filter failed: expected (3, 2), got (${dfEmptyArr.height}, ${dfEmptyArr.width})`);
     }
 }
 
-/** 33. Multiple callback predicates ANDed together */
+/** 39. Multiple callback predicates ANDed together */
 {
     const dfMultiCallbacks = df.filter(
         row => row.age >= 25,
@@ -409,7 +425,7 @@ const df = new DataFrame([
     }
 }
 
-/** 34. Short-circuiting: expression failure skips callback, and first callback failure skips second */
+/** 40. Short-circuiting: expression failure skips callback */
 {
     let cbCallsAfterExpr = 0;
     df.filter(
@@ -422,7 +438,10 @@ const df = new DataFrame([
     if (cbCallsAfterExpr !== 1) {
         throw new Error(`33. Expected callback to be invoked once after expr short-circuit, got ${cbCallsAfterExpr}`);
     }
+}
 
+/** 41. Short-circuiting: first callback failure skips second callback */
+{
     let secondCbCalls = 0;
     df.filter(
         row => row.age >= 30, // only matches Alice (1 row)
@@ -436,7 +455,7 @@ const df = new DataFrame([
     }
 }
 
-/** 35. undefined -> null normalization inside rowObj getter */
+/** 42. undefined -> null normalization inside rowObj getter */
 {
     const dfUndef = new DataFrame({
         id: [1, 2],
@@ -452,7 +471,7 @@ const df = new DataFrame([
     }
 }
 
-/** 36. Callback returning non-boolean truthy / falsy values */
+/** 43. Callback returning non-boolean truthy / falsy values */
 {
     const dfTruthyReturn = new DataFrame({
         id: [1, 2, 3, 4, 5, 6]
@@ -464,7 +483,7 @@ const df = new DataFrame([
     }
 }
 
-/** 37. Non-existent column in expression throws on non-empty DataFrame */
+/** 44. Non-existent column in expression throws on non-empty DataFrame */
 {
     let threwMissingCol = false;
     try {
@@ -477,7 +496,7 @@ const df = new DataFrame([
     }
 }
 
-/** 38. Deeply nested predicate arrays (verifies .flat(Infinity)) */
+/** 45. Deeply nested predicate arrays (verifies .flat(Infinity)) */
 {
     const dfDeeplyNested = df.filter([
         [$df.col("age").ge(25)],
@@ -488,7 +507,7 @@ const df = new DataFrame([
     }
 }
 
-/** 39. TypedArray input columns filter correctly (note: filterByMask returns plain Array) */
+/** 46. TypedArray input columns filter correctly (note: filterByMask returns plain Array) */
 {
     const dfTypedBacking = new DataFrame({
         floats: new Float64Array([10.5, 20.5, 30.5]),

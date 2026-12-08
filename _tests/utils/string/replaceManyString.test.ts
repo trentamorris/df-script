@@ -3,18 +3,22 @@ import { assertEqual } from "../../testHelper";
 
 console.log("Running utils/string/replaceManyString.test.ts...");
 
-/** 1. Basic Guards & Empty Inputs */
+/** 1. Null and undefined guards */
 {
     assertEqual(replaceManyString(null, { a: "1" }), null, "null input returns null");
     assertEqual(replaceManyString(undefined, { a: "1" }), null, "undefined input returns null");
     assertEqual(replaceManyString("hello", null as any), null, "null patterns returns null");
+}
+
+/** 2. Empty inputs and empty pattern collections */
+{
     assertEqual(replaceManyString("hello", []), "hello", "empty pattern array returns input");
     assertEqual(replaceManyString("hello", {}), "hello", "empty pattern record returns input");
     assertEqual(replaceManyString("", { a: "1" }), "", "empty string returns empty string");
     assertEqual(replaceManyString("hello", ["world"]), "hello", "missing replaceWith returns input");
 }
 
-/** 2. Object Dictionary Mapping */
+/** 3. Object Dictionary Mapping */
 {
     assertEqual(
         replaceManyString("apple banana cherry", { apple: "1", banana: "2", cherry: "3" }),
@@ -23,7 +27,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 3. Array of Patterns with Array of Replacements */
+/** 4. Array of Patterns with Array of Replacements */
 {
     assertEqual(
         replaceManyString("foo bar baz", ["foo", "baz"], ["FOO", "BAZ"]),
@@ -32,7 +36,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 4. Array of Patterns with Scalar Replacement */
+/** 5. Array of Patterns with Scalar Replacement */
 {
     assertEqual(
         replaceManyString("apple banana apple cherry", ["apple", "cherry"], "fruit"),
@@ -41,7 +45,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 5. Length Mismatch Validation (Throws InvalidArgumentError) */
+/** 6. Length Mismatch Validation (Throws InvalidArgumentError) */
 {
     let threwMismatch = false;
     try {
@@ -52,7 +56,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     assertEqual(threwMismatch, true, "throws InvalidArgumentError on length mismatch");
 }
 
-/** 6. Single-element Replacement Array Auto-unpacking */
+/** 7. Single-element Replacement Array Auto-unpacking */
 {
     assertEqual(
         replaceManyString("a b c", ["a", "b", "c"], ["X"]),
@@ -61,7 +65,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 7. Leftmost / Non-overlapping Precedence (First-match takes priority) */
+/** 8. Leftmost / Non-overlapping Precedence (First-match takes priority) */
 {
     assertEqual(
         replaceManyString("catastrophe", ["cat", "catastrophe"], ["feline", "disaster"]),
@@ -75,7 +79,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 8. Overlapping Patterns */
+/** 9. Overlapping Patterns */
 {
     assertEqual(
         replaceManyString("aaaa", ["aa", "a"], ["2", "1"]),
@@ -84,7 +88,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 9. Regex Patterns with Captures and Replacement Functions */
+/** 10. Regex Patterns with Captures and Replacement Functions */
 {
     assertEqual(
         replaceManyString(
@@ -100,7 +104,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 10. Literal Mode vs Special Regex Characters */
+/** 11. Literal Mode vs Special Regex Characters */
 {
     assertEqual(
         replaceManyString(
@@ -114,7 +118,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 11. Case Insensitive Matching */
+/** 12. Case Insensitive Matching */
 {
     assertEqual(
         replaceManyString("Foo BaR BAZ", ["foo", "bar"], ["1", "2"], { asciiCaseInsensitive: true }),
@@ -123,7 +127,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 12. Unicode and Emoji Multi-pattern */
+/** 13. Unicode and Emoji Multi-pattern */
 {
     assertEqual(
         replaceManyString("I like 🍎 and 🍌 and 🍇", { "🍎": "🍏", "🍌": "🍍" }),
@@ -132,7 +136,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 13. Replacement String Expansion ($1, $& tokens) */
+/** 14. Replacement String Expansion ($1, $& tokens) */
 {
     assertEqual(
         replaceManyString(
@@ -145,7 +149,7 @@ console.log("Running utils/string/replaceManyString.test.ts...");
     );
 }
 
-/** 14. Deferred replacement callback (not invoked for discarded overlapping matches) */
+/** 15. Deferred replacement callback (not invoked for discarded overlapping matches) */
 {
     let discardedCalls = 0;
     const deferredRes = replaceManyString(

@@ -44,18 +44,22 @@ console.log("Running utils/string/splitString.test.ts...");
         "inclusive: true preserves delimiter at end of parts"
     );
     assertEqual(
-        splitString("a,b,c,d", ",", { inclusive: true, limit: 2 }),
-        ["a,", "b,", "c,d"],
-        "inclusive: true with limit"
-    );
-    assertEqual(
         splitString("apple;banana;cherry", ";", { inclusive: true }),
         ["apple;", "banana;", "cherry"],
         "inclusive with word delimiters"
     );
 }
 
-/** 6. Exact Option (Null Padding to limit + 1) */
+/** 6. Inclusive Option with limit */
+{
+    assertEqual(
+        splitString("a,b,c,d", ",", { inclusive: true, limit: 2 }),
+        ["a,", "b,", "c,d"],
+        "inclusive: true with limit"
+    );
+}
+
+/** 7. Exact Option pads with null when splits < limit + 1 */
 {
     assertEqual(
         splitString("a,b", ",", { limit: 3, exact: true }),
@@ -67,6 +71,10 @@ console.log("Running utils/string/splitString.test.ts...");
         ["a", null, null],
         "exact: true on string with 0 matches pads up to targetCount"
     );
+}
+
+/** 8. Exact Option does not pad when parts match limit + 1 */
+{
     assertEqual(
         splitString("a,b,c,d", ",", { limit: 2, exact: true }),
         ["a", "b", "c,d"],
@@ -74,7 +82,7 @@ console.log("Running utils/string/splitString.test.ts...");
     );
 }
 
-/** 7. Strict Option (Throws InvalidArgumentError if parts < limit + 1) */
+/** 9. Strict Option throws InvalidArgumentError when parts < limit + 1 */
 {
     let strictThrew = false;
     try {
@@ -83,7 +91,10 @@ console.log("Running utils/string/splitString.test.ts...");
         strictThrew = err.name === "InvalidArgumentError";
     }
     assertEqual(strictThrew, true, "strict: true throws InvalidArgumentError if parts < limit + 1");
+}
 
+/** 10. Strict Option succeeds when parts >= limit + 1 */
+{
     let strictSucceeded = false;
     try {
         const parts = splitString("a,b,c,d", ",", { limit: 2, strict: true });
@@ -94,7 +105,7 @@ console.log("Running utils/string/splitString.test.ts...");
     assertEqual(strictSucceeded, true, "strict: true succeeds when parts >= limit + 1");
 }
 
-/** 8. Literal: true vs Regex Metacharacters in Delimiter */
+/** 11. Literal: true handles regex metacharacters in delimiter */
 {
     const specialDelim = ".[*+?^${}()|";
     assertEqual(
@@ -109,7 +120,7 @@ console.log("Running utils/string/splitString.test.ts...");
     );
 }
 
-/** 9. Regex Delimiters (literal: false) */
+/** 12. Regex Delimiters (literal: false) - digit and whitespace */
 {
     assertEqual(
         splitString("a1b2c3d", "\\d", { literal: false }),
@@ -123,13 +134,17 @@ console.log("Running utils/string/splitString.test.ts...");
     );
 }
 
-/** 10. Zero-width Assertions (Lookahead / Lookbehind) */
+/** 13. Zero-width positive lookahead delimiter */
 {
     assertEqual(
         splitString("camelCaseWords", "(?=[A-Z])", { literal: false }),
         ["camel", "Case", "Words"],
         "zero-width positive lookahead delimiter"
     );
+}
+
+/** 14. Zero-width positive lookbehind delimiter */
+{
     assertEqual(
         splitString("12345", "(?<=\\d)", { literal: false }),
         ["1", "2", "3", "4", "5"],
@@ -137,13 +152,17 @@ console.log("Running utils/string/splitString.test.ts...");
     );
 }
 
-/** 11. Multi-byte Unicode & Surrogate Pairs (Emojis) */
+/** 15. Multi-byte Unicode & Surrogate Pairs with emoji delimiter */
 {
     assertEqual(
         splitString("apple🍎banana🍎cherry", "🍎", { literal: true }),
         ["apple", "banana", "cherry"],
         "splits correctly on emoji surrogate pair"
     );
+}
+
+/** 16. Multi-byte Unicode & Surrogate Pairs with empty delimiter */
+{
     assertEqual(
         splitString("🚀🛸🪐", ""),
         ["🚀", "🛸", "🪐"],
@@ -151,7 +170,7 @@ console.log("Running utils/string/splitString.test.ts...");
     );
 }
 
-/** 12. Case Insensitivity in Delimiter */
+/** 17. Case Insensitivity in Delimiter */
 {
     assertEqual(
         splitString("part1SPLITpart2splitpart3", "split", { asciiCaseInsensitive: true }),

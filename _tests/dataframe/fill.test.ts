@@ -79,7 +79,7 @@ const df = $df.dataFrame([
     if (resEmpty.length !== 0) throw new Error("df.fill empty DataFrame failed");
 }
 
-/** 8. Fill with ScalarArg (string, boolean false, number 0) */
+/** 8. Fill with ScalarArg string */
 {
     const dfScalar = $df.dataFrame([
         { s: null as string | null, flag: null as boolean | null, n: undefined as number | undefined },
@@ -87,11 +87,19 @@ const df = $df.dataFrame([
     ]);
     const filledStr = dfScalar.fill("null", { value: "N/A" }).toDicts() as any[];
     if (filledStr[0].s !== "N/A" || filledStr[0].n !== "N/A") throw new Error("df.fill ScalarArg string failed");
+}
+
+/** 9. Fill with ScalarArg boolean false */
+{
+    const dfScalar = $df.dataFrame([
+        { s: null as string | null, flag: null as boolean | null, n: undefined as number | undefined },
+        { s: "ok", flag: true, n: 5 }
+    ]);
     const filledBool = dfScalar.fill("null", { value: false }).toDicts() as any[];
     if (filledBool[0].flag !== false) throw new Error("df.fill ScalarArg boolean false failed");
 }
 
-/** 9. Fill with backward, min, max, mean, zero, one strategies */
+/** 10. Fill with backward strategy */
 {
     const dfStrat = $df.dataFrame([
         { a: null as number | null },
@@ -101,19 +109,69 @@ const df = $df.dataFrame([
     ]);
     const bwd = dfStrat.fill("null", { strategy: "backward" }).toDicts() as any[];
     if (bwd[0].a !== 10 || bwd[2].a !== 20) throw new Error("df.fill backward failed");
+}
+
+/** 11. Fill with min strategy */
+{
+    const dfStrat = $df.dataFrame([
+        { a: null as number | null },
+        { a: 10 },
+        { a: null },
+        { a: 20 }
+    ]);
     const minFill = dfStrat.fill("null", { strategy: "min" }).toDicts() as any[];
     if (minFill[0].a !== 10 || minFill[2].a !== 10) throw new Error("df.fill min failed");
+}
+
+/** 12. Fill with max strategy */
+{
+    const dfStrat = $df.dataFrame([
+        { a: null as number | null },
+        { a: 10 },
+        { a: null },
+        { a: 20 }
+    ]);
     const maxFill = dfStrat.fill("null", { strategy: "max" }).toDicts() as any[];
     if (maxFill[0].a !== 20 || maxFill[2].a !== 20) throw new Error("df.fill max failed");
+}
+
+/** 13. Fill with mean strategy */
+{
+    const dfStrat = $df.dataFrame([
+        { a: null as number | null },
+        { a: 10 },
+        { a: null },
+        { a: 20 }
+    ]);
     const meanFill = dfStrat.fill("null", { strategy: "mean" }).toDicts() as any[];
     if (meanFill[0].a !== 15 || meanFill[2].a !== 15) throw new Error("df.fill mean failed");
+}
+
+/** 14. Fill with zero strategy */
+{
+    const dfStrat = $df.dataFrame([
+        { a: null as number | null },
+        { a: 10 },
+        { a: null },
+        { a: 20 }
+    ]);
     const zeroFill = dfStrat.fill("null", { strategy: "zero" }).toDicts() as any[];
     if (zeroFill[0].a !== 0) throw new Error("df.fill zero failed");
+}
+
+/** 15. Fill with one strategy */
+{
+    const dfStrat = $df.dataFrame([
+        { a: null as number | null },
+        { a: 10 },
+        { a: null },
+        { a: 20 }
+    ]);
     const oneFill = dfStrat.fill("null", { strategy: "one" }).toDicts() as any[];
     if (oneFill[0].a !== 1) throw new Error("df.fill one failed");
 }
 
-/** 10. Fill with limit: 0 (no fills applied) */
+/** 16. Fill with limit: 0 (no fills applied) */
 {
     const dfFwdAll = $df.dataFrame([
         { a: 1, b: null },
@@ -125,21 +183,21 @@ const df = $df.dataFrame([
     if (limitZero[1].a !== null || limitZero[2].a !== null) throw new Error("df.fill limit 0 should not fill");
 }
 
-/** 11. All-null column with strategy: "forward" remains all-null */
+/** 17. All-null column with strategy: "forward" remains all-null */
 {
     const allNullDf = $df.dataFrame([{ a: null as number | null }, { a: null }]);
     const allNullFwd = allNullDf.fill("null", { strategy: "forward" }).toDicts() as any[];
     if (allNullFwd[0].a !== null || allNullFwd[1].a !== null) throw new Error("df.fill all-null forward should stay null");
 }
 
-/** 12. No missing values (no-op) */
+/** 18. No missing values (no-op) */
 {
     const cleanDf = $df.dataFrame([{ a: 1 }, { a: 2 }]);
     const cleanRes = cleanDf.fill("all", { value: 99 }).toDicts() as any[];
     if (cleanRes[0].a !== 1 || cleanRes[1].a !== 2) throw new Error("df.fill clean DataFrame should be unchanged");
 }
 
-/** 13. Fill with ScalarArg as target (sentinel number & sentinel string) */
+/** 19. Fill with ScalarArg as target (sentinel number) */
 {
     const dfSentinel = $df.dataFrame([
         { a: 1, b: -999, s: "ok" },
@@ -147,11 +205,19 @@ const df = $df.dataFrame([
     ]);
     const filledSentinelNum = dfSentinel.fill(-999, { value: 0 }).toDicts() as any[];
     if (filledSentinelNum[0].b !== 0 || filledSentinelNum[1].a !== 0) throw new Error("df.fill ScalarArg target number failed");
+}
+
+/** 20. Fill with ScalarArg as target (sentinel string) */
+{
+    const dfSentinel = $df.dataFrame([
+        { a: 1, b: -999, s: "ok" },
+        { a: -999, b: 2, s: "N/A" }
+    ]);
     const filledSentinelStr = dfSentinel.fill("N/A", { value: null }).toDicts() as any[];
     if (filledSentinelStr[1].s !== null || filledSentinelStr[0].s !== "ok") throw new Error("df.fill ScalarArg target string failed");
 }
 
-/** 14. Backward strategy with consecutive limit */
+/** 21. Backward strategy with consecutive limit */
 {
     const dfBwdLimit = $df.dataFrame([
         { a: null as number | null },
@@ -165,7 +231,7 @@ const df = $df.dataFrame([
     }
 }
 
-/** 15. Special numeric targets: Infinity, -Infinity, boolean false */
+/** 22. Special numeric targets: Infinity and -Infinity */
 {
     const dfSpecial = $df.dataFrame([
         { x: Infinity, y: -Infinity, b: false },
@@ -173,18 +239,26 @@ const df = $df.dataFrame([
     ]);
     const noInf = dfSpecial.fill(Infinity, { value: 0 }).fill(-Infinity, { value: 0 }).toDicts() as any[];
     if (noInf[0].x !== 0 || noInf[0].y !== 0) throw new Error("df.fill Infinity/-Infinity failed");
+}
+
+/** 23. Special target: boolean false */
+{
+    const dfSpecial = $df.dataFrame([
+        { x: Infinity, y: -Infinity, b: false },
+        { x: 1, y: 2, b: true }
+    ]);
     const flipFalse = dfSpecial.fill(false, { value: true }).toDicts() as any[];
     if (flipFalse[0].b !== true) throw new Error("df.fill boolean false target failed");
 }
 
-/** 16. Negative zero (-0) target */
+/** 24. Negative zero (-0) target */
 {
     const dfNegZero = $df.dataFrame([{ a: -0 }, { a: 1 }]);
     const negZeroRes = dfNegZero.fill(0, { value: 99 }).toDicts() as any[];
     if (negZeroRes[0].a !== 99 || negZeroRes[1].a !== 1) throw new Error("df.fill -0 target failed");
 }
 
-/** 17. TypedArray columns (Float64Array with NaN, Int32Array with sentinel) */
+/** 25. TypedArray columns (Float64Array with NaN, Int32Array with sentinel) */
 {
     const dfTyped = $df.dataFrame({
         f: new Float64Array([1.5, NaN, 3.5]),
@@ -194,7 +268,7 @@ const df = $df.dataFrame([
     if (typedRes[0].f !== 1.5 || typedRes[1].f !== 0 || typedRes[1].i !== 20) throw new Error("df.fill TypedArray failed");
 }
 
-/** 18. Date column with null */
+/** 26. Date column with null */
 {
     const d1 = new Date("2026-01-01T00:00:00Z");
     const d2 = new Date("2026-01-02T00:00:00Z");
@@ -203,21 +277,21 @@ const df = $df.dataFrame([
     if (!(dateRes[1].d instanceof Date) || dateRes[1].d.getTime() !== d2.getTime()) throw new Error("df.fill Date failed");
 }
 
-/** 19. BigInt column with null */
+/** 27. BigInt column with null */
 {
     const dfBigInt = $df.dataFrame([{ b: 10n as bigint | null }, { b: null }]);
     const bigIntRes = dfBigInt.fill("null", { value: 0n }).toDicts() as any[];
     if (bigIntRes[1].b !== 0n) throw new Error("df.fill BigInt failed");
 }
 
-/** 20. fill("nan", { strategy: "mean" }) ignores NaN when computing mean */
+/** 28. fill("nan", { strategy: "mean" }) ignores NaN when computing mean */
 {
     const dfNanMean = $df.dataFrame([{ a: 10 }, { a: NaN }, { a: 20 }]);
     const nanMeanRes = dfNanMean.fill("nan", { strategy: "mean" }).toDicts() as any[];
     if (nanMeanRes[1].a !== 15) throw new Error("df.fill nan mean failed");
 }
 
-/** 21. fill("all", { strategy: "forward" }) fills both null and NaN */
+/** 29. fill("all", { strategy: "forward" }) fills both null and NaN */
 {
     const dfAllFwd = $df.dataFrame([{ a: 5 as number | null }, { a: null }, { a: NaN }, { a: 10 }]);
     const allFwdRes = dfAllFwd.fill("all", { strategy: "forward" }).toDicts() as any[];

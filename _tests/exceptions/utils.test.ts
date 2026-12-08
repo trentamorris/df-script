@@ -10,11 +10,15 @@ import {
 
 console.log("Running exceptions/utils.test.ts...");
 
-/** 1. assertColumnExists */
+/** 1. assertColumnExists succeeds for existing column */
 {
     const sampleCols = { a: [1, 2], b: ["x", "y"] };
     assertColumnExists("a", sampleCols, "Select column");
+}
 
+/** 2. assertColumnExists throws ColumnNotFoundError for missing column */
+{
+    const sampleCols = { a: [1, 2], b: ["x", "y"] };
     try {
         assertColumnExists("missing", sampleCols, "Select column");
         throw new Error("Expected ColumnNotFoundError from assertColumnExists");
@@ -28,18 +32,29 @@ console.log("Running exceptions/utils.test.ts...");
     }
 }
 
-/** 2. assertHeight */
+/** 3. assertHeight returns 0 for empty object without explicit height */
 {
     if (assertHeight({}) !== 0) {
         throw new Error("Expected assertHeight({}) to return 0");
     }
+}
+
+/** 4. assertHeight returns explicit height for empty object */
+{
     if (assertHeight({}, 5) !== 5) {
         throw new Error("Expected assertHeight({}, 5) to return 5");
     }
+}
+
+/** 5. assertHeight infers matching height from array and typed array columns */
+{
     if (assertHeight({ a: [1, 2, 3], b: new Int32Array([4, 5, 6]) }) !== 3) {
         throw new Error("Expected assertHeight to infer height 3");
     }
+}
 
+/** 6. assertHeight throws ShapeError on mismatched column lengths */
+{
     try {
         assertHeight({ a: [1, 2], b: [1, 2, 3] });
         throw new Error("Expected ShapeError from mismatched column lengths");
@@ -48,7 +63,10 @@ console.log("Running exceptions/utils.test.ts...");
             throw new Error(`Unexpected assertHeight error: ${err}`);
         }
     }
+}
 
+/** 7. assertHeight throws ShapeError on explicit height mismatch */
+{
     try {
         assertHeight({ a: [1, 2] }, 4);
         throw new Error("Expected ShapeError from explicit height mismatch");
@@ -59,12 +77,15 @@ console.log("Running exceptions/utils.test.ts...");
     }
 }
 
-/** 3. assertNotNull */
+/** 8. assertNotNull returns non-nullish values unchanged */
 {
     if (assertNotNull(123) !== 123) throw new Error("assertNotNull(123) mismatch");
     if (assertNotNull(false) !== false) throw new Error("assertNotNull(false) mismatch");
     if (assertNotNull("") !== "") throw new Error("assertNotNull('') mismatch");
+}
 
+/** 9. assertNotNull throws InvalidArgumentError with custom message for null */
+{
     try {
         assertNotNull(null, "Cannot be null");
         throw new Error("Expected InvalidArgumentError from assertNotNull(null)");
@@ -73,7 +94,10 @@ console.log("Running exceptions/utils.test.ts...");
             throw new Error(`assertNotNull(null) error mismatch: ${err}`);
         }
     }
+}
 
+/** 10. assertNotNull throws InvalidArgumentError with default message for undefined */
+{
     try {
         assertNotNull(undefined);
         throw new Error("Expected InvalidArgumentError from assertNotNull(undefined)");
@@ -84,9 +108,13 @@ console.log("Running exceptions/utils.test.ts...");
     }
 }
 
-/** 4. assertValidArgument */
+/** 11. assertValidArgument succeeds when condition is true */
 {
     assertValidArgument(true, "ok");
+}
+
+/** 12. assertValidArgument throws InvalidArgumentError when condition is false */
+{
     try {
         assertValidArgument(false, "Condition failed");
         throw new Error("Expected InvalidArgumentError from assertValidArgument");

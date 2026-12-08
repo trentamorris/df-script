@@ -89,7 +89,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 6. Named Capture Groups Globally */
+/** 6. Named Capture Groups Globally - group 'k' and group 'v' */
 {
     assertEqual(
         extractRegexAll(kvStr, kvPattern, { groupIndex: "k" }),
@@ -101,6 +101,10 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
         ["1", "2", "3"],
         "extracts named group 'v' across all occurrences"
     );
+}
+
+/** 7. Missing Named Capture Group Globally returns nulls */
+{
     assertEqual(
         extractRegexAll(kvStr, kvPattern, { groupIndex: "missing" }),
         [null, null, null],
@@ -108,7 +112,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 7. Optional Capture Groups Partially Present */
+/** 8. Optional Capture Groups Partially Present */
 {
     assertEqual(
         extractRegexAll(optStr, optPattern, { groupIndex: 1 }),
@@ -122,7 +126,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 8. Case Insensitivity */
+/** 9. Case Insensitivity */
 {
     assertEqual(
         extractRegexAll("Foo foo FOO", /foo/, { asciiCaseInsensitive: true }),
@@ -131,7 +135,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 9. String Pattern Input with Regexp Syntax */
+/** 10. String Pattern Input with Regexp Syntax */
 {
     assertEqual(
         extractRegexAll("item-1, item-2, item-3", "item-(\\d+)", { groupIndex: 1 }),
@@ -140,7 +144,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 10. Single Occurrence with extractRegexAll */
+/** 11. Single Occurrence with extractRegexAll */
 {
     assertEqual(
         extractRegexAll("only-one-here", /one/),
@@ -149,7 +153,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 11. Multi-line Strings with Global Patterns */
+/** 12. Multi-line Strings with Global Patterns */
 {
     assertEqual(
         extractRegexAll(multiLine, /^row\s+(\d+)$/m, { groupIndex: 1 }),
@@ -158,7 +162,7 @@ const emojiStr = "⭐️ 5 star, ⭐️ 4 star, ⭐️ 3 star";
     );
 }
 
-/** 12. Emojis and Unicode */
+/** 13. Emojis and Unicode */
 {
     assertEqual(
         extractRegexAll(emojiStr, /⭐️\s+(\d+)/, { groupIndex: 1 }),

@@ -39,35 +39,70 @@ console.log("Running columnExpressions/mixins/arrayExpr/contains.test.ts...");
     if (resDyn[3].found !== null) throw new Error("Expected null for dynamic target null (Kleene logic)");
 }
 
-/** 3. Edge cases: undefined (Kleene logic), non-array types, and Float64Array with NaN */
+/** 3. Undefined target with Kleene logic */
 {
     const dfEdge = $df.dataFrame([
-        { arr: [undefined, null, 0], f64: new Float64Array([NaN, 1.5]), bools: [true, false] },
-        { arr: [1, 2], f64: new Float64Array([0]), bools: [] },
-        { arr: null, f64: { length: 2, 0: 1 }, bools: null }
-    ], { arr: ObjectDataType, f64: ObjectDataType, bools: ObjectDataType });
+        { arr: [undefined, null, 0] },
+        { arr: [1, 2] },
+        { arr: null }
+    ], { arr: ObjectDataType });
 
     const resEdge = dfEdge.select([
-        $df.col("arr").arr.contains($df.lit(undefined)).alias("has_undefined"),
-        $df.col("f64").arr.contains($df.lit(NaN)).alias("f64_has_nan"),
-        $df.col("f64").arr.contains($df.lit(1.5)).alias("f64_has_float"),
-        $df.col("bools").arr.contains($df.lit(true)).alias("has_true"),
-        $df.col("bools").arr.contains($df.lit(false)).alias("has_false")
+        $df.col("arr").arr.contains($df.lit(undefined)).alias("has_undefined")
     ]).toDicts() as any[];
 
     // When target item is undefined/null, Kleene logic in evalBinaryOp evaluates to null
     if (resEdge[0].has_undefined !== null) throw new Error("Expected has_undefined null due to Kleene logic");
-    if (resEdge[0].f64_has_nan !== true) throw new Error("Expected f64_has_nan true for Float64Array with NaN");
-    if (resEdge[0].f64_has_float !== true) throw new Error("Expected f64_has_float true");
-    if (resEdge[0].has_true !== true) throw new Error("Expected has_true true");
-    if (resEdge[0].has_false !== true) throw new Error("Expected has_false true");
-
     if (resEdge[1].has_undefined !== null) throw new Error("Expected has_undefined null due to Kleene logic");
-    if (resEdge[1].f64_has_nan !== false) throw new Error("Expected f64_has_nan false");
-    if (resEdge[1].has_true !== false) throw new Error("Expected has_true false for empty bools");
-
-    // Row 2 is non-array values (null, plain object with length property) -> must be null
     if (resEdge[2].has_undefined !== null) throw new Error("Expected null for null arr");
-    if (resEdge[2].f64_has_nan !== null) throw new Error("Expected null for plain object with length property");
-    if (resEdge[2].has_true !== null) throw new Error("Expected null for null bools");
+}
+
+/** 4. Float64Array with NaN and float targets */
+{
+    const dfF64 = $df.dataFrame([
+        { f64: new Float64Array([NaN, 1.5]) },
+        { f64: new Float64Array([0]) }
+    ], { f64: ObjectDataType });
+
+    const resF64 = dfF64.select([
+        $df.col("f64").arr.contains($df.lit(NaN)).alias("f64_has_nan"),
+        $df.col("f64").arr.contains($df.lit(1.5)).alias("f64_has_float")
+    ]).toDicts() as any[];
+
+    if (resF64[0].f64_has_nan !== true) throw new Error("Expected f64_has_nan true for Float64Array with NaN");
+    if (resF64[0].f64_has_float !== true) throw new Error("Expected f64_has_float true");
+    if (resF64[1].f64_has_nan !== false) throw new Error("Expected f64_has_nan false");
+}
+
+/** 5. Boolean arrays with true and false targets */
+{
+    const dfBools = $df.dataFrame([
+        { bools: [true, false] },
+        { bools: [] },
+        { bools: null }
+    ], { bools: ObjectDataType });
+
+    const resBools = dfBools.select([
+        $df.col("bools").arr.contains($df.lit(true)).alias("has_true"),
+        $df.col("bools").arr.contains($df.lit(false)).alias("has_false")
+    ]).toDicts() as any[];
+
+    if (resBools[0].has_true !== true) throw new Error("Expected has_true true");
+    if (resBools[0].has_false !== true) throw new Error("Expected has_false true");
+    if (resBools[1].has_true !== false) throw new Error("Expected has_true false for empty bools");
+    if (resBools[2].has_true !== null) throw new Error("Expected null for null bools");
+}
+
+/** 6. Non-array plain object with length property returns null */
+{
+    const dfNonArr = $df.dataFrame([
+        { f64: { length: 2, 0: 1 } }
+    ], { f64: ObjectDataType });
+
+    const resNonArr = dfNonArr.select([
+        $df.col("f64").arr.contains($df.lit(NaN)).alias("f64_has_nan")
+    ]).toDicts() as any[];
+
+    // Plain object with length property -> must be null
+    if (resNonArr[0].f64_has_nan !== null) throw new Error("Expected null for plain object with length property");
 }

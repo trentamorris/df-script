@@ -111,23 +111,33 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 9. Multiline text inside quotes and escaped quotes */
+/** 9. Multiline text inside quotes */
 {
-    const multilineCsv = 'id,note\n1,"Hello\nWorld"\n2,"She said ""Hello"""';
+    const multilineCsv = 'id,note\n1,"Hello\nWorld"';
     const dfMulti = $df.readCsv(multilineCsv);
-    if (dfMulti.height !== 2) {
-        throw new Error(`Multiline quoted CSV height failed: expected 2, got ${dfMulti.height}`);
+    if (dfMulti.height !== 1) {
+        throw new Error(`Multiline quoted CSV height failed: expected 1, got ${dfMulti.height}`);
     }
     const multiRows = dfMulti.toDicts();
     if (multiRows[0].note !== "Hello\nWorld") {
         throw new Error("Multiline quoted text failed");
     }
-    if (multiRows[1].note !== 'She said "Hello"') {
-        throw new Error('Escaped double quotes failed: got ' + multiRows[1].note);
+}
+
+/** 10. Escaped double quotes inside quoted field */
+{
+    const escapedCsv = 'id,note\n2,"She said ""Hello"""';
+    const dfEscaped = $df.readCsv(escapedCsv);
+    if (dfEscaped.height !== 1) {
+        throw new Error(`Escaped quoted CSV height failed: expected 1, got ${dfEscaped.height}`);
+    }
+    const escapedRows = dfEscaped.toDicts();
+    if (escapedRows[0].note !== 'She said "Hello"') {
+        throw new Error('Escaped double quotes failed: got ' + escapedRows[0].note);
     }
 }
 
-/** 10. Single column and trailing newline */
+/** 11. Single column and trailing newline */
 {
     const singleColCsv = "val\n10\n20\n30\n";
     const dfSingle = $df.readCsv(singleColCsv);
@@ -136,7 +146,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 11. CRLF (\r\n) line endings */
+/** 12. CRLF (\r\n) line endings */
 {
     const dfCrlf = $df.readCsv("a,b\r\n1,x\r\n2,y\r\n");
     if (dfCrlf.height !== 2 || dfCrlf.toDicts()[1].b !== "y") {
@@ -144,7 +154,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 12. Unicode and emoji values */
+/** 13. Unicode and emoji values */
 {
     const dfUnicode = $df.readCsv("city,emoji\n東京,🚀\nMünchen,✨");
     if (dfUnicode.height !== 2 || dfUnicode.toDicts()[0].city !== "東京" || dfUnicode.toDicts()[1].emoji !== "✨") {
@@ -152,7 +162,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 13. Tab-separated (TSV) */
+/** 14. Tab-separated (TSV) */
 {
     const dfTsv2 = $df.readCsv("a\tb\n1\tx\n2\ty", { separator: "\t" });
     if (dfTsv2.height !== 2 || dfTsv2.toDicts()[0].b !== "x") {
@@ -160,7 +170,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 14. Quoted fields containing commas */
+/** 15. Quoted fields containing commas */
 {
     const dfQuotedComma = $df.readCsv('name,note\n"Doe, Jane","a, b, c"');
     if (dfQuotedComma.toDicts()[0].name !== "Doe, Jane" || dfQuotedComma.toDicts()[0].note !== "a, b, c") {
@@ -168,7 +178,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 15. Boolean column inference */
+/** 16. Boolean column inference */
 {
     const dfBool = $df.readCsv("flag\ntrue\nfalse\ntrue");
     if (dfBool.toDicts()[0].flag !== true || dfBool.toDicts()[1].flag !== false) {
@@ -176,7 +186,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 16. Mixed int and float column inference */
+/** 17. Mixed int and float column inference */
 {
     const dfFloat = $df.readCsv("n\n1\n2.5\n3");
     if (dfFloat.toDicts()[0].n !== 1 || dfFloat.toDicts()[1].n !== 2.5) {
@@ -184,7 +194,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 17. Empty cells in numeric column */
+/** 18. Empty cells in numeric column */
 {
     const dfEmptyCells = $df.readCsv("a,b\n1,\n,2");
     if (dfEmptyCells.height !== 2) {
@@ -192,7 +202,7 @@ const csvContent = `id,name,age,active,score
     }
 }
 
-/** 18. Whitespace-only input */
+/** 19. Whitespace-only input */
 {
     const dfWs = $df.readCsv("   \n  ");
     if (dfWs.width === 0 && dfWs.height !== 0) {

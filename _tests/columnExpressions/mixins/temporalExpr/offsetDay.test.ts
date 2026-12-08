@@ -5,30 +5,49 @@ console.log("Running columnExpressions/mixins/temporalExpr/offsetDay.test.ts..."
 const getISOStr = (val: any) => (val instanceof Date ? val : new Date(val)).toISOString().split("T")[0];
 const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toISOString();
 
-/** 1. Basic scalar, column, and business day offsets */
+/** 1. Basic scalar day offset */
 {
     const df = $df.dataFrame([
-        { date: "2026-05-21", offset: 3 }, // Thursday
-        { date: "2026-05-22", offset: 1 }, // Friday
-        { date: "2026-05-20", offset: 0 },
-        { date: "2026-05-20", offset: -3 },
+        { date: "2026-05-21" } // Thursday
+    ], { date: $df.Date });
+
+    const res = df.select([
+        $df.col("date").dt.offsetDay(3).alias("add_scalar")
+    ]).toDicts() as any[];
+
+    if (getISOStr(res[0].add_scalar) !== "2026-05-24") throw new Error("Thursday + 3 days = 2026-05-24");
+}
+
+/** 2. Column-based day offset with null propagation */
+{
+    const df = $df.dataFrame([
+        { date: "2026-05-21", offset: 3 },
         { date: null, offset: 2 },
         { date: "2026-05-20", offset: null }
     ], { date: $df.Date, offset: $df.Int32 });
 
     const res = df.select([
-        $df.col("date").dt.offsetDay(3).alias("add_scalar"),
-        $df.col("date").dt.offsetDay($df.col("offset")).alias("add_col"),
+        $df.col("date").dt.offsetDay($df.col("offset")).alias("add_col")
+    ]).toDicts() as any[];
+
+    if (getISOStr(res[0].add_col) !== "2026-05-24") throw new Error("Thursday + 3 days = 2026-05-24");
+    if (res[1].add_col !== null || res[2].add_col !== null) throw new Error("Null date or offset should produce null");
+}
+
+/** 3. Basic business day offset excluding weekends */
+{
+    const df = $df.dataFrame([
+        { date: "2026-05-22", offset: 1 } // Friday
+    ], { date: $df.Date, offset: $df.Int32 });
+
+    const res = df.select([
         $df.col("date").dt.offsetDay($df.col("offset"), { excludeWeekdays: [0, 6] }).alias("biz_offset")
     ]).toDicts() as any[];
 
-    if (getISOStr(res[0].add_scalar) !== "2026-05-24") throw new Error("Thursday + 3 days = 2026-05-24");
-    if (getISOStr(res[1].biz_offset) !== "2026-05-25") throw new Error("Friday + 1 biz day = 2026-05-25 (Monday)");
-    if (res[4].add_col !== null || res[5].add_col !== null) throw new Error("Null date or offset should produce null");
-
+    if (getISOStr(res[0].biz_offset) !== "2026-05-25") throw new Error("Friday + 1 biz day = 2026-05-25 (Monday)");
 }
 
-/** 2. Negative and zero offsets across weekends */
+/** 4. Negative and zero offsets across weekends */
 {
     const dfNegative = $df.dataFrame([
         { date: "2026-05-18", n: -1 }, // Mon - 1 biz day -> Fri 2026-05-15
@@ -48,7 +67,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 3. Holidays & Multi-day Holiday Clusters */
+/** 5. Holidays & Multi-day Holiday Clusters */
 {
     const dfHolidays = $df.dataFrame([
         { date: "2026-05-18", step: 1 }, // Mon + 1 with Tue holiday -> Wed 2026-05-20
@@ -69,7 +88,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 4. Weekend Roll options (forward, backward, raise) */
+/** 6. Weekend roll forward option */
 {
     const dfWeekend = $df.dataFrame([
         { date: "2026-05-23" }, // Saturday
@@ -78,21 +97,32 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
     const resRoll = dfWeekend.select([
         $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], roll: "forward" }).alias("roll_fwd"),
-        $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], roll: "backward" }).alias("roll_bwd"),
-        $df.col("date").dt.offsetDay(1, { excludeWeekdays: [0, 6], roll: "forward" }).alias("fwd_step1"),
-        $df.col("date").dt.offsetDay(-1, { excludeWeekdays: [0, 6], roll: "backward" }).alias("bwd_step1")
+        $df.col("date").dt.offsetDay(1, { excludeWeekdays: [0, 6], roll: "forward" }).alias("fwd_step1")
     ]).toDicts() as any[];
 
     if (getISOStr(resRoll[0].roll_fwd) !== "2026-05-25") throw new Error("Sat roll forward to Mon failed");
     if (getISOStr(resRoll[1].roll_fwd) !== "2026-05-25") throw new Error("Sun roll forward to Mon failed");
-    if (getISOStr(resRoll[0].roll_bwd) !== "2026-05-22") throw new Error("Sat roll backward to Fri failed");
-    if (getISOStr(resRoll[1].roll_bwd) !== "2026-05-22") throw new Error("Sun roll backward to Fri failed");
     if (getISOStr(resRoll[0].fwd_step1) !== "2026-05-26") throw new Error("Sat roll fwd + 1 bday = Tue failed");
-    if (getISOStr(resRoll[0].bwd_step1) !== "2026-05-21") throw new Error("Sat roll bwd - 1 bday = Thu failed");
-
 }
 
-/** 5. Month, Year, and Leap Year boundaries */
+/** 7. Weekend roll backward option */
+{
+    const dfWeekend = $df.dataFrame([
+        { date: "2026-05-23" }, // Saturday
+        { date: "2026-05-24" }  // Sunday
+    ], { date: $df.Date });
+
+    const resRoll = dfWeekend.select([
+        $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], roll: "backward" }).alias("roll_bwd"),
+        $df.col("date").dt.offsetDay(-1, { excludeWeekdays: [0, 6], roll: "backward" }).alias("bwd_step1")
+    ]).toDicts() as any[];
+
+    if (getISOStr(resRoll[0].roll_bwd) !== "2026-05-22") throw new Error("Sat roll backward to Fri failed");
+    if (getISOStr(resRoll[1].roll_bwd) !== "2026-05-22") throw new Error("Sun roll backward to Fri failed");
+    if (getISOStr(resRoll[0].bwd_step1) !== "2026-05-21") throw new Error("Sat roll bwd - 1 bday = Thu failed");
+}
+
+/** 8. Month, Year, and Leap Year boundaries */
 {
     const dfLeapAndYear = $df.dataFrame([
         { date: "2024-02-28", n: 1 },  // Leap year Feb 28 Wed + 1 -> Feb 29 Thu
@@ -117,7 +147,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 6. Time and Sub-day Preservations (Time of Day should be preserved) */
+/** 9. Time of day preservation for calendar day offsets */
 {
     const dfTime = $df.dataFrame([
         { dt: "2026-05-18T14:32:45.678Z" },
@@ -126,18 +156,28 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
     ], { dt: $df.Datetime });
 
     const resTime = dfTime.select([
-        $df.col("dt").dt.offsetDay(1).alias("plus1"),
-        $df.col("dt").dt.offsetDay(5, { excludeWeekdays: [0, 6] }).alias("plus5_biz")
+        $df.col("dt").dt.offsetDay(1).alias("plus1")
     ]).toDicts() as any[];
 
     if (getFullISO(resTime[0].plus1) !== "2026-05-19T14:32:45.678Z") throw new Error("Time preservation failed on plus1");
     if (getFullISO(resTime[1].plus1) !== "2026-05-19T00:00:00.001Z") throw new Error("Early morning time preservation failed");
     if (getFullISO(resTime[2].plus1) !== "2026-05-19T23:59:59.999Z") throw new Error("Late night time preservation failed");
-    if (getFullISO(resTime[0].plus5_biz) !== "2026-05-25T14:32:45.678Z") throw new Error("Time preservation failed across weekend");
-
 }
 
-/** 7. Missing, Null, Undefined & Mixed Inputs */
+/** 10. Time of day preservation across weekend business day offsets */
+{
+    const dfTime = $df.dataFrame([
+        { dt: "2026-05-18T14:32:45.678Z" }
+    ], { dt: $df.Datetime });
+
+    const resTime = dfTime.select([
+        $df.col("dt").dt.offsetDay(5, { excludeWeekdays: [0, 6] }).alias("plus5_biz")
+    ]).toDicts() as any[];
+
+    if (getFullISO(resTime[0].plus5_biz) !== "2026-05-25T14:32:45.678Z") throw new Error("Time preservation failed across weekend");
+}
+
+/** 11. Missing, Null, Undefined & Mixed Inputs */
 {
     const dfMixed = $df.dataFrame([
         { date: "not-a-valid-date", n: 1 },
@@ -161,7 +201,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 8. Custom Workweeks (Middle East Sunday-Thursday with Friday/Saturday off) */
+/** 12. Custom Workweeks (Middle East Sunday-Thursday with Friday/Saturday off) */
 {
     const dfME = $df.dataFrame([
         { date: "2026-05-21", n: 1 }, // Thursday + 1 -> Sunday 2026-05-24
@@ -177,7 +217,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 9. Edge Case 1: DST (Daylight Saving Time) Spring Forward / Fall Back Wall-Clock Invariance */
+/** 13. Edge Case 1: DST (Daylight Saving Time) Spring Forward / Fall Back Wall-Clock Invariance */
 {
     // US Spring forward occurred March 8, 2026 (Sunday). Advance across the DST gap in localized timezone timestamps
     const dfDST = $df.dataFrame([
@@ -194,7 +234,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 10. Edge Case 2: Multi-Month Holiday Drought (Skipping an entire month of holidays) */
+/** 14. Edge Case 2: Multi-Month Holiday Drought (Skipping an entire month of holidays) */
 {
     // Every day in February 2026 is registered as a holiday
     const allFebHolidays: string[] = [];
@@ -219,7 +259,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 11. Edge Case 3: 1-Day Work Week (6-Day Weekend where only Wednesday is a working day) */
+/** 15. Edge Case 3: 1-Day Work Week (6-Day Weekend where only Wednesday is a working day) */
 {
     const dfOneDay = $df.dataFrame([
         { date: "2026-05-20", n: 1 },   // Wednesday May 20 + 1 -> Wednesday May 27 (+7 cal days)
@@ -239,7 +279,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 12. Edge Case 4: Roll on Starting Dates that are simultaneously Excluded Weekday AND Explicit Holiday */
+/** 16. Edge Case 4a: Roll forward on starting date that is both excluded weekday and holiday */
 {
     const dfSatHoliday = $df.dataFrame([
         { date: "2026-05-23" } // Saturday, also listed in holidays
@@ -247,17 +287,27 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
     const resSatHol = dfSatHoliday.select([
         $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], holidays: ["2026-05-23"], roll: "forward" }).alias("roll_fwd"),
-        $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], holidays: ["2026-05-23"], roll: "backward" }).alias("roll_bwd"),
         $df.col("date").dt.offsetDay(1, { excludeWeekdays: [0, 6], holidays: ["2026-05-23"], roll: "forward" }).alias("roll_fwd_step1")
     ]).toDicts() as any[];
 
     if (getISOStr(resSatHol[0].roll_fwd) !== "2026-05-25") throw new Error("Sat weekend+holiday roll forward failed");
-    if (getISOStr(resSatHol[0].roll_bwd) !== "2026-05-22") throw new Error("Sat weekend+holiday roll backward failed");
     if (getISOStr(resSatHol[0].roll_fwd_step1) !== "2026-05-26") throw new Error("Sat weekend+holiday roll forward + 1 bday failed");
-
 }
 
-/** 13. Edge Case 5: Large Long-Term Horizons (e.g. 500 business days = 100 weeks = 700 calendar days) */
+/** 17. Edge Case 4b: Roll backward on starting date that is both excluded weekday and holiday */
+{
+    const dfSatHoliday = $df.dataFrame([
+        { date: "2026-05-23" } // Saturday, also listed in holidays
+    ], { date: $df.Date });
+
+    const resSatHol = dfSatHoliday.select([
+        $df.col("date").dt.offsetDay(0, { excludeWeekdays: [0, 6], holidays: ["2026-05-23"], roll: "backward" }).alias("roll_bwd")
+    ]).toDicts() as any[];
+
+    if (getISOStr(resSatHol[0].roll_bwd) !== "2026-05-22") throw new Error("Sat weekend+holiday roll backward failed");
+}
+
+/** 18. Edge Case 5: Large Long-Term Horizons (e.g. 500 business days = 100 weeks = 700 calendar days) */
 {
     const dfLarge = $df.dataFrame([
         { date: "2026-05-18", n: 250 },  // 50 weeks = 350 calendar days -> 2027-05-03
@@ -273,7 +323,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 14. Edge Case 6: Mixed & Chaotic Holiday Format Handling in Column Expression Pipeline */
+/** 19. Edge Case 6: Mixed & Chaotic Holiday Format Handling in Column Expression Pipeline */
 {
     const dfChaoticHol = $df.dataFrame([
         { date: "2026-05-18", n: 1 } // Monday + 1 bday with Tuesday formatted as Date obj, string, and timestamp
@@ -297,7 +347,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 15. Edge Case 7: Leap Day Feb 29 As Start Date With Positive and Negative Offsets */
+/** 20. Edge Case 7: Leap Day Feb 29 As Start Date With Positive and Negative Offsets */
 {
     const dfLeapStart = $df.dataFrame([
         { date: "2024-02-29", n: 1 },  // Thursday leap day + 1 -> Friday Mar 1
@@ -317,7 +367,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 16. Edge Case 8: Century Leap Year vs Normal Century Rule (Year 2000 vs 2100) */
+/** 21. Edge Case 8: Century Leap Year vs Normal Century Rule (Year 2000 vs 2100) */
 {
     // Year 2000 was a leap year (Feb 29 exists); Year 2100 is NOT a leap year (Feb 28 followed by Mar 1)
     const dfCentury = $df.dataFrame([
@@ -334,7 +384,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 17. Edge Case 9: Millisecond Sub-Zero Time Boundary Neutrality */
+/** 22. Edge Case 9: Millisecond Sub-Zero Time Boundary Neutrality */
 {
     // 23:59:59.999Z + 1 calendar day must land on EXACTLY 23:59:59.999Z the next day without rolling over an extra second
     const dfMicroBoundary = $df.dataFrame([
@@ -351,7 +401,7 @@ const getFullISO = (val: any) => (val instanceof Date ? val : new Date(val)).toI
 
 }
 
-/** 18. Edge Case 10: Chaining offsetDay with Other Expression Transforms */
+/** 23. Edge Case 10: Chaining offsetDay with Other Expression Transforms */
 {
     // Testing offsetDay combined in a pipeline with dt.month(), dt.year(), and arithmetic
     const dfPipeline = $df.dataFrame([

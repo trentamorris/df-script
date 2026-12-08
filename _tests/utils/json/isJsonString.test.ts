@@ -29,11 +29,15 @@ console.log("Running utils/json/isJsonString.test.ts...");
     assert(!isJsonString('invalid ndjson line', { format: "ndjson" }), "isJsonString returns false for invalid NDJSON line");
 }
 
-/** 4. isJsonString with guard */
+/** 4. isJsonString with guard on standard JSON */
 {
     assert(isJsonString('{"count": 10}', { guard: (v: any) => v.count > 5 }), "isJsonString returns true when guard condition is met");
     assert(!isJsonString('{"count": 2}', { guard: (v: any) => v.count > 5 }), "isJsonString returns false when guard condition fails");
     assert(!isJsonString('not json', { guard: () => true }), "isJsonString returns false for invalid json even if guard is true");
+}
+
+/** 5. isJsonString with guard on NDJSON */
+{
     assert(isJsonString('{"a": 1}\n{"a": 2}', { format: "ndjson", guard: (arr: any) => Array.isArray(arr) && arr.length === 2 }), "isJsonString passes guard on NDJSON array");
     assert(!isJsonString('{"a": 1}\n{"a": 2}', { format: "ndjson", guard: (arr: any) => Array.isArray(arr) && arr.length === 5 }), "isJsonString fails when guard predicate is false on NDJSON array");
 }

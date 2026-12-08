@@ -80,28 +80,31 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 5. Insufficient Observations (< 2 valid pairs -> null) */
+/** 5. Insufficient Observations: Empty DataFrame returns null */
 {
-    {
-        // 0 pairs, 1 pair, or pairs dropped to < 2 due to nulls
-        const emptyDf = $df.dataFrame({ x: [], y: [] });
-        const singleDf = $df.dataFrame({ x: [42], y: [100] });
-        const droppedDf = $df.dataFrame({
-            x: [1, null, null],
-            y: [10, 20, null]
-        });
-
-        const resEmpty = emptyDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
-        const resSingle = singleDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
-        const resDropped = droppedDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
-
-        assertClose(resEmpty[0].r, null, 1e-6, "Case 5a: Empty DataFrame returns null");
-        assertClose(resSingle[0].r, null, 1e-6, "Case 5b: Single row returns null (requires at least 2 pairs)");
-        assertClose(resDropped[0].r, null, 1e-6, "Case 5c: Less than 2 non-null pairs returns null");
-    }
+    const emptyDf = $df.dataFrame({ x: [], y: [] });
+    const resEmpty = emptyDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
+    assertClose(resEmpty[0].r, null, 1e-6, "Case 5a: Empty DataFrame returns null");
 }
 
-/** 6. Exactly Two Pairs (Edge Case: Minimal Valid Degrees of Freedom) */
+/** 6. Insufficient Observations: Single row returns null */
+{
+    const singleDf = $df.dataFrame({ x: [42], y: [100] });
+    const resSingle = singleDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
+    assertClose(resSingle[0].r, null, 1e-6, "Case 5b: Single row returns null (requires at least 2 pairs)");
+}
+
+/** 7. Insufficient Observations: Less than 2 non-null pairs returns null */
+{
+    const droppedDf = $df.dataFrame({
+        x: [1, null, null],
+        y: [10, 20, null]
+    });
+    const resDropped = droppedDf.select($df.col("x").corr($df.col("y")).alias("r")).toDicts() as any[];
+    assertClose(resDropped[0].r, null, 1e-6, "Case 5c: Less than 2 non-null pairs returns null");
+}
+
+/** 8. Exactly Two Pairs (Edge Case: Minimal Valid Degrees of Freedom) */
 {
     {
         const df = $df.dataFrame({
@@ -113,7 +116,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 7. Self-Correlation (col(x).corr(col(x)) == 1.0) */
+/** 9. Self-Correlation (col(x).corr(col(x)) == 1.0) */
 {
     {
         const df = $df.dataFrame({
@@ -124,7 +127,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 8. Passing Numeric Array Literal as `other` */
+/** 10. Passing Numeric Array Literal as `other` */
 {
     {
         const df = $df.dataFrame({
@@ -136,7 +139,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 9. Large Magnitude & Offset Values (Numerical Stability of Welford's Algorithm) */
+/** 11. Large Magnitude & Offset Values (Numerical Stability of Welford's Algorithm) */
 {
     {
         // Catastrophic cancellation test: huge mean (1e9) with tiny variance (1, 2, 3)
@@ -149,36 +152,41 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 10. Grouped Aggregation & Window Function (`groupBy` and `.over()`) */
+/** 12. Grouped Aggregation (`groupBy().agg()`) */
 {
-    {
-        const df = $df.dataFrame({
-            dept: ["sales", "sales", "sales", "eng", "eng", "eng"],
-            exp: [1, 2, 3, 1, 2, 3],
-            score: [10, 20, 30, 30, 20, 10]
-        });
+    const df = $df.dataFrame({
+        dept: ["sales", "sales", "sales", "eng", "eng", "eng"],
+        exp: [1, 2, 3, 1, 2, 3],
+        score: [10, 20, 30, 30, 20, 10]
+    });
 
-        // GroupBy agg test
-        const groupRes = df.groupBy("dept").agg(
-            $df.col("exp").corr($df.col("score")).alias("r")
-        ).toDicts() as any[];
+    const groupRes = df.groupBy("dept").agg(
+        $df.col("exp").corr($df.col("score")).alias("r")
+    ).toDicts() as any[];
 
-        const salesRow = groupRes.find((r: any) => r.dept === "sales");
-        const engRow = groupRes.find((r: any) => r.dept === "eng");
-        assertClose(salesRow.r, 1.0, 1e-6, "Case 10a: Grouped correlation for sales group");
-        assertClose(engRow.r, -1.0, 1e-6, "Case 10b: Grouped correlation for eng group");
-
-        // Window .over() test
-        const windowRes = df.select([
-            $df.col("dept"),
-            $df.col("exp").corr($df.col("score")).over("dept").alias("window_r")
-        ]).toDicts() as any[];
-        assertClose(windowRes[0].window_r, 1.0, 1e-6, "Case 10c: Window .over() row 0");
-        assertClose(windowRes[5].window_r, -1.0, 1e-6, "Case 10d: Window .over() row 5");
-    }
+    const salesRow = groupRes.find((r: any) => r.dept === "sales");
+    const engRow = groupRes.find((r: any) => r.dept === "eng");
+    assertClose(salesRow.r, 1.0, 1e-6, "Case 10a: Grouped correlation for sales group");
+    assertClose(engRow.r, -1.0, 1e-6, "Case 10b: Grouped correlation for eng group");
 }
 
-/** 11. Infinity Handling (+Infinity and -Infinity are treated as non-finite/dropped) */
+/** 13. Window Function Execution (`.over()`) */
+{
+    const df = $df.dataFrame({
+        dept: ["sales", "sales", "sales", "eng", "eng", "eng"],
+        exp: [1, 2, 3, 1, 2, 3],
+        score: [10, 20, 30, 30, 20, 10]
+    });
+
+    const windowRes = df.select([
+        $df.col("dept"),
+        $df.col("exp").corr($df.col("score")).over("dept").alias("window_r")
+    ]).toDicts() as any[];
+    assertClose(windowRes[0].window_r, 1.0, 1e-6, "Case 10c: Window .over() row 0");
+    assertClose(windowRes[5].window_r, -1.0, 1e-6, "Case 10d: Window .over() row 5");
+}
+
+/** 14. Infinity Handling (+Infinity and -Infinity are treated as non-finite/dropped) */
 {
     {
         const df = $df.dataFrame({
@@ -190,7 +198,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 12. Floating-Point Precision Clamping strictly within [-1.0, 1.0] */
+/** 15. Floating-Point Precision Clamping strictly within [-1.0, 1.0] */
 {
     {
         const df = $df.dataFrame({
@@ -205,7 +213,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 13. Asymmetric Missing Masks (Interleaved / Non-overlapping Nulls) */
+/** 16. Asymmetric Missing Masks (Interleaved / Non-overlapping Nulls) */
 {
     {
         const df = $df.dataFrame({
@@ -217,7 +225,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 14. Non-Numeric Column Coercion */
+/** 17. Non-Numeric Column Coercion */
 {
     {
         const df = $df.dataFrame({
@@ -229,7 +237,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 15. Invariant Series / Constant Self-Correlation */
+/** 18. Invariant Series / Constant Self-Correlation */
 {
     {
         // Constant column self-correlation: variance is 0, so correlation is undefined -> null (not false 1.0)
@@ -239,7 +247,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 16. Mixed Grouped Aggregations with Single-Item and All-Null Groups */
+/** 19. Mixed Grouped Aggregations with Single-Item and All-Null Groups */
 {
     {
         const df = $df.dataFrame({
@@ -262,7 +270,7 @@ function assertClose(actual: number | null, expected: number | null, tol = 1e-6,
     }
 }
 
-/** 17. Multi-Column Expression Projection on Left Operand ($df.col(['a', 'b', 'c']).corr($df.col('target'))) */
+/** 20. Multi-Column Expression Projection on Left Operand ($df.col(['a', 'b', 'c']).corr($df.col('target'))) */
 {
     {
         const df = $df.dataFrame({

@@ -7,7 +7,10 @@ console.log("Running columnExpressions/mixins/standardExpr/le.test.ts...");
     const df = $df.dataFrame([{ a: 10, b: 10 }, { a: 5, b: 10 }, { a: 15, b: 10 }]);
     const res = df.select([$df.col("a").le($df.col("b")).alias("l")]).toDicts() as any[];
     if (res[0].l !== true || res[1].l !== true || res[2].l !== false) throw new Error("le failed");
+}
 
+/** 2. le NaN edge cases */
+{
     // NaN edge cases: Any inequality comparison with NaN evaluates to false in IEEE 754
     const dfNaN = $df.dataFrame([
         { a: NaN, b: 10 },

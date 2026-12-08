@@ -109,10 +109,13 @@ const refDate = new Date("2026-05-20T15:07:09.045Z");
     assertEqual(strftime(bceDate, { format: "%Y" }), "-0045", "negative year format");
 }
 
-/** 17. Locale-specific month and weekday names */
+/** 17. Locale-specific month name */
 {
     assertEqual(strftime(refDate, { format: "%B", locale: "fr-FR" }).toLowerCase().startsWith("mai"), true, "French month name for May");
-    // 11. Timezone offset formatting across positive, negative, and fractional offsets (%z)
+}
+
+/** 18. Timezone offset formatting across positive, fractional, and UTC offsets (%z) */
+{
     const dTokyo = strftime(refDate, { format: "%z", timeZone: "Asia/Tokyo" });
     assertEqual(dTokyo, "+0900", "Tokyo %z format is +0900");
 
@@ -126,7 +129,7 @@ const refDate = new Date("2026-05-20T15:07:09.045Z");
     assertEqual(dUTC, "+0000", "UTC %z format is +0000");
 }
 
-/** 18. 12. Combined full ISO with fractional second (%f) and offset (%z) */
+/** 19. Combined full ISO with fractional second (%f) and offset (%z) */
 {
     const fullIsoStr = strftime(refDate, { format: "%Y-%m-%dT%H:%M:%S.%f%z" });
     assertEqual(fullIsoStr, "2026-05-20T15:07:09.045000+0000", "full ISO format with 6-digit microsecond and basic offset");
