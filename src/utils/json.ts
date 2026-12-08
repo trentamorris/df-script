@@ -65,6 +65,12 @@ export function safeJsonParse<T = unknown, F = unknown>(
     } = options;
 
     const s = trimBeforeParse ? input.trim() : input;
+    const parseItem = (str: string, trim: boolean) => {
+        if (!allowPrimitives && !_isWrappedJsonComposite(str, { trim })) {
+            throw new InvalidArgumentError("Primitives disallowed");
+        }
+        return JSON.parse(str, reviver);
+    };
 
     try {
         let result: unknown;
@@ -83,29 +89,23 @@ export function safeJsonParse<T = unknown, F = unknown>(
                 nonBlankCount++;
 
                 try {
-                    if (!allowPrimitives && !_isWrappedJsonComposite(line)) {
-                        throw new InvalidArgumentError("NDJSON line is not wrapped and primitives are disallowed");
-                    }
-                    parsedData.push(JSON.parse(line, reviver));
+                    parsedData.push(parseItem(line, false));
                 } catch (err) {
                     if (!skipInvalidLines) throw err;
                 }
             }
 
             if (parsedData.length === 0 && nonBlankCount > 0) {
-                throw new IOStreamError("No valid NDJSON lines processed");
+                throw new IOStreamError("No valid NDJSON lines");
             }
 
             result = parsedData;
         } else {
-            if (!allowPrimitives && !_isWrappedJsonComposite(s, { trim: !trimBeforeParse })) {
-                throw new InvalidArgumentError("JSON string is not wrapped and primitives are disallowed");
-            }
-            result = JSON.parse(s, reviver);
+            result = parseItem(s, !trimBeforeParse);
         }
 
         if (guard && !guard(result)) {
-            throw new InvalidArgumentError("Parsed value failed guard validation");
+            throw new InvalidArgumentError("Value failed guard validation");
         }
 
         return result as T | F;

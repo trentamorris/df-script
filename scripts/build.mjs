@@ -2,6 +2,7 @@ import esbuild from "esbuild";
 import fs from "fs";
 import { minify } from "terser";
 
+const TARGET_ECMA = 2020;
 const sharedMangleCache = {};
 
 const commonConfig = {
@@ -10,7 +11,7 @@ const commonConfig = {
     minifyWhitespace: true,
     minifyIdentifiers: true,
     minifySyntax: true,
-    target: "es2020",
+    target: `es${TARGET_ECMA}`,
     treeShaking: true,
     drop: ["console", "debugger"],
     legalComments: "none",
@@ -40,7 +41,9 @@ for (const cfg of builds) {
     const raw = fs.readFileSync(cfg.outfile, "utf8");
     const terserResult = await minify(raw, {
         module: cfg.format === "esm",
-        compress: { passes: 2, hoist_funs: true, unsafe_arrows: true },
+        ecma: TARGET_ECMA,
+        compress: { passes: 3, hoist_funs: true, unsafe_arrows: true, pure_getters: true, ecma: TARGET_ECMA },
+        format: { ecma: TARGET_ECMA },
         mangle: true
     });
     if (terserResult.code) {

@@ -53,21 +53,18 @@ export function isValidNumber(
     return true;
 }
 
-function _validateGroupLengths(parts: string[]): boolean {
-    for (let i = 1; i < parts.length; i++) {
-        if (parts[i].length !== 3) return false;
-    }
-    return true;
-}
-
 const _LEADING_SIGN_REGEX = /^[+-]/;
 const _ALL_DOTS_REGEX = /\./g;
 const _ALL_COMMAS_REGEX = /,/g;
 
 function _hasValidThousandsGroups(parts: string[]): boolean {
     const leadLength = parts[0].replace(_LEADING_SIGN_REGEX, "").length;
-    if (leadLength > 3) return false;
-    return parts.length <= 1 || (leadLength > 0 && _validateGroupLengths(parts));
+    if (leadLength > 3 || (parts.length > 1 && leadLength === 0)) return false;
+
+    for (let i = 1; i < parts.length; i++) {
+        if (parts[i].length !== 3) return false;
+    }
+    return true;
 }
 
 function _cleanNumericString(str: string, strict: boolean): string | null {
@@ -355,14 +352,15 @@ export function toValidBigInt(
         }
 
         const shift = exp - decPlaces;
+        const signed = isNegative ? -baseBI : baseBI;
         if (baseBI === 0n) {
             bigintVal = 0n;
         } else if (shift >= 0) {
-            bigintVal = (isNegative ? -baseBI : baseBI) * (10n ** BigInt(shift));
+            bigintVal = signed * (10n ** BigInt(shift));
         } else {
             const divisor = 10n ** BigInt(-shift);
             if (!truncate && baseBI % divisor !== 0n) return null;
-            bigintVal = (isNegative ? -baseBI : baseBI) / divisor;
+            bigintVal = signed / divisor;
         }
     } else {
         const num = toValidNumber(v);
@@ -403,10 +401,8 @@ export function toValidDecimal(
     v: unknown,
     { precision, scale }: DecimalOptions = {}
 ): number | null {
-    const num = toValidNumber(v);
-    if (num === null) return null;
-
-    let n = num;
+    let n = toValidNumber(v);
+    if (n === null) return null;
 
     if (scale !== undefined) {
         n = roundToScale(n, scale);
