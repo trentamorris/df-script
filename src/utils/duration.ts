@@ -15,7 +15,12 @@ import {
     US_PER_MS,
     NS_PER_MS
 } from "../constants";
+import type { DatetimeTimeUnit } from "../types";
 import type { DurationInterval, ParseDurationStringOptions, ToDurationOptions } from "./types";
+import {
+    DURATION_SEGMENT_REGEX,
+    DURATION_INVALID_SYNTAX_REGEX
+} from "../patterns";
 
 const _CALENDAR_DURATION_UNITS: Readonly<Record<string, { kind: "month" | "day"; factor: number }>> = Object.freeze({
     M: { kind: "month", factor: 1 },
@@ -70,10 +75,8 @@ export const FIXED_DURATION_UNITS: Readonly<Record<string, number>> = Object.fre
     i: 1
 });
 
-const DURATION_SEGMENT_REGEX = /(?:^|\s*,\s*|\s+)((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Zµμ]+)?/gy;
-const INVALID_SYNTAX_REGEX = /^,|,[\s]*,|,$|(?<![eE])[+-]|[a-zA-Zµμ]\./;
 
-export function scaleDurationMs(ms: number, timeUnit: "ms" | "us" | "ns" | string): number {
+export function scaleDurationMs(ms: number, timeUnit: DatetimeTimeUnit | string): number {
     if (!isValidNumber(ms)) return NaN;
     const u = (timeUnit ?? "").toLowerCase();
     if (u === "us" || u === "µs" || u === "μs") return (ms * US_PER_MS) || 0;
@@ -89,7 +92,7 @@ export function parseDurationInterval(str: string): DurationInterval {
     const hasSign = trimmed.startsWith("-") || trimmed.startsWith("+");
     const sign = trimmed.startsWith("-") ? -1 : 1;
     const body = hasSign ? stripChars(trimmed.slice(1)) ?? "" : trimmed;
-    if (!body || findRegex(body, INVALID_SYNTAX_REGEX) !== null) {
+    if (!body || findRegex(body, DURATION_INVALID_SYNTAX_REGEX) !== null) {
         throw new Error(`Invalid duration string: "${str}"`);
     }
 

@@ -36,3 +36,51 @@ const res1 = numCol.pow(2);
     // @ts-expect-error - pow() does not accept boolean
     numCol.pow(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.pow(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.pow(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.pow($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - pow() does not accept string
+    numCol.pow("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - pow() does not accept undefined
+    numCol.pow(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - pow() does not accept Date
+    numCol.pow(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - pow() does not accept plain object
+    numCol.pow({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - pow() does not accept raw array
+    numCol.pow([1, 2]);
+}

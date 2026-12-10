@@ -181,6 +181,7 @@ function _unescapeQuotes(str: string): string {
     return str.replace(/\\(.)/g, (_, c) => CONTROL_UNESCAPE_MAP[c] ?? c);
 }
 
+const _TOKEN_REGEX = /(\.\.|\.)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(\*)|(-?\d*(?::-?\d*){0,2}))\s*\]|([^\.\[]+))/g;
 /**
  * Tokenizes a JSONPath query string (e.g. "$.user.items[0]") into an array 
  * of executable query tokens without polluting global regex state.
@@ -191,13 +192,13 @@ function _tokenizeJsonPath(path: string): JsonToken[] | null {
     if (!cleanPath) return [];
 
     const tokens: JsonToken[] = [];
-    const tokenRegex = /(\.\.|\.)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(\*)|(-?\d*(?::-?\d*){0,2}))\s*\]|([^\.\[]+))/g;
+    _TOKEN_REGEX.lastIndex = 0;
     let match: RegExpExecArray | null;
     let lastIndex = 0;
 
-    while ((match = tokenRegex.exec(cleanPath)) !== null) {
+    while ((match = _TOKEN_REGEX.exec(cleanPath)) !== null) {
         if (match.index !== lastIndex) return null;
-        lastIndex = tokenRegex.lastIndex;
+        lastIndex = _TOKEN_REGEX.lastIndex;
 
         const [, dot, sq, dq, star, numOrSlice, key] = match;
         const isRec = dot === "..";

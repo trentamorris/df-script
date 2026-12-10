@@ -36,3 +36,51 @@ const res1 = numCol.floordiv(2);
     // @ts-expect-error - floordiv() does not accept boolean
     numCol.floordiv(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.floordiv(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.floordiv(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.floordiv($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - floordiv() does not accept string
+    numCol.floordiv("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - floordiv() does not accept undefined
+    numCol.floordiv(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - floordiv() does not accept Date
+    numCol.floordiv(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - floordiv() does not accept plain object
+    numCol.floordiv({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - floordiv() does not accept raw array
+    numCol.floordiv([1, 2]);
+}

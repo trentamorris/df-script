@@ -94,3 +94,58 @@ console.log("Running columnExpressions/mixins/standardExpr/cot.test.ts...");
     if (Math.abs(resGrouped[2].cot_val - (-1)) > 1e-6) throw new Error("Grouped cot(-pi/4) failed");
     if (resGrouped[3].cot_val !== null) throw new Error("Grouped cot(null) should be null");
 }
+
+/** 10. Non-numeric coercion guards */
+{
+    const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid"), null] });
+    const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
+    for (let i = 0; i < res.length; i++) {
+        if (res[i].c !== null) throw new Error(`cot coercion guard ${i} should be null, got ${res[i].c}`);
+    }
+}
+
+/** 11. IEEE-754 special floats */
+{
+    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
+    const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
+    if (res[0].c !== null && !Number.isNaN(res[0].c)) throw new Error(`cot(NaN) unexpected: ${res[0].c}`);
+    if (res[1].c !== null) throw new Error(`cot(Infinity) should be null, got ${res[1].c}`);
+    if (res[2].c !== null) throw new Error(`cot(-Infinity) should be null, got ${res[2].c}`);
+    if (res[3].c !== null) throw new Error(`cot(-0) should be null, got ${res[3].c}`);
+    if (res[4].c !== null) throw new Error(`cot(null) should be null, got ${res[4].c}`);
+}
+
+/** 12. TypedArray inputs & source buffer immutability */
+{
+    const f64 = new Float64Array([1, Math.PI / 4]);
+    const i32 = new Int32Array([1, 2]);
+    const df = $df.dataFrame({ f64, i32 });
+    const res = df.select([
+        $df.col("f64").cot().alias("c_f64"),
+        $df.col("i32").cot().alias("c_i32")
+    ]).toDicts() as any[];
+    if (Math.abs(res[0].c_f64 - (1 / Math.tan(1))) > 1e-6 || Math.abs(res[1].c_f64 - 1) > 1e-6) throw new Error("cot Float64Array failed");
+    if (Math.abs(res[0].c_i32 - (1 / Math.tan(1))) > 1e-6 || Math.abs(res[1].c_i32 - (1 / Math.tan(2))) > 1e-6) throw new Error("cot Int32Array failed");
+    if (f64[0] !== 1 || f64[1] !== Math.PI / 4 || i32[0] !== 1 || i32[1] !== 2) throw new Error("cot mutated source TypedArray");
+}
+
+/** 13. Nested array evaluation with arr.eval() */
+{
+    const df = $df.dataFrame({ arr: [[Math.PI / 4, 0], [], null] });
+    const res = df.select([$df.col("arr").arr.eval($df.element().cot()).alias("c")]).toDicts() as any[];
+    if (Math.abs(res[0].c[0] - 1) > 1e-6 || res[0].c[1] !== null) throw new Error("cot arr.eval failed");
+    if (!Array.isArray(res[1].c) || res[1].c.length !== 0) throw new Error("cot arr.eval empty array failed");
+    if (res[2].c !== null) throw new Error("cot arr.eval null failed");
+}
+
+/** 14. Missing column throws */
+{
+    const df = $df.dataFrame({ val: [1] });
+    let threw = false;
+    try {
+        df.select([$df.col("missing").cot()]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("cot on missing column should throw");
+}

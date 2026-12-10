@@ -23,8 +23,38 @@ const colExpr = $df.col<Date>("d");
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Positive: strftime with format, timeZone, locale, chaining .alias(), df.select() */
+{
+    const expr1 = colExpr.dt.strftime({ format: "%Y-%m-%d" });
+    type _Test4_Format = Expect<Equal<typeof expr1, ColumnExpr<string>>>;
+
+    const expr2 = colExpr.dt.strftime({ format: "%Y-%m-%d %H:%M:%S", timeZone: "UTC", locale: "en-US" });
+    type _Test5_AllOptions = Expect<Equal<typeof expr2, ColumnExpr<string>>>;
+
+    const aliased = colExpr.dt.strftime({ format: "%F" }).alias("dateStr");
+    type _Test6_Alias = Expect<Equal<typeof aliased, ColumnExpr<string>>>;
+
+    const selected = df.select(aliased);
+    type _Test7_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Negative: invalid arguments */
 {
     // @ts-expect-error - alias() requires a string
     colExpr.alias(123);
+
+    // @ts-expect-error - strftime() requires options
+    colExpr.dt.strftime();
+
+    // @ts-expect-error - strftime() requires format in options
+    colExpr.dt.strftime({});
+
+    // @ts-expect-error - format must be a string
+    colExpr.dt.strftime({ format: 123 });
+
+    // @ts-expect-error - timeZone must be a string
+    colExpr.dt.strftime({ format: "%Y", timeZone: 123 });
+
+    // @ts-expect-error - locale must be a string
+    colExpr.dt.strftime({ format: "%Y", locale: 123 });
 }

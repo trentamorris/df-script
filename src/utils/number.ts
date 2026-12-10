@@ -30,11 +30,15 @@ import {
     SAFE_BIGINT_MIN,
     SAFE_BIGINT_MAX
 } from "../constants";
-
-const _STRICT_SCIENTIFIC_REGEX = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-const _NON_BASE10_INJECTION_REGEX = /0[xobXOB]/;
-const _WHITESPACE_UNDERSCORE_REGEX = /[\s\u200B-\u200D\uFEFF]|(?<=\d)_(?=\d)/g;
-const _EXPONENT_INDICATOR_REGEX = /[eE]/;
+import {
+    STRICT_SCIENTIFIC_REGEX,
+    NON_BASE10_INJECTION_REGEX,
+    WHITESPACE_UNDERSCORE_REGEX,
+    EXPONENT_INDICATOR_REGEX,
+    LEADING_SIGN_REGEX,
+    ALL_DOTS_REGEX,
+    ALL_COMMAS_REGEX
+} from "../patterns";
 
 export function isValidNumber(
     v: unknown,
@@ -53,12 +57,9 @@ export function isValidNumber(
     return true;
 }
 
-const _LEADING_SIGN_REGEX = /^[+-]/;
-const _ALL_DOTS_REGEX = /\./g;
-const _ALL_COMMAS_REGEX = /,/g;
 
 function _hasValidThousandsGroups(parts: string[]): boolean {
-    const leadLength = parts[0].replace(_LEADING_SIGN_REGEX, "").length;
+    const leadLength = parts[0].replace(LEADING_SIGN_REGEX, "").length;
     if (leadLength > 3 || (parts.length > 1 && leadLength === 0)) return false;
 
     for (let i = 1; i < parts.length; i++) {
@@ -68,7 +69,7 @@ function _hasValidThousandsGroups(parts: string[]): boolean {
 }
 
 function _cleanNumericString(str: string, strict: boolean): string | null {
-    if (_NON_BASE10_INJECTION_REGEX.test(str)) return null;
+    if (NON_BASE10_INJECTION_REGEX.test(str)) return null;
 
     let clean = str.trim();
     if (clean === "") return null;
@@ -83,7 +84,7 @@ function _cleanNumericString(str: string, strict: boolean): string | null {
     }
 
     if (!strict) {
-        clean = clean.replace(_WHITESPACE_UNDERSCORE_REGEX, "");
+        clean = clean.replace(WHITESPACE_UNDERSCORE_REGEX, "");
     }
 
     const hasDot = clean.includes(".");
@@ -102,22 +103,22 @@ function _cleanNumericString(str: string, strict: boolean): string | null {
         }
 
         return isCommaDecimal
-            ? clean.replace(_ALL_DOTS_REGEX, "").replace(_ALL_COMMAS_REGEX, ".")
-            : clean.replace(_ALL_COMMAS_REGEX, "");
+            ? clean.replace(ALL_DOTS_REGEX, "").replace(ALL_COMMAS_REGEX, ".")
+            : clean.replace(ALL_COMMAS_REGEX, "");
     }
 
     const sep = hasComma ? "," : ".";
     const parts = clean.split(sep);
     const isThousands =
         parts.length > 2 ||
-        (hasComma && parts.length === 2 && parts[1].length === 3 && !_EXPONENT_INDICATOR_REGEX.test(parts[1]));
+        (hasComma && parts.length === 2 && parts[1].length === 3 && !EXPONENT_INDICATOR_REGEX.test(parts[1]));
 
     if (!isThousands) {
-        return hasComma ? clean.replace(_ALL_COMMAS_REGEX, ".") : clean;
+        return hasComma ? clean.replace(ALL_COMMAS_REGEX, ".") : clean;
     }
 
     if (!_hasValidThousandsGroups(parts)) return null;
-    return clean.replace(hasComma ? _ALL_COMMAS_REGEX : _ALL_DOTS_REGEX, "");
+    return clean.replace(hasComma ? ALL_COMMAS_REGEX : ALL_DOTS_REGEX, "");
 }
 
 export function toValidNumber(
@@ -159,9 +160,9 @@ export function toValidNumber(
                 if (lower === "-infinity") return -Infinity;
             }
 
-            const hasExponent = _EXPONENT_INDICATOR_REGEX.test(clean);
+            const hasExponent = EXPONENT_INDICATOR_REGEX.test(clean);
             if (hasExponent && !floatScientific) return null;
-            if (!_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;
+            if (!STRICT_SCIENTIFIC_REGEX.test(clean)) return null;
 
             const parsed = Number(clean);
             return isValidNumber(parsed, { allowNonFiniteNumbers }) ? parsed : null;
@@ -326,9 +327,9 @@ export function toValidBigInt(
         bigintVal = v;
     } else if (typeof v === "string") {
         const clean = _cleanNumericString(v, false);
-        if (clean === null || !_STRICT_SCIENTIFIC_REGEX.test(clean)) return null;
+        if (clean === null || !STRICT_SCIENTIFIC_REGEX.test(clean)) return null;
 
-        const [mantissaRaw, expStr] = clean.split(_EXPONENT_INDICATOR_REGEX);
+        const [mantissaRaw, expStr] = clean.split(EXPONENT_INDICATOR_REGEX);
         const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;
         if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;
 

@@ -124,6 +124,7 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
     let isArrayVal = true;
     let isBinary = true;
     let isObject = true;
+    let fitsInInt64 = true;
     let hasDateObj = false;
     let hasNonNull = false;
     const allArrayElements: unknown[] = [];
@@ -149,7 +150,11 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
         const isDateObj = isValidDateObj(val);
         if (isDateObj) hasDateObj = true;
         if (typeof val !== "boolean") isBoolean = false;
-        if (typeof val !== "bigint") isBigInt = false;
+        if (typeof val !== "bigint") {
+            isBigInt = false;
+        } else if (fitsInInt64 && !isValidBigInt(val, { range: "Int64" })) {
+            fitsInInt64 = false;
+        }
         if (typeof val !== "number") {
             isNumeric = false;
         } else if (fitsInInt32 && !isValidInt(val, { range: "Int32" })) {
@@ -171,7 +176,7 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
     if (isBinary) return DataTypeRegistry.Binary;
     if (isArrayVal) return DataTypeRegistry.Array(inferColumnType(allArrayElements));
     if (isBoolean) return DataTypeRegistry.Boolean;
-    if (isBigInt) return DataTypeRegistry.Int64;
+    if (isBigInt) return fitsInInt64 ? DataTypeRegistry.Int64 : DataTypeRegistry.UInt64;
     if (isNumeric) return fitsInInt32 ? DataTypeRegistry.Int32 : DataTypeRegistry.Float64;
     if (isDate && hasDateObj) return DataTypeRegistry.Datetime;
     if (isObject) return DataTypeRegistry.Object;
@@ -587,39 +592,24 @@ export function alignWhereIndices(
     const matchedRightIndices = trackRight ? new Uint8Array(rightHeight) : null;
 
     const evalCols: ColumnDict = {};
-    const initTargetKeys = (sourceCols: ColumnDict, checkCols: ColumnDict, suffix: string): string[] => {
+    const setupSide = (sourceCols: ColumnDict, checkCols: ColumnDict, suffix: string) => {
         const keys = Object.keys(sourceCols);
-        const len = keys.length;
-        const targetKeys: string[] = new Array(len);
-        for (let k = 0; k < len; k++) {
-            const key = keys[k];
-            const targetKey = (key in checkCols && suffix !== "") ? `${key}${suffix}` : key;
-            targetKeys[k] = targetKey;
-            evalCols[targetKey] = new Array(1);
-        }
-        return targetKeys;
-    };
-
-    const leftTargetKeys = initTargetKeys(leftCols, rightCols, leftSuffix);
-    const rightTargetKeys = initTargetKeys(rightCols, leftCols, rightSuffix);
-    const leftKeys = Object.keys(leftCols);
-    const rightKeys = Object.keys(rightCols);
-    const leftKeysLen = leftKeys.length;
-    const rightKeysLen = rightKeys.length;
-
-    const bindSideBuffers = (sourceCols: ColumnDict, keys: string[], targetKeys: string[]) => {
         const len = keys.length;
         const targetBuffers = new Array(len);
         const sourceColList = new Array(len);
         for (let k = 0; k < len; k++) {
-            targetBuffers[k] = evalCols[targetKeys[k]];
-            sourceColList[k] = sourceCols[keys[k]];
+            const key = keys[k];
+            const targetKey = (key in checkCols && suffix !== "") ? `${key}${suffix}` : key;
+            const buf = new Array(1);
+            evalCols[targetKey] = buf;
+            targetBuffers[k] = buf;
+            sourceColList[k] = sourceCols[key];
         }
-        return { targetBuffers, sourceCols: sourceColList };
+        return { targetBuffers, sourceCols: sourceColList, len };
     };
 
-    const { targetBuffers: leftTargetBuffers, sourceCols: leftSourceCols } = bindSideBuffers(leftCols, leftKeys, leftTargetKeys);
-    const { targetBuffers: rightTargetBuffers, sourceCols: rightSourceCols } = bindSideBuffers(rightCols, rightKeys, rightTargetKeys);
+    const { targetBuffers: leftTargetBuffers, sourceCols: leftSourceCols, len: leftKeysLen } = setupSide(leftCols, rightCols, leftSuffix);
+    const { targetBuffers: rightTargetBuffers, sourceCols: rightSourceCols, len: rightKeysLen } = setupSide(rightCols, leftCols, rightSuffix);
 
     for (let i = 0; i < leftHeight; i++) {
         let leftMatched = false;
@@ -832,7 +822,7 @@ function _deduceBinaryType(
     if (!leftType || !rightType) return undefined;
 
     // Check if result column has boolean type
-    if (colSample?.length && isArrayOfType(colSample, "boolean", { mode: "every", allowNulls: true, allowEmpty: false })) {
+    if (colSample?.length && isArrayOfType(colSample, "boolean", { mode: "every", allowNulls: true, allowEmpty: false }) && isArrayOfType(colSample, "boolean", { mode: "some" })) {
         return DataTypeRegistry.Boolean;
     }
 

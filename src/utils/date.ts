@@ -6,9 +6,10 @@ import { ComputeError } from "../exceptions";
 import { isValidDateObj, unboxPrimitiveObj } from "./object";
 import { isValidInt } from "./number";
 import { MS_PER_SECOND, MS_PER_MINUTE, MS_PER_DAY, US_PER_MS, NS_PER_MS, US_PER_MS_BI, NS_PER_MS_BI } from "../constants";
-
-const _TIME_PREFIX_REGEX = /^\d{2}:\d{2}/;
-const _ZONE_OFFSET_REGEX = /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
+import {
+    TIME_PREFIX_REGEX,
+    ZONE_OFFSET_REGEX
+} from "../patterns";
 
 const _dtfCache = new Map<string, Intl.DateTimeFormat>();
 function _getCachedDtf(timeZone: string): Intl.DateTimeFormat {
@@ -173,8 +174,8 @@ export function toValidTime(val: unknown): string | null {
     let d: Date | null = null;
     if (typeof cleanVal === "string") {
         const trimmed = cleanVal.trim();
-        if (_TIME_PREFIX_REGEX.test(trimmed)) {
-            const hasZone = _ZONE_OFFSET_REGEX.test(trimmed);
+        if (TIME_PREFIX_REGEX.test(trimmed)) {
+            const hasZone = ZONE_OFFSET_REGEX.test(trimmed);
             d = toValidDate(`1970-01-01T${trimmed}${hasZone ? "" : "Z"}`);
         }
     }
@@ -345,7 +346,13 @@ export function strftime(
     if (!isValidDateObj(d) || typeof format !== "string") return "";
 
     const resolvedTz = _resolveTimeZone(timeZone);
-    const activeLocale = (locale && locale.trim()) || Intl.DateTimeFormat().resolvedOptions().locale || "en-US";
+    let activeLocale = Intl.DateTimeFormat().resolvedOptions().locale || "en-US";
+    const trimmedLocale = locale?.trim();
+    if (trimmedLocale) {
+        try {
+            activeLocale = Intl.getCanonicalLocales(trimmedLocale)[0] || activeLocale;
+        } catch { /* fall back to default locale */ }
+    }
     const expanded = _expandFormatShorthands(format);
 
     let parts: DateTimeParts | null = null;

@@ -840,7 +840,7 @@ export function computeCartesianProduct(lenA: number, lenB: number): { leftIndic
     const total = safeLenA * safeLenB;
 
     if (!isValidInt(total, { range: "UInt32" })) {
-        throw new InvalidArgumentError(`Cartesian product size (${total} rows) exceeds maximum JavaScript array capacity.`);
+        throw new InvalidArgumentError(`Cartesian product size exceeds max array capacity.`);
     }
 
     const leftIndices = new Array<number>(total);

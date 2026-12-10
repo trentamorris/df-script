@@ -117,11 +117,21 @@ console.log("Running columnExpressions/mixins/standardExpr/add.test.ts...");
     if (res[2].r !== null) throw new Error("Null array cell should stay null");
 }
 
-/** 11. Non-numeric string guard (no silent string concatenation) */
+/** 11. Non-numeric coercion guard (strings, booleans, invalid Dates) */
 {
-    const df = $df.dataFrame([{ a: 5, b: "5" as any }, { a: 5, b: "abc" as any }]);
+    const df = $df.dataFrame([
+        { a: 5 as any, b: "5" as any },
+        { a: 5 as any, b: "abc" as any },
+        { a: "5" as any, b: 5 as any },
+        { a: "a" as any, b: "b" as any },
+        { a: 5 as any, b: true as any },
+        { a: true as any, b: false as any },
+        { a: new Date("invalid") as any, b: 1 as any },
+    ]);
     const res = df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts() as any[];
-    if (res[0].r === "55") throw new Error("add() silently concatenated string instead of numeric/null handling");
+    if (res.some(row => row.r !== null)) {
+        throw new Error(`add() coerced non-numeric input instead of returning null: ${JSON.stringify(res)}`);
+    }
 }
 
 /** 12. Using add() inside filter() and groupBy().agg() */
@@ -163,4 +173,48 @@ console.log("Running columnExpressions/mixins/standardExpr/add.test.ts...");
     if (res[0].r !== 5 || res[1].r !== 3 || res[2].r !== null) {
         throw new Error("add() inside when/then/otherwise failed");
     }
+}
+
+/** 15. Literal LHS, Date + number, and Window over() */
+{
+    const d0 = new Date(1_700_000_000_000);
+    const df = $df.dataFrame([
+        { g: "x", a: 2, d: d0 },
+        { g: "x", a: 3, d: d0 },
+    ]);
+    const res = df.select([
+        $df.lit(5).add($df.col("a")).alias("lit_lhs"),
+        $df.col("d").add(500).alias("d_plus_ms"),
+        $df.col("a").add($df.col("a").sum().over("g")).alias("win_add"),
+    ]).toDicts() as any[];
+    if (res[0].lit_lhs !== 7 || res[1].lit_lhs !== 8) throw new Error("lit().add(col) failed");
+    if (Number(res[0].d_plus_ms) !== 1_700_000_000_500) throw new Error(`Date + number failed: got ${res[0].d_plus_ms}`);
+    if (res[0].win_add !== 7 || res[1].win_add !== 8) throw new Error("add() with window over() failed");
+}
+
+/** 16. Missing column throws */
+{
+    const df = $df.dataFrame({ a: [1, 2] });
+    let threw = false;
+    try {
+        df.select([$df.col("a").add($df.col("missing"))]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("Expected missing RHS column in add() to throw");
+}
+
+/** 17. IEEE 754 special floats (NaN, Infinity, -Infinity) */
+{
+    const df = $df.dataFrame([
+        { a: NaN, b: 1 },
+        { a: Infinity, b: 1 },
+        { a: -Infinity, b: 1 },
+        { a: Infinity, b: -Infinity },
+    ]);
+    const res = df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts() as any[];
+    if (!Number.isNaN(res[0].r)) throw new Error("NaN + 1 should be NaN");
+    if (res[1].r !== Infinity) throw new Error("Infinity + 1 should be Infinity");
+    if (res[2].r !== -Infinity) throw new Error("-Infinity + 1 should be -Infinity");
+    if (!Number.isNaN(res[3].r)) throw new Error("Infinity + -Infinity should be NaN");
 }

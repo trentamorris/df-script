@@ -165,23 +165,43 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     /**
      * Computes the absolute value of the column values.
+     * @note Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
      * @example
-     * const df = $df.dataFrame({ a: [-1, 0, 2] });
+     * // Basic numeric values and nulls
+     * const df = $df.dataFrame({ a: [-1, 0, 2, null] });
      * df.withColumns($df.col("a").abs().alias("abs_a"));
+     * @example
+     * // BigInt and IEEE-754 special floats
+     * const df = $df.dataFrame({ a: [-5n, -Infinity, NaN] });
+     * df.select($df.col("a").abs());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["-42", false, new Date("invalid")] });
+     * df.select($df.col("a").abs());
      */
     abs(): ColumnExpr<number> {
-        return this._deriveUnary(Math.abs);
+        return this._deriveUnary((v) => typeof v === "bigint" ? (v < 0n ? -v : v) : Math.abs(v), { numeric: true });
     }
 
     /**
      * Adds a scalar value or another column expression.
+     * @note Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
      * @param val The number or column expression to add.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Add a scalar to a column
+     * const df = $df.dataFrame({ a: [1, 2, 3, null] });
      * df.withColumns($df.col("a").add(10).alias("added"));
+     * @example
+     * // Add two columns or a window aggregation
+     * const df = $df.dataFrame({ g: ["x", "x"], a: [2, 3] });
+     * df.select($df.col("a").add($df.col("a").sum().over("g")).alias("win_add"));
+     * @example
+     * // Non-numeric values evaluate to null; valid Dates add milliseconds
+     * const df = $df.dataFrame({ a: ["5", true, new Date(1_700_000_000_000)] });
+     * df.select($df.col("a").add(500));
      */
     add(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v + r);
+        return this._deriveBinary(val, (v, r) => v + r, { numeric: true });
     }
 
     /**
@@ -272,73 +292,143 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     /**
      * Computes the mathematical arccosine (inverse cosine) of the column values.
+     * @note Values outside `[-1, 1]` and non-numeric values evaluate to `null`.
      * @example
-     * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
+     * // Basic domain values in [-1, 1]
+     * const df = $df.dataFrame({ a: [-1, -0.5, 0, 0.5, 1] });
      * df.withColumns($df.col("a").arccos().alias("arccos_a"));
+     * @example
+     * // Out-of-domain values and nulls evaluate to null
+     * const df = $df.dataFrame({ a: [-1.5, 1.5, Infinity, null] });
+     * df.select($df.col("a").arccos());
+     * @example
+     * // Non-numeric values evaluate to null; NaN propagates as NaN
+     * const df = $df.dataFrame({ a: ["0.5", false, new Date("invalid")] });
+     * df.select($df.col("a").arccos());
      */
     arccos(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.acos(v));
+        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.acos(v), { numeric: true });
     }
 
     /**
      * Computes the hyperbolic arccosine of the column values.
+     * @note Values `< 1` and non-numeric values evaluate to `null`.
      * @example
+     * // Basic domain values >= 1
      * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
+     * @example
+     * // Values < 1 and nulls evaluate to null; Infinity -> Infinity
+     * const df = $df.dataFrame({ a: [0.5, -1, Infinity, null] });
+     * df.select($df.col("a").arccosh());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["2", false, new Date("invalid")] });
+     * df.select($df.col("a").arccosh());
      */
     arccosh(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v < 1 ? null : Math.acosh(v));
+        return this._deriveUnary((v) => v < 1 ? null : Math.acosh(v), { numeric: true });
     }
 
     /**
      * Computes the arcsine of the column values.
+     * @note Values outside `[-1, 1]` and non-numeric values evaluate to `null`.
      * @example
-     * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
+     * // Basic domain values in [-1, 1]
+     * const df = $df.dataFrame({ a: [-1, -0.5, 0, 0.5, 1] });
      * df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
+     * @example
+     * // Out-of-domain values and nulls evaluate to null
+     * const df = $df.dataFrame({ a: [-1.5, 1.5, Infinity, null] });
+     * df.select($df.col("a").arcsin());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["0.5", true, new Date("invalid")] });
+     * df.select($df.col("a").arcsin());
      */
     arcsin(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.asin(v));
+        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.asin(v), { numeric: true });
     }
 
     /**
      * Computes the hyperbolic arcsine of the column values.
+     * @note Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic numeric values
+     * const df = $df.dataFrame({ a: [-1, 0, 1, 2] });
      * df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
+     * @example
+     * // Infinity and NaN propagation
+     * const df = $df.dataFrame({ a: [-Infinity, Infinity, NaN, null] });
+     * df.select($df.col("a").arcsinh());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["1", false, new Date("invalid")] });
+     * df.select($df.col("a").arcsinh());
      */
     arcsinh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.asinh);
+        return this._deriveUnary(Math.asinh, { numeric: true });
     }
 
     /**
      * Computes the arctangent of the column values.
+     * @note Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic numeric values
+     * const df = $df.dataFrame({ a: [-1, 0, 1] });
      * df.withColumns($df.col("a").arctan().alias("arctan_a"));
+     * @example
+     * // Infinity -> +-pi/2, NaN -> NaN, null -> null
+     * const df = $df.dataFrame({ a: [-Infinity, Infinity, NaN, null] });
+     * df.select($df.col("a").arctan());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["1", true, new Date("invalid")] });
+     * df.select($df.col("a").arctan());
      */
     arctan(): ColumnExpr<number> {
-        return this._deriveUnary(Math.atan);
+        return this._deriveUnary(Math.atan, { numeric: true });
     }
 
     /**
      * Computes the quadrant-aware arctangent of two values.
+     * @note Non-numeric values on either side evaluate to `null`.
      * @param val The x denominator number or column expression.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+     * // Quadrant-aware arctangent with two columns
+     * const df = $df.dataFrame({ a: [1, -1, 0], b: [1, -1, 0] });
      * df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
+     * @example
+     * // Scalar denominator and Infinity / NaN handling
+     * const df = $df.dataFrame({ a: [Infinity, NaN, null] });
+     * df.select($df.col("a").arctan2(1));
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["1", false], b: [1, 1] });
+     * df.select($df.col("a").arctan2($df.col("b")));
      */
     arctan2(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.atan2);
+        return this._deriveBinary(val, Math.atan2, { numeric: true });
     }
 
     /**
      * Computes the hyperbolic arctangent of the column values.
+     * @note Values with `|x| >= 1` and non-numeric values evaluate to `null`.
      * @example
+     * // Basic domain values in (-1, 1)
      * const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
      * df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
+     * @example
+     * // Boundary (1, -1), out-of-domain, and nulls evaluate to null
+     * const df = $df.dataFrame({ a: [-1, 1, 2, Infinity, null] });
+     * df.select($df.col("a").arctanh());
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["0.5", false, new Date("invalid")] });
+     * df.select($df.col("a").arctanh());
      */
     arctanh(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) >= 1 ? null : Math.atanh(v));
+        return this._deriveUnary((v) => Math.abs(v) >= 1 ? null : Math.atanh(v), { numeric: true });
     }
 
     /**
@@ -430,21 +520,39 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the cube root of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [1, 8, -27] });
+     * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "8", new Date("invalid")] });
      * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
      */
     cbrt(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cbrt);
+        return this._deriveUnary(Math.cbrt, { numeric: true });
     }
 
     /**
      * Rounds column values up to the nearest integer.
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+     * df.withColumns($df.col("a").ceil().alias("ceil_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").ceil().alias("ceil_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", true, "1.5", new Date("invalid")] });
      * df.withColumns($df.col("a").ceil().alias("ceil_a"));
      */
     ceil(): ColumnExpr<number> {
-        return this._deriveUnary(Math.ceil);
+        return this._deriveUnary(Math.ceil, { numeric: true });
     }
 
     /**
@@ -452,22 +560,40 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @param lower The lower threshold value (default: null).
      * @param upper The upper threshold value (default: null).
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1, 2, 3, 4, 5] });
+     * df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
+     * @example
+     * // Edge cases: one-sided bounds, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, -Infinity, Infinity, 10] });
+     * df.withColumns($df.col("a").clip(0, null).alias("clipped"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "3", new Date("invalid")] });
      * df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
      */
     clip(lower: number | null = null, upper: number | null = null): ColumnExpr<number> {
-        return this._deriveUnary((v) => clamp(v, { min: lower, max: upper }));
+        return this._deriveUnary((v) => clamp(v, { min: lower, max: upper }), { numeric: true });
     }
 
     /**
      * Returns absolute value of expr with the sign of other.
      * @param val The sign source value or column expression.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3], b: [-1, 1, -1] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [1, -2, 3], b: [-1, 1, -1] });
+     * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+     * @example
+     * // Edge cases: zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, -1, 1, -Infinity] });
+     * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "5"], b: [-1, -1, "-1"] });
      * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
      */
     copysign(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => Math.abs(v) * (Math.sign(r) || 1));
+        return this._deriveBinary(val, (v, r) => Math.abs(v) * (Math.sign(r) || 1), { numeric: true });
     }
 
     /**
@@ -489,27 +615,55 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the cosine of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+     * df.withColumns($df.col("a").cos().alias("cos_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").cos().alias("cos_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
      * df.withColumns($df.col("a").cos().alias("cos_a"));
      */
     cos(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cos);
+        return this._deriveUnary(Math.cos, { numeric: true });
     }
 
     /**
      * Computes the hyperbolic cosine of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, -1] });
+     * df.withColumns($df.col("a").cosh().alias("cosh_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").cosh().alias("cosh_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").cosh().alias("cosh_a"));
      */
     cosh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cosh);
+        return this._deriveUnary(Math.cosh, { numeric: true });
     }
 
     /**
      * Computes the cotangent of the column values.
+     * @note Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `π`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [Math.PI / 4, Math.PI / 2, 1] });
+     * df.withColumns($df.col("a").cot().alias("cot_a"));
+     * @example
+     * // Edge cases: tan(x) === 0, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").cot().alias("cot_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").cot().alias("cot_a"));
      */
     cot(): ColumnExpr<number> {
@@ -518,7 +672,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             if (!isValidNumber(v)) return null;
             const tan = Math.tan(v);
             return tan === 0 ? null : 1 / tan;
-        });
+        }, { numeric: true });
     }
 
     /**
@@ -607,22 +761,41 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Converts angles from radians to degrees.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+     * df.withColumns($df.col("a").degrees().alias("deg"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").degrees().alias("deg"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "3.14", new Date("invalid")] });
      * df.withColumns($df.col("a").degrees().alias("deg"));
      */
     degrees(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v * (180 / Math.PI));
+        return this._deriveUnary((v) => v * (180 / Math.PI), { numeric: true });
     }
 
     /**
      * Divides column values by a scalar or another column expression.
      * @param val The denominator value or column expression.
+     * @note Division by `0` returns `null` rather than `Infinity` or `NaN`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [10, 20, 30] });
+     * df.withColumns($df.col("a").div(2).alias("div_a"));
+     * @example
+     * // Edge cases: division by zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [10, null, NaN, Infinity], b: [0, 2, 2, 2] });
+     * df.withColumns($df.col("a").div($df.col("b")).alias("div_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
      * df.withColumns($df.col("a").div(2).alias("div_a"));
      */
     div(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : v / r);
+        return this._deriveBinary(val, (v, r) => r === 0 ? null : v / r, { numeric: true });
     }
 
     /**
@@ -765,21 +938,39 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes natural exponent (e^x) of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, 2] });
+     * df.withColumns($df.col("a").exp().alias("exp_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").exp().alias("exp_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").exp().alias("exp_a"));
      */
     exp(): ColumnExpr<number> {
-        return this._deriveUnary(Math.exp);
+        return this._deriveUnary(Math.exp, { numeric: true });
     }
 
     /**
      * Computes e^x - 1 for each element in the column.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, -1] });
+     * df.withColumns($df.col("a").expm1().alias("expm1_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").expm1().alias("expm1_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").expm1().alias("expm1_a"));
      */
     expm1(): ColumnExpr<number> {
-        return this._deriveUnary(Math.expm1);
+        return this._deriveUnary(Math.expm1, { numeric: true });
     }
 
     /**
@@ -887,22 +1078,41 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Rounds column values down to the nearest integer.
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+     * df.withColumns($df.col("a").floor().alias("floor_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").floor().alias("floor_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "-2.5", new Date("invalid")] });
      * df.withColumns($df.col("a").floor().alias("floor_a"));
      */
     floor(): ColumnExpr<number> {
-        return this._deriveUnary(Math.floor);
+        return this._deriveUnary(Math.floor, { numeric: true });
     }
 
     /**
      * Performs integer division floor(x / y) on column values.
      * @param val The divisor value or column expression.
+     * @note Division by `0` returns `null` rather than `Infinity` or `NaN`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [7, -7, 8] });
+     * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+     * @example
+     * // Edge cases: division by zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [7, null, NaN, Infinity], b: [0, 2, 2, 2] });
+     * df.withColumns($df.col("a").floordiv($df.col("b")).alias("fdiv"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "7", new Date("invalid")] });
      * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
      */
     floordiv(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : Math.floor(v / r));
+        return this._deriveBinary(val, (v, r) => r === 0 ? null : Math.floor(v / r), { numeric: true });
     }
 
     /**
@@ -931,11 +1141,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Computes the hypotenuse sqrt(x^2 + y^2) of two values.
      * @param val The other numeric value or column expression.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [3, 5, 8], b: [4, 12, 15] });
+     * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
+     * @example
+     * // Edge cases: zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [0, 4, 4, 4] });
+     * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "3"], b: [4, 4, "4"] });
      * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
      */
     hypot(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.hypot);
+        return this._deriveBinary(val, Math.hypot, { numeric: true });
     }
 
     /**
@@ -950,11 +1169,21 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     /**
      * Determines if floating-point values are approximately equal within tolerances.
+     * @note Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
      * @param other The value or expression to compare against.
      * @param options Tolerance values absolute (absTol) and relative (relTol), and NaN options.
      * @example
+     * // Compare against a scalar with default tolerances
      * const df = $df.dataFrame({ a: [1.0, 1.000000001, 2.0] });
      * df.withColumns($df.col("a").isClose(1.0).alias("close"));
+     * @example
+     * // Custom tolerances and NaN equality
+     * const df = $df.dataFrame({ a: [1.0, NaN, Infinity], b: [1.05, NaN, Infinity] });
+     * df.select($df.col("a").isClose($df.col("b"), { absTol: 0.1, nansEqual: true }));
+     * @example
+     * // Non-numeric values evaluate to null
+     * const df = $df.dataFrame({ a: ["1.0", false, new Date("invalid")] });
+     * df.select($df.col("a").isClose(1.0));
      */
     isClose(
         other: unknown,
@@ -972,7 +1201,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             }
             if (Number.isNaN(v) && Number.isNaN(o)) return nansEqual;
             return v === o;
-        });
+        }, { numeric: true });
     }
 
     /**
@@ -1160,22 +1389,42 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the logarithm of positive values with a specified base.
      * @param base The base of the logarithm (default: Math.E).
+     * @note Returns `null` for values `<= 0`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [1, 10, 100] });
+     * df.withColumns($df.col("a").log(10).alias("log_a"));
+     * @example
+     * // Edge cases: non-positive domain, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, -5, null, NaN, Infinity] });
+     * df.withColumns($df.col("a").log().alias("log_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
      * df.withColumns($df.col("a").log(10).alias("log_a"));
      */
     log(base: number = Math.E): ColumnExpr<number> {
-        return this._deriveUnary((v) => v <= 0 ? null : Math.log(v) / Math.log(base));
+        return this._deriveUnary((v) => v <= 0 ? null : Math.log(v) / Math.log(base), { numeric: true });
     }
 
     /**
      * Computes natural logarithm of 1 + x.
+     * @note Returns `null` for values `<= -1`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, 2] });
+     * df.withColumns($df.col("a").log1p().alias("log1p_a"));
+     * @example
+     * // Edge cases: domain boundary (<= -1), null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [-1, -2, null, NaN, Infinity] });
+     * df.withColumns($df.col("a").log1p().alias("log1p_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").log1p().alias("log1p_a"));
      */
     log1p(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v <= -1 ? null : Math.log1p(v));
+        return this._deriveUnary((v) => v <= -1 ? null : Math.log1p(v), { numeric: true });
     }
 
     /**
@@ -1254,12 +1503,22 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes modulo remainder (x % y) of column values.
      * @param val The divisor value or column expression.
+     * @note Division by `0` returns `null` rather than `NaN`.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
-     * df.withColumns($df.col("a").mod(2).alias("mod_a"));
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [5, -5, 6] });
+     * df.withColumns($df.col("a").mod(3).alias("mod_a"));
+     * @example
+     * // Edge cases: modulo by zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, 2, 2, 2] });
+     * df.withColumns($df.col("a").mod($df.col("b")).alias("mod_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "5", new Date("invalid")] });
+     * df.withColumns($df.col("a").mod(3).alias("mod_a"));
      */
     mod(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : v % r);
+        return this._deriveBinary(val, (v, r) => r === 0 ? null : v % r, { numeric: true });
     }
 
     /**
@@ -1276,11 +1535,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Multiplies column values by a scalar or another column expression.
      * @param val The multiplier value or column expression.
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").mul(5).alias("multiplied"));
+     * @example
+     * // Edge cases: zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [5, 5, 5, 2] });
+     * df.withColumns($df.col("a").mul($df.col("b")).alias("multiplied"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "-3", new Date("invalid")] });
+     * df.withColumns($df.col("a").mul(2).alias("multiplied"));
      */
     mul(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v * r);
+        return this._deriveBinary(val, (v, r) => v * r, { numeric: true });
     }
 
     /**
@@ -1321,7 +1589,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").negate().alias("negated"));
      */
     negate(): ColumnExpr<number> {
-        return this._deriveUnary((v) => -v);
+        return this._deriveUnary((v) => -v, { numeric: true });
     }
 
     /**
@@ -1405,8 +1673,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Executes a window aggregation partitioned by column keys.
      * @param columns Column expression or array of columns to partition by.
      * @example
+     * // Partition by a single column
      * const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
      * df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
+     * @example
+     * // Partition by multiple columns or a computed expression
+     * const df = $df.dataFrame({ dept: ["A", "A", "B"], role: ["eng", "pm", "eng"], val: [10, 20, 30] });
+     * df.select($df.col("val").mean().over(["dept", "role"]).alias("avg_val"));
+     * @example
+     * // Window functions (cumSum, rank, shift) and post-window arithmetic
+     * const df = $df.dataFrame({ g: ["A", "B", "A"], v: [10, 100, 20] });
+     * df.select([
+     *     $df.col("v").cumSum().over("g").alias("running_sum"),
+     *     $df.col("v").sub($df.col("v").mean().over("g")).alias("diff_from_mean"),
+     * ]);
      */
     over(columns: string | IExpr | (string | IExpr)[]): ColumnExpr<T> {
         const newInst = this._derive<ColumnExpr<T>>();
@@ -1419,11 +1699,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Raises column values to the specified power.
      * @param val The exponent power value or column expression.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [2, 3, 4] });
+     * df.withColumns($df.col("a").pow(2).alias("pow_a"));
+     * @example
+     * // Edge cases: zero exponent, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [0, 2, 2, 2] });
+     * df.withColumns($df.col("a").pow($df.col("b")).alias("pow_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "3", new Date("invalid")] });
      * df.withColumns($df.col("a").pow(2).alias("pow_a"));
      */
     pow(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.pow);
+        return this._deriveBinary(val, Math.pow, { numeric: true });
     }
 
     /**
@@ -1451,11 +1740,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Converts angles from degrees to radians.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 90, 180] });
+     * df.withColumns($df.col("a").radians().alias("rad"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").radians().alias("rad"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "180", new Date("invalid")] });
      * df.withColumns($df.col("a").radians().alias("rad"));
      */
     radians(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v * (Math.PI / 180));
+        return this._deriveUnary((v) => v * (Math.PI / 180), { numeric: true });
     }
 
     /**
@@ -1630,22 +1928,40 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Rounds values to a specific scale of decimal digits.
      * @param decimals Number of decimal places to round to (default: 0).
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+     * df.withColumns($df.col("a").round(1).alias("rounded"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").round(1).alias("rounded"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "1.25", new Date("invalid")] });
      * df.withColumns($df.col("a").round(1).alias("rounded"));
      */
     round(decimals: number = 0): ColumnExpr<number> {
-        return this._deriveUnary((v) => roundToScale(v, decimals));
+        return this._deriveUnary((v) => roundToScale(v, decimals), { numeric: true });
     }
 
     /**
      * Rounds values to a specific number of significant figures.
      * @param sigFigs Number of significant figures.
      * @example
-     * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [1.234, -2.789, 35.6] });
+     * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
+     * @example
+     * // Edge cases: zero, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [0, null, NaN, Infinity] });
+     * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "12.34", new Date("invalid")] });
      * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
      */
     roundSigFigs(sigFigs: number): ColumnExpr<number> {
-        return this._deriveUnary((v) => isValidNumber(v) ? Number(v.toPrecision(sigFigs)) : v);
+        return this._deriveUnary((v) => isValidNumber(v) ? Number(v.toPrecision(sigFigs)) : v, { numeric: true });
     }
 
     /**
@@ -1678,31 +1994,58 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Returns sign indicator of column values (-1, 0, or 1).
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [-5, 0, 5] });
+     * df.withColumns($df.col("a").sign().alias("sign_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").sign().alias("sign_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "-42", new Date("invalid")] });
      * df.withColumns($df.col("a").sign().alias("sign_a"));
      */
     sign(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sign);
+        return this._deriveUnary(Math.sign, { numeric: true });
     }
 
     /**
      * Computes the sine of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+     * df.withColumns($df.col("a").sin().alias("sin_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").sin().alias("sin_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
      * df.withColumns($df.col("a").sin().alias("sin_a"));
      */
     sin(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sin);
+        return this._deriveUnary(Math.sin, { numeric: true });
     }
 
     /**
      * Computes the hyperbolic sine of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, -1] });
+     * df.withColumns($df.col("a").sinh().alias("sinh_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").sinh().alias("sinh_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").sinh().alias("sinh_a"));
      */
     sinh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sinh);
+        return this._deriveUnary(Math.sinh, { numeric: true });
     }
 
     /**
@@ -1729,12 +2072,22 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     /**
      * Computes the square root of non-negative column values.
+     * @note Returns `null` for negative values (`< 0`).
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 4, 9] });
+     * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
+     * @example
+     * // Edge cases: negative domain, null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [-4, null, NaN, Infinity] });
+     * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "16", new Date("invalid")] });
      * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
      */
     sqrt(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v < 0 ? null : Math.sqrt(v));
+        return this._deriveUnary((v) => v < 0 ? null : Math.sqrt(v), { numeric: true });
     }
 
     /**
@@ -1751,11 +2104,20 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * Subtracts a scalar or another column expression.
      * @param val The value or column expression to subtract.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [10, 20, 30] });
+     * df.withColumns($df.col("a").sub(5).alias("sub_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [10, null, NaN, Infinity], b: [5, 5, 5, 5] });
+     * df.withColumns($df.col("a").sub($df.col("b")).alias("sub_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
      * df.withColumns($df.col("a").sub(5).alias("sub_a"));
      */
     sub(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v - r);
+        return this._deriveBinary(val, (v, r) => v - r, { numeric: true });
     }
 
     /**
@@ -1771,31 +2133,58 @@ export class StandardExpr<T = unknown> extends ExprBase {
     /**
      * Computes the tangent of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, Math.PI / 4, 1] });
+     * df.withColumns($df.col("a").tan().alias("tan_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").tan().alias("tan_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
      * df.withColumns($df.col("a").tan().alias("tan_a"));
      */
     tan(): ColumnExpr<number> {
-        return this._deriveUnary(Math.tan);
+        return this._deriveUnary(Math.tan, { numeric: true });
     }
 
     /**
      * Computes the hyperbolic tangent of the column values.
      * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
+     * // Basic usage
+     * const df = $df.dataFrame({ a: [0, 1, -1] });
+     * df.withColumns($df.col("a").tanh().alias("tanh_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").tanh().alias("tanh_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
      * df.withColumns($df.col("a").tanh().alias("tanh_a"));
      */
     tanh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.tanh);
+        return this._deriveUnary(Math.tanh, { numeric: true });
     }
 
     /**
      * Truncates fractional digits of column values.
      * @example
+     * // Basic usage
      * const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+     * df.withColumns($df.col("a").trunc().alias("trunc_a"));
+     * @example
+     * // Edge cases: null, NaN, and Infinity
+     * const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+     * df.withColumns($df.col("a").trunc().alias("trunc_a"));
+     * @example
+     * // Non-numeric values coerce to null
+     * const df = $df.dataFrame({ a: ["", false, "-2.789", new Date("invalid")] });
      * df.withColumns($df.col("a").trunc().alias("trunc_a"));
      */
     trunc(): ColumnExpr<number> {
-        return this._deriveUnary(Math.trunc);
+        return this._deriveUnary(Math.trunc, { numeric: true });
     }
 
     /**

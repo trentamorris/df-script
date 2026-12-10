@@ -1776,6 +1776,9 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         for (const vKey of valueVarsStr) {
             assertColumnExists(vKey, this._columns, "Unpivot value variable key");
         }
+        if (idVarsStr.includes(varName) || idVarsStr.includes(valueName)) {
+            throw new InvalidArgumentError("Unpivot varName/valueName collides with idVars.");
+        }
 
         const newHeight = this._height * valueVarsLen;
 

@@ -108,6 +108,9 @@ const _dummyConstructProbes: readonly unknown[][] = [
     [{}]
 ];
 
+const _LEADING_JS_COMMENTS_REGEX = /^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)+/;
+const _CLASS_DECL_REGEX = /^(?:@[\w$.]+(?:\([^)]*\))?\s+)*class\b/;
+
 export function isClass(v: unknown): v is new (...args: unknown[]) => unknown {
     if (typeof v !== "function") return false;
 
@@ -115,8 +118,8 @@ export function isClass(v: unknown): v is new (...args: unknown[]) => unknown {
         const fnStr = Function.prototype.toString.call(v);
 
         // 1. ES6 class syntax (strips leading comments/whitespace, handles dotted & parameterized decorators)
-        const s = fnStr.replace(/^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)+/, "");
-        if (/^(?:@[\w$.]+(?:\([^)]*\))?\s+)*class\b/.test(s)) return true;
+        const s = fnStr.replace(_LEADING_JS_COMMENTS_REGEX, "");
+        if (_CLASS_DECL_REGEX.test(s)) return true;
 
         // 2. Native constructible classes (Map, Set, Date, Promise, TypedArrays, DataView, WeakRef, etc.)
         // Non-constructible native builtins (Symbol, BigInt) throw on Reflect.construct and safely return false

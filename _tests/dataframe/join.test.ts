@@ -722,7 +722,7 @@ const right = new DataFrame([
     try {
         computeCartesianProduct(50000, 100000);
     } catch (e: any) {
-        caughtOverflow = e.message.includes("exceeds maximum JavaScript array capacity");
+        caughtOverflow = e.message.includes("exceeds max array capacity");
     }
     if (!caughtOverflow) throw new Error("Expected extreme Cartesian dimensions to throw InvalidArgumentError");
 }

@@ -2,7 +2,7 @@
  * @internalfile
  */
 import type { IExpr, ColumnData, ColumnDict } from "../types";
-import type { BinaryMeta, ProxyPropertyResolver } from "./types";
+import type { BinaryMeta, KleeneOpOptions, ProxyPropertyResolver } from "./types";
 import { isExpr } from "./exprBase";
 import { isArrayOrTypedArray, sortArray, toCanonicalString } from "../utils";
 import { isValidDateObj } from "../utils/object";
@@ -28,50 +28,64 @@ export function createDelegatingProxy<T extends object>(
     });
 }
 
+const _normDate = (v: unknown) => typeof v === "object" && isValidDateObj(v) ? v.getTime() : v;
+const _isNumericOperand = (v: unknown) => typeof v === "number" || typeof v === "bigint";
+
 /**
  * Normalizes a single unary value (coercing Date instances to getTime if valid)
  * and executes the operation callback.
  */
-export function evalUnaryOp(v: unknown, fn: (a: unknown) => unknown): unknown {
+export function evalUnaryOp(
+    v: unknown,
+    fn: (a: unknown) => unknown,
+    numeric: boolean = false
+): unknown {
     if (v == null) return null;
-    const normV = typeof v === "object" && isValidDateObj(v) ? v.getTime() : v;
-    return fn(normV);
+    const norm = _normDate(v);
+    return numeric && !_isNumericOperand(norm) ? null : fn(norm);
 }
 
 /**
  * Normalizes binary values (coercing Date instances to getTime if valid)
  * and executes the operation callback.
  */
-export function evalBinaryOp(v: unknown, r: unknown, fn: (a: unknown, b: unknown) => unknown): unknown {
+export function evalBinaryOp(
+    v: unknown,
+    r: unknown,
+    fn: (a: unknown, b: unknown) => unknown,
+    numeric: boolean = false
+): unknown {
     if (v == null || r == null) return null;
-    const normV = typeof v === "object" && isValidDateObj(v) ? v.getTime() : v;
-    const normR = typeof r === "object" && isValidDateObj(r) ? r.getTime() : r;
-    return fn(normV, normR);
+    const normV = _normDate(v);
+    const normR = _normDate(r);
+    return numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR)) ? null : fn(normV, normR);
 }
 
-export function kleeneUnary(fn: (v: unknown) => unknown) {
+export function kleeneUnary(fn: (v: unknown) => unknown, options?: KleeneOpOptions) {
+    const numeric = options?.numeric ?? false;
     return (vArray: ColumnData) => {
         const height = vArray.length;
         const result = new Array(height);
         for (let i = 0; i < height; i++) {
-            result[i] = evalUnaryOp(vArray[i], fn);
+            result[i] = evalUnaryOp(vArray[i], fn, numeric);
         }
         return result;
     };
 }
 
-export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown) {
+export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneOpOptions) {
+    const numeric = options?.numeric ?? false;
     const op = (vArray: ColumnData, columns: ColumnDict) => {
         const height = vArray.length;
         const rResolved = expr._resolve(other, columns, height);
         const result = new Array(height);
         if (isArrayOrTypedArray(rResolved)) {
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn);
+                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric);
             }
         } else {
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved, fn);
+                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric);
             }
         }
         return result;

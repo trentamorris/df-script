@@ -1,10 +1,8 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
 const res1 = numCol.add(2);
 
@@ -35,4 +33,52 @@ const res1 = numCol.add(2);
 {
     // @ts-expect-error - add() does not accept boolean
     numCol.add(true);
+}
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.add(1n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.add(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.add($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - add() does not accept string
+    numCol.add("5");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - add() does not accept undefined
+    numCol.add(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - add() does not accept Date
+    numCol.add(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - add() does not accept plain object
+    numCol.add({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - add() does not accept raw array
+    numCol.add([1, 2]);
 }

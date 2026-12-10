@@ -215,7 +215,7 @@ export function inferAndCoerceCSVColumn(
     const len = values.length;
     const trimmedValues = new Array<string>(len);
 
-    let activeMask = 0b1111; // 4 candidate bits
+    let activeMask = 0b1111;
     let hasValidData = false;
 
     for (let i = 0; i < len; i++) {

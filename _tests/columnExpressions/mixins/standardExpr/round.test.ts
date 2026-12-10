@@ -137,3 +137,56 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
         throw new Error("Case 10 failed: downstream expression chaining after round");
     }
 }
+
+/** 11. Non-numeric coercion guards */
+{
+    const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid")] });
+    const res = df.select([$df.col("val").round(2).alias("r")]).toDicts() as any[];
+    for (let i = 0; i < res.length; i++) {
+        if (res[i].r !== null) throw new Error(`round non-numeric ${i} should be null, got ${res[i].r}`);
+    }
+}
+
+/** 12. IEEE-754 special floats */
+{
+    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
+    const res = df.select([$df.col("val").round(2).alias("r")]).toDicts() as any[];
+    if (!Number.isNaN(res[0].r) || res[1].r !== Infinity || res[2].r !== -Infinity || res[3].r !== 0 || res[4].r !== null) {
+        throw new Error(`round IEEE-754 special floats failed: ${JSON.stringify(res)}`);
+    }
+}
+
+/** 13. TypedArray inputs and source buffer immutability */
+{
+    const f64 = new Float64Array([1.234, -3.789]);
+    const i32 = new Int32Array([4, -5]);
+    const df = $df.dataFrame({ f64, i32 });
+    const res = df.select([$df.col("f64").round(2).alias("f"), $df.col("i32").round(2).alias("i")]).toDicts() as any[];
+    if (res[0].f !== 1.23 || res[1].f !== -3.79 || res[0].i !== 4 || res[1].i !== -5) {
+        throw new Error("round TypedArray failed");
+    }
+    if (f64[0] !== 1.234 || f64[1] !== -3.789 || i32[0] !== 4 || i32[1] !== -5) {
+        throw new Error("round mutated TypedArray source buffer");
+    }
+}
+
+/** 14. Nested array evaluation with arr.eval() */
+{
+    const df = $df.dataFrame({ a: [[1.234, -3.789], [], null] });
+    const res = df.select([$df.col("a").arr.eval($df.element().round(2)).alias("r")]).toDicts() as any[];
+    if (res[0].r[0] !== 1.23 || res[0].r[1] !== -3.79 || res[1].r.length !== 0 || res[2].r !== null) {
+        throw new Error("round arr.eval failed");
+    }
+}
+
+/** 15. Missing column throws */
+{
+    const df = $df.dataFrame({ val: [1, 2] });
+    let threw = false;
+    try {
+        df.select([$df.col("missing").round(2)]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("round missing column should throw");
+}

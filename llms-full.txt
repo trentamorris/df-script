@@ -1812,10 +1812,23 @@ Docs: https://df-script.js.org/docs/abs
 $df.col(<column_name>).abs(): ColumnExpr<number>
 ```
 
+##### Notes
+- Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [-1, 0, 2] });
+const df = $df.dataFrame({ a: [-1, 0, 2, null] });
 df.withColumns($df.col("a").abs().alias("abs_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-5n, -Infinity, NaN] });
+df.select($df.col("a").abs());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["-42", false, new Date("invalid")] });
+df.select($df.col("a").abs());
 ```
 
 ---
@@ -1834,10 +1847,23 @@ $df.col(<column_name>).add(val: NumericArg): ColumnExpr<number>
 ##### Parameters
 - `val` (NumericArg): The number or column expression to add.
 
+##### Notes
+- Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [1, 2, 3, null] });
 df.withColumns($df.col("a").add(10).alias("added"));
+```
+
+```typescript
+const df = $df.dataFrame({ g: ["x", "x"], a: [2, 3] });
+df.select($df.col("a").add($df.col("a").sum().over("g")).alias("win_add"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["5", true, new Date(1_700_000_000_000)] });
+df.select($df.col("a").add(500));
 ```
 
 ---
@@ -1975,10 +2001,23 @@ Docs: https://df-script.js.org/docs/arccos
 $df.col(<column_name>).arccos(): ColumnExpr<number>
 ```
 
+##### Notes
+- Values outside `[-1, 1]` and non-numeric values evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
+const df = $df.dataFrame({ a: [-1, -0.5, 0, 0.5, 1] });
 df.withColumns($df.col("a").arccos().alias("arccos_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-1.5, 1.5, Infinity, null] });
+df.select($df.col("a").arccos());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["0.5", false, new Date("invalid")] });
+df.select($df.col("a").arccos());
 ```
 
 ---
@@ -1994,10 +2033,23 @@ Docs: https://df-script.js.org/docs/arccosh
 $df.col(<column_name>).arccosh(): ColumnExpr<number>
 ```
 
+##### Notes
+- Values `< 1` and non-numeric values evaluate to `null`.
+
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").arccosh().alias("arccosh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0.5, -1, Infinity, null] });
+df.select($df.col("a").arccosh());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["2", false, new Date("invalid")] });
+df.select($df.col("a").arccosh());
 ```
 
 ---
@@ -2013,10 +2065,23 @@ Docs: https://df-script.js.org/docs/arcsin
 $df.col(<column_name>).arcsin(): ColumnExpr<number>
 ```
 
+##### Notes
+- Values outside `[-1, 1]` and non-numeric values evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
+const df = $df.dataFrame({ a: [-1, -0.5, 0, 0.5, 1] });
 df.withColumns($df.col("a").arcsin().alias("arcsin_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-1.5, 1.5, Infinity, null] });
+df.select($df.col("a").arcsin());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["0.5", true, new Date("invalid")] });
+df.select($df.col("a").arcsin());
 ```
 
 ---
@@ -2032,10 +2097,23 @@ Docs: https://df-script.js.org/docs/arcsinh
 $df.col(<column_name>).arcsinh(): ColumnExpr<number>
 ```
 
+##### Notes
+- Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [-1, 0, 1, 2] });
 df.withColumns($df.col("a").arcsinh().alias("arcsinh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-Infinity, Infinity, NaN, null] });
+df.select($df.col("a").arcsinh());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["1", false, new Date("invalid")] });
+df.select($df.col("a").arcsinh());
 ```
 
 ---
@@ -2051,10 +2129,23 @@ Docs: https://df-script.js.org/docs/arctan
 $df.col(<column_name>).arctan(): ColumnExpr<number>
 ```
 
+##### Notes
+- Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [-1, 0, 1] });
 df.withColumns($df.col("a").arctan().alias("arctan_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-Infinity, Infinity, NaN, null] });
+df.select($df.col("a").arctan());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["1", true, new Date("invalid")] });
+df.select($df.col("a").arctan());
 ```
 
 ---
@@ -2073,10 +2164,23 @@ $df.col(<column_name>).arctan2(val: NumericArg): ColumnExpr<number>
 ##### Parameters
 - `val` (NumericArg): The x denominator number or column expression.
 
+##### Notes
+- Non-numeric values on either side evaluate to `null`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [1, -1, 0], b: [1, -1, 0] });
 df.withColumns($df.col("a").arctan2($df.col("b")).alias("arctan2_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [Infinity, NaN, null] });
+df.select($df.col("a").arctan2(1));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["1", false], b: [1, 1] });
+df.select($df.col("a").arctan2($df.col("b")));
 ```
 
 ---
@@ -2092,10 +2196,23 @@ Docs: https://df-script.js.org/docs/arctanh
 $df.col(<column_name>).arctanh(): ColumnExpr<number>
 ```
 
+##### Notes
+- Values with `|x| >= 1` and non-numeric values evaluate to `null`.
+
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [-0.5, 0, 0.5] });
 df.withColumns($df.col("a").arctanh().alias("arctanh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-1, 1, 2, Infinity, null] });
+df.select($df.col("a").arctanh());
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["0.5", false, new Date("invalid")] });
+df.select($df.col("a").arctanh());
 ```
 
 ---
@@ -2262,7 +2379,17 @@ $df.col(<column_name>).cbrt(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [1, 8, -27] });
+df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "8", new Date("invalid")] });
 df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
 ```
 
@@ -2282,6 +2409,16 @@ $df.col(<column_name>).ceil(): ColumnExpr<number>
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+df.withColumns($df.col("a").ceil().alias("ceil_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").ceil().alias("ceil_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", true, "1.5", new Date("invalid")] });
 df.withColumns($df.col("a").ceil().alias("ceil_a"));
 ```
 
@@ -2311,6 +2448,16 @@ const df = $df.dataFrame({ a: [1, 2, 3, 4, 5] });
 df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
 ```
 
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, -Infinity, Infinity, 10] });
+df.withColumns($df.col("a").clip(0, null).alias("clipped"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "3", new Date("invalid")] });
+df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
+```
+
 ---
 
 #### $df.col().copysign()
@@ -2329,7 +2476,17 @@ $df.col(<column_name>).copysign(val: NumericArg): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [-1, 1, -1] });
+const df = $df.dataFrame({ a: [1, -2, 3], b: [-1, 1, -1] });
+df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, -1, 1, -Infinity] });
+df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "5"], b: [-1, -1, "-1"] });
 df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
 ```
 
@@ -2372,7 +2529,17 @@ $df.col(<column_name>).cos(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+df.withColumns($df.col("a").cos().alias("cos_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").cos().alias("cos_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
 df.withColumns($df.col("a").cos().alias("cos_a"));
 ```
 
@@ -2391,7 +2558,17 @@ $df.col(<column_name>).cosh(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, -1] });
+df.withColumns($df.col("a").cosh().alias("cosh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").cosh().alias("cosh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
 df.withColumns($df.col("a").cosh().alias("cosh_a"));
 ```
 
@@ -2408,9 +2585,22 @@ Docs: https://df-script.js.org/docs/cot
 $df.col(<column_name>).cot(): ColumnExpr<number>
 ```
 
+##### Notes
+- Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `π`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [Math.PI / 4, Math.PI / 2, 1] });
+df.withColumns($df.col("a").cot().alias("cot_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").cot().alias("cot_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
 df.withColumns($df.col("a").cot().alias("cot_a"));
 ```
 
@@ -2585,7 +2775,17 @@ $df.col(<column_name>).degrees(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+df.withColumns($df.col("a").degrees().alias("deg"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").degrees().alias("deg"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "3.14", new Date("invalid")] });
 df.withColumns($df.col("a").degrees().alias("deg"));
 ```
 
@@ -2605,9 +2805,22 @@ $df.col(<column_name>).div(val: NumericArg): ColumnExpr<number>
 ##### Parameters
 - `val` (NumericArg): The denominator value or column expression.
 
+##### Notes
+- Division by `0` returns `null` rather than `Infinity` or `NaN`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [10, 20, 30] });
+df.withColumns($df.col("a").div(2).alias("div_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [10, null, NaN, Infinity], b: [0, 2, 2, 2] });
+df.withColumns($df.col("a").div($df.col("b")).alias("div_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
 df.withColumns($df.col("a").div(2).alias("div_a"));
 ```
 
@@ -2852,7 +3065,17 @@ $df.col(<column_name>).exp(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, 2] });
+df.withColumns($df.col("a").exp().alias("exp_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").exp().alias("exp_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
 df.withColumns($df.col("a").exp().alias("exp_a"));
 ```
 
@@ -2871,7 +3094,17 @@ $df.col(<column_name>).expm1(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, -1] });
+df.withColumns($df.col("a").expm1().alias("expm1_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").expm1().alias("expm1_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
 df.withColumns($df.col("a").expm1().alias("expm1_a"));
 ```
 
@@ -2961,6 +3194,16 @@ const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").floor().alias("floor_a"));
 ```
 
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").floor().alias("floor_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "-2.5", new Date("invalid")] });
+df.withColumns($df.col("a").floor().alias("floor_a"));
+```
+
 ---
 
 #### $df.col().floordiv()
@@ -2977,9 +3220,22 @@ $df.col(<column_name>).floordiv(val: NumericArg): ColumnExpr<number>
 ##### Parameters
 - `val` (NumericArg): The divisor value or column expression.
 
+##### Notes
+- Division by `0` returns `null` rather than `Infinity` or `NaN`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [7, -7, 8] });
+df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [7, null, NaN, Infinity], b: [0, 2, 2, 2] });
+df.withColumns($df.col("a").floordiv($df.col("b")).alias("fdiv"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "7", new Date("invalid")] });
 df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
 ```
 
@@ -3045,7 +3301,17 @@ $df.col(<column_name>).hypot(val: NumericArg): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3], b: [10, 20, 30] });
+const df = $df.dataFrame({ a: [3, 5, 8], b: [4, 12, 15] });
+df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [0, 4, 4, 4] });
+df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "3"], b: [4, 4, "4"] });
 df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
 ```
 
@@ -3088,10 +3354,23 @@ $df.col(<column_name>).isClose(
 - `other` (unknown): The value or expression to compare against.
 - `options` (IsCloseOptions): Tolerance values absolute (absTol) and relative (relTol), and NaN options.
 
+##### Notes
+- Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`.
+
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1.0, 1.000000001, 2.0] });
 df.withColumns($df.col("a").isClose(1.0).alias("close"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [1.0, NaN, Infinity], b: [1.05, NaN, Infinity] });
+df.select($df.col("a").isClose($df.col("b"), { absTol: 0.1, nansEqual: true }));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["1.0", false, new Date("invalid")] });
+df.select($df.col("a").isClose(1.0));
 ```
 
 ---
@@ -3425,9 +3704,22 @@ $df.col(<column_name>).log(base: number = Math.E): ColumnExpr<number>
 ##### Parameters
 - `base` (number): The base of the logarithm (default: Math.E).
 
+##### Notes
+- Returns `null` for values `<= 0`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [1, 10, 100] });
+df.withColumns($df.col("a").log(10).alias("log_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, -5, null, NaN, Infinity] });
+df.withColumns($df.col("a").log().alias("log_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
 df.withColumns($df.col("a").log(10).alias("log_a"));
 ```
 
@@ -3444,9 +3736,22 @@ Docs: https://df-script.js.org/docs/log1p
 $df.col(<column_name>).log1p(): ColumnExpr<number>
 ```
 
+##### Notes
+- Returns `null` for values `<= -1`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, 2] });
+df.withColumns($df.col("a").log1p().alias("log1p_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-1, -2, null, NaN, Infinity] });
+df.withColumns($df.col("a").log1p().alias("log1p_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "1", new Date("invalid")] });
 df.withColumns($df.col("a").log1p().alias("log1p_a"));
 ```
 
@@ -3608,10 +3913,23 @@ $df.col(<column_name>).mod(val: NumericArg): ColumnExpr<number>
 ##### Parameters
 - `val` (NumericArg): The divisor value or column expression.
 
+##### Notes
+- Division by `0` returns `null` rather than `NaN`.
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
-df.withColumns($df.col("a").mod(2).alias("mod_a"));
+const df = $df.dataFrame({ a: [5, -5, 6] });
+df.withColumns($df.col("a").mod(3).alias("mod_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, 2, 2, 2] });
+df.withColumns($df.col("a").mod($df.col("b")).alias("mod_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "5", new Date("invalid")] });
+df.withColumns($df.col("a").mod(3).alias("mod_a"));
 ```
 
 ---
@@ -3653,6 +3971,16 @@ $df.col(<column_name>).mul(val: NumericArg): ColumnExpr<number>
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").mul(5).alias("multiplied"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [5, 5, 5, 2] });
+df.withColumns($df.col("a").mul($df.col("b")).alias("multiplied"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "-3", new Date("invalid")] });
+df.withColumns($df.col("a").mul(2).alias("multiplied"));
 ```
 
 ---
@@ -3882,6 +4210,19 @@ const df = $df.dataFrame({ group: ["A", "A", "B"], val: [10, 20, 30] });
 df.withColumns($df.col("val").sum().over("group").alias("cat_sum"));
 ```
 
+```typescript
+const df = $df.dataFrame({ dept: ["A", "A", "B"], role: ["eng", "pm", "eng"], val: [10, 20, 30] });
+df.select($df.col("val").mean().over(["dept", "role"]).alias("avg_val"));
+```
+
+```typescript
+const df = $df.dataFrame({ g: ["A", "B", "A"], v: [10, 100, 20] });
+df.select([
+    $df.col("v").cumSum().over("g").alias("running_sum"),
+    $df.col("v").sub($df.col("v").mean().over("g")).alias("diff_from_mean"),
+]);
+```
+
 ---
 
 #### $df.col().pow()
@@ -3900,7 +4241,17 @@ $df.col(<column_name>).pow(val: NumericArg): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [2, 3, 4] });
+df.withColumns($df.col("a").pow(2).alias("pow_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity], b: [0, 2, 2, 2] });
+df.withColumns($df.col("a").pow($df.col("b")).alias("pow_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "3", new Date("invalid")] });
 df.withColumns($df.col("a").pow(2).alias("pow_a"));
 ```
 
@@ -3960,7 +4311,17 @@ $df.col(<column_name>).radians(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 90, 180] });
+df.withColumns($df.col("a").radians().alias("rad"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").radians().alias("rad"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "180", new Date("invalid")] });
 df.withColumns($df.col("a").radians().alias("rad"));
 ```
 
@@ -4261,6 +4622,16 @@ const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
 df.withColumns($df.col("a").round(1).alias("rounded"));
 ```
 
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").round(1).alias("rounded"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "1.25", new Date("invalid")] });
+df.withColumns($df.col("a").round(1).alias("rounded"));
+```
+
 ---
 
 #### $df.col().roundSigFigs()
@@ -4279,7 +4650,17 @@ $df.col(<column_name>).roundSigFigs(sigFigs: number): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+const df = $df.dataFrame({ a: [1.234, -2.789, 35.6] });
+df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [0, null, NaN, Infinity] });
+df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "12.34", new Date("invalid")] });
 df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
 ```
 
@@ -4348,6 +4729,16 @@ const df = $df.dataFrame({ a: [-5, 0, 5] });
 df.withColumns($df.col("a").sign().alias("sign_a"));
 ```
 
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").sign().alias("sign_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "-42", new Date("invalid")] });
+df.withColumns($df.col("a").sign().alias("sign_a"));
+```
+
 ---
 
 #### $df.col().sin()
@@ -4363,7 +4754,17 @@ $df.col(<column_name>).sin(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, Math.PI / 2, Math.PI] });
+df.withColumns($df.col("a").sin().alias("sin_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").sin().alias("sin_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
 df.withColumns($df.col("a").sin().alias("sin_a"));
 ```
 
@@ -4382,7 +4783,17 @@ $df.col(<column_name>).sinh(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, -1] });
+df.withColumns($df.col("a").sinh().alias("sinh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").sinh().alias("sinh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
 df.withColumns($df.col("a").sinh().alias("sinh_a"));
 ```
 
@@ -4443,9 +4854,22 @@ Docs: https://df-script.js.org/docs/sqrt
 $df.col(<column_name>).sqrt(): ColumnExpr<number>
 ```
 
+##### Notes
+- Returns `null` for negative values (`< 0`).
+
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 4, 9] });
+df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [-4, null, NaN, Infinity] });
+df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "16", new Date("invalid")] });
 df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
 ```
 
@@ -4486,7 +4910,17 @@ $df.col(<column_name>).sub(val: NumericArg): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [10, 20, 30] });
+df.withColumns($df.col("a").sub(5).alias("sub_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [10, null, NaN, Infinity], b: [5, 5, 5, 5] });
+df.withColumns($df.col("a").sub($df.col("b")).alias("sub_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "10", new Date("invalid")] });
 df.withColumns($df.col("a").sub(5).alias("sub_a"));
 ```
 
@@ -4524,7 +4958,17 @@ $df.col(<column_name>).tan(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, Math.PI / 4, 1] });
+df.withColumns($df.col("a").tan().alias("tan_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").tan().alias("tan_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "0", new Date("invalid")] });
 df.withColumns($df.col("a").tan().alias("tan_a"));
 ```
 
@@ -4543,7 +4987,17 @@ $df.col(<column_name>).tanh(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
+const df = $df.dataFrame({ a: [0, 1, -1] });
+df.withColumns($df.col("a").tanh().alias("tanh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").tanh().alias("tanh_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", true, "1", new Date("invalid")] });
 df.withColumns($df.col("a").tanh().alias("tanh_a"));
 ```
 
@@ -4563,6 +5017,16 @@ $df.col(<column_name>).trunc(): ColumnExpr<number>
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1.234, -2.789, 3.5] });
+df.withColumns($df.col("a").trunc().alias("trunc_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: [null, NaN, Infinity, -Infinity] });
+df.withColumns($df.col("a").trunc().alias("trunc_a"));
+```
+
+```typescript
+const df = $df.dataFrame({ a: ["", false, "-2.789", new Date("invalid")] });
 df.withColumns($df.col("a").trunc().alias("trunc_a"));
 ```
 
@@ -5475,6 +5939,26 @@ const df = $df.dataFrame({ d: ["2026-05-20"] });
 df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
 ```
 
+```typescript
+const df = $df.dataFrame({ t: ["02:30 PM", "11:45 AM"] });
+df.withColumns($df.col("t").str.strptime({ format: "%I:%M %p" }).alias("parsed"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["15 Jan 2026", "03 Dec 2026"] });
+df.withColumns($df.col("d").str.strptime({ format: "%d %b %Y" }).alias("parsed"));
+```
+
+```typescript
+const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00+05:30"] });
+df.withColumns($df.col("ts").str.strptime({ format: "%Y-%m-%dT%H:%M:%S%z" }).alias("parsed"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["2026-05-20", "not-a-date", null] });
+df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
+```
+
 ---
 
 #### $df.col().str.tail()
@@ -6275,15 +6759,35 @@ $df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr<string>
 ```
 
 ##### Parameters
-- `options` (StrftimeOptions): Formatting pattern string (e.g. `"%Y-%m-%d %H:%M:%S"`) or configuration object.
+- `options` (StrftimeOptions): Formatting configuration object with `format`, optional `timeZone`, and optional `locale`.
 
 ##### Notes
 - [Timezone Compatibility]: Timezone-aware formatting relies on native `Intl.DateTimeFormat` timezone resolution. If an invalid or unsupported IANA timezone is provided, formatting safely defaults to `"UTC"`.
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ d: ["2026-05-20"] });
+const df = $df.dataFrame({ d: ["2026-05-20"] }, { d: $df.Datetime });
 df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+df.withColumns($df.col("d").dt.strftime({ format: "%Y-%m-%d %H:%M", timeZone: "America/New_York" }).alias("ny"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+df.withColumns($df.col("d").dt.strftime({ format: "%A, %B %d", timeZone: "UTC", locale: "fr-FR" }).alias("fr"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+df.withColumns($df.col("d").dt.strftime({ format: "%F %T", timeZone: "UTC" }).alias("iso"));
+```
+
+```typescript
+const dfWithNulls = $df.dataFrame({ d: [new Date("2026-05-20T00:00:00Z"), null] });
+dfWithNulls.select($df.col("d").dt.strftime({ format: "%Y-%m-%d", timeZone: "UTC" }));
 ```
 
 ---

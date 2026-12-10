@@ -151,3 +151,65 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     // log10(20) ~ 1.30103 -> round(2) -> 1.3
     if (resChain[0].rounded_log !== 1.3) throw new Error("Chaining log().round() failed");
 }
+
+/** 12. Non-numeric coercion guards */
+{
+    const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid"), null] });
+    const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
+    for (let i = 0; i < res.length; i++) {
+        if (res[i].l !== null) throw new Error(`log coercion guard ${i} should be null, got ${res[i].l}`);
+    }
+}
+
+/** 13. IEEE-754 special floats */
+{
+    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
+    const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
+    if (res[0].l !== null && !Number.isNaN(res[0].l)) throw new Error(`log(NaN) unexpected: ${res[0].l}`);
+    if (res[1].l !== null && res[1].l !== Infinity) throw new Error(`log(Infinity) unexpected: ${res[1].l}`);
+    if (res[2].l !== null) throw new Error(`log(-Infinity) should be null, got ${res[2].l}`);
+    if (res[3].l !== null) throw new Error(`log(-0) should be null, got ${res[3].l}`);
+    if (res[4].l !== null) throw new Error(`log(null) should be null, got ${res[4].l}`);
+}
+
+/** 14. TypedArray inputs & source buffer immutability */
+{
+    const f64 = new Float64Array([1, Math.E]);
+    const i32 = new Int32Array([1, 10]);
+    const df = $df.dataFrame({ f64, i32 });
+    const res = df.select([
+        $df.col("f64").log().alias("l_f64"),
+        $df.col("i32").log(10).alias("l_i32")
+    ]).toDicts() as any[];
+    if (res[0].l_f64 !== 0 || Math.abs(res[1].l_f64 - 1) > 1e-6) throw new Error("log Float64Array failed");
+    if (res[0].l_i32 !== 0 || Math.abs(res[1].l_i32 - 1) > 1e-6) throw new Error("log Int32Array failed");
+    if (f64[0] !== 1 || f64[1] !== Math.E || i32[0] !== 1 || i32[1] !== 10) throw new Error("log mutated source TypedArray");
+}
+
+/** 15. Empty DataFrame */
+{
+    const df = $df.dataFrame({ val: [] });
+    const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
+    if (res.length !== 0) throw new Error("log on empty DataFrame should return empty array");
+}
+
+/** 16. Nested array evaluation with arr.eval() */
+{
+    const df = $df.dataFrame({ arr: [[1, Math.E], [], null] });
+    const res = df.select([$df.col("arr").arr.eval($df.element().log()).alias("l")]).toDicts() as any[];
+    if (res[0].l[0] !== 0 || Math.abs(res[0].l[1] - 1) > 1e-6) throw new Error("log arr.eval failed");
+    if (!Array.isArray(res[1].l) || res[1].l.length !== 0) throw new Error("log arr.eval empty array failed");
+    if (res[2].l !== null) throw new Error("log arr.eval null failed");
+}
+
+/** 17. Missing column throws */
+{
+    const df = $df.dataFrame({ val: [1] });
+    let threw = false;
+    try {
+        df.select([$df.col("missing").log()]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("log on missing column should throw");
+}

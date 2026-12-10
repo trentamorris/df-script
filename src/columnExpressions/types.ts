@@ -95,6 +95,17 @@ export type EwmKurtOptions = EwmOptions;
 export type EwmMeanOptions = Omit<EwmOptions, "bias" | "fisher">;
 
 /**
+ * Options for Kleene-logic unary and binary column expression operations.
+ */
+export interface KleeneOpOptions {
+    /**
+     * When `true`, non-numeric operands (after Date normalization) evaluate to `null`.
+     * @default false
+     */
+    numeric?: boolean;
+}
+
+/**
  * Configuration options for Exponentially Weighted Moving (EWM) window operations.
  */
 export interface EwmOptions extends CentralMomentsOptions, KurtosisOptions {

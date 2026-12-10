@@ -314,12 +314,21 @@ export class StringExprNamespace {
     }
 
     /**
-     * Decodes JSON string elements into parsed objects or arrays.
-     * Reuses safeJsonParse utility.
-     * @param options Configuration options for parsing (`SafeJsonParseOptions`).
+     * Decodes JSON string elements into parsed values (objects, arrays, or primitives).
+     * Reuses `safeJsonParse` utility.
+     * @param options Configuration options for parsing (`SafeJsonParseOptions`, e.g., `strict`, `fallback`).
      * @example
-     * const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
+     * // Decode JSON objects
+     * const df = $df.dataFrame({ json: ['{"a": 1}', '{"a": 2}'] });
      * df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
+     * @example
+     * // Decode JSON arrays and primitives
+     * const df = $df.dataFrame({ json: ['[1, 2, 3]', '"hello"', 'true', '42'] });
+     * df.withColumns($df.col("json").str.jsonDecode().alias("val"));
+     * @example
+     * // Handle malformed JSON with fallback or strict mode
+     * const df = $df.dataFrame({ json: ['{"ok": 1}', '{bad'] });
+     * df.withColumns($df.col("json").str.jsonDecode({ fallback: null }).alias("safe"));
      */
     jsonDecode(options: SafeJsonParseOptions = {}): ColumnExpr<unknown> {
         return this._deriveString((str) => safeJsonParse(str, options));
@@ -471,12 +480,21 @@ export class StringExprNamespace {
     }
 
     /**
-     * Splits strings into lists by delimiter with optional limit and exact padding.
-     * @param delimiter Substring delimiter.
-     * @param options Options for controlling limit and exact padding.
+     * Splits strings into lists by delimiter with optional regex, limit, inclusive, exact padding, and strict validation.
+     * @param delimiter Substring or regex delimiter.
+     * @param options Options for controlling `literal`, `inclusive`, `limit`, `exact`, `strict`, and `asciiCaseInsensitive`.
      * @example
-     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
+     * // Basic literal split
+     * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org"] });
      * df.withColumns($df.col("email").str.split("@").alias("parts"));
+     * @example
+     * // Limit splits with exact null-padding
+     * const df = $df.dataFrame({ path: ["a/b/c", "x"] });
+     * df.withColumns($df.col("path").str.split("/", { limit: 2, exact: true }).alias("parts"));
+     * @example
+     * // Regex split (literal: false) and inclusive delimiter
+     * const df = $df.dataFrame({ s: ["a, b; c"] });
+     * df.withColumns($df.col("s").str.split("[,;]\\s*", { literal: false, inclusive: true }).alias("parts"));
      */
     split(delimiter: string, options?: SplitOptions): ColumnExpr<string[]> {
         return this._deriveString((str) => splitString(str, delimiter, options));
@@ -537,7 +555,24 @@ export class StringExprNamespace {
      * and `Date.UTC`. Unrecognized timezone identifiers safely default to `"UTC"`.
      * @param options Parsing configuration options.
      * @example
+     * // Parse ISO date strings
      * const df = $df.dataFrame({ d: ["2026-05-20"] });
+     * df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
+     * @example
+     * // Parse 12-hour time with AM/PM
+     * const df = $df.dataFrame({ t: ["02:30 PM", "11:45 AM"] });
+     * df.withColumns($df.col("t").str.strptime({ format: "%I:%M %p" }).alias("parsed"));
+     * @example
+     * // Parse abbreviated month names
+     * const df = $df.dataFrame({ d: ["15 Jan 2026", "03 Dec 2026"] });
+     * df.withColumns($df.col("d").str.strptime({ format: "%d %b %Y" }).alias("parsed"));
+     * @example
+     * // Parse timestamps with timezone offsets
+     * const df = $df.dataFrame({ ts: ["2026-05-20T10:00:00+05:30"] });
+     * df.withColumns($df.col("ts").str.strptime({ format: "%Y-%m-%dT%H:%M:%S%z" }).alias("parsed"));
+     * @example
+     * // Nulls and unparseable strings return null
+     * const df = $df.dataFrame({ d: ["2026-05-20", "not-a-date", null] });
      * df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
      */
     strptime(options: StrptimeOptions): ColumnExpr<Date | null> {
@@ -566,9 +601,18 @@ export class StringExprNamespace {
     }
 
     /**
-     * Parses string into Date object.
+     * Parses string into a UTC-midnight `Date` object (`dateOnly: true`), returning `null` for invalid or unparseable inputs.
      * @example
-     * const df = $df.dataFrame({ d: ["2026-05-20"] });
+     * // Parse ISO date strings
+     * const df = $df.dataFrame({ d: ["2026-05-20", "2024-02-29"] });
+     * df.withColumns($df.col("d").str.toDate().alias("date"));
+     * @example
+     * // Datetime strings are truncated to date-only (00:00:00.000Z)
+     * const df = $df.dataFrame({ d: ["2026-05-20T14:30:00Z"] });
+     * df.withColumns($df.col("d").str.toDate().alias("date"));
+     * @example
+     * // Invalid or empty strings return null
+     * const df = $df.dataFrame({ d: ["not-a-date", "", null] });
      * df.withColumns($df.col("d").str.toDate().alias("date"));
      */
     toDate(): ColumnExpr<Date | null> {
@@ -576,9 +620,18 @@ export class StringExprNamespace {
     }
 
     /**
-     * Parses string into Datetime value.
+     * Parses string into a `Date` object preserving time and timezone information, returning `null` for invalid inputs.
      * @example
+     * // Parse ISO datetime strings with UTC or offset
+     * const df = $df.dataFrame({ d: ["2026-05-20T14:30:15.123Z", "2026-05-20T14:30:00+02:00"] });
+     * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
+     * @example
+     * // Parse date-only strings as midnight UTC
      * const df = $df.dataFrame({ d: ["2026-05-20"] });
+     * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
+     * @example
+     * // Invalid or empty strings return null
+     * const df = $df.dataFrame({ d: ["invalid", "", null] });
      * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
      */
     toDatetime(): ColumnExpr<Date | null> {

@@ -332,10 +332,27 @@ export class DateTimeExprNamespace {
      * Automatically applies the column's assigned timezone unless explicitly overridden in options.
      * @note [Timezone Compatibility]: Timezone-aware formatting relies on native `Intl.DateTimeFormat`
      * timezone resolution. If an invalid or unsupported IANA timezone is provided, formatting safely defaults to `"UTC"`.
-     * @param options Formatting pattern string (e.g. `"%Y-%m-%d %H:%M:%S"`) or configuration object.
+     * @param options Formatting configuration object with `format`, optional `timeZone`, and optional `locale`.
      * @example
-     * const df = $df.dataFrame({ d: ["2026-05-20"] });
+     * // Basic date formatting
+     * const df = $df.dataFrame({ d: ["2026-05-20"] }, { d: $df.Datetime });
      * df.withColumns($df.col("d").dt.strftime({ format: "%Y/%m/%d" }).alias("formatted"));
+     * @example
+     * // Timezone-aware formatting
+     * const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+     * df.withColumns($df.col("d").dt.strftime({ format: "%Y-%m-%d %H:%M", timeZone: "America/New_York" }).alias("ny"));
+     * @example
+     * // Locale-specific month/weekday names
+     * const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+     * df.withColumns($df.col("d").dt.strftime({ format: "%A, %B %d", timeZone: "UTC", locale: "fr-FR" }).alias("fr"));
+     * @example
+     * // Composite specifiers (%F for %Y-%m-%d, %T for %H:%M:%S)
+     * const df = $df.dataFrame({ d: ["2026-05-20T12:00:00Z"] }, { d: $df.Datetime });
+     * df.withColumns($df.col("d").dt.strftime({ format: "%F %T", timeZone: "UTC" }).alias("iso"));
+     * @example
+     * // Null values safely propagate as null
+     * const dfWithNulls = $df.dataFrame({ d: [new Date("2026-05-20T00:00:00Z"), null] });
+     * dfWithNulls.select($df.col("d").dt.strftime({ format: "%Y-%m-%d", timeZone: "UTC" }));
      */
     strftime(options: StrftimeOptions): ColumnExpr<string> {
         const colTz = this._colTz();

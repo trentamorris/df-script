@@ -2,7 +2,7 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["2026-05-20"] });
 const colExpr = $df.col<string>("s");
 
 /** 1. Namespace method exists on str */
@@ -11,20 +11,56 @@ const colExpr = $df.col<string>("s");
     type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.strptime>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. strptime returns ColumnExpr<Date | null> with required format */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.strptime({ format: "%Y-%m-%d" });
+    type _Test2_Return = Expect<Equal<typeof expr, ColumnExpr<Date | null>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. strptime accepts optional strict option */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.str.strptime({
+        format: "%Y-%m-%d %H:%M:%S",
+        strict: true
+    });
+    type _Test3_Options = Expect<Equal<typeof expr, ColumnExpr<Date | null>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Chaining .alias() and df.select() */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const aliased = colExpr.str.strptime({ format: "%Y-%m-%d" }).alias("parsed");
+    type _Test4_Alias = Expect<Equal<typeof aliased, ColumnExpr<Date | null>>>;
+
+    const selected = df.select(aliased);
+    type _Test4_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Negative: missing options argument */
+{
+    // @ts-expect-error - strptime() requires an options object
+    colExpr.str.strptime();
+}
+
+/** 6. Negative: missing required format property */
+{
+    // @ts-expect-error - options requires format
+    colExpr.str.strptime({});
+}
+
+/** 7. Negative: invalid format type */
+{
+    // @ts-expect-error - format must be a string
+    colExpr.str.strptime({ format: 123 });
+}
+
+/** 8. Negative: invalid strict type */
+{
+    // @ts-expect-error - strict must be a boolean
+    colExpr.str.strptime({ format: "%Y-%m-%d", strict: "yes" });
+}
+
+/** 9. Negative: invalid exact type */
+{
+    // @ts-expect-error - exact must be a boolean
+    colExpr.str.strptime({ format: "%Y-%m-%d", exact: 1 });
 }

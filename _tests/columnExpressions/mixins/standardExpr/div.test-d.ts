@@ -36,3 +36,51 @@ const res1 = numCol.div(2);
     // @ts-expect-error - div() does not accept boolean
     numCol.div(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.div(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.div(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.div($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - div() does not accept string
+    numCol.div("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - div() does not accept undefined
+    numCol.div(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - div() does not accept Date
+    numCol.div(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - div() does not accept plain object
+    numCol.div({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - div() does not accept raw array
+    numCol.div([1, 2]);
+}

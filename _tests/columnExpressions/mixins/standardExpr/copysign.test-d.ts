@@ -36,3 +36,51 @@ const res1 = numCol.copysign(2);
     // @ts-expect-error - copysign() does not accept boolean
     numCol.copysign(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.copysign(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.copysign(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.copysign($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - copysign() does not accept string
+    numCol.copysign("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - copysign() does not accept undefined
+    numCol.copysign(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - copysign() does not accept Date
+    numCol.copysign(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - copysign() does not accept plain object
+    numCol.copysign({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - copysign() does not accept raw array
+    numCol.copysign([1, 2]);
+}

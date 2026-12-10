@@ -36,3 +36,51 @@ const res1 = numCol.mul(2);
     // @ts-expect-error - mul() does not accept boolean
     numCol.mul(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.mul(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.mul(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.mul($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - mul() does not accept string
+    numCol.mul("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - mul() does not accept undefined
+    numCol.mul(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - mul() does not accept Date
+    numCol.mul(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - mul() does not accept plain object
+    numCol.mul({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - mul() does not accept raw array
+    numCol.mul([1, 2]);
+}

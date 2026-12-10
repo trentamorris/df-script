@@ -54,3 +54,70 @@ console.log("Running columnExpressions/mixins/standardExpr/arccos.test.ts...");
     if (Math.abs(resGrouped[2].acos_val - Math.PI) > 1e-6) throw new Error("Grouped arccos(-1) failed");
     if (resGrouped[3].acos_val !== null) throw new Error("Grouped arccos(null) failed");
 }
+
+/** 6. Non-numeric coercion guards (strings, booleans, invalid Dates) */
+{
+    const df = $df.dataFrame({
+        val: ["" as any, "-42" as any, false as any, true as any, new Date("invalid") as any]
+    });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    for (let i = 0; i < 5; i++) {
+        if (res[i].a !== null) throw new Error(`arccos non-numeric guard failed at index ${i}`);
+    }
+}
+
+/** 7. IEEE-754 special floats (NaN, Infinity, -Infinity, -0, subnormals) */
+{
+    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, Number.MIN_VALUE, null] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    if (!Number.isNaN(res[0].a)) throw new Error("arccos(NaN) should be NaN");
+    if (res[1].a !== null) throw new Error("arccos(Infinity) should be null");
+    if (res[2].a !== null) throw new Error("arccos(-Infinity) should be null");
+    if (Math.abs(res[3].a - Math.PI / 2) > 1e-12) throw new Error("arccos(-0) should be pi/2");
+    if (Math.abs(res[4].a - Math.PI / 2) > 1e-12) throw new Error("arccos(MIN_VALUE) should be pi/2");
+    if (res[5].a !== null) throw new Error("arccos(null) should be null");
+}
+
+/** 8. TypedArray inputs & source buffer immutability */
+{
+    const f64 = new Float64Array([-1, 0, 1, 2]);
+    const i32 = new Int32Array([-1, 0, 1, -2]);
+    const df = $df.dataFrame({ f64, i32 });
+    const res = df.select([
+        $df.col("f64").arccos().alias("rf64"),
+        $df.col("i32").arccos().alias("ri32"),
+    ]).toDicts() as any[];
+    if (f64[0] !== -1 || i32[0] !== -1) throw new Error("Source TypedArray was mutated");
+    if (Math.abs(res[0].rf64 - Math.PI) > 1e-12) throw new Error("Float64Array arccos(-1) failed");
+    if (res[3].rf64 !== null || res[3].ri32 !== null) throw new Error("TypedArray out-of-domain failed");
+}
+
+/** 9. Empty DataFrame */
+{
+    const df = $df.dataFrame({ val: [] as number[] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    if (res.length !== 0) throw new Error("Empty DataFrame should return 0 rows");
+}
+
+/** 10. Nested array evaluation with arr.eval() */
+{
+    const df = $df.dataFrame({ val: [[-1, 0, 2, null], [], null] });
+    const res = df.select([$df.col("val").arr.eval($df.element().arccos()).alias("a")]).toDicts() as any[];
+    if (Math.abs(res[0].a[0] - Math.PI) > 1e-12) throw new Error("arr.eval arccos(-1) failed");
+    if (Math.abs(res[0].a[1] - Math.PI / 2) > 1e-12) throw new Error("arr.eval arccos(0) failed");
+    if (res[0].a[2] !== null || res[0].a[3] !== null) throw new Error("arr.eval out-of-domain/null failed");
+    if (!Array.isArray(res[1].a) || res[1].a.length !== 0) throw new Error("Empty array should stay []");
+    if (res[2].a !== null) throw new Error("Null array cell should stay null");
+}
+
+/** 11. Missing column throws */
+{
+    const df = $df.dataFrame({ val: [0, 1] });
+    let threw = false;
+    try {
+        df.select([$df.col("missing").arccos()]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("Expected missing column in arccos() to throw");
+}

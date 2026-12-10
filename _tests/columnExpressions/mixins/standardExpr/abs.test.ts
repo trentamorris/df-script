@@ -87,11 +87,13 @@ console.log("Running columnExpressions/mixins/standardExpr/abs.test.ts...");
         { a: "" as any },
         { a: "-42" as any },
         { a: false as any },
+        { a: true as any },
         { a: "abc" as any },
     ]);
     const res = df.select([$df.col("a").abs().alias("r")]).toDicts() as any[];
-    if (res[0].r === 0) throw new Error("abs('') silently coerced empty string to 0");
-    if (res[2].r === 0) throw new Error("abs(false) silently coerced boolean to 0");
+    if (res.some(row => row.r !== null)) {
+        throw new Error(`abs() coerced non-numeric input instead of returning null: ${JSON.stringify(res)}`);
+    }
 }
 
 /** 8. Source buffer immutability & idempotency */
@@ -185,4 +187,42 @@ console.log("Running columnExpressions/mixins/standardExpr/abs.test.ts...");
     if (res[0].r !== 5 || res[1].r !== 3 || res[2].r !== null) {
         throw new Error("abs() inside when/then/otherwise failed");
     }
+}
+
+/** 16. Valid & invalid Date handling */
+{
+    const preEpoch = new Date(-5000);
+    const invalidDate = new Date("invalid");
+    const df = $df.dataFrame({ d: [preEpoch, invalidDate, null] });
+    const res = df.select([$df.col("d").abs().alias("r")]).toDicts() as any[];
+    if (res[0].r !== 5000 || res[1].r !== null || res[2].r !== null) {
+        throw new Error(`abs() on Date/invalid Date failed: ${JSON.stringify(res)}`);
+    }
+}
+
+/** 17. Window function over() */
+{
+    const df = $df.dataFrame([
+        { g: "x", a: -4 },
+        { g: "x", a: -1 },
+        { g: "y", a: -7 },
+    ]);
+    const res = df.select([
+        $df.col("a").abs().sum().over("g").alias("w"),
+    ]).toDicts() as any[];
+    if (res[0].w !== 5 || res[1].w !== 5 || res[2].w !== 7) {
+        throw new Error("abs() inside window over() failed");
+    }
+}
+
+/** 18. Missing column throws */
+{
+    const df = $df.dataFrame({ a: [1, 2] });
+    let threw = false;
+    try {
+        df.select([$df.col("missing").abs()]);
+    } catch {
+        threw = true;
+    }
+    if (!threw) throw new Error("Expected missing column in abs() to throw");
 }

@@ -3,6 +3,13 @@ import { isObj, isPlainObj, isRegExp, isValidDateObj, isSet, isMap, isSafeObjPro
 import { isTypedArray, toValidArray } from "./array";
 import { isValidNumber, isValidInt } from "./number";
 import {
+    STRICT_B64_REGEX,
+    HEX_REGEX,
+    UNICODE_UPPER_PATTERN,
+    UNICODE_LOWER_PATTERN,
+    UNICODE_LETTER_PATTERN
+} from "../patterns";
+import {
     KEY_SEPARATOR,
     KEY_PAIR_SEPARATOR,
     TEXT_ENCODER,
@@ -234,17 +241,17 @@ const _CONTRACTION_REGEX = /(\p{L})['’]+(?=\p{L})/gu;
 const _WORDS_REGEX = new RegExp(
     [
         // Rule A: Acronym Plurals (e.g., 'KPIs', 'APIs')
-        `[\\p{Lu}\\p{M}]+s(?![\\p{Ll}\\p{M}])`,
+        `${UNICODE_UPPER_PATTERN}+s(?!${UNICODE_LOWER_PATTERN})`,
         // Rule B: Acronym Transitions (e.g., 'HTTP' in 'HTTPClient')
-        `[\\p{Lu}\\p{M}]+(?=[\\p{Lu}\\p{M}][\\p{Ll}\\p{M}])`,
+        `${UNICODE_UPPER_PATTERN}+(?=${UNICODE_UPPER_PATTERN}${UNICODE_LOWER_PATTERN})`,
         // Rule C: TitleCase / PascalCase words (e.g., 'Client')
-        `[\\p{Lu}\\p{M}]+[\\p{Ll}\\p{M}]*`,
+        `${UNICODE_UPPER_PATTERN}+${UNICODE_LOWER_PATTERN}*`,
         // Rule D: Pure lowercase words
-        `[\\p{Ll}\\p{M}]+`,
+        `${UNICODE_LOWER_PATTERN}+`,
         // Rule E: Numeric digit groups
         `\\p{N}+`,
         // Rule F: Non-cased global scripts (e.g., Devanagari, Thai, Arabic, Kanji, CJK)
-        `[\\p{L}\\p{M}]+`
+        `${UNICODE_LETTER_PATTERN}+`
     ].join("|"),
     "gu"
 );
@@ -305,8 +312,6 @@ export function changeCase(str: unknown, options: ChangeCaseOptions): string {
 
 
 const _MAX_BYTE_CHUNK_SIZE = 8192;
-const _STRICT_B64_REGEX = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
-const _HEX_REGEX = /^[0-9a-fA-F]*$/;
 
 /**
  * Encodes string to hex or base64 based on specified encoding option.
@@ -351,7 +356,7 @@ export function decodeString(
 
     try {
         if (encoding === "hex") {
-            if (s.length % 2 !== 0 || !_HEX_REGEX.test(s)) {
+            if (s.length % 2 !== 0 || !HEX_REGEX.test(s)) {
                 throw new Error("Invalid hex format");
             }
             const bytes = new Uint8Array(s.length / 2);
@@ -364,7 +369,7 @@ export function decodeString(
         }
 
         if (encoding === "base64") {
-            if (s !== "" && (s.length % 4 !== 0 || !_STRICT_B64_REGEX.test(s))) {
+            if (s !== "" && (s.length % 4 !== 0 || !STRICT_B64_REGEX.test(s))) {
                 throw new Error("Invalid base64 format");
             }
             const bin = atob(s);
@@ -390,7 +395,7 @@ const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
 const _TC39_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
 
 // nonAlphanumeric mode: C0 controls/surrogates + ASCII non-alphanumerics (< 0x80)
-const _NON_ALPHANUMERIC_ASCII_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}]|[\\x20-\\x2F\\x3A-\\x40\\x5B-\\x5E\\x5F\\x60\\x7B-\\x7E]`, "gu");
+const _NON_ALPHANUMERIC_ASCII_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]`, "gu");
 
 function _isUnicodeSurrogate(code: number, options: IsUnicodeSurrogateOptions = {}): boolean {
     if (!isValidInt(code, { range: "UInt16" })) return false;

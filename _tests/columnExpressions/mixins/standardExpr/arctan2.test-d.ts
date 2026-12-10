@@ -36,3 +36,51 @@ const res1 = numCol.arctan2(2);
     // @ts-expect-error - arctan2() does not accept boolean
     numCol.arctan2(true);
 }
+
+/** 6. Accepts bigint */
+{
+    const resBi = numCol.arctan2(10n);
+    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+}
+
+/** 7. Accepts null */
+{
+    const resNull = numCol.arctan2(null);
+    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+}
+
+/** 8. Accepts lit */
+{
+    const resLit = numCol.arctan2($df.lit(5));
+    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: invalid string argument */
+{
+    // @ts-expect-error - arctan2() does not accept string
+    numCol.arctan2("2");
+}
+
+/** 10. Negative: invalid undefined argument */
+{
+    // @ts-expect-error - arctan2() does not accept undefined
+    numCol.arctan2(undefined);
+}
+
+/** 11. Negative: invalid Date argument */
+{
+    // @ts-expect-error - arctan2() does not accept Date
+    numCol.arctan2(new Date());
+}
+
+/** 12. Negative: invalid plain object argument */
+{
+    // @ts-expect-error - arctan2() does not accept plain object
+    numCol.arctan2({});
+}
+
+/** 13. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - arctan2() does not accept raw array
+    numCol.arctan2([1, 2]);
+}

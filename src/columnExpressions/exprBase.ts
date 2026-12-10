@@ -1,6 +1,6 @@
 /** @internalfile */
 import type { ColumnExpr } from "./columnExpr"
-import type { BinaryMeta } from "./types"
+import type { BinaryMeta, KleeneOpOptions } from "./types"
 import type { IExpr, OpFn, AggFn, ColumnData, ColumnDict, ColumnExprInternal } from "../types"
 import type { RegisteredDataType } from "../datatypes"
 import { ALL_COLUMNS_MARKER } from "./constants"
@@ -71,12 +71,12 @@ export class ExprBase implements IExpr {
         return _derive(this, op) as unknown as R;
     }
 
-    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out): Res {
-        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown)) as unknown as Res;
+    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out, options?: KleeneOpOptions): Res {
+        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown, options)) as unknown as Res;
     }
 
-    _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out): Res {
-        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown)) as unknown as Res;
+    _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out, options?: KleeneOpOptions): Res {
+        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown, options)) as unknown as Res;
     }
 
     _evaluate(columns: ColumnDict, height: number): ColumnData {
