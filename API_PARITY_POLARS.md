@@ -2,27 +2,29 @@
 
 Single source of truth for **Polars** → **df-script** API parity.
 
-> **Implemented:** 477 | **N/A (✗):** 7 | **Remaining:** 218 (Total: 702)
+> **Implemented:** 481 | **N/A (✗):** 57 | **Remaining:** 163 (Total: 701)
+>
+> *Note: `df-script` is sticking to an eager core for now to keep the library lean and simple; lazy execution (`@df-script/lazy`) may be reevaluated if demand warrants it.*
 
 ## Functions
 
 | Status | Polars | df-script | Comments |
 | --- | --- | --- | --- |
-|  | `polars.align_frames` | | |
+| ✗ | `polars.align_frames` | — | Not currently planned (avoiding unnecessary bundle kilobytes; could add if demand warrants) |
 | ✓ | `polars.all` | `$df.all()` / `$df.col(...).all()` | |
 | ✓ | `polars.all_horizontal` | `$df.horizontal(<cols>).all()` | |
 | ✓ | `polars.any` | `$df.col(...).any()` | |
 | ✓ | `polars.any_horizontal` | `$df.horizontal(<cols>).any()` | |
-|  | `polars.approx_n_unique` | | |
+| ✗ | `polars.approx_n_unique` | — | Use exact `$df.col(...).nUnique()`; HLL++ likely not necessary for in-memory core (could add if demand warrants) |
 | ✓ | `polars.arange` | `$df.seqRange(...)` | |
 | ✓ | `polars.arctan2` | `$df.col(...).arctan2(other)` | |
 | ✓ | `polars.arctan2d` | `$df.col(...).arctan2(other).degrees()` | |
-|  | `polars.arg_sort_by` | | |
-|  | `polars.arg_where` | | |
-|  | `polars.business_day_count` | | Replicate via `$df.seqRange(start, end, { interval: "1d" })` + `.dt.isBusinessDay().sum()` |
+| ✓ | `polars.arg_sort_by` | `df.withRowIndex().sort({ by: "a" }).select("index")` | Returns row indices that would sort the column(s) |
+| ✓ | `polars.arg_where` | `df.withRowIndex().filter(cond).select("index")` | Returns row indices where condition is true |
+| ✓ | `polars.business_day_count` | `$df.seqRange(start, end, { interval: "1d" }).dt.isBusinessDay().sum()` | Avoiding unnecessary convenience wrappers unless demand warrants |
 | ✓ | `polars.coalesce` | `$df.coalesce(...)` | |
-|  | `polars.collect_all` | | |
-|  | `polars.collect_all_async` | | |
+| ✗ | `polars.collect_all` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.collect_all_async` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
 | ✓ | `polars.concat` | `$df.concat(...)` | |
 |  | `polars.concat_arr` | | |
 |  | `polars.concat_list` | | No separate `List` type (`df-script` uses `Array`) |
@@ -42,7 +44,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `polars.datetime` | | |
 | ✓ | `polars.datetime_range` | `$df.seqRange(...)` | |
 | ✓ | `polars.datetime_ranges` | `$df.seqRange(...)` | |
-|  | `polars.defer` | | |
+| ✗ | `polars.defer` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
 | ✓ | `polars.duration` | `$df.duration(...)` | |
 | ✓ | `polars.element` | `$df.element()` | |
 | ✓ | `polars.escape_regex` | `$df.col(...).str.escapeRegex()` | |
@@ -50,18 +52,18 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `polars.explain_all` | | |
 | ✓ | `polars.field` | `$df.col(...)` | |
 | ✓ | `polars.first` | `$df.col(...).first()` | |
-| ✓ | `polars.fold` | Custom accumulator expressions | |
-|  | `polars.format` | `$df.col(...).str.format(...)` | |
-|  | `polars.from_arrow` | | |
-|  | `polars.from_dataframe` | | |
+|  | `polars.fold` | | |
+|  | `polars.format` | | |
+| ✗ | `polars.from_arrow` | — | Planned for a separate `@df-script/io` package to keep core lean |
+| ✗ | `polars.from_dataframe` | — | Python-only (PyCapsule DataFrame Interchange Protocol) |
 | ✓ | `polars.from_dict` | `$df.dataFrame(dict)` | |
 | ✓ | `polars.from_dicts` | `$df.dataFrame(dicts)` | |
 | ✓ | `polars.from_epoch` | `$df.datetime(epoch)` / `$df.col(...).dt.fromEpoch(...)` | |
-|  | `polars.from_numpy` | | |
-|  | `polars.from_pandas` | | |
+| ✗ | `polars.from_numpy` | — | Python-only (NumPy) |
+| ✗ | `polars.from_pandas` | — | Python-only (pandas) |
 | ✓ | `polars.from_records` | `$df.dataFrame(records)` | |
-|  | `polars.from_repr` | | |
-|  | `polars.from_torch`| | |
+| ✗ | `polars.from_repr` | — | Niche ASCII/UTF-8 table-string parser; not needed in core |
+| ✗ | `polars.from_torch` | — | Python/PyTorch-specific; not applicable to JS/TS |
 | ✓ | `polars.head` | `df.head(n)` / `$df.col(...).slice(0, n)` | |
 | ✓ | `polars.implode` | `$df.implode(...)` / `$df.col(...).implode()` | |
 | ✓ | `polars.int_range` | `$df.seqRange(...)` | |
@@ -80,7 +82,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `polars.mean` | `$df.col(...).mean()` | |
 | ✓ | `polars.mean_horizontal` | `$df.horizontal(<cols>).mean()` | |
 | ✓ | `polars.median` | `$df.col(...).median()` | |
-|  | `polars.merge_sorted` | | |
+| ✓ | `polars.merge_sorted` | `$df.concat([df1, df2]).sort(key)` | No dedicated $O(N)$ pre-sorted merge yet |
 | ✓ | `polars.min` | `$df.col(...).min()` | |
 | ✓ | `polars.min_horizontal` | `$df.horizontal(<cols>).min()` | |
 | ✓ | `polars.n_unique` | `$df.col(...).nUnique()` | |
@@ -88,44 +90,43 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `polars.ones` | `$df.lit(1)` | |
 | ✓ | `polars.partition_by` | `df.partitionBy(...)` | |
 | ✓ | `polars.quantile` | `$df.col(...).quantile(q)` | |
-|  | `polars.read_avro` | | |
-|  | `polars.read_clipboard` | | |
+| ✗ | `polars.read_avro` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_clipboard` | — | Desktop/OS-specific (out of scope) |
 | ✓ | `polars.read_csv` | `$df.readCsv(...)` | |
-|  | `polars.read_csv_batched` | | |
-|  | `polars.read_database` | | |
-|  | `polars.read_database_uri` | | |
-|  | `polars.read_delta` | | |
-|  | `polars.read_excel` | | |
-|  | `polars.read_ipc` | | |
-|  | `polars.read_ipc_schema` | | |
-|  | `polars.read_ipc_stream` | | |
+| ✗ | `polars.read_csv_batched` | — | Streaming/batched CSV reader (deferred to `@df-script/io`) |
+| ✗ | `polars.read_database` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_database_uri` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_delta` | — | Delta Lake (out of scope) |
+| ✗ | `polars.read_excel` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_ipc` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_ipc_schema` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_ipc_stream` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
 | ✓ | `polars.read_json` | `$df.readJson(...)` | |
 |  | `polars.read_lines` | | |
 | ✓ | `polars.read_ndjson` | `$df.readJson(..., { ndjson: true })` | |
-|  | `polars.read_ods` | | |
-|  | `polars.read_parquet` | | |
-|  | `polars.read_parquet_metadata` | | |
-|  | `polars.read_parquet_schema` | | |
+| ✗ | `polars.read_ods` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_parquet` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_parquet_metadata` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
+| ✗ | `polars.read_parquet_schema` | — | Not part of zero-dependency core (deferred to `@df-script/io`) |
 | ✓ | `polars.reduce` | Custom accumulator expressions | |
 | ✓ | `polars.repeat` | `$df.lit(val)` / `$df.col(...).repeatBy(n)` | |
 | ✓ | `polars.rolling_corr` | `$df.col(...).rolling(w, ...)` | |
 | ✓ | `polars.rolling_cov` | `$df.col(...).rolling(w, ...)` | |
 | ✓ | `polars.row_index` | `df.withRowIndex()` | |
-|  | `polars.scan_arrow_c_stream` | | |
-|  | `polars.scan_csv` | | |
-|  | `polars.scan_delta` | | |
-|  | `polars.scan_iceberg` | | |
-|  | `polars.scan_ipc` | | |
-|  | `polars.scan_lines` | | |
-|  | `polars.scan_ndjson` | | |
-|  | `polars.scan_parquet` | | |
-|  | `polars.scan_pyarrow_dataset` | | |
+| ✗ | `polars.scan_arrow_c_stream` | — | Python-only (Arrow PyCapsule C Stream) / LazyFrame-only |
+| ✗ | `polars.scan_csv` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.scan_delta` | — | Delta Lake / LazyFrame-only (out of scope) |
+| ✗ | `polars.scan_iceberg` | — | Lakehouse catalog / LazyFrame-only (out of scope) |
+| ✗ | `polars.scan_ipc` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.scan_lines` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.scan_ndjson` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.scan_parquet` | — | LazyFrame-only (deferred for `@df-script/lazy`) |
+| ✗ | `polars.scan_pyarrow_dataset` | — | Python-only (PyArrow) / LazyFrame-only |
 | ✓ | `polars.select` | `df.select(...)` | |
-|  | `polars.set_random_seed` | | |
-|  | `polars.sql` | | |
-|  | `polars.sql_expr` | | |
+| ✗ | `polars.set_random_seed` | — | Use per-call `seed` options instead of global RNG state |
+| ✗ | `polars.sql` | — | Not part of eager core (may be added later) |
+| ✗ | `polars.sql_expr` | — | Not part of eager core (may be added later) |
 | ✓ | `polars.std` | `$df.col(...).std()` | |
-|  | `polars.StringCache` | | |
 | ✓ | `polars.struct` | `$df.struct(...)` | |
 | ✓ | `polars.sum` | `$df.col(...).sum()` | |
 | ✓ | `polars.sum_horizontal` | `$df.horizontal(<cols>).sum()` | |
@@ -217,7 +218,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/DataFrame/rename` | `$df.dataFrame(...).rename(mapping)` | |
 |  | `/DataFrame/replace_column` | Deferred: requires standalone `Series` type; currently `$df.dataFrame(...).withColumns(...)` | |
 | ✓ | `/DataFrame/reverse` | `$df.dataFrame(...).reverse()` | |
-|  | `/DataFrame/rolling` | | |
+| ✓ | `/DataFrame/rolling` | `df.groupByDynamic(...)` / `$df.col(...).rolling(...)` | No standalone `df.rolling()`; covered by `groupByDynamic` and expression `.rolling()` |
 | ✓ | `/DataFrame/row` | `$df.dataFrame(...).row(index)` | |
 | ✓ | `/DataFrame/rows` | `$df.dataFrame(...).rows()` | |
 |  | `/DataFrame/rows_by_key` | | |
@@ -238,7 +239,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/DataFrame/sum` | `$df.dataFrame(...).select($df.all().sum())` | |
 | ✓ | `/DataFrame/sum_horizontal` | `$df.dataFrame(...).select($df.horizontal(<cols>).sum())` | |
 | ✓ | `/DataFrame/tail` | `$df.dataFrame(...).tail(n)` | |
-|  | `/DataFrame/to_arrow` | | |
+|  | `/DataFrame/to_arrow` | | Planned for a separate `@df-script/io` package to keep core lean |
 | ✓ | `/DataFrame/to_dict` | `$df.dataFrame(...).toDict()` | |
 | ✓ | `/DataFrame/to_dicts` | `$df.dataFrame(...).toDicts()` | |
 |  | `/DataFrame/to_dummies` | | |
@@ -327,17 +328,17 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/Expr/arg_true` | | |
 |  | `/Expr/arg_unique` | | |
 | ✓ | `/Expr/backward_fill` | `.fillNull({ strategy: "backward" })` | |
-|  | `/Expr/bin/contains` | | |
-|  | `/Expr/bin/decode` | | |
-|  | `/Expr/bin/encode` | | |
-|  | `/Expr/bin/ends_with` | | |
-|  | `/Expr/bin/get` | | |
-|  | `/Expr/bin/head` | | |
-|  | `/Expr/bin/reinterpret` | | |
-|  | `/Expr/bin/size` | | |
-|  | `/Expr/bin/slice` | | |
-|  | `/Expr/bin/starts_with` | | |
-|  | `/Expr/bin/tail` | | |
+| ✗ | `/Expr/bin/contains` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/decode` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/encode` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/ends_with` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/get` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/head` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/reinterpret` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/size` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/slice` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/starts_with` | — | Not currently planned (could be added later) |
+| ✗ | `/Expr/bin/tail` | — | Not currently planned (could be added later) |
 | ✓ | `/Expr/bitwise_and` | `.bitwiseAnd()` | |
 |  | `/Expr/bitwise_count_ones` | | |
 |  | `/Expr/bitwise_count_zeros` | | |
@@ -391,8 +392,8 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/Expr/exclude` | `$df.exclude(...)` | |
 | ✓ | `/Expr/exp` | `.exp()` | |
 |  | `/Expr/explode` | | |
-|  | `/Expr/ext/storage` | | |
-|  | `/Expr/ext/to` | | |
+| ✗ | `/Expr/ext/storage` | — | No Extension dtype |
+| ✗ | `/Expr/ext/to` | — | No Extension dtype |
 |  | `/Expr/extend_constant` | | |
 | ✓ | `/Expr/fill_nan` | `.fillNan(optionsOrValue)` | |
 | ✓ | `/Expr/fill_null` | `.fillNull(optionsOrValue)` | |
