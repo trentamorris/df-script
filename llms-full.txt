@@ -5491,28 +5491,6 @@ df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
 
 ---
 
-#### $df.col().str.head()
-
-Extracts the first n characters of each string element.
-
-Docs: https://df-script.js.org/docs/head
-
-##### Signature
-```typescript
-$df.col(<column_name>).str.head(n: number = 1): ColumnExpr<string>
-```
-
-##### Parameters
-- `n` (number): Number of characters to extract from the start of the string (default 1).
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
-df.withColumns($df.col("s").str.head(3).alias("prefix"));
-```
-
----
-
 #### $df.col().str.join()
 
 Joins a list of string elements into a single string using a delimiter. Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`).
@@ -5541,7 +5519,7 @@ df.withColumns($df.col("a").str.join("-").alias("joined"));
 
 #### $df.col().str.jsonDecode()
 
-Decodes JSON string elements into parsed objects or arrays. Reuses safeJsonParse utility.
+Decodes JSON string elements into parsed values (objects, arrays, or primitives). Reuses `safeJsonParse` utility.
 
 Docs: https://df-script.js.org/docs/jsonDecode
 
@@ -5551,12 +5529,22 @@ $df.col(<column_name>).str.jsonDecode(options: SafeJsonParseOptions = {}): Colum
 ```
 
 ##### Parameters
-- `options` (SafeJsonParseOptions): Configuration options for parsing (`SafeJsonParseOptions`).
+- `options` (SafeJsonParseOptions): Configuration options for parsing (`SafeJsonParseOptions`, e.g., `strict`, `fallback`).
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ json: [JSON.stringify({ a: 1 }), JSON.stringify({ a: 2 }), JSON.stringify({ a: 3 })] });
+const df = $df.dataFrame({ json: ['{"a": 1}', '{"a": 2}'] });
 df.withColumns($df.col("json").str.jsonDecode().alias("parsed"));
+```
+
+```typescript
+const df = $df.dataFrame({ json: ['[1, 2, 3]', '"hello"', 'true', '42'] });
+df.withColumns($df.col("json").str.jsonDecode().alias("val"));
+```
+
+```typescript
+const df = $df.dataFrame({ json: ['{"ok": 1}', '{bad'] });
+df.withColumns($df.col("json").str.jsonDecode({ fallback: null }).alias("safe"));
 ```
 
 ---
@@ -5826,7 +5814,7 @@ df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
 
 #### $df.col().str.split()
 
-Splits strings into lists by delimiter with optional limit and exact padding.
+Splits strings into lists by delimiter with optional regex, limit, inclusive, exact padding, and strict validation.
 
 Docs: https://df-script.js.org/docs/split
 
@@ -5839,13 +5827,23 @@ $df.col(<column_name>).str.split(
 ```
 
 ##### Parameters
-- `delimiter` (string): Substring delimiter.
-- `options` (SplitOptions): Options for controlling limit and exact padding.
+- `delimiter` (string): Substring or regex delimiter.
+- `options` (SplitOptions): Options for controlling `literal`, `inclusive`, `limit`, `exact`, `strict`, and `asciiCaseInsensitive`.
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
+const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org"] });
 df.withColumns($df.col("email").str.split("@").alias("parts"));
+```
+
+```typescript
+const df = $df.dataFrame({ path: ["a/b/c", "x"] });
+df.withColumns($df.col("path").str.split("/", { limit: 2, exact: true }).alias("parts"));
+```
+
+```typescript
+const df = $df.dataFrame({ s: ["a, b; c"] });
+df.withColumns($df.col("s").str.split("[,;]\\s*", { literal: false, inclusive: true }).alias("parts"));
 ```
 
 ---
@@ -5961,28 +5959,6 @@ df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed")
 
 ---
 
-#### $df.col().str.tail()
-
-Extracts the last n characters of each string element.
-
-Docs: https://df-script.js.org/docs/tail
-
-##### Signature
-```typescript
-$df.col(<column_name>).str.tail(n: number = 1): ColumnExpr<string>
-```
-
-##### Parameters
-- `n` (number): Number of characters to extract from the end of the string (default 1).
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
-df.withColumns($df.col("s").str.tail(3).alias("suffix"));
-```
-
----
-
 #### $df.col().str.toCamelCase()
 
 Converts string casing to camelCase.
@@ -6004,7 +5980,7 @@ df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 
 #### $df.col().str.toDate()
 
-Parses string into Date object.
+Parses string into a UTC-midnight `Date` object (`dateOnly: true`), returning `null` for invalid or unparseable inputs.
 
 Docs: https://df-script.js.org/docs/toDate
 
@@ -6015,7 +5991,17 @@ $df.col(<column_name>).str.toDate(): ColumnExpr<Date | null>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ d: ["2026-05-20"] });
+const df = $df.dataFrame({ d: ["2026-05-20", "2024-02-29"] });
+df.withColumns($df.col("d").str.toDate().alias("date"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["2026-05-20T14:30:00Z"] });
+df.withColumns($df.col("d").str.toDate().alias("date"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["not-a-date", "", null] });
 df.withColumns($df.col("d").str.toDate().alias("date"));
 ```
 
@@ -6023,7 +6009,7 @@ df.withColumns($df.col("d").str.toDate().alias("date"));
 
 #### $df.col().str.toDatetime()
 
-Parses string into Datetime value.
+Parses string into a `Date` object preserving time and timezone information, returning `null` for invalid inputs.
 
 Docs: https://df-script.js.org/docs/toDatetime
 
@@ -6034,7 +6020,17 @@ $df.col(<column_name>).str.toDatetime(): ColumnExpr<Date | null>
 
 ##### Examples
 ```typescript
+const df = $df.dataFrame({ d: ["2026-05-20T14:30:15.123Z", "2026-05-20T14:30:00+02:00"] });
+df.withColumns($df.col("d").str.toDatetime().alias("dt"));
+```
+
+```typescript
 const df = $df.dataFrame({ d: ["2026-05-20"] });
+df.withColumns($df.col("d").str.toDatetime().alias("dt"));
+```
+
+```typescript
+const df = $df.dataFrame({ d: ["invalid", "", null] });
 df.withColumns($df.col("d").str.toDatetime().alias("dt"));
 ```
 

@@ -540,9 +540,8 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.str.extractMany`**](https://df-script.js.org/docs/StringExpr.extractMany) | Extracts the first regex match for each pattern in a list of patterns. |
 | [**`.str.find`**](https://df-script.js.org/docs/StringExpr.find) | Return the byte offset of the first substring matching a pattern. Returns null if pattern is not found. |
 | [**`.str.findMany`**](https://df-script.js.org/docs/StringExpr.findMany) | Return the starting byte offset of each match for multiple patterns. |
-| [**`.str.head`**](https://df-script.js.org/docs/StringExpr.head) | Extracts the first n characters of each string element. |
 | [**`.str.join`**](https://df-script.js.org/docs/StringExpr.join) | Joins a list of string elements into a single string using a delimiter. Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`). |
-| [**`.str.jsonDecode`**](https://df-script.js.org/docs/StringExpr.jsonDecode) | Decodes JSON string elements into parsed objects or arrays. Reuses safeJsonParse utility. |
+| [**`.str.jsonDecode`**](https://df-script.js.org/docs/StringExpr.jsonDecode) | Decodes JSON string elements into parsed values (objects, arrays, or primitives). Reuses `safeJsonParse` utility. |
 | [**`.str.jsonPathMatch`**](https://df-script.js.org/docs/StringExpr.jsonPathMatch) | Extracts fields or array elements from JSON strings using JSONPath syntax. |
 | [**`.str.lenBytes`**](https://df-script.js.org/docs/StringExpr.lenBytes) | Returns string length in UTF-8 encoded bytes. |
 | [**`.str.lenChars`**](https://df-script.js.org/docs/StringExpr.lenChars) | Returns string length in character count. |
@@ -554,15 +553,14 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.str.replaceMany`**](https://df-script.js.org/docs/StringExpr.replaceMany) | Replaces multiple string patterns simultaneously or sequentially with their respective replacements. Matches Polars `.str.replaceMany()` behavior, accepting pattern/replacement arrays or a pattern-to-replacement map dictionary. |
 | [**`.str.reverse`**](https://df-script.js.org/docs/StringExpr.reverse) | Reverses characters in each string element. |
 | [**`.str.slice`**](https://df-script.js.org/docs/StringExpr.slice) | Extracts a substring slice using start offset and length. |
-| [**`.str.split`**](https://df-script.js.org/docs/StringExpr.split) | Splits strings into lists by delimiter with optional limit and exact padding. |
+| [**`.str.split`**](https://df-script.js.org/docs/StringExpr.split) | Splits strings into lists by delimiter with optional regex, limit, inclusive, exact padding, and strict validation. |
 | [**`.str.startsWith`**](https://df-script.js.org/docs/StringExpr.startsWith) | Checks if string starts with a prefix. |
 | [**`.str.stripPrefix`**](https://df-script.js.org/docs/StringExpr.stripPrefix) | Strips matching prefix substring from start of string. |
 | [**`.str.stripSuffix`**](https://df-script.js.org/docs/StringExpr.stripSuffix) | Strips matching suffix substring from end of string. |
 | [**`.str.strptime`**](https://df-script.js.org/docs/StringExpr.strptime) | Parses date/time string into Datetime. |
-| [**`.str.tail`**](https://df-script.js.org/docs/StringExpr.tail) | Extracts the last n characters of each string element. |
 | [**`.str.toCamelCase`**](https://df-script.js.org/docs/StringExpr.toCamelCase) | Converts string casing to camelCase. |
-| [**`.str.toDate`**](https://df-script.js.org/docs/StringExpr.toDate) | Parses string into Date object. |
-| [**`.str.toDatetime`**](https://df-script.js.org/docs/StringExpr.toDatetime) | Parses string into Datetime value. |
+| [**`.str.toDate`**](https://df-script.js.org/docs/StringExpr.toDate) | Parses string into a UTC-midnight `Date` object (`dateOnly: true`), returning `null` for invalid or unparseable inputs. |
+| [**`.str.toDatetime`**](https://df-script.js.org/docs/StringExpr.toDatetime) | Parses string into a `Date` object preserving time and timezone information, returning `null` for invalid inputs. |
 | [**`.str.toDecimal`**](https://df-script.js.org/docs/StringExpr.toDecimal) | Converts string into numeric decimal representation. |
 | [**`.str.toInteger`**](https://df-script.js.org/docs/StringExpr.toInteger) | Parses string into integer number. |
 | [**`.str.toKebabCase`**](https://df-script.js.org/docs/StringExpr.toKebabCase) | Converts string casing to kebab-case. |

@@ -1,4 +1,5 @@
 import type { TimeUnit, DatetimeTimeUnit, StrftimeOptions, IsBusinessDayOptions, DayOffsetOptions, UtcOffsetOptions, ReplaceDateOptions } from "../../types";
+import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes";
 import { DatetimeType, Int32, BooleanDataType } from "../../datatypes/dataTypes";
 import { InvalidArgumentError } from "../../exceptions";
 import type { ColumnExpr } from "../columnExpr";
@@ -43,11 +44,11 @@ export class DateTimeExprNamespace {
         return (ct instanceof DatetimeType) ? ct.timeUnit : null;
     }
 
-    _deriveDate(fn: (d: Date) => unknown) {
+    _deriveDate(fn: (d: Date) => unknown, outputType?: RegisteredDataType) {
         return this._expr._deriveUnary((v: unknown) => {
             const d = toValidDate(v);
             return d ? fn(d) : null;
-        });
+        }, { outputType });
     }
 
 
@@ -150,7 +151,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
      */
     isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean> {
-        return this._deriveDate((d) => isBusinessDay(d, options));
+        return this._deriveDate((d) => isBusinessDay(d, options), DataTypeRegistry.Boolean);
     }
 
     /**
@@ -278,7 +279,7 @@ export class DateTimeExprNamespace {
             if (!d || nVal == null) return null;
             const daysToAdd = offsetDay(d, nVal as number, options);
             return new Date(d.getTime() + daysToAdd * MS_PER_DAY);
-        });
+        }, { outputType: DataTypeRegistry.Datetime });
     }
 
     /**
@@ -314,7 +315,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias("replaced"));
      */
     replace(options: ReplaceDateOptions): ColumnExpr<Date> {
-        return this._deriveDate((d) => replaceDateComponents(d, options));
+        return this._deriveDate((d) => replaceDateComponents(d, options), DataTypeRegistry.Datetime);
     }
 
     /**
@@ -359,7 +360,7 @@ export class DateTimeExprNamespace {
         const resolvedOptions = (colTz && !options.timeZone)
             ? { ...options, timeZone: colTz }
             : options;
-        return this._deriveDate((d) => strftime(d, resolvedOptions));
+        return this._deriveDate((d) => strftime(d, resolvedOptions), DataTypeRegistry.Utf8);
     }
 
     /**

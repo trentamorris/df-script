@@ -18,7 +18,6 @@ export class ColumnExpr<T> extends ExprBase {
     _colName: string = "";
     _colNames?: string[];
     _excludedCols: string[] = [];
-    _targetType?: unknown;
     _targetTypes?: unknown[];
     _pattern?: RegExp;
     _patterns?: RegExp[];

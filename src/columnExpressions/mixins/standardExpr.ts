@@ -10,7 +10,7 @@ import type {
     FillTarget,
     CentralMomentsResult
 } from "../../types"
-import type { RegisteredDataType } from "../../datatypes"
+import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes"
 import type { RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
 import { ExprBase } from "../exprBase"
 import { computeIsIn, compareMissing, computeRank, evaluateExpression, evaluateArg } from "../utils"
@@ -54,11 +54,15 @@ import {
  */
 export class StandardExpr<T = unknown> extends ExprBase {
 
-    _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>): R {
+    _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>, outputType?: RegisteredDataType): R {
         const newInst = this._derive<this>();
         newInst._aggFn = fn;
         newInst._groupingOpsIndex = this._ops.length;
         newInst._partitionOpsIndex = this._ops.length;
+        if (outputType) {
+            newInst._targetType = outputType;
+            newInst._castType = undefined;
+        }
         return newInst as unknown as R;
     }
 
@@ -225,7 +229,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").all().alias("all_true"));
      */
     all(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "every" }));
+        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "every" }), DataTypeRegistry.Boolean);
     }
 
     /**
@@ -235,7 +239,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").allNull().alias("all_null"));
      */
     allNull(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "every" }));
+        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "every" }), DataTypeRegistry.Boolean);
     }
 
     /**
@@ -277,7 +281,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").any().alias("any_true"));
      */
     any(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "some" }));
+        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "some" }), DataTypeRegistry.Boolean);
     }
 
     /**
@@ -287,7 +291,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").anyNull().alias("has_null"));
      */
     anyNull(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "some" }));
+        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "some" }), DataTypeRegistry.Boolean);
     }
 
     /**
@@ -367,7 +371,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arcsinh());
      */
     arcsinh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.asinh, { numeric: true });
+        return this._deriveUnary(Math.asinh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -387,7 +391,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arctan());
      */
     arctan(): ColumnExpr<number> {
-        return this._deriveUnary(Math.atan, { numeric: true });
+        return this._deriveUnary(Math.atan, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -408,7 +412,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arctan2($df.col("b")));
      */
     arctan2(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.atan2, { numeric: true });
+        return this._deriveBinary(val, Math.atan2, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -533,7 +537,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
      */
     cbrt(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cbrt, { numeric: true });
+        return this._deriveUnary(Math.cbrt, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -628,7 +632,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").cos().alias("cos_a"));
      */
     cos(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cos, { numeric: true });
+        return this._deriveUnary(Math.cos, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -647,7 +651,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").cosh().alias("cosh_a"));
      */
     cosh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.cosh, { numeric: true });
+        return this._deriveUnary(Math.cosh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -774,7 +778,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").degrees().alias("deg"));
      */
     degrees(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v * (180 / Math.PI), { numeric: true });
+        return this._deriveUnary((v) => v * (180 / Math.PI), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -836,7 +840,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").eq(2).alias("is_two"));
      */
     eq(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._deriveBinary(val, (v, r) => v === r);
+        return this._deriveBinary(val, (v, r) => v === r, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -951,7 +955,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").exp().alias("exp_a"));
      */
     exp(): ColumnExpr<number> {
-        return this._deriveUnary(Math.exp, { numeric: true });
+        return this._deriveUnary(Math.exp, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -970,7 +974,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").expm1().alias("expm1_a"));
      */
     expm1(): ColumnExpr<number> {
-        return this._deriveUnary(Math.expm1, { numeric: true });
+        return this._deriveUnary(Math.expm1, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1123,7 +1127,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ge(2).alias("ge_two"));
      */
     ge(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._deriveBinary(val, (v, r) => v >= r);
+        return this._deriveBinary(val, (v, r) => v >= r, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1134,7 +1138,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").gt(2).alias("gt_two"));
      */
     gt(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._deriveBinary(val, (v, r) => v > r);
+        return this._deriveBinary(val, (v, r) => v > r, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1154,7 +1158,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
      */
     hypot(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.hypot, { numeric: true });
+        return this._deriveBinary(val, Math.hypot, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1201,7 +1205,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             }
             if (Number.isNaN(v) && Number.isNaN(o)) return nansEqual;
             return v === o;
-        }, { numeric: true });
+        }, { numeric: true, outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1251,7 +1255,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").isInfinite().alias("inf"));
      */
     isInfinite(): ColumnExpr<boolean> {
-        return this._deriveUnary((v) => v === Infinity || v === -Infinity);
+        return this._deriveUnary((v) => v === Infinity || v === -Infinity, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1261,7 +1265,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").isNan().alias("nan"));
      */
     isNan(): ColumnExpr<boolean> {
-        return this._deriveUnary(Number.isNaN);
+        return this._deriveUnary(Number.isNaN, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1371,7 +1375,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").le(2).alias("le_two"));
      */
     le(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._deriveBinary(val, (v, r) => v <= r);
+        return this._deriveBinary(val, (v, r) => v <= r, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1435,7 +1439,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").lt(2).alias("lt_two"));
      */
     lt(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._deriveBinary(val, (v, r) => v < r);
+        return this._deriveBinary(val, (v, r) => v < r, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1610,7 +1614,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").not().alias("not_a"));
      */
     not(): ColumnExpr<boolean> {
-        return this._deriveUnary((v) => !v);
+        return this._deriveUnary((v) => !v, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1753,7 +1757,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").radians().alias("rad"));
      */
     radians(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v * (Math.PI / 180), { numeric: true });
+        return this._deriveUnary((v) => v * (Math.PI / 180), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2026,7 +2030,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").sin().alias("sin_a"));
      */
     sin(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sin, { numeric: true });
+        return this._deriveUnary(Math.sin, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2045,7 +2049,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").sinh().alias("sinh_a"));
      */
     sinh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sinh, { numeric: true });
+        return this._deriveUnary(Math.sinh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2146,7 +2150,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").tan().alias("tan_a"));
      */
     tan(): ColumnExpr<number> {
-        return this._deriveUnary(Math.tan, { numeric: true });
+        return this._deriveUnary(Math.tan, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2165,7 +2169,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").tanh().alias("tanh_a"));
      */
     tanh(): ColumnExpr<number> {
-        return this._deriveUnary(Math.tanh, { numeric: true });
+        return this._deriveUnary(Math.tanh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2216,6 +2220,6 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
      */
     xor(other: BooleanArg): ColumnExpr<boolean> {
-        return this._deriveBinary(other, (v, w) => !!v !== !!w);
+        return this._deriveBinary(other, (v, w) => !!v !== !!w, { outputType: DataTypeRegistry.Boolean });
     }
 }

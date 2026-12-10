@@ -8,9 +8,10 @@ import { ColumnNotFoundError, assertNotNull } from "../exceptions"
 import { evaluateExpression, kleeneUnary, kleeneBinary } from "./utils"
 import { isObj } from "../utils"
 
-function _derive<T extends IExpr>(
+function _derive<T extends ExprBase>(
     instance: T,
-    nextOp?: OpFn
+    nextOp?: OpFn,
+    outputType?: RegisteredDataType
 ): T {
     const Constructor = instance.constructor as new (colName: unknown) => T;
     const instObj = instance as unknown as ColumnExprInternal;
@@ -18,9 +19,10 @@ function _derive<T extends IExpr>(
     const newInst = new Constructor(colNameVal);
     Object.assign(newInst, instance);
     newInst._ops = nextOp ? [...instance._ops, nextOp] : [...instance._ops];
-    const nextOpMeta = nextOp ? (nextOp as unknown as { _binaryMeta?: BinaryMeta })._binaryMeta : undefined;
-    if (nextOpMeta) {
-        newInst._binaryMeta = nextOpMeta;
+    if (nextOp) {
+        newInst._targetType = outputType;
+        newInst._castType = undefined;
+        newInst._binaryMeta = (nextOp as unknown as { _binaryMeta?: BinaryMeta })._binaryMeta;
     }
     return newInst;
 }
@@ -51,6 +53,7 @@ export class ExprBase implements IExpr {
     _literalValue?: unknown;
     _aggFn?: AggFn<unknown> | null = null;
     _castType?: RegisteredDataType;
+    _targetType?: unknown;
     _binaryMeta?: { _left: unknown; _right: unknown };
     _groupingOpsIndex?: number;
     _partitionOpsIndex?: number;
@@ -67,16 +70,16 @@ export class ExprBase implements IExpr {
         });
     }
 
-    _derive<R = ColumnExpr<unknown>>(op?: OpFn): R {
-        return _derive(this, op) as unknown as R;
+    _derive<R = ColumnExpr<unknown>>(op?: OpFn, outputType?: RegisteredDataType): R {
+        return _derive(this, op, outputType) as unknown as R;
     }
 
-    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out, options?: KleeneOpOptions): Res {
-        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown, options)) as unknown as Res;
+    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out, options?: KleeneOpOptions & { outputType?: RegisteredDataType }): Res {
+        return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown, options), options?.outputType) as unknown as Res;
     }
 
-    _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out, options?: KleeneOpOptions): Res {
-        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown, options)) as unknown as Res;
+    _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out, options?: KleeneOpOptions & { outputType?: RegisteredDataType }): Res {
+        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown, options), options?.outputType) as unknown as Res;
     }
 
     _evaluate(columns: ColumnDict, height: number): ColumnData {
