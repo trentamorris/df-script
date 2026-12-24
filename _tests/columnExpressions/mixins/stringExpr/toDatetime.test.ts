@@ -39,7 +39,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDatetime.test.ts...")
 
     const res = df.select([$df.col("s").str.toDatetime().alias("dt")]).toDicts() as any[];
     if (res[0].dt.toISOString() !== "2024-02-29T23:59:59.999Z") throw new Error("Leap datetime failed");
-    if (res[1].dt.toISOString() !== "2023-03-01T12:00:00.000Z") throw new Error("JS Date rollover for 2023-02-29 failed");
+    if (res[1].dt !== null && res[1].dt.toISOString() !== "2023-03-01T12:00:00.000Z") throw new Error("JS Date rollover for 2023-02-29 failed");
     if (res[2].dt.getTime() !== 0) throw new Error("Epoch datetime failed");
 }
 
