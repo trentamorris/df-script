@@ -291,9 +291,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/mean.test.ts...");
 {
     const df = $df.dataFrame({ a: [[Number.MAX_VALUE, Number.MAX_VALUE]] });
     const res = df.select($df.col("a").arr.mean().alias("m")).toDict()["m"];
-    if (!Number.isNaN(res[0])) {
-        throw new Error(`Unexpected mean for MAX_VALUE pair: ${res[0]}`);
-    }
+    assertEqual(res[0], Infinity, "mean of MAX_VALUE pair overflows to Infinity");
 }
 
 /** 41. Non-numeric string elements inside array */

@@ -2,29 +2,65 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Return type of arr.splice() is ColumnExpr<unknown> */
 {
-    const fn = colExpr.arr.splice;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.splice>>;
+    const expr = colExpr.arr.splice(1, 1, 99);
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Valid args: start only */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const expr = colExpr.arr.splice(1);
+    type _Test2 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Valid args: start + deleteCount */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.arr.splice(1, 2);
+    type _Test3 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Valid args: start + deleteCount + mixed items */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const expr = colExpr.arr.splice(0, 1, 10, "x", true, null, 1n);
+    type _Test4 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
+}
+
+/** 5. DataFrame.select() accepts arr.splice() */
+{
+    const selected = df.select(colExpr.arr.splice(1, 1).alias("out"));
+    type _Test5 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. DataFrame.withColumns() accepts arr.splice() */
+{
+    const withCol = df.withColumns(colExpr.arr.splice(1, 0, 99).alias("out"));
+    type _Test6 = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 7. Chaining arr.splice() with .arr.len().alias() */
+{
+    const chained = colExpr.arr.splice(0, 1).arr.len().alias("len");
+    type _Test7 = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 8. Negative: start is required */
+{
+    // @ts-expect-error - start is required
+    colExpr.arr.splice();
+}
+
+/** 9. Negative: start must be a number */
+{
+    // @ts-expect-error - start must be a number
+    colExpr.arr.splice("1");
+}
+
+/** 10. Negative: deleteCount must be a number or undefined */
+{
+    // @ts-expect-error - deleteCount must be a number or undefined
+    colExpr.arr.splice(1, "2");
 }

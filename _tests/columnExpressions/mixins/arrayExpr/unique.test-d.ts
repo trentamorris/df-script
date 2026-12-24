@@ -2,29 +2,59 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. unique() returns ColumnExpr<unknown> */
 {
-    const fn = colExpr.arr.unique;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.unique>>;
+    const expr = colExpr.arr.unique();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. unique() accepts strict: true option */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const expr = colExpr.arr.unique({ strict: true });
+    type _Test2_Return = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. unique() accepts strict: false option */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.arr.unique({ strict: false });
+    type _Test3_Return = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. unique() accepts keySelector option */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const expr = colExpr.arr.unique({ strict: true, keySelector: (v) => String(v) });
+    type _Test4_Return = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
+}
+
+/** 5. select() accepts unique() expression */
+{
+    const selected = df.select(colExpr.arr.unique().alias("u"));
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. withColumns() accepts unique() expression */
+{
+    const withCol = df.withColumns(colExpr.arr.unique().alias("u"));
+    type _Test6_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 7. Chaining .arr.len() works on unique() result */
+{
+    const chained = colExpr.arr.unique().arr.len().alias("uLen");
+    type _Test7_Chain = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 8. Negative: invalid strict option type */
+{
+    // @ts-expect-error - strict must be boolean
+    colExpr.arr.unique({ strict: "yes" });
+}
+
+/** 9. Negative: unexpected extra argument */
+{
+    // @ts-expect-error - unique accepts at most 1 options argument
+    colExpr.arr.unique({}, true);
 }

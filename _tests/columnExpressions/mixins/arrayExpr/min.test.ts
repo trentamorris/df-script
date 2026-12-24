@@ -348,18 +348,14 @@ console.log("Running columnExpressions/mixins/arrayExpr/min.test.ts...");
     const valid = new Date("2021-01-15T00:00:00Z");
     const df = $df.dataFrame({ a: [[new Date(NaN), valid]] });
     const res = df.select($df.col("a").arr.min().alias("m")).toDict()["m"];
-    if (!(res[0] instanceof Date) || !Number.isNaN(res[0].getTime())) {
-        throw new Error(`Expected Invalid Date for [Invalid Date, valid], got ${String(res[0])}`);
-    }
+    assertEqual(res[0] instanceof Date ? res[0].getTime() : res[0], valid.getTime(), "invalid Date ignored");
 }
 
 /** 46. Single Invalid Date */
 {
     const df = $df.dataFrame({ a: [[new Date(NaN)]] });
     const res = df.select($df.col("a").arr.min().alias("m")).toDict()["m"];
-    if (!(res[0] instanceof Date) || !Number.isNaN(res[0].getTime())) {
-        throw new Error(`Expected Invalid Date for [Invalid Date], got ${String(res[0])}`);
-    }
+    assertEqual(res[0], null, "single invalid Date returns null");
 }
 
 /** 47. All-hole sparse array */

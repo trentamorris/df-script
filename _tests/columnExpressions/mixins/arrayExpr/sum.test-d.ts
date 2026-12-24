@@ -2,29 +2,35 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. sum() returns ColumnExpr<number> */
 {
-    const fn = colExpr.arr.sum;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.sum>>;
+    const expr = colExpr.arr.sum();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. select() accepts sum() expression */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const selected = df.select(colExpr.arr.sum().alias("s"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. withColumns() accepts sum() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const withCol = df.withColumns(colExpr.arr.sum().alias("s"));
+    type _Test3_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Numeric chaining works on ColumnExpr<number> */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const chained = colExpr.arr.sum().mul(2).add(1).alias("chained");
+    type _Test4_Chain = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 5. Negative: sum() accepts no arguments */
+{
+    // @ts-expect-error - sum accepts 0 arguments
+    colExpr.arr.sum(true);
 }

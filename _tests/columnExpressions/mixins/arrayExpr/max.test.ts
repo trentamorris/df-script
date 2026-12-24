@@ -320,12 +320,8 @@ console.log("Running columnExpressions/mixins/arrayExpr/max.test.ts...");
         a: [[new Date(NaN), valid], [new Date(NaN)]]
     }, { a: ObjectType });
     const res = df.select($df.col("a").arr.max().alias("m")).toDict()["m"];
-    if (!(res[0] instanceof Date) || !Number.isNaN(res[0].getTime())) {
-        throw new Error(`Expected Invalid Date for [Invalid Date, valid], got ${String(res[0])}`);
-    }
-    if (!(res[1] instanceof Date) || !Number.isNaN(res[1].getTime())) {
-        throw new Error(`Expected Invalid Date for [Invalid Date], got ${String(res[1])}`);
-    }
+    assertEqual((res[0] as Date).getTime(), valid.getTime(), "Invalid Date skipped");
+    assertEqual(res[1], null, "All-Invalid Date returns null");
 }
 
 /** 42. Array-like plain object */

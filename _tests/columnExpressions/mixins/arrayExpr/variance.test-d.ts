@@ -2,29 +2,41 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. variance() returns ColumnExpr<number | null> */
 {
-    const fn = colExpr.arr.variance;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.variance>>;
+    const expr = colExpr.arr.variance();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number | null>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. select() accepts variance() expression */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const selected = df.select(colExpr.arr.variance().alias("v"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. withColumns() accepts variance() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const withCol = df.withColumns(colExpr.arr.variance().alias("v"));
+    type _Test3_WithCol = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Numeric chaining works on variance() expression */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const chained = colExpr.arr.variance().add(1).alias("vPlus1");
+    type _Test4_Chain = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 5. Negative: variance() does not accept arguments */
+{
+    // @ts-expect-error - variance takes 0 arguments
+    colExpr.arr.variance({ ddof: 0 });
+}
+
+/** 6. Negative: variance() does not accept extra positional argument */
+{
+    // @ts-expect-error - variance takes 0 arguments
+    colExpr.arr.variance(1);
 }

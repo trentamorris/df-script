@@ -2,29 +2,41 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. std() returns ColumnExpr<number | null> */
 {
-    const fn = colExpr.arr.std;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.std>>;
+    const expr = colExpr.arr.std();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number | null>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. select() accepts std() expression */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const selected = df.select(colExpr.arr.std().alias("s"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. withColumns() accepts std() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const withCol = df.withColumns(colExpr.arr.std().alias("s"));
+    type _Test3_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Chaining alias() preserves return type */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const aliased = colExpr.arr.std().alias("stdVal");
+    type _Test4_Alias = Expect<Equal<typeof aliased, ColumnExpr<number | null>>>;
+}
+
+/** 5. Negative: std() accepts no arguments */
+{
+    // @ts-expect-error - std accepts 0 arguments
+    colExpr.arr.std(1);
+}
+
+/** 6. Negative: std() rejects options object */
+{
+    // @ts-expect-error - std accepts 0 arguments
+    colExpr.arr.std({ ddof: 0 });
 }

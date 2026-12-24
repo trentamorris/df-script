@@ -315,23 +315,27 @@ export function getArrayStats(arr: unknown): {
             continue;
         }
 
-        if (minVal == null || val < minVal) {
-            minVal = val;
-            minIdx = i;
-        }
-        if (maxVal == null || val > maxVal) {
-            maxVal = val;
-            maxIdx = i;
+        if (typeof val !== "symbol" && (!isObj(val) || isValidDateObj(val))) {
+            if (minVal == null || val < minVal) {
+                minVal = val;
+                minIdx = i;
+            }
+            if (maxVal == null || val > maxVal) {
+                maxVal = val;
+                maxIdx = i;
+            }
         }
 
         const n = toValidNumber(val);
         if (n !== null) {
             // Neumaier sum
             const t = total + n;
-            if (Math.abs(total) >= Math.abs(n)) {
-                sumCompensation += (total - t) + n;
-            } else {
-                sumCompensation += (n - t) + total;
+            if (Number.isFinite(t)) {
+                if (Math.abs(total) >= Math.abs(n)) {
+                    sumCompensation += (total - t) + n;
+                } else {
+                    sumCompensation += (n - t) + total;
+                }
             }
             total = t;
             product *= n;
