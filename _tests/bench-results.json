@@ -1,0 +1,69 @@
+{
+  "columnExpressions/mixins/arrayExpr/agg.bench.ts": [
+    {
+      "timestamp": "2026-12-24T02:59:58.283Z",
+      "commit": "unknown",
+      "node": "v22.19.0",
+      "results": [
+        {
+          "name": "arr.agg(element.sum())",
+          "avgMs": 29.40359000000001,
+          "minMs": 25.932199999999966,
+          "maxMs": 41.85299999999995,
+          "opsSec": 34.00945258725209
+        },
+        {
+          "name": "arr.agg(element.add(col('b')).sum())",
+          "avgMs": 31.703629999999997,
+          "minMs": 29.749000000000024,
+          "maxMs": 34.62570000000005,
+          "opsSec": 31.542129402847564
+        },
+        {
+          "name": "arr.agg(element.mul(2).mean())",
+          "avgMs": 32.12652999999993,
+          "minMs": 29.618900000000167,
+          "maxMs": 38.728799999999865,
+          "opsSec": 31.126922204172132
+        }
+      ]
+    }
+  ],
+  "columnExpressions/mixins/arrayExpr/eval.bench.ts": [
+    {
+      "timestamp": "2026-12-24T03:00:04.281Z",
+      "commit": "unknown",
+      "node": "v22.19.0",
+      "results": [
+        {
+          "name": "arr.eval(element.mul(2))",
+          "avgMs": 62.63886000000008,
+          "minMs": 55.373400000000174,
+          "maxMs": 74.06819999999993,
+          "opsSec": 15.964530644395488
+        },
+        {
+          "name": "arr.eval(element.add(col('b')))",
+          "avgMs": 62.873789999999985,
+          "minMs": 57.68190000000004,
+          "maxMs": 73.1563000000001,
+          "opsSec": 15.904878646571174
+        },
+        {
+          "name": "arr.eval(element.filter(gt(5)))",
+          "avgMs": 66.87167,
+          "minMs": 60.795900000000074,
+          "maxMs": 74.69489999999996,
+          "opsSec": 14.954015654162669
+        },
+        {
+          "name": "arr.eval(element.sum())",
+          "avgMs": 35.04858999999992,
+          "minMs": 29.44979999999987,
+          "maxMs": 44.441499999999905,
+          "opsSec": 28.531818255741594
+        }
+      ]
+    }
+  ]
+}
