@@ -5,26 +5,35 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ a: [[1, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact method signature on arr namespace */
 {
     const fn = colExpr.arr.len;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.len>>;
+    type _Test1_Sig = Expect<Equal<typeof fn, () => ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type of arr.len() */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const expr = colExpr.arr.len();
+    type _Test2_Return = Expect<Equal<typeof expr, ColumnExpr<number>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select and withColumns accept arr.len() */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.arr.len().alias("len"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+
+    const updated = df.withColumns(colExpr.arr.len().alias("len"));
+    type _Test4_WithColumns = Expect<Equal<typeof updated, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Chaining numeric operations on arr.len() */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const added = colExpr.arr.len().add(1);
+    type _Test5_Add = Expect<Equal<typeof added, ColumnExpr<number>>>;
+}
+
+/** 5. Negative: arr.len() takes no arguments */
+{
+    // @ts-expect-error - len() accepts 0 arguments
+    colExpr.arr.len(123);
 }

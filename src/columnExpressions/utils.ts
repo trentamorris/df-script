@@ -94,10 +94,21 @@ export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: un
     return op;
 }
 
+export function evaluateGlobalAgg(expr: IExpr, columns: ColumnDict, height: number): ColumnData {
+    const preOpsIdx = expr._groupingOpsIndex ?? expr._ops.length;
+    const preVal = expr._evaluatePre(preOpsIdx, columns, height);
+    const aggVal = expr._aggFn!(Array.from(preVal));
+    return expr._evaluatePost(preOpsIdx, [aggVal], columns);
+}
+
 export function evaluateExpression(expr: IExpr, columns: ColumnDict, height: number): ColumnData {
-    return expr._isWindow
-        ? resolveWindowExpr(expr, columns, height)
-        : expr._evaluate(columns, height);
+    if (expr._isWindow) {
+        return resolveWindowExpr(expr, columns, height);
+    }
+    if (expr._isGlobalAgg?.()) {
+        return evaluateGlobalAgg(expr, columns, height);
+    }
+    return expr._evaluate(columns, height);
 }
 
 /**

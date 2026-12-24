@@ -5,26 +5,43 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ a: [[1, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact method signature on arr */
 {
-    const fn = colExpr.arr.first;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.first>>;
+    type _T = Expect<Equal<typeof colExpr.arr.first, (nullOnOob?: boolean) => ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type with no argument */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.first();
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type with nullOnOob: true */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = colExpr.arr.first(true);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Return type with nullOnOob: false */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = colExpr.arr.first(false);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
+}
+
+/** 5. DataFrame.select() */
+{
+    const r = df.select(colExpr.arr.first().alias("out"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: non-boolean nullOnOob argument */
+{
+    // @ts-expect-error - nullOnOob must be boolean
+    colExpr.arr.first("invalid");
+}
+
+/** 7. Negative: extra argument */
+{
+    // @ts-expect-error - first() accepts at most one argument
+    colExpr.arr.first(true, false);
 }

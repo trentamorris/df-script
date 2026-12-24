@@ -36,6 +36,12 @@ import { $df, DataFrame, ColumnExpr, DataType } from "df-script";
 const { $df, DataFrame, ColumnExpr, DataType } = require("df-script");
 ```
 
+Or import directly in the browser via CDN (no build step):
+
+```javascript
+import { $df } from "https://cdn.jsdelivr.net/npm/df-script/+esm";
+```
+
 ## Compatibility
 
 - **Supported Languages & Standards**:
@@ -58,7 +64,7 @@ const { $df, DataFrame, ColumnExpr, DataType } = require("df-script");
 
 Creates an expression targeting all columns in the DataFrame.
 
-Docs: https://df-script.js.org/docs/all
+Docs: https://df-script.js.org/docs/$df.all
 
 #### Signature
 ```typescript
@@ -82,7 +88,7 @@ df.select($df.all().mul(10));
 
 Returns the first non-null value among the specified expressions.
 
-Docs: https://df-script.js.org/docs/coalesce
+Docs: https://df-script.js.org/docs/$df.coalesce
 
 #### Signature
 ```typescript
@@ -109,7 +115,7 @@ df.select($df.coalesce($df.col("a"), $df.lit(0)).alias("a0"));
 
 Creates a column expression referencing one or more columns by name, regular expression, or data type.
 
-Docs: https://df-script.js.org/docs/col
+Docs: https://df-script.js.org/docs/$df.col
 
 #### Signature
 ```typescript
@@ -141,7 +147,7 @@ df.select($df.col(/^b$/));
 
 Concatenates items vertically, horizontally, or diagonally.
 
-Docs: https://df-script.js.org/docs/concat
+Docs: https://df-script.js.org/docs/$df.concat
 
 #### Signature
 ```typescript
@@ -180,7 +186,7 @@ $df.concat([df1, df2], { how: "diagonal" });
 
 Constructs a new DataFrame from an array of row records or a column dictionary.
 
-Docs: https://df-script.js.org/docs/dataFrame
+Docs: https://df-script.js.org/docs/$df.dataFrame
 
 #### Signature
 ```typescript
@@ -212,7 +218,7 @@ const df = $df.dataFrame([
 
 Constructs a Duration expression column from numeric values, string intervals, column references, or expressions.
 
-Docs: https://df-script.js.org/docs/duration
+Docs: https://df-script.js.org/docs/$df.duration
 
 #### Signature
 ```typescript
@@ -239,7 +245,7 @@ df.select($df.col("date").cast($df.Datetime).add($df.duration("12h")).alias("plu
 
 Creates an expression referencing the current element(s) of an array during evaluation. Primarily used inside array operations like `filter`, `map`, or `eval`.
 
-Docs: https://df-script.js.org/docs/element
+Docs: https://df-script.js.org/docs/$df.element
 
 #### Signature
 ```typescript
@@ -263,7 +269,7 @@ df.select($df.col("a").arr.eval($df.element().mul(10)).alias("scaled"));
 
 Creates an expression targeting all columns except the specified ones.
 
-Docs: https://df-script.js.org/docs/exclude
+Docs: https://df-script.js.org/docs/$df.exclude
 
 #### Signature
 ```typescript
@@ -290,7 +296,7 @@ df.select($df.exclude(["a", "b"]));
 
 Combines multiple columns or expressions horizontally into an array per row, allowing expression evaluation with `.eval($df.element()...)`, direct horizontal aggregations (`.sum()`, `.min()`, `.max()`, `.mean()`), or `.arr` operations across columns.
 
-Docs: https://df-script.js.org/docs/horizontal
+Docs: https://df-script.js.org/docs/$df.horizontal
 
 #### Signature
 ```typescript
@@ -317,7 +323,7 @@ df.select($df.horizontal("a", "b").min().alias("row_min"));
 
 Aggregates values of a column into a list within each group.
 
-Docs: https://df-script.js.org/docs/implode
+Docs: https://df-script.js.org/docs/$df.implode
 
 #### Signature
 ```typescript
@@ -339,7 +345,7 @@ df.groupBy("group").agg($df.implode("val").alias("imploded"));
 
 Creates a literal column expression that repeats the given value for all rows.
 
-Docs: https://df-script.js.org/docs/lit
+Docs: https://df-script.js.org/docs/$df.lit
 
 #### Signature
 ```typescript
@@ -370,7 +376,7 @@ df.withColumns($df.lit("active").alias("status"));
 
 Reads a CSV string and constructs a DataFrame. Automatically infers column data types unless an explicit schema is provided.
 
-Docs: https://df-script.js.org/docs/readCsv
+Docs: https://df-script.js.org/docs/$df.readCsv
 
 #### Signature
 ```typescript
@@ -399,7 +405,7 @@ $df.readCsv("a;b\n10;20\n30;40", { separator: ";" });
 
 Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame.
 
-Docs: https://df-script.js.org/docs/readJson
+Docs: https://df-script.js.org/docs/$df.readJson
 
 #### Signature
 ```typescript
@@ -424,7 +430,7 @@ $df.readJson('[{"a":1,"b":"x"},{"a":2,"b":"y"}]');
 
 Creates a column expression that generates a range of values. If mode is "cumulative" (default) or "independent", it generates a sequence. If mode is "constant", it repeats the given value.
 
-Docs: https://df-script.js.org/docs/seqRange
+Docs: https://df-script.js.org/docs/$df.seqRange
 
 #### Signature
 ```typescript
@@ -455,7 +461,7 @@ df.select($df.seqRange(10, { step: -1 }).alias("countdown"));
 
 Packages multiple expressions into a structured object column.
 
-Docs: https://df-script.js.org/docs/struct
+Docs: https://df-script.js.org/docs/$df.struct
 
 #### Signature
 ```typescript
@@ -486,7 +492,7 @@ df.select($df.struct($df.col("a"), $df.col("b")).alias("pair"));
 
 Provides conditional branch evaluations inside column expressions.
 
-Docs: https://df-script.js.org/docs/when
+Docs: https://df-script.js.org/docs/$df.when
 
 #### Signature
 ```typescript
@@ -525,7 +531,7 @@ $df.when($df.col("a").eq(1)).then("One")
 
 Casts columns in the DataFrame to the specified data type(s).
 
-Docs: https://df-script.js.org/docs/cast
+Docs: https://df-script.js.org/docs/DataFrame.cast
 
 #### Signature
 ```typescript
@@ -561,7 +567,7 @@ df.cast({ b: $df.Int64 }, { strict: false });
 
 Creates a deep copy of the current DataFrame instance, duplicating all underlying column data arrays and schema metadata. Modifying columns or values in the cloned DataFrame will not mutate the original.
 
-Docs: https://df-script.js.org/docs/clone
+Docs: https://df-script.js.org/docs/DataFrame.clone
 
 #### Signature
 ```typescript
@@ -580,7 +586,7 @@ const cloned = df.clone();
 
 Gets array of column names in the DataFrame.
 
-Docs: https://df-script.js.org/docs/columns
+Docs: https://df-script.js.org/docs/DataFrame.columns
 
 #### Signature
 ```typescript
@@ -599,7 +605,7 @@ df.columns;
 
 Concatenates items vertically, horizontally, or diagonally.
 
-Docs: https://df-script.js.org/docs/concat
+Docs: https://df-script.js.org/docs/DataFrame.concat
 
 #### Signature
 ```typescript
@@ -638,7 +644,7 @@ df1.concat(df2, { how: "diagonal" });
 
 Drops specified columns from the DataFrame.
 
-Docs: https://df-script.js.org/docs/drop
+Docs: https://df-script.js.org/docs/DataFrame.drop
 
 #### Signature
 ```typescript
@@ -660,7 +666,7 @@ df.drop("b");
 
 Drops rows with null or undefined values.
 
-Docs: https://df-script.js.org/docs/dropNulls
+Docs: https://df-script.js.org/docs/DataFrame.dropNulls
 
 #### Signature
 ```typescript
@@ -682,7 +688,7 @@ df.dropNulls("a");
 
 Gets array of registered column DataTypes matching current schema order.
 
-Docs: https://df-script.js.org/docs/dtypes
+Docs: https://df-script.js.org/docs/DataFrame.dtypes
 
 #### Signature
 ```typescript
@@ -701,7 +707,7 @@ df.dtypes;
 
 Compares this DataFrame with another for equality. Checks shape, column names, column order, schemas, and row values.
 
-Docs: https://df-script.js.org/docs/equals
+Docs: https://df-script.js.org/docs/DataFrame.equals
 
 #### Signature
 ```typescript
@@ -734,7 +740,7 @@ df.equals(df2);
 
 Explodes an array column into multiple rows, replicating non-target row attributes.
 
-Docs: https://df-script.js.org/docs/explode
+Docs: https://df-script.js.org/docs/DataFrame.explode
 
 #### Signature
 ```typescript
@@ -765,7 +771,7 @@ df.explode(["a", "b"]);
 
 Fills targeted values ("null", "nan", "all", or a specific scalar) across columns using a replacement value or statistical strategy.
 
-Docs: https://df-script.js.org/docs/fill
+Docs: https://df-script.js.org/docs/DataFrame.fill
 
 #### Signature
 ```typescript
@@ -806,7 +812,7 @@ df.fill(1, { value: 99 });
 
 Filters rows matching boolean column expressions or predicate callbacks.
 
-Docs: https://df-script.js.org/docs/filter
+Docs: https://df-script.js.org/docs/DataFrame.filter
 
 #### Signature
 ```typescript
@@ -846,7 +852,7 @@ df.filter(
 
 Groups rows by key columns or column expressions to prepare for aggregations.
 
-Docs: https://df-script.js.org/docs/groupBy
+Docs: https://df-script.js.org/docs/DataFrame.groupBy
 
 #### Signature
 ```typescript
@@ -881,7 +887,7 @@ df.groupBy($df.col("val").gt(15).alias("high")).agg($df.col("val").sum().alias("
 
 Groups dynamically based on a time or integer index column over sliding / stepping windows.
 
-Docs: https://df-script.js.org/docs/groupByDynamic
+Docs: https://df-script.js.org/docs/DataFrame.groupByDynamic
 
 #### Signature
 ```typescript
@@ -922,7 +928,7 @@ df.groupByDynamic("time", { every: "1d", period: "2d" }).agg(
 
 Gets height (total row count) of the DataFrame.
 
-Docs: https://df-script.js.org/docs/height
+Docs: https://df-script.js.org/docs/DataFrame.height
 
 #### Signature
 ```typescript
@@ -941,7 +947,7 @@ df.height;
 
 Inserts a new column at a specific ordinal index position.
 
-Docs: https://df-script.js.org/docs/insertColumn
+Docs: https://df-script.js.org/docs/DataFrame.insertColumn
 
 #### Signature
 ```typescript
@@ -969,7 +975,7 @@ df.insertColumn(1, "c", [10, 20]);
 
 Retrieves a single scalar cell value by row and column position or name.
 
-Docs: https://df-script.js.org/docs/item
+Docs: https://df-script.js.org/docs/DataFrame.item
 
 #### Signature
 ```typescript
@@ -995,7 +1001,7 @@ df.item(0, "a");
 
 Yields a generator iterating over raw column arrays.
 
-Docs: https://df-script.js.org/docs/iterColumns
+Docs: https://df-script.js.org/docs/DataFrame.iterColumns
 
 #### Signature
 ```typescript
@@ -1014,7 +1020,7 @@ Array.from(df.iterColumns());
 
 Yields a generator iterating over rows as tuples or named objects.
 
-Docs: https://df-script.js.org/docs/iterRows
+Docs: https://df-script.js.org/docs/DataFrame.iterRows
 
 #### Signature
 ```typescript
@@ -1036,7 +1042,7 @@ Array.from(df.iterRows({ named: true }));
 
 Joins two DataFrames on key columns using a specified join strategy.
 
-Docs: https://df-script.js.org/docs/join
+Docs: https://df-script.js.org/docs/DataFrame.join
 
 #### Signature
 ```typescript
@@ -1066,7 +1072,7 @@ df1.join(df2, { on: "id", how: "outer" });
 ```typescript
 const users = $df.dataFrame({ userId: [1, 2], name: ["Alice", "Bob"] });
 const orders = $df.dataFrame({ uid: [1, 1], name: ["Book", "Pen"] });
-users.join(orders, { leftOn: "userId", rightOn: "uid", how: "left", suffix: "_order" });
+users.join(orders, { leftOn: "userId", rightOn: "uid", how: "left", suffixes: ["_user", "_order"] });
 ```
 
 ```typescript
@@ -1096,7 +1102,7 @@ Performs an asof (as-of) join for inexact matching on ordered numeric or tempora
 
 Similar to a left join, but instead of exact key equality, matches the nearest key row from the right DataFrame according to the selected `strategy` ("backward", "forward", or "nearest") and optional `tolerance`. Both DataFrames must be sorted in ascending order on their respective `on` / `leftOn` / `rightOn` join keys.
 
-Docs: https://df-script.js.org/docs/joinAsof
+Docs: https://df-script.js.org/docs/DataFrame.joinAsof
 
 #### Signature
 ```typescript
@@ -1139,7 +1145,7 @@ Joins two DataFrames based on arbitrary expression predicates (non-equi joins).
 
 Evaluates one or more boolean expressions across combined rows from both DataFrames. When column names collide between the two DataFrames, columns are suffixed according to `options.suffixes` (default `["", "_right"]`).
 
-Docs: https://df-script.js.org/docs/joinWhere
+Docs: https://df-script.js.org/docs/DataFrame.joinWhere
 
 #### Signature
 ```typescript
@@ -1179,7 +1185,7 @@ const right = $df.dataFrame({ id: [10, 20], val: [20, 30] });
 left.joinWhere(
   right,
   $df.col("val").lt($df.col("val_right")),
-  { how: "left", suffix: "_right" }
+  { how: "left", suffixes: ["", "_right"] }
 );
 ```
 
@@ -1189,7 +1195,7 @@ left.joinWhere(
 
 Limits the output to N rows starting from offset.
 
-Docs: https://df-script.js.org/docs/limit
+Docs: https://df-script.js.org/docs/DataFrame.limit
 
 #### Signature
 ```typescript
@@ -1225,7 +1231,7 @@ df.limit(2, { from: "end" });
 
 Splits a DataFrame into sub-DataFrames partitioned by column names or expressions (reusing `.over()` partition semantics).
 
-Docs: https://df-script.js.org/docs/partitionBy
+Docs: https://df-script.js.org/docs/DataFrame.partitionBy
 
 #### Signature
 ```typescript
@@ -1242,7 +1248,7 @@ df.partitionBy<K extends PartitionByKey<T>>(
 #### Examples
 ```typescript
 const df = $df.dataFrame({ category: ["A", "B", "A", "B"] });
-const [groupA, groupB] = df.partitionBy("category");
+const partitions = df.partitionBy("category", { asDict: false });
 ```
 
 ---
@@ -1251,7 +1257,7 @@ const [groupA, groupB] = df.partitionBy("category");
 
 Pivots columns from long format to a wide datagrid structure.
 
-Docs: https://df-script.js.org/docs/pivot
+Docs: https://df-script.js.org/docs/DataFrame.pivot
 
 #### Signature
 ```typescript
@@ -1269,7 +1275,7 @@ df.pivot({ index: "year", columns: "month", values: "revenue" });
 
 ```typescript
 const df = $df.dataFrame({ dept: ["eng", "eng", "sales"], q: ["Q2", "Q1", "Q1"], rev: [10, 20, 30] });
-df.pivot({ index: "dept", columns: "q", values: "rev", aggregateFunction: "sum", sortColumns: true });
+df.pivot({ index: "dept", columns: "q", values: "rev", agg: "sum" });
 ```
 
 ---
@@ -1278,7 +1284,7 @@ df.pivot({ index: "dept", columns: "q", values: "rev", aggregateFunction: "sum",
 
 Renames columns based on a key-value mapping dictionary.
 
-Docs: https://df-script.js.org/docs/rename
+Docs: https://df-script.js.org/docs/DataFrame.rename
 
 #### Signature
 ```typescript
@@ -1300,7 +1306,7 @@ df.rename({ a: "id", b: "label" });
 
 Reverses the row ordering of the DataFrame.
 
-Docs: https://df-script.js.org/docs/reverse
+Docs: https://df-script.js.org/docs/DataFrame.reverse
 
 #### Signature
 ```typescript
@@ -1319,7 +1325,7 @@ df.reverse();
 
 Gets current DataFrameSchema dictionary mapping column names to DataType.
 
-Docs: https://df-script.js.org/docs/schema
+Docs: https://df-script.js.org/docs/DataFrame.schema
 
 #### Signature
 ```typescript
@@ -1338,7 +1344,7 @@ df.schema;
 
 Selects specific columns or evaluates column expressions.
 
-Docs: https://df-script.js.org/docs/select
+Docs: https://df-script.js.org/docs/DataFrame.select
 
 #### Signature
 ```typescript
@@ -1365,7 +1371,7 @@ df.select("a", $df.col("b").mul(2).alias("b_double"));
 
 Gets DataFrame dimensions as [height, width] tuple.
 
-Docs: https://df-script.js.org/docs/shape
+Docs: https://df-script.js.org/docs/DataFrame.shape
 
 #### Signature
 ```typescript
@@ -1384,7 +1390,7 @@ df.shape;
 
 Slices a subset range of rows between start and end index.
 
-Docs: https://df-script.js.org/docs/slice
+Docs: https://df-script.js.org/docs/DataFrame.slice
 
 #### Signature
 ```typescript
@@ -1415,7 +1421,7 @@ df.slice(-2);
 
 Sorts DataFrame rows by one or more column expressions or custom sorters.
 
-Docs: https://df-script.js.org/docs/sort
+Docs: https://df-script.js.org/docs/DataFrame.sort
 
 #### Signature
 ```typescript
@@ -1447,7 +1453,7 @@ df.sort({ by: ["grp", "val"], descending: [false, true], nullsLast: true });
 
 Evaluates a column expression or retrieves column values as a raw JavaScript array.
 
-Docs: https://df-script.js.org/docs/toArray
+Docs: https://df-script.js.org/docs/DataFrame.toArray
 
 #### Signature
 ```typescript
@@ -1469,7 +1475,7 @@ df.toArray("a");
 
 Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
 
-Docs: https://df-script.js.org/docs/toDict
+Docs: https://df-script.js.org/docs/DataFrame.toDict
 
 #### Signature
 ```typescript
@@ -1488,7 +1494,7 @@ df.toDict();
 
 Converts rows into an array of JavaScript objects.
 
-Docs: https://df-script.js.org/docs/toDicts
+Docs: https://df-script.js.org/docs/DataFrame.toDicts
 
 #### Signature
 ```typescript
@@ -1507,7 +1513,7 @@ df.toDicts();
 
 Transposes rows into columns and columns into rows.
 
-Docs: https://df-script.js.org/docs/transpose
+Docs: https://df-script.js.org/docs/DataFrame.transpose
 
 #### Signature
 ```typescript
@@ -1529,7 +1535,7 @@ df.transpose({ includeHeader: true, headerName: "metric" });
 
 Filters distinct unique rows matching target key columns.
 
-Docs: https://df-script.js.org/docs/unique
+Docs: https://df-script.js.org/docs/DataFrame.unique
 
 #### Signature
 ```typescript
@@ -1556,7 +1562,7 @@ df.unique("id");
 
 Unpivots a wide DataFrame into a long format structure.
 
-Docs: https://df-script.js.org/docs/unpivot
+Docs: https://df-script.js.org/docs/DataFrame.unpivot
 
 #### Signature
 ```typescript
@@ -1583,7 +1589,7 @@ df.unpivot({ idVars: [], valueVars: ["a", "b"] });
 
 Unstacks selected columns into multiple wide columns of size `step`. Reshapes data from long to wide format without aggregation.
 
-Docs: https://df-script.js.org/docs/unstack
+Docs: https://df-script.js.org/docs/DataFrame.unstack
 
 #### Signature
 ```typescript
@@ -1609,7 +1615,7 @@ df.unstack("a", { step: 2, how: "horizontal" });
 
 Gets width (total column count) of the DataFrame.
 
-Docs: https://df-script.js.org/docs/width
+Docs: https://df-script.js.org/docs/DataFrame.width
 
 #### Signature
 ```typescript
@@ -1628,7 +1634,7 @@ df.width;
 
 Adds new columns or updates existing ones using column expressions.
 
-Docs: https://df-script.js.org/docs/withColumns
+Docs: https://df-script.js.org/docs/DataFrame.withColumns
 
 #### Signature
 ```typescript
@@ -1658,7 +1664,7 @@ df.withColumns(
 
 Appends an incremental index column.
 
-Docs: https://df-script.js.org/docs/withRowIndex
+Docs: https://df-script.js.org/docs/DataFrame.withRowIndex
 
 #### Signature
 ```typescript
@@ -1684,7 +1690,7 @@ df.withRowIndex("idx");
 
 Writes DataFrame to CSV format string or file/stream target.
 
-Docs: https://df-script.js.org/docs/writeCsv
+Docs: https://df-script.js.org/docs/DataFrame.writeCsv
 
 #### Signature
 ```typescript
@@ -1713,7 +1719,7 @@ df.writeCsv();
 
 Writes DataFrame rows to JSON format string or file/stream target.
 
-Docs: https://df-script.js.org/docs/writeJson
+Docs: https://df-script.js.org/docs/DataFrame.writeJson
 
 #### Signature
 ```typescript
@@ -1746,7 +1752,7 @@ df.writeJson();
 
 Aggregates grouped partitions using aggregation column expressions.
 
-Docs: https://df-script.js.org/docs/agg
+Docs: https://df-script.js.org/docs/GroupedData.agg
 
 #### Signature
 ```typescript
@@ -1782,7 +1788,7 @@ df.groupBy("group").agg(
 
 Converts group keys back into a single distinct DataFrame without aggregations.
 
-Docs: https://df-script.js.org/docs/toDataframe
+Docs: https://df-script.js.org/docs/GroupedData.toDataframe
 
 #### Signature
 ```typescript
@@ -1805,7 +1811,7 @@ df.groupBy("group").toDataframe();
 
 Computes the absolute value of the column values.
 
-Docs: https://df-script.js.org/docs/abs
+Docs: https://df-script.js.org/docs/StandardExpr.abs
 
 ##### Signature
 ```typescript
@@ -1837,7 +1843,7 @@ df.select($df.col("a").abs());
 
 Adds a scalar value or another column expression.
 
-Docs: https://df-script.js.org/docs/add
+Docs: https://df-script.js.org/docs/StandardExpr.add
 
 ##### Signature
 ```typescript
@@ -1872,7 +1878,7 @@ df.select($df.col("a").add(500));
 
 Renames the output expression column key.
 
-Docs: https://df-script.js.org/docs/alias
+Docs: https://df-script.js.org/docs/StandardExpr.alias
 
 ##### Signature
 ```typescript
@@ -1894,7 +1900,7 @@ df.withColumns($df.col("a").alias("renamed_a"));
 
 Aggregation: Returns true if all values in the group are truthy.
 
-Docs: https://df-script.js.org/docs/all
+Docs: https://df-script.js.org/docs/StandardExpr.all
 
 ##### Signature
 ```typescript
@@ -1913,7 +1919,7 @@ df.select($df.col("a").all().alias("all_true"));
 
 Aggregation: Checks if all values in the group are null.
 
-Docs: https://df-script.js.org/docs/allNull
+Docs: https://df-script.js.org/docs/StandardExpr.allNull
 
 ##### Signature
 ```typescript
@@ -1934,7 +1940,7 @@ Performs an element-wise logical AND operation between the column and another op
 
 In Kleene 3-valued logic: - `false` AND anything is `false`. - `true` AND `true` is `true`. - `true` AND `null` is `null` (unknown). - `null` AND `null` is `null` (unknown).
 
-Docs: https://df-script.js.org/docs/and
+Docs: https://df-script.js.org/docs/StandardExpr.and
 
 ##### Signature
 ```typescript
@@ -1956,7 +1962,7 @@ df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
 
 Aggregation: Checks if any value in the group is truthy.
 
-Docs: https://df-script.js.org/docs/any
+Docs: https://df-script.js.org/docs/StandardExpr.any
 
 ##### Signature
 ```typescript
@@ -1975,7 +1981,7 @@ df.select($df.col("a").any().alias("any_true"));
 
 Aggregation: Checks if any value in the group is null.
 
-Docs: https://df-script.js.org/docs/anyNull
+Docs: https://df-script.js.org/docs/StandardExpr.anyNull
 
 ##### Signature
 ```typescript
@@ -1994,7 +2000,7 @@ df.select($df.col("a").anyNull().alias("has_null"));
 
 Computes the mathematical arccosine (inverse cosine) of the column values.
 
-Docs: https://df-script.js.org/docs/arccos
+Docs: https://df-script.js.org/docs/StandardExpr.arccos
 
 ##### Signature
 ```typescript
@@ -2026,7 +2032,7 @@ df.select($df.col("a").arccos());
 
 Computes the hyperbolic arccosine of the column values.
 
-Docs: https://df-script.js.org/docs/arccosh
+Docs: https://df-script.js.org/docs/StandardExpr.arccosh
 
 ##### Signature
 ```typescript
@@ -2058,7 +2064,7 @@ df.select($df.col("a").arccosh());
 
 Computes the arcsine of the column values.
 
-Docs: https://df-script.js.org/docs/arcsin
+Docs: https://df-script.js.org/docs/StandardExpr.arcsin
 
 ##### Signature
 ```typescript
@@ -2090,7 +2096,7 @@ df.select($df.col("a").arcsin());
 
 Computes the hyperbolic arcsine of the column values.
 
-Docs: https://df-script.js.org/docs/arcsinh
+Docs: https://df-script.js.org/docs/StandardExpr.arcsinh
 
 ##### Signature
 ```typescript
@@ -2122,7 +2128,7 @@ df.select($df.col("a").arcsinh());
 
 Computes the arctangent of the column values.
 
-Docs: https://df-script.js.org/docs/arctan
+Docs: https://df-script.js.org/docs/StandardExpr.arctan
 
 ##### Signature
 ```typescript
@@ -2154,7 +2160,7 @@ df.select($df.col("a").arctan());
 
 Computes the quadrant-aware arctangent of two values.
 
-Docs: https://df-script.js.org/docs/arctan2
+Docs: https://df-script.js.org/docs/StandardExpr.arctan2
 
 ##### Signature
 ```typescript
@@ -2189,7 +2195,7 @@ df.select($df.col("a").arctan2($df.col("b")));
 
 Computes the hyperbolic arctangent of the column values.
 
-Docs: https://df-script.js.org/docs/arctanh
+Docs: https://df-script.js.org/docs/StandardExpr.arctanh
 
 ##### Signature
 ```typescript
@@ -2221,7 +2227,7 @@ df.select($df.col("a").arctanh());
 
 Aggregation: Finds the index of the maximum value in the group.
 
-Docs: https://df-script.js.org/docs/argMax
+Docs: https://df-script.js.org/docs/StandardExpr.argMax
 
 ##### Signature
 ```typescript
@@ -2240,7 +2246,7 @@ df.select($df.col("val").argMax().alias("max_idx"));
 
 Aggregation: Finds the index of the minimum value in the group.
 
-Docs: https://df-script.js.org/docs/argMin
+Docs: https://df-script.js.org/docs/StandardExpr.argMin
 
 ##### Signature
 ```typescript
@@ -2259,7 +2265,7 @@ df.select($df.col("val").argMin().alias("min_idx"));
 
 Checks if values fall inside lower and upper boundaries.
 
-Docs: https://df-script.js.org/docs/between
+Docs: https://df-script.js.org/docs/StandardExpr.between
 
 ##### Signature
 ```typescript
@@ -2287,7 +2293,7 @@ df.withColumns($df.col("a").between(1, 2).alias("in_range"));
 
 Aggregation: Computes bitwise AND across all elements in the group.
 
-Docs: https://df-script.js.org/docs/bitwiseAnd
+Docs: https://df-script.js.org/docs/StandardExpr.bitwiseAnd
 
 ##### Signature
 ```typescript
@@ -2306,7 +2312,7 @@ df.select($df.col("a").bitwiseAnd().alias("res"));
 
 Aggregation: Computes bitwise OR across all elements in the group.
 
-Docs: https://df-script.js.org/docs/bitwiseOr
+Docs: https://df-script.js.org/docs/StandardExpr.bitwiseOr
 
 ##### Signature
 ```typescript
@@ -2325,7 +2331,7 @@ df.select($df.col("a").bitwiseOr().alias("res"));
 
 Aggregation: Computes bitwise XOR across all elements in the group.
 
-Docs: https://df-script.js.org/docs/bitwiseXor
+Docs: https://df-script.js.org/docs/StandardExpr.bitwiseXor
 
 ##### Signature
 ```typescript
@@ -2344,7 +2350,7 @@ df.select($df.col("a").bitwiseXor().alias("res"));
 
 Coerces the column data type to another type.
 
-Docs: https://df-script.js.org/docs/cast
+Docs: https://df-script.js.org/docs/StandardExpr.cast
 
 ##### Signature
 ```typescript
@@ -2370,7 +2376,7 @@ df.withColumns($df.col("a").cast($df.Float64).alias("float_a"));
 
 Computes the cube root of the column values.
 
-Docs: https://df-script.js.org/docs/cbrt
+Docs: https://df-script.js.org/docs/StandardExpr.cbrt
 
 ##### Signature
 ```typescript
@@ -2399,7 +2405,7 @@ df.withColumns($df.col("a").cbrt().alias("cbrt_a"));
 
 Rounds column values up to the nearest integer.
 
-Docs: https://df-script.js.org/docs/ceil
+Docs: https://df-script.js.org/docs/StandardExpr.ceil
 
 ##### Signature
 ```typescript
@@ -2428,7 +2434,7 @@ df.withColumns($df.col("a").ceil().alias("ceil_a"));
 
 Clamps column values between lower and upper numeric thresholds.
 
-Docs: https://df-script.js.org/docs/clip
+Docs: https://df-script.js.org/docs/StandardExpr.clip
 
 ##### Signature
 ```typescript
@@ -2464,7 +2470,7 @@ df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
 
 Returns absolute value of expr with the sign of other.
 
-Docs: https://df-script.js.org/docs/copysign
+Docs: https://df-script.js.org/docs/StandardExpr.copysign
 
 ##### Signature
 ```typescript
@@ -2498,7 +2504,7 @@ Aggregation: Computes the Pearson correlation coefficient between this column an
 
 Computes the sample Pearson product-moment correlation coefficient $r \in [-1, 1]$ using a single-pass, numerically stable Welford algorithm. Pairs containing `null`, `undefined`, or `NaN` are automatically dropped (pairwise deletion). Returns `null` if fewer than 2 valid pairs exist or if either column has zero variance.
 
-Docs: https://df-script.js.org/docs/corr
+Docs: https://df-script.js.org/docs/StandardExpr.corr
 
 ##### Signature
 ```typescript
@@ -2520,7 +2526,7 @@ df.select($df.col("a").corr($df.col("b")).alias("correlation"));
 
 Computes the cosine of the column values.
 
-Docs: https://df-script.js.org/docs/cos
+Docs: https://df-script.js.org/docs/StandardExpr.cos
 
 ##### Signature
 ```typescript
@@ -2549,7 +2555,7 @@ df.withColumns($df.col("a").cos().alias("cos_a"));
 
 Computes the hyperbolic cosine of the column values.
 
-Docs: https://df-script.js.org/docs/cosh
+Docs: https://df-script.js.org/docs/StandardExpr.cosh
 
 ##### Signature
 ```typescript
@@ -2578,7 +2584,7 @@ df.withColumns($df.col("a").cosh().alias("cosh_a"));
 
 Computes the cotangent of the column values.
 
-Docs: https://df-script.js.org/docs/cot
+Docs: https://df-script.js.org/docs/StandardExpr.cot
 
 ##### Signature
 ```typescript
@@ -2610,7 +2616,7 @@ df.withColumns($df.col("a").cot().alias("cot_a"));
 
 Aggregation: Returns the count of records inside the group or column.
 
-Docs: https://df-script.js.org/docs/count
+Docs: https://df-script.js.org/docs/StandardExpr.count
 
 ##### Signature
 ```typescript
@@ -2634,7 +2640,7 @@ Aggregation: Computes the sample covariance between this column and another colu
 
 Computes sample covariance with $N - 1$ degrees of freedom using a single-pass, numerically stable Welford algorithm. Pairs containing `null`, `undefined`, or `NaN` are automatically dropped (pairwise deletion). Returns `null` if fewer than 2 valid pairs exist.
 
-Docs: https://df-script.js.org/docs/cov
+Docs: https://df-script.js.org/docs/StandardExpr.cov
 
 ##### Signature
 ```typescript
@@ -2656,7 +2662,7 @@ df.select($df.col("a").cov($df.col("b")).alias("covariance"));
 
 Window: Computes cumulative count.
 
-Docs: https://df-script.js.org/docs/cumCount
+Docs: https://df-script.js.org/docs/StandardExpr.cumCount
 
 ##### Signature
 ```typescript
@@ -2678,7 +2684,7 @@ df.withColumns($df.col("val").cumCount().alias("c_count"));
 
 Window: Computes cumulative maximum value.
 
-Docs: https://df-script.js.org/docs/cumMax
+Docs: https://df-script.js.org/docs/StandardExpr.cumMax
 
 ##### Signature
 ```typescript
@@ -2700,7 +2706,7 @@ df.withColumns($df.col("val").cumMax().alias("c_max"));
 
 Window: Computes cumulative minimum value.
 
-Docs: https://df-script.js.org/docs/cumMin
+Docs: https://df-script.js.org/docs/StandardExpr.cumMin
 
 ##### Signature
 ```typescript
@@ -2722,7 +2728,7 @@ df.withColumns($df.col("val").cumMin().alias("c_min"));
 
 Window: Computes cumulative product of values.
 
-Docs: https://df-script.js.org/docs/cumProd
+Docs: https://df-script.js.org/docs/StandardExpr.cumProd
 
 ##### Signature
 ```typescript
@@ -2744,7 +2750,7 @@ df.withColumns($df.col("a").cumProd().alias("c_prod"));
 
 Window: Computes cumulative sum of values.
 
-Docs: https://df-script.js.org/docs/cumSum
+Docs: https://df-script.js.org/docs/StandardExpr.cumSum
 
 ##### Signature
 ```typescript
@@ -2766,7 +2772,7 @@ df.withColumns($df.col("val").cumSum().alias("c_sum"));
 
 Converts angles from radians to degrees.
 
-Docs: https://df-script.js.org/docs/degrees
+Docs: https://df-script.js.org/docs/StandardExpr.degrees
 
 ##### Signature
 ```typescript
@@ -2795,7 +2801,7 @@ df.withColumns($df.col("a").degrees().alias("deg"));
 
 Divides column values by a scalar or another column expression.
 
-Docs: https://df-script.js.org/docs/div
+Docs: https://df-script.js.org/docs/StandardExpr.div
 
 ##### Signature
 ```typescript
@@ -2832,7 +2838,7 @@ Aggregation: Computes the dot product between this column and another column exp
 
 Computes $\mathbf{x} \cdot \mathbf{y} = \sum_{i} x_i y_i$. Pairs containing `null`, `undefined`, or non-finite values (`NaN`, `Infinity`) are automatically dropped. Returns `null` if no valid pairs exist or if the DataFrame is empty.
 
-Docs: https://df-script.js.org/docs/dot
+Docs: https://df-script.js.org/docs/StandardExpr.dot
 
 ##### Signature
 ```typescript
@@ -2854,7 +2860,7 @@ df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
 
 Aggregation: Computes the Shannon entropy of a column or group.
 
-Docs: https://df-script.js.org/docs/entropy
+Docs: https://df-script.js.org/docs/StandardExpr.entropy
 
 ##### Signature
 ```typescript
@@ -2878,7 +2884,7 @@ Boolean comparison: Returns true if column values match the specified value exac
 
 Evaluates strict equality (`===`) between this column and `val`. Under standard three-valued (Kleene) logic, comparing any value to `null` or `undefined` yields `null` (unknown). In IEEE-754 arithmetic, `NaN === NaN` yields `false`.
 
-Docs: https://df-script.js.org/docs/eq
+Docs: https://df-script.js.org/docs/StandardExpr.eq
 
 ##### Signature
 ```typescript
@@ -2902,7 +2908,7 @@ Equivalence comparison that treats null and missing values as equal to each othe
 
 Returns `true` if both values are identical, or if both values are nullish (`null` or `undefined`). Returns `false` if one value is nullish while the other is non-null. Non-null values follow standard equality.
 
-Docs: https://df-script.js.org/docs/eqMissing
+Docs: https://df-script.js.org/docs/StandardExpr.eqMissing
 
 ##### Signature
 ```typescript
@@ -2924,7 +2930,7 @@ df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
 
 Window: Computes exponentially weighted moving kurtosis.
 
-Docs: https://df-script.js.org/docs/ewmKurt
+Docs: https://df-script.js.org/docs/StandardExpr.ewmKurt
 
 ##### Signature
 ```typescript
@@ -2946,7 +2952,7 @@ df.withColumns($df.col("a").ewmKurt({ alpha: 0.5 }).alias("ewm_kurt"));
 
 Window: Computes exponentially weighted moving average (mean).
 
-Docs: https://df-script.js.org/docs/ewmMean
+Docs: https://df-script.js.org/docs/StandardExpr.ewmMean
 
 ##### Signature
 ```typescript
@@ -2968,7 +2974,7 @@ df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
 
 Window: Computes exponentially weighted moving skewness.
 
-Docs: https://df-script.js.org/docs/ewmSkew
+Docs: https://df-script.js.org/docs/StandardExpr.ewmSkew
 
 ##### Signature
 ```typescript
@@ -2990,7 +2996,7 @@ df.withColumns($df.col("a").ewmSkew({ alpha: 0.5 }).alias("ewm_skew"));
 
 Window: Computes exponentially weighted moving standard deviation.
 
-Docs: https://df-script.js.org/docs/ewmStd
+Docs: https://df-script.js.org/docs/StandardExpr.ewmStd
 
 ##### Signature
 ```typescript
@@ -3012,7 +3018,7 @@ df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
 
 Window: Computes exponentially weighted moving sum.
 
-Docs: https://df-script.js.org/docs/ewmSum
+Docs: https://df-script.js.org/docs/StandardExpr.ewmSum
 
 ##### Signature
 ```typescript
@@ -3034,7 +3040,7 @@ df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
 
 Window: Computes exponentially weighted moving variance.
 
-Docs: https://df-script.js.org/docs/ewmVariance
+Docs: https://df-script.js.org/docs/StandardExpr.ewmVariance
 
 ##### Signature
 ```typescript
@@ -3056,7 +3062,7 @@ df.withColumns($df.col("a").ewmVariance({ alpha: 0.5 }).alias("ewm_var"));
 
 Computes natural exponent (e^x) of the column values.
 
-Docs: https://df-script.js.org/docs/exp
+Docs: https://df-script.js.org/docs/StandardExpr.exp
 
 ##### Signature
 ```typescript
@@ -3085,7 +3091,7 @@ df.withColumns($df.col("a").exp().alias("exp_a"));
 
 Computes e^x - 1 for each element in the column.
 
-Docs: https://df-script.js.org/docs/expm1
+Docs: https://df-script.js.org/docs/StandardExpr.expm1
 
 ##### Signature
 ```typescript
@@ -3114,7 +3120,7 @@ df.withColumns($df.col("a").expm1().alias("expm1_a"));
 
 Replaces targeted values ("null", "nan", or "all") with a specified value or strategy.
 
-Docs: https://df-script.js.org/docs/fill
+Docs: https://df-script.js.org/docs/StandardExpr.fill
 
 ##### Signature
 ```typescript
@@ -3140,7 +3146,7 @@ df.withColumns($df.col("a").fill("null", { value: 0 }).alias("filled"));
 
 Filters elements of the column expression where the predicate evaluates to truthy.
 
-Docs: https://df-script.js.org/docs/filter
+Docs: https://df-script.js.org/docs/StandardExpr.filter
 
 ##### Signature
 ```typescript
@@ -3162,7 +3168,7 @@ df.select($df.col("a").filter($df.col("a").gt(1)).alias("filtered"));
 
 Aggregation: Finds the first value in the group.
 
-Docs: https://df-script.js.org/docs/first
+Docs: https://df-script.js.org/docs/StandardExpr.first
 
 ##### Signature
 ```typescript
@@ -3181,7 +3187,7 @@ df.groupBy("group").agg($df.col("val").first().alias("first_val"));
 
 Rounds column values down to the nearest integer.
 
-Docs: https://df-script.js.org/docs/floor
+Docs: https://df-script.js.org/docs/StandardExpr.floor
 
 ##### Signature
 ```typescript
@@ -3210,7 +3216,7 @@ df.withColumns($df.col("a").floor().alias("floor_a"));
 
 Performs integer division floor(x / y) on column values.
 
-Docs: https://df-script.js.org/docs/floordiv
+Docs: https://df-script.js.org/docs/StandardExpr.floordiv
 
 ##### Signature
 ```typescript
@@ -3245,7 +3251,7 @@ df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
 
 Boolean comparison: Returns true if greater than or equal to argument.
 
-Docs: https://df-script.js.org/docs/ge
+Docs: https://df-script.js.org/docs/StandardExpr.ge
 
 ##### Signature
 ```typescript
@@ -3267,7 +3273,7 @@ df.withColumns($df.col("a").ge(2).alias("ge_two"));
 
 Boolean comparison: Returns true if column value is greater than argument.
 
-Docs: https://df-script.js.org/docs/gt
+Docs: https://df-script.js.org/docs/StandardExpr.gt
 
 ##### Signature
 ```typescript
@@ -3289,7 +3295,7 @@ df.withColumns($df.col("a").gt(2).alias("gt_two"));
 
 Computes the hypotenuse sqrt(x^2 + y^2) of two values.
 
-Docs: https://df-script.js.org/docs/hypot
+Docs: https://df-script.js.org/docs/StandardExpr.hypot
 
 ##### Signature
 ```typescript
@@ -3321,7 +3327,7 @@ df.withColumns($df.col("a").hypot($df.col("b")).alias("hypot_a"));
 
 Aggregation: Combines all values in the group into a single array/list cell.
 
-Docs: https://df-script.js.org/docs/implode
+Docs: https://df-script.js.org/docs/StandardExpr.implode
 
 ##### Signature
 ```typescript
@@ -3340,7 +3346,7 @@ df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
 
 Determines if floating-point values are approximately equal within tolerances.
 
-Docs: https://df-script.js.org/docs/isClose
+Docs: https://df-script.js.org/docs/StandardExpr.isClose
 
 ##### Signature
 ```typescript
@@ -3379,7 +3385,7 @@ df.select($df.col("a").isClose(1.0));
 
 Checks if values occur more than once in the column.
 
-Docs: https://df-script.js.org/docs/isDuplicated
+Docs: https://df-script.js.org/docs/StandardExpr.isDuplicated
 
 ##### Signature
 ```typescript
@@ -3398,7 +3404,7 @@ df.withColumns($df.col("a").isDuplicated().alias("dup"));
 
 Checks if values are finite numbers (not NaN or Infinity).
 
-Docs: https://df-script.js.org/docs/isFinite
+Docs: https://df-script.js.org/docs/StandardExpr.isFinite
 
 ##### Signature
 ```typescript
@@ -3417,7 +3423,7 @@ df.withColumns($df.col("a").isFinite().alias("finite"));
 
 Checks if column values are members of a specified array or list.
 
-Docs: https://df-script.js.org/docs/isIn
+Docs: https://df-script.js.org/docs/StandardExpr.isIn
 
 ##### Signature
 ```typescript
@@ -3439,7 +3445,7 @@ df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
 
 Checks if values are positive or negative Infinity.
 
-Docs: https://df-script.js.org/docs/isInfinite
+Docs: https://df-script.js.org/docs/StandardExpr.isInfinite
 
 ##### Signature
 ```typescript
@@ -3458,7 +3464,7 @@ df.withColumns($df.col("a").isInfinite().alias("inf"));
 
 Checks if column values match the N-th distinct value by positive or negative index position.
 
-Docs: https://df-script.js.org/docs/isNDistinct
+Docs: https://df-script.js.org/docs/StandardExpr.isNDistinct
 
 ##### Signature
 ```typescript
@@ -3484,7 +3490,7 @@ df.withColumns($df.col("a").isNDistinct(0).alias("is_first"));
 
 Checks if values are NaN.
 
-Docs: https://df-script.js.org/docs/isNan
+Docs: https://df-script.js.org/docs/StandardExpr.isNan
 
 ##### Signature
 ```typescript
@@ -3503,7 +3509,7 @@ df.withColumns($df.col("a").isNan().alias("nan"));
 
 Checks if values are not NaN.
 
-Docs: https://df-script.js.org/docs/isNotNan
+Docs: https://df-script.js.org/docs/StandardExpr.isNotNan
 
 ##### Signature
 ```typescript
@@ -3522,7 +3528,7 @@ df.withColumns($df.col("a").isNotNan().alias("not_nan"));
 
 Checks if column values are non-null and valid (not null, undefined, or missing).
 
-Docs: https://df-script.js.org/docs/isNotNull
+Docs: https://df-script.js.org/docs/StandardExpr.isNotNull
 
 ##### Signature
 ```typescript
@@ -3541,7 +3547,7 @@ df.withColumns($df.col("a").isNotNull().alias("valid"));
 
 Checks if column values are null, undefined, or missing.
 
-Docs: https://df-script.js.org/docs/isNull
+Docs: https://df-script.js.org/docs/StandardExpr.isNull
 
 ##### Signature
 ```typescript
@@ -3560,7 +3566,7 @@ df.withColumns($df.col("a").isNull().alias("missing"));
 
 Checks if values occur exactly once in the column.
 
-Docs: https://df-script.js.org/docs/isUnique
+Docs: https://df-script.js.org/docs/StandardExpr.isUnique
 
 ##### Signature
 ```typescript
@@ -3579,7 +3585,7 @@ df.withColumns($df.col("a").isUnique().alias("uniq"));
 
 Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
 
-Docs: https://df-script.js.org/docs/kurtosis
+Docs: https://df-script.js.org/docs/StandardExpr.kurtosis
 
 ##### Signature
 ```typescript
@@ -3601,7 +3607,7 @@ df.select($df.col("a").kurtosis().alias("kurt"));
 
 Window: Shifts values down by offset, filling missing slots with default value.
 
-Docs: https://df-script.js.org/docs/lag
+Docs: https://df-script.js.org/docs/StandardExpr.lag
 
 ##### Signature
 ```typescript
@@ -3627,7 +3633,7 @@ df.withColumns($df.col("val").lag(1, { fillValue: 0 }).alias("prev"));
 
 Aggregation: Finds the last value in the group.
 
-Docs: https://df-script.js.org/docs/last
+Docs: https://df-script.js.org/docs/StandardExpr.last
 
 ##### Signature
 ```typescript
@@ -3646,7 +3652,7 @@ df.groupBy("group").agg($df.col("val").last().alias("last_val"));
 
 Boolean comparison: Returns true if less than or equal to argument.
 
-Docs: https://df-script.js.org/docs/le
+Docs: https://df-script.js.org/docs/StandardExpr.le
 
 ##### Signature
 ```typescript
@@ -3668,7 +3674,7 @@ df.withColumns($df.col("a").le(2).alias("le_two"));
 
 Window: Shifts values up by offset, filling missing slots with default value.
 
-Docs: https://df-script.js.org/docs/lead
+Docs: https://df-script.js.org/docs/StandardExpr.lead
 
 ##### Signature
 ```typescript
@@ -3694,7 +3700,7 @@ df.withColumns($df.col("val").lead(1, { fillValue: 0 }).alias("next"));
 
 Computes the logarithm of positive values with a specified base.
 
-Docs: https://df-script.js.org/docs/log
+Docs: https://df-script.js.org/docs/StandardExpr.log
 
 ##### Signature
 ```typescript
@@ -3729,7 +3735,7 @@ df.withColumns($df.col("a").log(10).alias("log_a"));
 
 Computes natural logarithm of 1 + x.
 
-Docs: https://df-script.js.org/docs/log1p
+Docs: https://df-script.js.org/docs/StandardExpr.log1p
 
 ##### Signature
 ```typescript
@@ -3761,7 +3767,7 @@ df.withColumns($df.col("a").log1p().alias("log1p_a"));
 
 Boolean comparison: Returns true if less than argument.
 
-Docs: https://df-script.js.org/docs/lt
+Docs: https://df-script.js.org/docs/StandardExpr.lt
 
 ##### Signature
 ```typescript
@@ -3783,7 +3789,7 @@ df.withColumns($df.col("a").lt(2).alias("lt_two"));
 
 Aggregation: Finds the maximum value in the group.
 
-Docs: https://df-script.js.org/docs/max
+Docs: https://df-script.js.org/docs/StandardExpr.max
 
 ##### Signature
 ```typescript
@@ -3802,7 +3808,7 @@ df.groupBy("group").agg($df.col("val").max().alias("max_val"));
 
 Aggregation: Finds the value in this column corresponding to the maximum value in the `by` expression.
 
-Docs: https://df-script.js.org/docs/maxBy
+Docs: https://df-script.js.org/docs/StandardExpr.maxBy
 
 ##### Signature
 ```typescript
@@ -3824,7 +3830,7 @@ df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
 
 Aggregation: Computes the arithmetic mean of elements in the group.
 
-Docs: https://df-script.js.org/docs/mean
+Docs: https://df-script.js.org/docs/StandardExpr.mean
 
 ##### Signature
 ```typescript
@@ -3843,7 +3849,7 @@ df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
 
 Aggregation: Computes the 50th percentile median.
 
-Docs: https://df-script.js.org/docs/median
+Docs: https://df-script.js.org/docs/StandardExpr.median
 
 ##### Signature
 ```typescript
@@ -3862,7 +3868,7 @@ df.groupBy("group").agg($df.col("val").median().alias("med"));
 
 Aggregation: Finds the minimum value in the group.
 
-Docs: https://df-script.js.org/docs/min
+Docs: https://df-script.js.org/docs/StandardExpr.min
 
 ##### Signature
 ```typescript
@@ -3881,7 +3887,7 @@ df.groupBy("group").agg($df.col("val").min().alias("min_val"));
 
 Aggregation: Finds the value in this column corresponding to the minimum value in the `by` expression.
 
-Docs: https://df-script.js.org/docs/minBy
+Docs: https://df-script.js.org/docs/StandardExpr.minBy
 
 ##### Signature
 ```typescript
@@ -3903,7 +3909,7 @@ df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
 
 Computes modulo remainder (x % y) of column values.
 
-Docs: https://df-script.js.org/docs/mod
+Docs: https://df-script.js.org/docs/StandardExpr.mod
 
 ##### Signature
 ```typescript
@@ -3938,7 +3944,7 @@ df.withColumns($df.col("a").mod(3).alias("mod_a"));
 
 Aggregation: Finds the statistical mode (most frequent value).
 
-Docs: https://df-script.js.org/docs/mode
+Docs: https://df-script.js.org/docs/StandardExpr.mode
 
 ##### Signature
 ```typescript
@@ -3957,7 +3963,7 @@ df.select($df.col("group").mode().alias("mode_group"));
 
 Multiplies column values by a scalar or another column expression.
 
-Docs: https://df-script.js.org/docs/mul
+Docs: https://df-script.js.org/docs/StandardExpr.mul
 
 ##### Signature
 ```typescript
@@ -3989,7 +3995,7 @@ df.withColumns($df.col("a").mul(2).alias("multiplied"));
 
 Aggregation: Computes number of unique elements.
 
-Docs: https://df-script.js.org/docs/nUnique
+Docs: https://df-script.js.org/docs/StandardExpr.nUnique
 
 ##### Signature
 ```typescript
@@ -4011,7 +4017,7 @@ df.select($df.col("group").nUnique().alias("unique_cnt"));
 
 Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates).
 
-Docs: https://df-script.js.org/docs/nanMax
+Docs: https://df-script.js.org/docs/StandardExpr.nanMax
 
 ##### Signature
 ```typescript
@@ -4030,7 +4036,7 @@ df.select($df.col("val").nanMax().alias("nan_max_val"));
 
 Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates).
 
-Docs: https://df-script.js.org/docs/nanMin
+Docs: https://df-script.js.org/docs/StandardExpr.nanMin
 
 ##### Signature
 ```typescript
@@ -4049,7 +4055,7 @@ df.select($df.col("val").nanMin().alias("nan_min_val"));
 
 Boolean comparison: Returns true if values do not match.
 
-Docs: https://df-script.js.org/docs/ne
+Docs: https://df-script.js.org/docs/StandardExpr.ne
 
 ##### Signature
 ```typescript
@@ -4071,7 +4077,7 @@ df.withColumns($df.col("a").ne(2).alias("not_two"));
 
 Difference check that treats null values as equal to each other.
 
-Docs: https://df-script.js.org/docs/neMissing
+Docs: https://df-script.js.org/docs/StandardExpr.neMissing
 
 ##### Signature
 ```typescript
@@ -4093,7 +4099,7 @@ df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
 
 Negates column values (-x).
 
-Docs: https://df-script.js.org/docs/negate
+Docs: https://df-script.js.org/docs/StandardExpr.negate
 
 ##### Signature
 ```typescript
@@ -4112,7 +4118,7 @@ df.withColumns($df.col("a").negate().alias("negated"));
 
 Logical negation.
 
-Docs: https://df-script.js.org/docs/not
+Docs: https://df-script.js.org/docs/StandardExpr.not
 
 ##### Signature
 ```typescript
@@ -4131,7 +4137,7 @@ df.withColumns($df.col("a").not().alias("not_a"));
 
 Checks if values are not elements of a specific array or set list.
 
-Docs: https://df-script.js.org/docs/notIn
+Docs: https://df-script.js.org/docs/StandardExpr.notIn
 
 ##### Signature
 ```typescript
@@ -4153,7 +4159,7 @@ df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
 
 Aggregation: Counts the number of null or missing records.
 
-Docs: https://df-script.js.org/docs/nullCount
+Docs: https://df-script.js.org/docs/StandardExpr.nullCount
 
 ##### Signature
 ```typescript
@@ -4172,7 +4178,7 @@ df.select($df.col("a").nullCount().alias("nulls"));
 
 Logical OR check supporting Kleene logic.
 
-Docs: https://df-script.js.org/docs/or
+Docs: https://df-script.js.org/docs/StandardExpr.or
 
 ##### Signature
 ```typescript
@@ -4194,7 +4200,7 @@ df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
 
 Executes a window aggregation partitioned by column keys.
 
-Docs: https://df-script.js.org/docs/over
+Docs: https://df-script.js.org/docs/StandardExpr.over
 
 ##### Signature
 ```typescript
@@ -4229,7 +4235,7 @@ df.select([
 
 Raises column values to the specified power.
 
-Docs: https://df-script.js.org/docs/pow
+Docs: https://df-script.js.org/docs/StandardExpr.pow
 
 ##### Signature
 ```typescript
@@ -4261,7 +4267,7 @@ df.withColumns($df.col("a").pow(2).alias("pow_a"));
 
 Aggregation: Computes the product of all elements in the group.
 
-Docs: https://df-script.js.org/docs/product
+Docs: https://df-script.js.org/docs/StandardExpr.product
 
 ##### Signature
 ```typescript
@@ -4280,7 +4286,7 @@ df.groupBy("group").agg($df.col("val").product().alias("p"));
 
 Aggregation: Computes the specific quantile values (0.0 to 1.0).
 
-Docs: https://df-script.js.org/docs/quantile
+Docs: https://df-script.js.org/docs/StandardExpr.quantile
 
 ##### Signature
 ```typescript
@@ -4302,7 +4308,7 @@ df.select($df.col("a").quantile(0.75).alias("q75"));
 
 Converts angles from degrees to radians.
 
-Docs: https://df-script.js.org/docs/radians
+Docs: https://df-script.js.org/docs/StandardExpr.radians
 
 ##### Signature
 ```typescript
@@ -4331,7 +4337,7 @@ df.withColumns($df.col("a").radians().alias("rad"));
 
 Fills sequence with pseudo-random generated floats or integers.
 
-Docs: https://df-script.js.org/docs/rand
+Docs: https://df-script.js.org/docs/StandardExpr.rand
 
 ##### Signature
 ```typescript
@@ -4357,7 +4363,7 @@ df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("
 
 Window: Computes rank within group partition.
 
-Docs: https://df-script.js.org/docs/rank
+Docs: https://df-script.js.org/docs/StandardExpr.rank
 
 ##### Signature
 ```typescript
@@ -4381,7 +4387,7 @@ df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
 
 Reverses the order of values in the column.
 
-Docs: https://df-script.js.org/docs/reverse
+Docs: https://df-script.js.org/docs/StandardExpr.reverse
 
 ##### Signature
 ```typescript
@@ -4400,7 +4406,7 @@ df.withColumns($df.col("a").reverse().alias("reversed"));
 
 Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function.
 
-Docs: https://df-script.js.org/docs/rolling
+Docs: https://df-script.js.org/docs/StandardExpr.rolling
 
 ##### Signature
 ```typescript
@@ -4426,7 +4432,7 @@ df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 
 Window: Computes rolling window maximum value.
 
-Docs: https://df-script.js.org/docs/rollingMax
+Docs: https://df-script.js.org/docs/StandardExpr.rollingMax
 
 ##### Signature
 ```typescript
@@ -4448,7 +4454,7 @@ df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
 
 Window: Computes rolling window mean average.
 
-Docs: https://df-script.js.org/docs/rollingMean
+Docs: https://df-script.js.org/docs/StandardExpr.rollingMean
 
 ##### Signature
 ```typescript
@@ -4470,7 +4476,7 @@ df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
 
 Window: Computes rolling window median value.
 
-Docs: https://df-script.js.org/docs/rollingMedian
+Docs: https://df-script.js.org/docs/StandardExpr.rollingMedian
 
 ##### Signature
 ```typescript
@@ -4492,7 +4498,7 @@ df.withColumns($df.col("val").rollingMedian(2).alias("r_med"));
 
 Window: Computes rolling window minimum value.
 
-Docs: https://df-script.js.org/docs/rollingMin
+Docs: https://df-script.js.org/docs/StandardExpr.rollingMin
 
 ##### Signature
 ```typescript
@@ -4514,7 +4520,7 @@ df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
 
 Window: Computes rolling window quantile value.
 
-Docs: https://df-script.js.org/docs/rollingQuantile
+Docs: https://df-script.js.org/docs/StandardExpr.rollingQuantile
 
 ##### Signature
 ```typescript
@@ -4540,7 +4546,7 @@ df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
 
 Window: Computes rolling window rank.
 
-Docs: https://df-script.js.org/docs/rollingRank
+Docs: https://df-script.js.org/docs/StandardExpr.rollingRank
 
 ##### Signature
 ```typescript
@@ -4562,7 +4568,7 @@ df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
 
 Window: Computes rolling window standard deviation.
 
-Docs: https://df-script.js.org/docs/rollingStd
+Docs: https://df-script.js.org/docs/StandardExpr.rollingStd
 
 ##### Signature
 ```typescript
@@ -4584,7 +4590,7 @@ df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
 
 Window: Computes rolling window sum.
 
-Docs: https://df-script.js.org/docs/rollingSum
+Docs: https://df-script.js.org/docs/StandardExpr.rollingSum
 
 ##### Signature
 ```typescript
@@ -4606,7 +4612,7 @@ df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
 
 Rounds values to a specific scale of decimal digits.
 
-Docs: https://df-script.js.org/docs/round
+Docs: https://df-script.js.org/docs/StandardExpr.round
 
 ##### Signature
 ```typescript
@@ -4638,7 +4644,7 @@ df.withColumns($df.col("a").round(1).alias("rounded"));
 
 Rounds values to a specific number of significant figures.
 
-Docs: https://df-script.js.org/docs/roundSigFigs
+Docs: https://df-script.js.org/docs/StandardExpr.roundSigFigs
 
 ##### Signature
 ```typescript
@@ -4670,7 +4676,7 @@ df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
 
 Window: Computes 1-indexed row number count within group partitions.
 
-Docs: https://df-script.js.org/docs/rowNumber
+Docs: https://df-script.js.org/docs/StandardExpr.rowNumber
 
 ##### Signature
 ```typescript
@@ -4691,7 +4697,7 @@ Shifts values by the given number of rows, filling newly introduced slots with n
 
 Supports windowing and partition grouping via `.over(...)`.
 
-Docs: https://df-script.js.org/docs/shift
+Docs: https://df-script.js.org/docs/StandardExpr.shift
 
 ##### Signature
 ```typescript
@@ -4716,7 +4722,7 @@ df.withColumns($df.col("a").shift(1).alias("shifted"));
 
 Returns sign indicator of column values (-1, 0, or 1).
 
-Docs: https://df-script.js.org/docs/sign
+Docs: https://df-script.js.org/docs/StandardExpr.sign
 
 ##### Signature
 ```typescript
@@ -4745,7 +4751,7 @@ df.withColumns($df.col("a").sign().alias("sign_a"));
 
 Computes the sine of the column values.
 
-Docs: https://df-script.js.org/docs/sin
+Docs: https://df-script.js.org/docs/StandardExpr.sin
 
 ##### Signature
 ```typescript
@@ -4774,7 +4780,7 @@ df.withColumns($df.col("a").sin().alias("sin_a"));
 
 Computes the hyperbolic sine of the column values.
 
-Docs: https://df-script.js.org/docs/sinh
+Docs: https://df-script.js.org/docs/StandardExpr.sinh
 
 ##### Signature
 ```typescript
@@ -4803,7 +4809,7 @@ df.withColumns($df.col("a").sinh().alias("sinh_a"));
 
 Aggregation: Computes the sample skewness as the Fisher-Pearson coefficient of skewness.
 
-Docs: https://df-script.js.org/docs/skew
+Docs: https://df-script.js.org/docs/StandardExpr.skew
 
 ##### Signature
 ```typescript
@@ -4825,7 +4831,7 @@ df.select($df.col("a").skew().alias("skewness"));
 
 Aggregation: Computes the Spearman rank correlation coefficient.
 
-Docs: https://df-script.js.org/docs/spearmanCorr
+Docs: https://df-script.js.org/docs/StandardExpr.spearmanCorr
 
 ##### Signature
 ```typescript
@@ -4847,7 +4853,7 @@ df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
 
 Computes the square root of non-negative column values.
 
-Docs: https://df-script.js.org/docs/sqrt
+Docs: https://df-script.js.org/docs/StandardExpr.sqrt
 
 ##### Signature
 ```typescript
@@ -4879,7 +4885,7 @@ df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
 
 Aggregation: Computes sample standard deviation.
 
-Docs: https://df-script.js.org/docs/std
+Docs: https://df-script.js.org/docs/StandardExpr.std
 
 ##### Signature
 ```typescript
@@ -4898,7 +4904,7 @@ df.select($df.col("val").std().alias("std_dev"));
 
 Subtracts a scalar or another column expression.
 
-Docs: https://df-script.js.org/docs/sub
+Docs: https://df-script.js.org/docs/StandardExpr.sub
 
 ##### Signature
 ```typescript
@@ -4930,7 +4936,7 @@ df.withColumns($df.col("a").sub(5).alias("sub_a"));
 
 Aggregation: Computes the sum of elements in the group.
 
-Docs: https://df-script.js.org/docs/sum
+Docs: https://df-script.js.org/docs/StandardExpr.sum
 
 ##### Signature
 ```typescript
@@ -4949,7 +4955,7 @@ df.groupBy("group").agg($df.col("val").sum().alias("total"));
 
 Computes the tangent of the column values.
 
-Docs: https://df-script.js.org/docs/tan
+Docs: https://df-script.js.org/docs/StandardExpr.tan
 
 ##### Signature
 ```typescript
@@ -4978,7 +4984,7 @@ df.withColumns($df.col("a").tan().alias("tan_a"));
 
 Computes the hyperbolic tangent of the column values.
 
-Docs: https://df-script.js.org/docs/tanh
+Docs: https://df-script.js.org/docs/StandardExpr.tanh
 
 ##### Signature
 ```typescript
@@ -5007,7 +5013,7 @@ df.withColumns($df.col("a").tanh().alias("tanh_a"));
 
 Truncates fractional digits of column values.
 
-Docs: https://df-script.js.org/docs/trunc
+Docs: https://df-script.js.org/docs/StandardExpr.trunc
 
 ##### Signature
 ```typescript
@@ -5036,7 +5042,7 @@ df.withColumns($df.col("a").trunc().alias("trunc_a"));
 
 Aggregation: Computes sample variance.
 
-Docs: https://df-script.js.org/docs/variance
+Docs: https://df-script.js.org/docs/StandardExpr.variance
 
 ##### Signature
 ```typescript
@@ -5055,7 +5061,7 @@ df.select($df.col("val").variance().alias("v"));
 
 Aggregation: Computes weighted average.
 
-Docs: https://df-script.js.org/docs/wAvg
+Docs: https://df-script.js.org/docs/StandardExpr.wAvg
 
 ##### Signature
 ```typescript
@@ -5077,7 +5083,7 @@ df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
 
 Logical XOR check.
 
-Docs: https://df-script.js.org/docs/xor
+Docs: https://df-script.js.org/docs/StandardExpr.xor
 
 ##### Signature
 ```typescript
@@ -5101,7 +5107,7 @@ df.withColumns($df.col("a").xor($df.col("b")).alias("xor_res"));
 
 Concatenates string elements with another string value or expression.
 
-Docs: https://df-script.js.org/docs/concat
+Docs: https://df-script.js.org/docs/StringExpr.concat
 
 ##### Signature
 ```typescript
@@ -5123,7 +5129,7 @@ df.withColumns($df.col("s").str.concat("!").alias("exclaimed"));
 
 Checks if a string contains the search substring pattern (supports Regex).
 
-Docs: https://df-script.js.org/docs/contains
+Docs: https://df-script.js.org/docs/StringExpr.contains
 
 ##### Signature
 ```typescript
@@ -5145,7 +5151,7 @@ df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
 
 Checks if a string contains any of the search patterns.
 
-Docs: https://df-script.js.org/docs/containsAny
+Docs: https://df-script.js.org/docs/StringExpr.containsAny
 
 ##### Signature
 ```typescript
@@ -5167,7 +5173,7 @@ df.withColumns($df.col("email").str.containsAny(["@example.com", "@test.org"]).a
 
 Counts occurrences of a substring or regular expression match in each string element.
 
-Docs: https://df-script.js.org/docs/countMatches
+Docs: https://df-script.js.org/docs/StringExpr.countMatches
 
 ##### Signature
 ```typescript
@@ -5192,7 +5198,7 @@ df.withColumns($df.col("s").str.countMatches("a").alias("a_count"));
 
 Decodes hex or base64 encoded string column values into string.
 
-Docs: https://df-script.js.org/docs/decode
+Docs: https://df-script.js.org/docs/StringExpr.decode
 
 ##### Signature
 ```typescript
@@ -5217,7 +5223,7 @@ df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encodin
 
 Decodes Uniform Resource Identifier (URI) components.
 
-Docs: https://df-script.js.org/docs/decodeUriComponent
+Docs: https://df-script.js.org/docs/StringExpr.decodeUriComponent
 
 ##### Signature
 ```typescript
@@ -5236,7 +5242,7 @@ df.withColumns($df.col("s").str.encodeUriComponent().str.decodeUriComponent().al
 
 Encodes string column values into hex or base64.
 
-Docs: https://df-script.js.org/docs/encode
+Docs: https://df-script.js.org/docs/StringExpr.encode
 
 ##### Signature
 ```typescript
@@ -5261,7 +5267,7 @@ df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
 
 Encodes Uniform Resource Identifier (URI) components.
 
-Docs: https://df-script.js.org/docs/encodeUriComponent
+Docs: https://df-script.js.org/docs/StringExpr.encodeUriComponent
 
 ##### Signature
 ```typescript
@@ -5280,7 +5286,7 @@ df.withColumns($df.col("s").str.encodeUriComponent().alias("encoded"));
 
 Checks if string ends with a suffix.
 
-Docs: https://df-script.js.org/docs/endsWith
+Docs: https://df-script.js.org/docs/StringExpr.endsWith
 
 ##### Signature
 ```typescript
@@ -5302,7 +5308,7 @@ df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
 
 Escapes special regular expression characters in string elements.
 
-Docs: https://df-script.js.org/docs/escapeRegex
+Docs: https://df-script.js.org/docs/StringExpr.escapeRegex
 
 ##### Signature
 ```typescript
@@ -5321,7 +5327,7 @@ df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
 
 Splits strings into lists of single characters.
 
-Docs: https://df-script.js.org/docs/explode
+Docs: https://df-script.js.org/docs/StringExpr.explode
 
 ##### Signature
 ```typescript
@@ -5340,7 +5346,7 @@ df.withColumns($df.col("s").str.explode().alias("chars"));
 
 Extracts a captured group from the first regex match.
 
-Docs: https://df-script.js.org/docs/extract
+Docs: https://df-script.js.org/docs/StringExpr.extract
 
 ##### Signature
 ```typescript
@@ -5366,7 +5372,7 @@ df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
 
 Extracts all occurrences matching a regular expression pattern.
 
-Docs: https://df-script.js.org/docs/extractAll
+Docs: https://df-script.js.org/docs/StringExpr.extractAll
 
 ##### Signature
 ```typescript
@@ -5392,7 +5398,7 @@ df.withColumns($df.col("s").str.extractAll(/([aeiou])/).alias("vowels"));
 
 Extracts all captured groups from the first regex match into a structured object (struct).
 
-Docs: https://df-script.js.org/docs/extractGroups
+Docs: https://df-script.js.org/docs/StringExpr.extractGroups
 
 ##### Signature
 ```typescript
@@ -5417,7 +5423,7 @@ df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/)
 
 Extracts the first regex match for each pattern in a list of patterns.
 
-Docs: https://df-script.js.org/docs/extractMany
+Docs: https://df-script.js.org/docs/StringExpr.extractMany
 
 ##### Signature
 ```typescript
@@ -5443,7 +5449,7 @@ df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extrac
 
 Return the byte offset of the first substring matching a pattern. Returns null if pattern is not found.
 
-Docs: https://df-script.js.org/docs/find
+Docs: https://df-script.js.org/docs/StringExpr.find
 
 ##### Signature
 ```typescript
@@ -5469,7 +5475,7 @@ df.withColumns($df.col("s").str.find("a").alias("pos"));
 
 Return the starting byte offset of each match for multiple patterns.
 
-Docs: https://df-script.js.org/docs/findMany
+Docs: https://df-script.js.org/docs/StringExpr.findMany
 
 ##### Signature
 ```typescript
@@ -5495,7 +5501,7 @@ df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
 
 Joins a list of string elements into a single string using a delimiter. Accepts `JoinArrayOptions` (`{ ignoreNulls, nullValue, prefix, suffix, limit, truncationMarker, valueFormatter }`).
 
-Docs: https://df-script.js.org/docs/join
+Docs: https://df-script.js.org/docs/StringExpr.join
 
 ##### Signature
 ```typescript
@@ -5521,7 +5527,7 @@ df.withColumns($df.col("a").str.join("-").alias("joined"));
 
 Decodes JSON string elements into parsed values (objects, arrays, or primitives). Reuses `safeJsonParse` utility.
 
-Docs: https://df-script.js.org/docs/jsonDecode
+Docs: https://df-script.js.org/docs/StringExpr.jsonDecode
 
 ##### Signature
 ```typescript
@@ -5553,7 +5559,7 @@ df.withColumns($df.col("json").str.jsonDecode({ fallback: null }).alias("safe"))
 
 Extracts fields or array elements from JSON strings using JSONPath syntax.
 
-Docs: https://df-script.js.org/docs/jsonPathMatch
+Docs: https://df-script.js.org/docs/StringExpr.jsonPathMatch
 
 ##### Signature
 ```typescript
@@ -5575,7 +5581,7 @@ df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
 
 Returns string length in UTF-8 encoded bytes.
 
-Docs: https://df-script.js.org/docs/lenBytes
+Docs: https://df-script.js.org/docs/StringExpr.lenBytes
 
 ##### Signature
 ```typescript
@@ -5594,7 +5600,7 @@ df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
 
 Returns string length in character count.
 
-Docs: https://df-script.js.org/docs/lenChars
+Docs: https://df-script.js.org/docs/StringExpr.lenChars
 
 ##### Signature
 ```typescript
@@ -5613,7 +5619,7 @@ df.withColumns($df.col("s").str.lenChars().alias("length"));
 
 Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, NFKD).
 
-Docs: https://df-script.js.org/docs/normalize
+Docs: https://df-script.js.org/docs/StringExpr.normalize
 
 ##### Signature
 ```typescript
@@ -5635,7 +5641,7 @@ df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
 
 Pads end of strings to specified width.
 
-Docs: https://df-script.js.org/docs/padEnd
+Docs: https://df-script.js.org/docs/StringExpr.padEnd
 
 ##### Signature
 ```typescript
@@ -5661,7 +5667,7 @@ df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
 
 Pads start of strings to specified width.
 
-Docs: https://df-script.js.org/docs/padStart
+Docs: https://df-script.js.org/docs/StringExpr.padStart
 
 ##### Signature
 ```typescript
@@ -5687,7 +5693,7 @@ df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
 
 Replaces the first occurrence matching a string pattern.
 
-Docs: https://df-script.js.org/docs/replace
+Docs: https://df-script.js.org/docs/StringExpr.replace
 
 ##### Signature
 ```typescript
@@ -5715,7 +5721,7 @@ df.withColumns($df.col("email").str.replace("example", "test").alias("updated"))
 
 Replaces all occurrences matching a string pattern or global regular expression.
 
-Docs: https://df-script.js.org/docs/replaceAll
+Docs: https://df-script.js.org/docs/StringExpr.replaceAll
 
 ##### Signature
 ```typescript
@@ -5743,7 +5749,7 @@ df.withColumns($df.col("s").str.replaceAll("a", "@").alias("replaced"));
 
 Replaces multiple string patterns simultaneously or sequentially with their respective replacements. Matches Polars `.str.replaceMany()` behavior, accepting pattern/replacement arrays or a pattern-to-replacement map dictionary.
 
-Docs: https://df-script.js.org/docs/replaceMany
+Docs: https://df-script.js.org/docs/StringExpr.replaceMany
 
 ##### Signature
 ```typescript
@@ -5771,7 +5777,7 @@ df.withColumns($df.col("s").str.replaceMany(["apple", "banana"], ["1", "2"]).ali
 
 Reverses characters in each string element.
 
-Docs: https://df-script.js.org/docs/reverse
+Docs: https://df-script.js.org/docs/StringExpr.reverse
 
 ##### Signature
 ```typescript
@@ -5790,7 +5796,7 @@ df.withColumns($df.col("s").str.reverse().alias("rev"));
 
 Extracts a substring slice using start offset and length.
 
-Docs: https://df-script.js.org/docs/slice
+Docs: https://df-script.js.org/docs/StringExpr.slice
 
 ##### Signature
 ```typescript
@@ -5816,7 +5822,7 @@ df.withColumns($df.col("s").str.slice(0, 3).alias("sub"));
 
 Splits strings into lists by delimiter with optional regex, limit, inclusive, exact padding, and strict validation.
 
-Docs: https://df-script.js.org/docs/split
+Docs: https://df-script.js.org/docs/StringExpr.split
 
 ##### Signature
 ```typescript
@@ -5852,7 +5858,7 @@ df.withColumns($df.col("s").str.split("[,;]\\s*", { literal: false, inclusive: t
 
 Checks if string starts with a prefix.
 
-Docs: https://df-script.js.org/docs/startsWith
+Docs: https://df-script.js.org/docs/StringExpr.startsWith
 
 ##### Signature
 ```typescript
@@ -5874,7 +5880,7 @@ df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
 
 Strips matching prefix substring from start of string.
 
-Docs: https://df-script.js.org/docs/stripPrefix
+Docs: https://df-script.js.org/docs/StringExpr.stripPrefix
 
 ##### Signature
 ```typescript
@@ -5896,7 +5902,7 @@ df.withColumns($df.col("s").str.stripPrefix("df-").alias("stripped"));
 
 Strips matching suffix substring from end of string.
 
-Docs: https://df-script.js.org/docs/stripSuffix
+Docs: https://df-script.js.org/docs/StringExpr.stripSuffix
 
 ##### Signature
 ```typescript
@@ -5918,7 +5924,7 @@ df.withColumns($df.col("email").str.stripSuffix(".com").alias("stripped"));
 
 Parses date/time string into Datetime.
 
-Docs: https://df-script.js.org/docs/strptime
+Docs: https://df-script.js.org/docs/StringExpr.strptime
 
 ##### Signature
 ```typescript
@@ -5963,7 +5969,7 @@ df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed")
 
 Converts string casing to camelCase.
 
-Docs: https://df-script.js.org/docs/toCamelCase
+Docs: https://df-script.js.org/docs/StringExpr.toCamelCase
 
 ##### Signature
 ```typescript
@@ -5982,7 +5988,7 @@ df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
 
 Parses string into a UTC-midnight `Date` object (`dateOnly: true`), returning `null` for invalid or unparseable inputs.
 
-Docs: https://df-script.js.org/docs/toDate
+Docs: https://df-script.js.org/docs/StringExpr.toDate
 
 ##### Signature
 ```typescript
@@ -6011,7 +6017,7 @@ df.withColumns($df.col("d").str.toDate().alias("date"));
 
 Parses string into a `Date` object preserving time and timezone information, returning `null` for invalid inputs.
 
-Docs: https://df-script.js.org/docs/toDatetime
+Docs: https://df-script.js.org/docs/StringExpr.toDatetime
 
 ##### Signature
 ```typescript
@@ -6040,7 +6046,7 @@ df.withColumns($df.col("d").str.toDatetime().alias("dt"));
 
 Converts string into numeric decimal representation.
 
-Docs: https://df-script.js.org/docs/toDecimal
+Docs: https://df-script.js.org/docs/StringExpr.toDecimal
 
 ##### Signature
 ```typescript
@@ -6066,7 +6072,7 @@ df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
 
 Parses string into integer number.
 
-Docs: https://df-script.js.org/docs/toInteger
+Docs: https://df-script.js.org/docs/StringExpr.toInteger
 
 ##### Signature
 ```typescript
@@ -6085,7 +6091,7 @@ df.withColumns($df.col("s").str.toInteger().alias("num"));
 
 Converts string casing to kebab-case.
 
-Docs: https://df-script.js.org/docs/toKebabCase
+Docs: https://df-script.js.org/docs/StringExpr.toKebabCase
 
 ##### Signature
 ```typescript
@@ -6104,7 +6110,7 @@ df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
 
 Converts all string elements in the column to lowercase.
 
-Docs: https://df-script.js.org/docs/toLowerCase
+Docs: https://df-script.js.org/docs/StringExpr.toLowerCase
 
 ##### Signature
 ```typescript
@@ -6123,7 +6129,7 @@ df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
 
 Converts string casing to PascalCase.
 
-Docs: https://df-script.js.org/docs/toPascalCase
+Docs: https://df-script.js.org/docs/StringExpr.toPascalCase
 
 ##### Signature
 ```typescript
@@ -6142,7 +6148,7 @@ df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
 
 Converts string casing to snake_case.
 
-Docs: https://df-script.js.org/docs/toSnakeCase
+Docs: https://df-script.js.org/docs/StringExpr.toSnakeCase
 
 ##### Signature
 ```typescript
@@ -6161,7 +6167,7 @@ df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
 
 Parses string into time component representation.
 
-Docs: https://df-script.js.org/docs/toTime
+Docs: https://df-script.js.org/docs/StringExpr.toTime
 
 ##### Signature
 ```typescript
@@ -6180,7 +6186,7 @@ df.withColumns($df.col("s").str.toTime().alias("time"));
 
 Converts string casing to Title Case.
 
-Docs: https://df-script.js.org/docs/toTitleCase
+Docs: https://df-script.js.org/docs/StringExpr.toTitleCase
 
 ##### Signature
 ```typescript
@@ -6199,7 +6205,7 @@ df.withColumns($df.col("s").str.toTitleCase().alias("title"));
 
 Converts all string elements in the column to uppercase.
 
-Docs: https://df-script.js.org/docs/toUpperCase
+Docs: https://df-script.js.org/docs/StringExpr.toUpperCase
 
 ##### Signature
 ```typescript
@@ -6218,7 +6224,7 @@ df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
 
 Trims leading and trailing characters (whitespace by default) from each string element.
 
-Docs: https://df-script.js.org/docs/trim
+Docs: https://df-script.js.org/docs/StringExpr.trim
 
 ##### Signature
 ```typescript
@@ -6246,7 +6252,7 @@ df.withColumns($df.col("s").str.trim().alias("clean"));
 
 Casts the schema time unit of a Datetime column (`"ms"`, `"us"`, `"ns"`). This is a metadata-only operation — underlying millisecond Date timestamps are preserved.
 
-Docs: https://df-script.js.org/docs/castTimeUnit
+Docs: https://df-script.js.org/docs/TemporalExpr.castTimeUnit
 
 ##### Signature
 ```typescript
@@ -6268,7 +6274,7 @@ df.withColumns($df.col("ts").dt.castTimeUnit("us").alias("ts_us"));
 
 Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/century
+Docs: https://df-script.js.org/docs/TemporalExpr.century
 
 ##### Signature
 ```typescript
@@ -6290,7 +6296,7 @@ df.withColumns($df.col("d").dt.century().alias("century"));
 
 Converts a Datetime column to a different IANA timezone. Preserves the exact UTC epoch instant while changing the timezone label, affecting how local wall-clock component extractors (`hour()`, `day()`, etc.) and `strftime` interpret values. Requires the column to already be timezone-aware; use `replace({ timeZone })` to assign a timezone to a naive column first.
 
-Docs: https://df-script.js.org/docs/convertTimeZone
+Docs: https://df-script.js.org/docs/TemporalExpr.convertTimeZone
 
 ##### Signature
 ```typescript
@@ -6315,7 +6321,7 @@ df.withColumns($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(
 
 Extracts the Date object component from a Datetime column, truncating time to 00:00:00.000 UTC.
 
-Docs: https://df-script.js.org/docs/date
+Docs: https://df-script.js.org/docs/TemporalExpr.date
 
 ##### Signature
 ```typescript
@@ -6334,7 +6340,7 @@ df.withColumns($df.col("ts").dt.date().alias("date_only"));
 
 Extracts the calendar day component (1-31) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/day
+Docs: https://df-script.js.org/docs/TemporalExpr.day
 
 ##### Signature
 ```typescript
@@ -6356,7 +6362,7 @@ df.withColumns($df.col("d").dt.day().alias("day"));
 
 Extracts the total number of days in the month (28-31) for each Datetime value.
 
-Docs: https://df-script.js.org/docs/daysInMonth
+Docs: https://df-script.js.org/docs/TemporalExpr.daysInMonth
 
 ##### Signature
 ```typescript
@@ -6378,7 +6384,7 @@ df.withColumns($df.col("d").dt.daysInMonth().alias("dim"));
 
 Extracts the local hour component (0-23) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/hour
+Docs: https://df-script.js.org/docs/TemporalExpr.hour
 
 ##### Signature
 ```typescript
@@ -6400,7 +6406,7 @@ df.withColumns($df.col("ts").dt.hour().alias("hr"));
 
 Evaluates whether each Datetime value falls on a business day. Supports custom weekend day definitions and holiday arrays or timestamp sets.
 
-Docs: https://df-script.js.org/docs/isBusinessDay
+Docs: https://df-script.js.org/docs/TemporalExpr.isBusinessDay
 
 ##### Signature
 ```typescript
@@ -6422,7 +6428,7 @@ df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
 
 Checks if the calendar year of a Datetime value is a leap year (366 days).
 
-Docs: https://df-script.js.org/docs/isLeapYear
+Docs: https://df-script.js.org/docs/TemporalExpr.isLeapYear
 
 ##### Signature
 ```typescript
@@ -6444,7 +6450,7 @@ df.withColumns($df.col("d").dt.isLeapYear().alias("leap"));
 
 Extracts the ISO 8601 week-numbering year from a Datetime column.
 
-Docs: https://df-script.js.org/docs/isoYear
+Docs: https://df-script.js.org/docs/TemporalExpr.isoYear
 
 ##### Signature
 ```typescript
@@ -6466,7 +6472,7 @@ df.withColumns($df.col("d").dt.isoYear().alias("iso_yr"));
 
 Extracts the microsecond component (0-999,000) scaled from Datetime millisecond precision.
 
-Docs: https://df-script.js.org/docs/microsecond
+Docs: https://df-script.js.org/docs/TemporalExpr.microsecond
 
 ##### Signature
 ```typescript
@@ -6488,7 +6494,7 @@ df.withColumns($df.col("ts").dt.microsecond().alias("us"));
 
 Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/millennium
+Docs: https://df-script.js.org/docs/TemporalExpr.millennium
 
 ##### Signature
 ```typescript
@@ -6510,7 +6516,7 @@ df.withColumns($df.col("d").dt.millennium().alias("mil"));
 
 Extracts the millisecond component (0-999) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/millisecond
+Docs: https://df-script.js.org/docs/TemporalExpr.millisecond
 
 ##### Signature
 ```typescript
@@ -6532,7 +6538,7 @@ df.withColumns($df.col("ts").dt.millisecond().alias("ms"));
 
 Extracts the minute component (0-59) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/minute
+Docs: https://df-script.js.org/docs/TemporalExpr.minute
 
 ##### Signature
 ```typescript
@@ -6554,7 +6560,7 @@ df.withColumns($df.col("ts").dt.minute().alias("min"));
 
 Extracts the calendar month component (1-12) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/month
+Docs: https://df-script.js.org/docs/TemporalExpr.month
 
 ##### Signature
 ```typescript
@@ -6576,7 +6582,7 @@ df.withColumns($df.col("d").dt.month().alias("m"));
 
 Returns a Datetime column shifted to the last calendar day of the month at 00:00:00.000 UTC.
 
-Docs: https://df-script.js.org/docs/monthEnd
+Docs: https://df-script.js.org/docs/TemporalExpr.monthEnd
 
 ##### Signature
 ```typescript
@@ -6595,7 +6601,7 @@ df.withColumns($df.col("d").dt.monthEnd().alias("m_end"));
 
 Returns a Datetime column shifted to the first calendar day of the month at 00:00:00.000 UTC.
 
-Docs: https://df-script.js.org/docs/monthStart
+Docs: https://df-script.js.org/docs/TemporalExpr.monthStart
 
 ##### Signature
 ```typescript
@@ -6614,7 +6620,7 @@ df.withColumns($df.col("d").dt.monthStart().alias("m_start"));
 
 Extracts the nanosecond component (0-999,000,000) scaled from Datetime millisecond precision.
 
-Docs: https://df-script.js.org/docs/nanosecond
+Docs: https://df-script.js.org/docs/TemporalExpr.nanosecond
 
 ##### Signature
 ```typescript
@@ -6636,7 +6642,7 @@ df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
 
 Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ days: n }) and expression addition math under the hood.
 
-Docs: https://df-script.js.org/docs/offsetDay
+Docs: https://df-script.js.org/docs/TemporalExpr.offsetDay
 
 ##### Signature
 ```typescript
@@ -6662,7 +6668,7 @@ df.withColumns($df.col("d").dt.offsetDay(5).alias("later"));
 
 Extracts the day of the year (1-366) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/ordinalDay
+Docs: https://df-script.js.org/docs/TemporalExpr.ordinalDay
 
 ##### Signature
 ```typescript
@@ -6684,7 +6690,7 @@ df.withColumns($df.col("d").dt.ordinalDay().alias("doy"));
 
 Extracts the calendar quarter of the year (1-4) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/quarter
+Docs: https://df-script.js.org/docs/TemporalExpr.quarter
 
 ##### Signature
 ```typescript
@@ -6706,7 +6712,7 @@ df.withColumns($df.col("d").dt.quarter().alias("qtr"));
 
 Replaces specific date and time components (`year`, `month`, `day`, `hour`, `minute`, `second`, `ms`, `timeZone`) of a Datetime column. Unspecified components are preserved from the original value. When `timeZone` is provided in options, components are interpreted in that timezone. Note: `month` is 1-indexed (1 = January, 12 = December); `day` is 1-indexed (1-31).
 
-Docs: https://df-script.js.org/docs/replace
+Docs: https://df-script.js.org/docs/TemporalExpr.replace
 
 ##### Signature
 ```typescript
@@ -6728,7 +6734,7 @@ df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias(
 
 Extracts the second component (0-59) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/second
+Docs: https://df-script.js.org/docs/TemporalExpr.second
 
 ##### Signature
 ```typescript
@@ -6747,7 +6753,7 @@ df.withColumns($df.col("ts").dt.second().alias("sec"));
 
 Formats Datetime values into custom formatted strings using strftime directive pattern tokens. Automatically applies the column's assigned timezone unless explicitly overridden in options.
 
-Docs: https://df-script.js.org/docs/strftime
+Docs: https://df-script.js.org/docs/TemporalExpr.strftime
 
 ##### Signature
 ```typescript
@@ -6792,7 +6798,7 @@ dfWithNulls.select($df.col("d").dt.strftime({ format: "%Y-%m-%d", timeZone: "UTC
 
 Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/time
+Docs: https://df-script.js.org/docs/TemporalExpr.time
 
 ##### Signature
 ```typescript
@@ -6811,7 +6817,7 @@ df.withColumns($df.col("ts").dt.time().alias("time"));
 
 Returns the epoch duration timestamp offset in the specified time resolution unit.
 
-Docs: https://df-script.js.org/docs/timestamp
+Docs: https://df-script.js.org/docs/TemporalExpr.timestamp
 
 ##### Signature
 ```typescript
@@ -6833,7 +6839,7 @@ df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
 
 Converts a Duration value (in milliseconds) to total days count.
 
-Docs: https://df-script.js.org/docs/totalDays
+Docs: https://df-script.js.org/docs/TemporalExpr.totalDays
 
 ##### Signature
 ```typescript
@@ -6852,7 +6858,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
 
 Converts a Duration value (in milliseconds) to total hours count.
 
-Docs: https://df-script.js.org/docs/totalHours
+Docs: https://df-script.js.org/docs/TemporalExpr.totalHours
 
 ##### Signature
 ```typescript
@@ -6871,7 +6877,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
 
 Converts Duration to microsecond count.
 
-Docs: https://df-script.js.org/docs/totalMicroseconds
+Docs: https://df-script.js.org/docs/TemporalExpr.totalMicroseconds
 
 ##### Signature
 ```typescript
@@ -6890,7 +6896,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
 
 Converts Duration to millisecond count.
 
-Docs: https://df-script.js.org/docs/totalMilliseconds
+Docs: https://df-script.js.org/docs/TemporalExpr.totalMilliseconds
 
 ##### Signature
 ```typescript
@@ -6909,7 +6915,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
 
 Converts Duration to floating point minutes.
 
-Docs: https://df-script.js.org/docs/totalMinutes
+Docs: https://df-script.js.org/docs/TemporalExpr.totalMinutes
 
 ##### Signature
 ```typescript
@@ -6928,7 +6934,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
 
 Converts Duration to nanosecond count.
 
-Docs: https://df-script.js.org/docs/totalNanoseconds
+Docs: https://df-script.js.org/docs/TemporalExpr.totalNanoseconds
 
 ##### Signature
 ```typescript
@@ -6947,7 +6953,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
 
 Converts Duration to floating point seconds.
 
-Docs: https://df-script.js.org/docs/totalSeconds
+Docs: https://df-script.js.org/docs/TemporalExpr.totalSeconds
 
 ##### Signature
 ```typescript
@@ -6966,7 +6972,7 @@ df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
 
 Returns the UTC offset of a timezone for a given Datetime value. Supports returning the total offset, the standard (base) offset, or just the daylight saving time component, in multiple output formats.
 
-Docs: https://df-script.js.org/docs/utcOffset
+Docs: https://df-script.js.org/docs/TemporalExpr.utcOffset
 
 ##### Signature
 ```typescript
@@ -6992,7 +6998,7 @@ df.withColumns($df.col("d").dt.utcOffset("America/New_York").alias("offset"));
 
 Extracts the ISO 8601 week number (1-53) from a Datetime column.
 
-Docs: https://df-script.js.org/docs/week
+Docs: https://df-script.js.org/docs/TemporalExpr.week
 
 ##### Signature
 ```typescript
@@ -7014,7 +7020,7 @@ df.withColumns($df.col("d").dt.week().alias("week"));
 
 Extracts weekday component (1=Monday, 7=Sunday).
 
-Docs: https://df-script.js.org/docs/weekday
+Docs: https://df-script.js.org/docs/TemporalExpr.weekday
 
 ##### Signature
 ```typescript
@@ -7036,7 +7042,7 @@ df.withColumns($df.col("d").dt.weekday().alias("wd"));
 
 Extracts the year component from a Datetime column.
 
-Docs: https://df-script.js.org/docs/year
+Docs: https://df-script.js.org/docs/TemporalExpr.year
 
 ##### Signature
 ```typescript
@@ -7060,7 +7066,7 @@ df.withColumns($df.col("d").dt.year().alias("yr"));
 
 Applies an aggregation expression or element-wise calculation over each array cell.
 
-Docs: https://df-script.js.org/docs/agg
+Docs: https://df-script.js.org/docs/ArrayExpr.agg
 
 ##### Signature
 ```typescript
@@ -7082,7 +7088,7 @@ df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
 
 Returns true if all items in nested list cells are truthy.
 
-Docs: https://df-script.js.org/docs/all
+Docs: https://df-script.js.org/docs/ArrayExpr.all
 
 ##### Signature
 ```typescript
@@ -7101,7 +7107,7 @@ df.withColumns($df.col("a").arr.all().alias("all_true"));
 
 Returns true if any item in nested list cells is truthy.
 
-Docs: https://df-script.js.org/docs/any
+Docs: https://df-script.js.org/docs/ArrayExpr.any
 
 ##### Signature
 ```typescript
@@ -7120,7 +7126,7 @@ df.withColumns($df.col("a").arr.any().alias("any_true"));
 
 Finds the index of the maximum value in each array.
 
-Docs: https://df-script.js.org/docs/argMax
+Docs: https://df-script.js.org/docs/ArrayExpr.argMax
 
 ##### Signature
 ```typescript
@@ -7139,7 +7145,7 @@ df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
 
 Finds the index of the minimum value in each array.
 
-Docs: https://df-script.js.org/docs/argMin
+Docs: https://df-script.js.org/docs/ArrayExpr.argMin
 
 ##### Signature
 ```typescript
@@ -7158,7 +7164,7 @@ df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
 
 Checks if nested lists contain item.
 
-Docs: https://df-script.js.org/docs/contains
+Docs: https://df-script.js.org/docs/ArrayExpr.contains
 
 ##### Signature
 ```typescript
@@ -7180,7 +7186,7 @@ df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
 
 Checks if nested lists contain all elements in items.
 
-Docs: https://df-script.js.org/docs/containsAll
+Docs: https://df-script.js.org/docs/ArrayExpr.containsAll
 
 ##### Signature
 ```typescript
@@ -7202,7 +7208,7 @@ df.withColumns($df.col("a").arr.containsAll([1, 2]).alias("has_all"));
 
 Checks if nested lists contain any element in items.
 
-Docs: https://df-script.js.org/docs/containsAny
+Docs: https://df-script.js.org/docs/ArrayExpr.containsAny
 
 ##### Signature
 ```typescript
@@ -7224,7 +7230,7 @@ df.withColumns($df.col("a").arr.containsAny([2, 3]).alias("has_any"));
 
 Counts occurrence frequency of item inside nested lists.
 
-Docs: https://df-script.js.org/docs/countMatches
+Docs: https://df-script.js.org/docs/ArrayExpr.countMatches
 
 ##### Signature
 ```typescript
@@ -7250,7 +7256,7 @@ df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
 
 Evaluates subExpr element-wise across array lists.
 
-Docs: https://df-script.js.org/docs/eval
+Docs: https://df-script.js.org/docs/ArrayExpr.eval
 
 ##### Signature
 ```typescript
@@ -7272,7 +7278,7 @@ df.withColumns($df.col("a").arr.eval($df.element().mul(10)).alias("multiplied"))
 
 Expands lists into row-wise elements and produces an index mapping for DataFrame unnesting.
 
-Docs: https://df-script.js.org/docs/explode
+Docs: https://df-script.js.org/docs/ArrayExpr.explode
 
 ##### Signature
 ```typescript
@@ -7294,7 +7300,7 @@ df.select($df.col("a").arr.explode());
 
 Filters elements of list columns matching a boolean sub-expression.
 
-Docs: https://df-script.js.org/docs/filter
+Docs: https://df-script.js.org/docs/ArrayExpr.filter
 
 ##### Signature
 ```typescript
@@ -7316,7 +7322,7 @@ df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
 
 Returns the first element of each list.
 
-Docs: https://df-script.js.org/docs/first
+Docs: https://df-script.js.org/docs/ArrayExpr.first
 
 ##### Signature
 ```typescript
@@ -7338,7 +7344,7 @@ df.withColumns($df.col("a").arr.first().alias("first_a"));
 
 Gathers specific indices from each nested list.
 
-Docs: https://df-script.js.org/docs/gather
+Docs: https://df-script.js.org/docs/ArrayExpr.gather
 
 ##### Signature
 ```typescript
@@ -7364,7 +7370,7 @@ df.withColumns($df.col("a").arr.gather([0, 2]).alias("g"));
 
 Gather element slices with custom steps.
 
-Docs: https://df-script.js.org/docs/gatherEvery
+Docs: https://df-script.js.org/docs/ArrayExpr.gatherEvery
 
 ##### Signature
 ```typescript
@@ -7386,7 +7392,7 @@ df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
 
 Extracts a single list element by its index position.
 
-Docs: https://df-script.js.org/docs/get
+Docs: https://df-script.js.org/docs/ArrayExpr.get
 
 ##### Signature
 ```typescript
@@ -7417,7 +7423,7 @@ df.withColumns($df.col("a").arr.get(-1).alias("last_val"));
 
 Joins elements of list columns into a single string column.
 
-Docs: https://df-script.js.org/docs/join
+Docs: https://df-script.js.org/docs/ArrayExpr.join
 
 ##### Signature
 ```typescript
@@ -7448,7 +7454,7 @@ df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias(
 
 Returns the last element of each list.
 
-Docs: https://df-script.js.org/docs/last
+Docs: https://df-script.js.org/docs/ArrayExpr.last
 
 ##### Signature
 ```typescript
@@ -7470,7 +7476,7 @@ df.withColumns($df.col("a").arr.last().alias("last_a"));
 
 Returns the length of each list inside the column cell.
 
-Docs: https://df-script.js.org/docs/len
+Docs: https://df-script.js.org/docs/ArrayExpr.len
 
 ##### Signature
 ```typescript
@@ -7489,7 +7495,7 @@ df.withColumns($df.col("a").arr.len().alias("len_a"));
 
 Returns the maximum value of elements inside each list.
 
-Docs: https://df-script.js.org/docs/max
+Docs: https://df-script.js.org/docs/ArrayExpr.max
 
 ##### Signature
 ```typescript
@@ -7508,7 +7514,7 @@ df.withColumns($df.col("a").arr.max().alias("max_a"));
 
 Returns average of elements inside each list.
 
-Docs: https://df-script.js.org/docs/mean
+Docs: https://df-script.js.org/docs/ArrayExpr.mean
 
 ##### Signature
 ```typescript
@@ -7527,7 +7533,7 @@ df.withColumns($df.col("a").arr.mean().alias("mean_a"));
 
 Returns statistical median inside each list.
 
-Docs: https://df-script.js.org/docs/median
+Docs: https://df-script.js.org/docs/ArrayExpr.median
 
 ##### Signature
 ```typescript
@@ -7546,7 +7552,7 @@ df.withColumns($df.col("a").arr.median().alias("med"));
 
 Returns minimum of elements inside each list.
 
-Docs: https://df-script.js.org/docs/min
+Docs: https://df-script.js.org/docs/ArrayExpr.min
 
 ##### Signature
 ```typescript
@@ -7565,7 +7571,7 @@ df.withColumns($df.col("a").arr.min().alias("min_a"));
 
 Returns the mode value inside each list.
 
-Docs: https://df-script.js.org/docs/mode
+Docs: https://df-script.js.org/docs/ArrayExpr.mode
 
 ##### Signature
 ```typescript
@@ -7584,7 +7590,7 @@ df.withColumns($df.col("a").arr.mode().alias("mode_a"));
 
 Returns the unique count of elements inside each list.
 
-Docs: https://df-script.js.org/docs/nUnique
+Docs: https://df-script.js.org/docs/ArrayExpr.nUnique
 
 ##### Signature
 ```typescript
@@ -7606,7 +7612,7 @@ df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
 
 Reverses elements of list columns.
 
-Docs: https://df-script.js.org/docs/reverse
+Docs: https://df-script.js.org/docs/ArrayExpr.reverse
 
 ##### Signature
 ```typescript
@@ -7625,7 +7631,7 @@ df.withColumns($df.col("a").arr.reverse().alias("reversed"));
 
 Shifts elements of list columns by N offsets.
 
-Docs: https://df-script.js.org/docs/shift
+Docs: https://df-script.js.org/docs/ArrayExpr.shift
 
 ##### Signature
 ```typescript
@@ -7650,7 +7656,7 @@ df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
 
 Slices nested list arrays.
 
-Docs: https://df-script.js.org/docs/slice
+Docs: https://df-script.js.org/docs/ArrayExpr.slice
 
 ##### Signature
 ```typescript
@@ -7681,7 +7687,7 @@ df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
 
 Sorts elements inside each list.
 
-Docs: https://df-script.js.org/docs/sort
+Docs: https://df-script.js.org/docs/ArrayExpr.sort
 
 ##### Signature
 ```typescript
@@ -7703,7 +7709,7 @@ df.withColumns($df.col("a").arr.sort().alias("sorted"));
 
 Splices elements in list cells.
 
-Docs: https://df-script.js.org/docs/splice
+Docs: https://df-script.js.org/docs/ArrayExpr.splice
 
 ##### Signature
 ```typescript
@@ -7731,7 +7737,7 @@ df.withColumns($df.col("a").arr.splice(1, 1, 10, 20).alias("spliced"));
 
 Returns sample standard deviation of elements inside each list.
 
-Docs: https://df-script.js.org/docs/std
+Docs: https://df-script.js.org/docs/ArrayExpr.std
 
 ##### Signature
 ```typescript
@@ -7750,7 +7756,7 @@ df.withColumns($df.col("a").arr.std().alias("std_dev"));
 
 Returns sum of elements inside each list.
 
-Docs: https://df-script.js.org/docs/sum
+Docs: https://df-script.js.org/docs/ArrayExpr.sum
 
 ##### Signature
 ```typescript
@@ -7769,7 +7775,7 @@ df.withColumns($df.col("a").arr.sum().alias("sum_a"));
 
 Converts list column elements to struct columns.
 
-Docs: https://df-script.js.org/docs/toStruct
+Docs: https://df-script.js.org/docs/ArrayExpr.toStruct
 
 ##### Signature
 ```typescript
@@ -7791,7 +7797,7 @@ df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a
 
 Returns each list with unique elements only.
 
-Docs: https://df-script.js.org/docs/unique
+Docs: https://df-script.js.org/docs/ArrayExpr.unique
 
 ##### Signature
 ```typescript
@@ -7813,7 +7819,7 @@ df.withColumns($df.col("a").arr.unique().alias("unique_a"));
 
 Returns sample variance of elements inside each list.
 
-Docs: https://df-script.js.org/docs/variance
+Docs: https://df-script.js.org/docs/ArrayExpr.variance
 
 ##### Signature
 ```typescript
@@ -7834,7 +7840,7 @@ df.withColumns($df.col("a").arr.variance().alias("var_a"));
 
 Extracts a sub-field property value from nested objects/struct columns.
 
-Docs: https://df-script.js.org/docs/field
+Docs: https://df-script.js.org/docs/StructExpr.field
 
 ##### Signature
 ```typescript
@@ -7856,7 +7862,7 @@ df.withColumns($df.col("user").struct.field("name").alias("user_name"));
 
 Renames existing field keys inside structured object columns.
 
-Docs: https://df-script.js.org/docs/renameFields
+Docs: https://df-script.js.org/docs/StructExpr.renameFields
 
 ##### Signature
 ```typescript
@@ -7878,7 +7884,7 @@ df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias
 
 Expands nested struct attributes into distinct columns in the DataFrame schema.
 
-Docs: https://df-script.js.org/docs/unnest
+Docs: https://df-script.js.org/docs/StructExpr.unnest
 
 ##### Signature
 ```typescript
@@ -7897,7 +7903,7 @@ df.select($df.col("user").struct.unnest());
 
 Inserts or updates fields inside structured object columns.
 
-Docs: https://df-script.js.org/docs/withFields
+Docs: https://df-script.js.org/docs/StructExpr.withFields
 
 ##### Signature
 ```typescript
@@ -7924,7 +7930,7 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 
 `$df.Array(innerType)`: Nested array list datatype wrapping an inner element type.
 
-Docs: https://df-script.js.org/docs/ArrayType
+Docs: https://df-script.js.org/docs/DataTypes.ArrayType
 
 #### Signature
 ```typescript
@@ -7940,7 +7946,7 @@ new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>
 
 `$df.Binary`: Binary datatype storing raw byte buffers (Uint8Array).
 
-Docs: https://df-script.js.org/docs/BinaryType
+Docs: https://df-script.js.org/docs/DataTypes.BinaryType
 
 #### Signature
 ```typescript
@@ -7953,7 +7959,7 @@ new BinaryType()
 
 `$df.Boolean`: Boolean datatype representing binary values (true or false).
 
-Docs: https://df-script.js.org/docs/BooleanType
+Docs: https://df-script.js.org/docs/DataTypes.BooleanType
 
 #### Signature
 ```typescript
@@ -7966,7 +7972,7 @@ new BooleanType()
 
 `$df.Date`: Calendar date type storing UTC year, month, and day.
 
-Docs: https://df-script.js.org/docs/DateType
+Docs: https://df-script.js.org/docs/DataTypes.DateType
 
 #### Signature
 ```typescript
@@ -7979,7 +7985,7 @@ new DateType()
 
 `$df.Datetime`: Default naive millisecond datetime instance; use `new DatetimeType(timeUnit, timeZone)` for custom precision or timezone.
 
-Docs: https://df-script.js.org/docs/DatetimeType
+Docs: https://df-script.js.org/docs/DataTypes.DatetimeType
 
 #### Signature
 ```typescript
@@ -7999,7 +8005,7 @@ new DatetimeType(
 
 `$df.Decimal(precision?, scale?)`: Fixed point decimal type with optional precision and scale arguments.
 
-Docs: https://df-script.js.org/docs/DecimalType
+Docs: https://df-script.js.org/docs/DataTypes.DecimalType
 
 #### Signature
 ```typescript
@@ -8019,7 +8025,7 @@ new DecimalType(
 
 `$df.Duration`: Default millisecond duration instance; use `new DurationType(timeUnit)` for custom precision.
 
-Docs: https://df-script.js.org/docs/DurationType
+Docs: https://df-script.js.org/docs/DataTypes.DurationType
 
 #### Signature
 ```typescript
@@ -8035,7 +8041,7 @@ new DurationType(timeUnit: DatetimeTimeUnit = "ms")
 
 `$df.Float32`: 32-bit single precision floating point number type.
 
-Docs: https://df-script.js.org/docs/Float32Type
+Docs: https://df-script.js.org/docs/DataTypes.Float32Type
 
 #### Signature
 ```typescript
@@ -8048,7 +8054,7 @@ new Float32Type()
 
 `$df.Float64`: 64-bit double precision floating point number type.
 
-Docs: https://df-script.js.org/docs/Float64Type
+Docs: https://df-script.js.org/docs/DataTypes.Float64Type
 
 #### Signature
 ```typescript
@@ -8061,7 +8067,7 @@ new Float64Type()
 
 `$df.Float`: Abstract base class for floating-point data types (`Float32`, `Float64`), usable as a column selector.
 
-Docs: https://df-script.js.org/docs/FloatDataType
+Docs: https://df-script.js.org/docs/DataTypes.FloatDataType
 
 #### Signature
 ```typescript
@@ -8074,7 +8080,7 @@ new FloatDataType<T = number | null>()
 
 `$df.Int16`: 16-bit signed integer type (values from -32,768 to 32,767).
 
-Docs: https://df-script.js.org/docs/Int16Type
+Docs: https://df-script.js.org/docs/DataTypes.Int16Type
 
 #### Signature
 ```typescript
@@ -8087,7 +8093,7 @@ new Int16Type()
 
 `$df.Int32`: 32-bit signed integer type (values from -2,147,483,648 to 2,147,483,647).
 
-Docs: https://df-script.js.org/docs/Int32Type
+Docs: https://df-script.js.org/docs/DataTypes.Int32Type
 
 #### Signature
 ```typescript
@@ -8100,7 +8106,7 @@ new Int32Type()
 
 `$df.Int64`: 64-bit signed integer type (represented as JavaScript BigInt).
 
-Docs: https://df-script.js.org/docs/Int64Type
+Docs: https://df-script.js.org/docs/DataTypes.Int64Type
 
 #### Signature
 ```typescript
@@ -8113,7 +8119,7 @@ new Int64Type()
 
 `$df.Int8`: 8-bit signed integer type (values from -128 to 127).
 
-Docs: https://df-script.js.org/docs/Int8Type
+Docs: https://df-script.js.org/docs/DataTypes.Int8Type
 
 #### Signature
 ```typescript
@@ -8126,7 +8132,7 @@ new Int8Type()
 
 `$df.Integer`: Abstract base class for all signed and unsigned integer data types, usable as a column selector.
 
-Docs: https://df-script.js.org/docs/IntegerDataType
+Docs: https://df-script.js.org/docs/DataTypes.IntegerDataType
 
 #### Signature
 ```typescript
@@ -8139,7 +8145,7 @@ new IntegerDataType<T = number | null>()
 
 `$df.Nested`: Abstract base class for nested data types (`Array`, `Struct`), usable as a column selector.
 
-Docs: https://df-script.js.org/docs/NestedDataType
+Docs: https://df-script.js.org/docs/DataTypes.NestedDataType
 
 #### Signature
 ```typescript
@@ -8152,7 +8158,7 @@ new NestedDataType<T = unknown>()
 
 `$df.Null`: Null datatype representing columns containing only null values.
 
-Docs: https://df-script.js.org/docs/NullType
+Docs: https://df-script.js.org/docs/DataTypes.NullType
 
 #### Signature
 ```typescript
@@ -8165,7 +8171,7 @@ new NullType()
 
 `$df.Numeric`: Abstract base class for all numeric data types (integers, floats, decimals), usable as a column selector.
 
-Docs: https://df-script.js.org/docs/NumericDataType
+Docs: https://df-script.js.org/docs/DataTypes.NumericDataType
 
 #### Signature
 ```typescript
@@ -8178,7 +8184,7 @@ new NumericDataType<T = number | null>()
 
 `$df.Object`: Arbitrary JavaScript object datatype without a fixed schema.
 
-Docs: https://df-script.js.org/docs/ObjectType
+Docs: https://df-script.js.org/docs/DataTypes.ObjectType
 
 #### Signature
 ```typescript
@@ -8191,7 +8197,7 @@ new ObjectType()
 
 `$df.SignedInteger`: Abstract base class for signed integer data types (`Int8`–`Int64`), usable as a column selector.
 
-Docs: https://df-script.js.org/docs/SignedIntegerType
+Docs: https://df-script.js.org/docs/DataTypes.SignedIntegerType
 
 #### Signature
 ```typescript
@@ -8204,7 +8210,7 @@ new SignedIntegerType<T = number | null>()
 
 `$df.Struct(fields)`: Keyed struct object datatype wrapping sub-field schemas.
 
-Docs: https://df-script.js.org/docs/StructType
+Docs: https://df-script.js.org/docs/DataTypes.StructType
 
 #### Signature
 ```typescript
@@ -8220,7 +8226,7 @@ new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFie
 
 `$df.Temporal`: Abstract base class for date, datetime, time, and duration data types, usable as a column selector.
 
-Docs: https://df-script.js.org/docs/TemporalDataType
+Docs: https://df-script.js.org/docs/DataTypes.TemporalDataType
 
 #### Signature
 ```typescript
@@ -8233,7 +8239,7 @@ new TemporalDataType<T = unknown>()
 
 `$df.Time`: Time-of-day datatype storing time strings (e.g. "HH:MM:SS").
 
-Docs: https://df-script.js.org/docs/TimeType
+Docs: https://df-script.js.org/docs/DataTypes.TimeType
 
 #### Signature
 ```typescript
@@ -8246,7 +8252,7 @@ new TimeType()
 
 `$df.UInt16`: 16-bit unsigned integer type (values from 0 to 65,535).
 
-Docs: https://df-script.js.org/docs/UInt16Type
+Docs: https://df-script.js.org/docs/DataTypes.UInt16Type
 
 #### Signature
 ```typescript
@@ -8259,7 +8265,7 @@ new UInt16Type()
 
 `$df.UInt32`: 32-bit unsigned integer type (values from 0 to 4,294,967,295).
 
-Docs: https://df-script.js.org/docs/UInt32Type
+Docs: https://df-script.js.org/docs/DataTypes.UInt32Type
 
 #### Signature
 ```typescript
@@ -8272,7 +8278,7 @@ new UInt32Type()
 
 `$df.UInt64`: 64-bit unsigned integer type (represented as JavaScript BigInt).
 
-Docs: https://df-script.js.org/docs/UInt64Type
+Docs: https://df-script.js.org/docs/DataTypes.UInt64Type
 
 #### Signature
 ```typescript
@@ -8285,7 +8291,7 @@ new UInt64Type()
 
 `$df.UInt8`: 8-bit unsigned integer type (values from 0 to 255).
 
-Docs: https://df-script.js.org/docs/UInt8Type
+Docs: https://df-script.js.org/docs/DataTypes.UInt8Type
 
 #### Signature
 ```typescript
@@ -8298,7 +8304,7 @@ new UInt8Type()
 
 `$df.UnsignedInteger`: Abstract base class for unsigned integer data types (`UInt8`–`UInt64`), usable as a column selector.
 
-Docs: https://df-script.js.org/docs/UnsignedIntegerType
+Docs: https://df-script.js.org/docs/DataTypes.UnsignedIntegerType
 
 #### Signature
 ```typescript
@@ -8311,7 +8317,7 @@ new UnsignedIntegerType<T = number | null>()
 
 `$df.Utf8`: Unicode UTF-8 string datatype.
 
-Docs: https://df-script.js.org/docs/Utf8Type
+Docs: https://df-script.js.org/docs/DataTypes.Utf8Type
 
 #### Signature
 ```typescript
@@ -8326,7 +8332,7 @@ new Utf8Type()
 
 Error thrown when a specified column name does not exist in the DataFrame schema.
 
-Docs: https://df-script.js.org/docs/ColumnNotFoundError
+Docs: https://df-script.js.org/docs/Exceptions.ColumnNotFoundError
 
 #### Signature
 ```typescript
@@ -8346,7 +8352,7 @@ new ColumnNotFoundError(
 
 Error thrown during expression evaluation or element-wise calculations.
 
-Docs: https://df-script.js.org/docs/ComputeError
+Docs: https://df-script.js.org/docs/Exceptions.ComputeError
 
 #### Signature
 ```typescript
@@ -8362,7 +8368,7 @@ new ComputeError(message: string)
 
 Base exception class for all df-script errors.
 
-Docs: https://df-script.js.org/docs/DFScriptError
+Docs: https://df-script.js.org/docs/Exceptions.DFScriptError
 
 #### Signature
 ```typescript
@@ -8378,7 +8384,7 @@ new DFScriptError(message: string)
 
 General error thrown during DataFrame instantiation or execution.
 
-Docs: https://df-script.js.org/docs/DataFrameError
+Docs: https://df-script.js.org/docs/Exceptions.DataFrameError
 
 #### Signature
 ```typescript
@@ -8394,7 +8400,7 @@ new DataFrameError(message: string)
 
 Error thrown during file I/O or streaming operations.
 
-Docs: https://df-script.js.org/docs/IOStreamError
+Docs: https://df-script.js.org/docs/Exceptions.IOStreamError
 
 #### Signature
 ```typescript
@@ -8410,7 +8416,7 @@ new IOStreamError(message: string)
 
 Error thrown when a parameter or argument provided to a function is invalid.
 
-Docs: https://df-script.js.org/docs/InvalidArgumentError
+Docs: https://df-script.js.org/docs/Exceptions.InvalidArgumentError
 
 #### Signature
 ```typescript
@@ -8426,7 +8432,7 @@ new InvalidArgumentError(message: string)
 
 Error thrown when schema definitions, coercions, or data types are invalid.
 
-Docs: https://df-script.js.org/docs/SchemaError
+Docs: https://df-script.js.org/docs/Exceptions.SchemaError
 
 #### Signature
 ```typescript
@@ -8442,7 +8448,7 @@ new SchemaError(message: string)
 
 Error thrown when shape dimensions or column heights mismatch.
 
-Docs: https://df-script.js.org/docs/ShapeError
+Docs: https://df-script.js.org/docs/Exceptions.ShapeError
 
 #### Signature
 ```typescript

@@ -2,29 +2,46 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
-const colExpr = $df.col<number[]>("a");
+const df = $df.dataFrame({ a: [[true, false]] });
+const colExpr = $df.col<boolean[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact method signature on arr */
 {
-    const fn = colExpr.arr.any;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.any>>;
+    type _T = Expect<Equal<typeof colExpr.arr.any, () => ColumnExpr<boolean>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type on boolean[] */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.any();
+    type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type on (number | null)[] */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = $df.col<(number | null)[]>("a").arr.any();
+    type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame.select() */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = df.select(colExpr.arr.any().alias("out"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 5. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.any().alias("out"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 6. Chaining .not() and .alias() */
+{
+    const r = colExpr.arr.any().not().alias("neg");
+    type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
+}
+
+/** 7. Negative: unexpected argument */
+{
+    // @ts-expect-error - any() accepts no arguments
+    colExpr.arr.any(true);
 }

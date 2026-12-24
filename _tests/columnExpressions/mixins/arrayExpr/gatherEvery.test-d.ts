@@ -2,29 +2,47 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3, 4]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Return type with default options */
 {
-    const fn = colExpr.arr.gatherEvery;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.gatherEvery>>;
+    const r = colExpr.arr.gatherEvery();
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type with empty options object */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.gatherEvery({});
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type with step option */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = colExpr.arr.gatherEvery({ step: 2 });
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Return type with offsetStart and maxItemsGathered */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = colExpr.arr.gatherEvery({ step: 2, offsetStart: 1, maxItemsGathered: 2 });
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
+}
+
+/** 5. DataFrame.select() */
+{
+    const r = df.select(colExpr.arr.gatherEvery({ step: 2 }).alias("ge"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 6. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.gatherEvery({ step: 2 }).alias("ge"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 7. Negative: extra argument */
+{
+    // @ts-expect-error - gatherEvery() accepts at most one options argument
+    colExpr.arr.gatherEvery({}, true);
 }

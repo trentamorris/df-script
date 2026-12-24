@@ -321,7 +321,7 @@ const _DIRECTIVES: Record<string, DateDirective> = {
 };
 
 const _DIRECTIVE_KEYS = Object.keys(_DIRECTIVES).concat("%").sort((a, b) => b.length - a.length);
-const _FORMAT_REGEX = new RegExp("%(" + _DIRECTIVE_KEYS.join("|") + ")", "g");
+const _FORMAT_REGEX = /* @__PURE__ */ new RegExp("%(" + _DIRECTIVE_KEYS.join("|") + ")", "g");
 
 const _SHORTHANDS: Record<string, string> = {
     "%F": "%Y-%m-%d",

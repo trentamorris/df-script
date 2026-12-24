@@ -259,6 +259,7 @@ export async function validateExtractedDocExamples(docs) {
 
   let total = 0, passed = 0;
   const errors = [];
+  const tsBlocks = [];
   const walk = (obj, p) => {
     if (!obj || typeof obj !== "object") return;
     if (Array.isArray(obj.examples)) {
@@ -266,6 +267,7 @@ export async function validateExtractedDocExamples(docs) {
         total++;
         try {
           obj.examples[i] = runExample(ex);
+          tsBlocks.push(`// ${p}[${i}]\nasync function _docEx${tsBlocks.length}() {\n${ex}\n}`);
           passed++;
         } catch (err) {
           errors.push({ path: `${p}[${i}]`, err: err?.message || String(err) });
@@ -284,6 +286,46 @@ export async function validateExtractedDocExamples(docs) {
     throw new Error(`Doc extraction aborted due to ${errors.length} invalid example(s).`);
   }
   console.log(`  ✓ Verified ${passed} of ${total} doc examples executed cleanly without error.`);
+
+  // Typecheck all extracted examples with tsc, then immediately drop temp files
+  if (tsBlocks.length > 0) {
+    const { execSync } = await import("child_process");
+    const tempTsPath = path.join(rootDir, "_verify_doc_examples.ts");
+    const tempCfgPath = path.join(rootDir, "tsconfig.verify-docs.json");
+    try {
+      fs.writeFileSync(
+        tempTsPath,
+        `import { $df } from "./src";\n\n${tsBlocks.join("\n\n")}\n`,
+        "utf-8"
+      );
+      fs.writeFileSync(
+        tempCfgPath,
+        JSON.stringify({
+          compilerOptions: {
+            target: "ES2022",
+            module: "ESNext",
+            moduleResolution: "bundler",
+            customConditions: ["@df-script/source"],
+            strict: true,
+            noEmit: true,
+            skipLibCheck: true,
+            rootDir: ".",
+          },
+          include: ["_verify_doc_examples.ts"],
+        }),
+        "utf-8"
+      );
+      execSync("npx tsc -p tsconfig.verify-docs.json", { cwd: rootDir, stdio: "pipe" });
+      console.log(`  ✓ Typechecked ${tsBlocks.length} doc examples with tsc.`);
+    } catch (err) {
+      const out = (err.stdout?.toString() || "") + (err.stderr?.toString() || "");
+      console.error(`❌ TypeScript validation failed for doc examples:\n${out}`);
+      throw new Error("Doc extraction aborted due to TypeScript errors in @example blocks.");
+    } finally {
+      if (fs.existsSync(tempTsPath)) fs.unlinkSync(tempTsPath);
+      if (fs.existsSync(tempCfgPath)) fs.unlinkSync(tempCfgPath);
+    }
+  }
 }
 
 // ─── JSDoc Parsing ───────────────────────────────────────────────────────────
@@ -686,7 +728,7 @@ function extractPublicApi(stmt, sf, fileMeta, isExported, checker, functions) {
 
     const lines = getLines(node, sf);
     functions[flatKey] = compact({
-      url: `https://df-script.js.org/docs/${symbolName}`,
+      url: `https://df-script.js.org/docs/${flatKey}`,
       githubUrl: `https://github.com/trentamorris/df-script/blob/main/src/${fileMeta.rel}#L${lines.lineStart}-L${lines.lineEnd}`,
       desc: parsed.desc, examples: parsed.examples, params: parsed.params,
       returns: retType, notes: parsed.notes, namespace: ns, accessor,

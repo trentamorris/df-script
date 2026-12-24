@@ -106,3 +106,98 @@ console.log("Running columnExpressions/mixins/arrayExpr/contains.test.ts...");
     // Plain object with length property -> must be null
     if (resNonArr[0].f64_has_nan !== null) throw new Error("Expected null for plain object with length property");
 }
+
+/** 7. SameValueZero: -0/+0, NaN in JS array, Infinity/-Infinity */
+{
+    const df = $df.dataFrame({ a: [[0, NaN, Infinity, -Infinity]] });
+    const res = df.select(
+        $df.col("a").arr.contains(-0).alias("neg_zero"),
+        $df.col("a").arr.contains(NaN).alias("nan"),
+        $df.col("a").arr.contains(Infinity).alias("pos_inf"),
+        $df.col("a").arr.contains(-Infinity).alias("neg_inf")
+    ).toDicts() as any[];
+
+    if (res[0].neg_zero !== true) throw new Error("Expected -0 to match +0");
+    if (res[0].nan !== true) throw new Error("Expected NaN to match NaN in JS array");
+    if (res[0].pos_inf !== true) throw new Error("Expected Infinity match");
+    if (res[0].neg_inf !== true) throw new Error("Expected -Infinity match");
+}
+
+/** 8. Strict equality (no type coercion) */
+{
+    const df = $df.dataFrame({ nums: [[1, 2]], strs: [["1", "2"]], nul: [[undefined]] });
+    const res = df.select(
+        $df.col("nums").arr.contains("1").alias("str_in_num"),
+        $df.col("strs").arr.contains(1).alias("num_in_str"),
+        $df.col("nums").arr.contains(false).alias("bool_in_num"),
+        $df.col("nums").arr.contains(1n).alias("bigint_in_num")
+    ).toDicts() as any[];
+
+    if (res[0].str_in_num !== false) throw new Error("Expected strict false for '1' in [1,2]");
+    if (res[0].num_in_str !== false) throw new Error("Expected strict false for 1 in ['1','2']");
+    if (res[0].bool_in_num !== false) throw new Error("Expected strict false for false in [1,2]");
+    if (res[0].bigint_in_num !== false) throw new Error("Expected strict false for 1n in [1,2]");
+}
+
+/** 9. TypedArray subarray with non-zero byteOffset */
+{
+    const backing = new Int32Array([99, 1, 2, 3, 88]);
+    const view = backing.subarray(1, 4); // [1, 2, 3]
+    const df = $df.dataFrame({ a: [view] });
+    const res = df.select(
+        $df.col("a").arr.contains(2).alias("in_view"),
+        $df.col("a").arr.contains(99).alias("before_view"),
+        $df.col("a").arr.contains(88).alias("after_view")
+    ).toDicts() as any[];
+
+    if (res[0].in_view !== true) throw new Error("Expected 2 in subarray view");
+    if (res[0].before_view !== false) throw new Error("Expected 99 excluded from subarray view");
+    if (res[0].after_view !== false) throw new Error("Expected 88 excluded from subarray view");
+}
+
+/** 10. BigInt64Array */
+{
+    const df = $df.dataFrame({ a: [new BigInt64Array([1n, 2n, 3n])] });
+    const res = df.select(
+        $df.col("a").arr.contains(2n).alias("has_2n"),
+        $df.col("a").arr.contains(9n).alias("has_9n")
+    ).toDicts() as any[];
+
+    if (res[0].has_2n !== true) throw new Error("Expected 2n true");
+    if (res[0].has_9n !== false) throw new Error("Expected 9n false");
+}
+
+/** 11. Empty DataFrame (0 rows) and df.filter() */
+{
+    const empty = $df.dataFrame({ tags: [] as string[][] });
+    const emptyRes = empty.select($df.col("tags").arr.contains("a").alias("out")).toDicts() as any[];
+    if (emptyRes.length !== 0) throw new Error("Expected empty df result");
+
+    const df = $df.dataFrame({ tags: [["a", "b"], ["c"], null] });
+    const filtered = df.filter($df.col("tags").arr.contains("a")).toDicts() as any[];
+    if (filtered.length !== 1) throw new Error("Expected 1 filtered row");
+}
+
+/** 12. Float32Array with NaN and -0 */
+{
+    const df = $df.dataFrame({ f32: [new Float32Array([0, NaN, 1.5])] });
+    const res = df.select(
+        $df.col("f32").arr.contains(-0).alias("neg_zero"),
+        $df.col("f32").arr.contains(NaN).alias("nan")
+    ).toDicts() as any[];
+    if (res[0].neg_zero !== true) throw new Error("Expected -0 match in Float32Array");
+    if (res[0].nan !== true) throw new Error("Expected NaN match in Float32Array");
+}
+
+/** 13. Reference equality for nested arrays and Date objects */
+{
+    const nested = [1, 2];
+    const dt = new Date(0);
+    const df = $df.dataFrame({ arr: [[nested]], dates: [[dt]] });
+    const res = df.select(
+        $df.col("arr").arr.contains($df.lit([1, 2])).alias("new_arr"),
+        $df.col("dates").arr.contains(new Date(0)).alias("new_date")
+    ).toDicts() as any[];
+    if (res[0].new_arr !== false) throw new Error("Expected reference equality (false) for new array");
+    if (res[0].new_date !== false) throw new Error("Expected reference equality (false) for new Date");
+}

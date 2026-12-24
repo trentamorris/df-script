@@ -2,29 +2,47 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. nUnique() returns ColumnExpr<number> */
 {
-    const fn = colExpr.arr.nUnique;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.nUnique>>;
+    const expr = colExpr.arr.nUnique();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. nUnique() accepts valid options */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const expr1 = colExpr.arr.nUnique({ strict: true });
+    const expr2 = colExpr.arr.nUnique({ strict: false });
+    const expr3 = colExpr.arr.nUnique({ strict: true, keySelector: (v) => String(v) });
+    type _Test2a = Expect<Equal<typeof expr1, ColumnExpr<number>>>;
+    type _Test2b = Expect<Equal<typeof expr2, ColumnExpr<number>>>;
+    type _Test2c = Expect<Equal<typeof expr3, ColumnExpr<number>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. select() and withColumns() accept nUnique() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const selected = df.select(colExpr.arr.nUnique().alias("nu"));
+    const withCol = df.withColumns(colExpr.arr.nUnique().alias("nu"));
+    type _Test3a = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    type _Test3b = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Numeric chaining works on ColumnExpr<number> */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const chained = colExpr.arr.nUnique().add(1).alias("nuPlus1");
+    type _Test4_Chain = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 5. Negative: invalid option type */
+{
+    // @ts-expect-error - strict must be boolean
+    colExpr.arr.nUnique({ strict: "yes" });
+}
+
+/** 6. Negative: unexpected extra argument */
+{
+    // @ts-expect-error - nUnique accepts at most 1 options argument
+    colExpr.arr.nUnique({}, true);
 }

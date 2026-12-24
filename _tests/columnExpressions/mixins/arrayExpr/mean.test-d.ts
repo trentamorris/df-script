@@ -5,26 +5,38 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ a: [[1, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. arr.mean() returns ColumnExpr<number | null> */
 {
-    const fn = colExpr.arr.mean;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.mean>>;
+    const expr = colExpr.arr.mean();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number | null>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. DataFrame.select accepts arr.mean() */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const selected = df.select(colExpr.arr.mean().alias("m"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame.withColumns accepts arr.mean() */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const updated = df.withColumns(colExpr.arr.mean().alias("m"));
+    type _Test3_WithColumns = Expect<Equal<typeof updated, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Chaining numeric/alias methods on arr.mean() result */
+{
+    const chained = colExpr.arr.mean().mul(2).alias("doubled");
+    type _Test4_Chain = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 5. Negative: arr.mean() does not accept arguments */
+{
+    // @ts-expect-error - mean() expects 0 arguments
+    colExpr.arr.mean(123);
+}
+
+/** 6. Negative: invalid alias argument on arr.mean() */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.arr.mean().alias(123);
 }

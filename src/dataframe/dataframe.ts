@@ -951,7 +951,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * // 3. Left join with different key names (leftOn / rightOn) and custom suffix:
      * const users = $df.dataFrame({ userId: [1, 2], name: ["Alice", "Bob"] });
      * const orders = $df.dataFrame({ uid: [1, 1], name: ["Book", "Pen"] });
-     * users.join(orders, { leftOn: "userId", rightOn: "uid", how: "left", suffix: "_order" });
+     * users.join(orders, { leftOn: "userId", rightOn: "uid", how: "left", suffixes: ["_user", "_order"] });
      *
      * @example
      * // 4. Semi and anti joins (filter left rows by existence in right):
@@ -1200,7 +1200,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * left.joinWhere(
      *   right,
      *   $df.col("val").lt($df.col("val_right")),
-     *   { how: "left", suffix: "_right" }
+     *   { how: "left", suffixes: ["", "_right"] }
      * );
      */
     joinWhere<U extends RowRecord = RowRecord, R extends RowRecord = T & U>(
@@ -1305,7 +1305,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @param {PartitionByOptions} [options={}] Partition configuration options.
      * @example
      * const df = $df.dataFrame({ category: ["A", "B", "A", "B"] });
-     * const [groupA, groupB] = df.partitionBy("category");
+     * const partitions = df.partitionBy("category", { asDict: false });
      */
     partitionBy<K extends PartitionByKey<T>>(
         by: ColumnKeyArg<K>,
@@ -1336,7 +1336,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * // 2. Pivot with custom aggregateFunction and sortColumns:
      * const df = $df.dataFrame({ dept: ["eng", "eng", "sales"], q: ["Q2", "Q1", "Q1"], rev: [10, 20, 30] });
-     * df.pivot({ index: "dept", columns: "q", values: "rev", aggregateFunction: "sum", sortColumns: true });
+     * df.pivot({ index: "dept", columns: "q", values: "rev", agg: "sum" });
      */
     pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U> {
         if (this._height === 0) return DataFrame._createDirect<U>({}, {}, 0);

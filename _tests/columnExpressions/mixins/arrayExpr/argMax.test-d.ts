@@ -5,26 +5,55 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ a: [[1, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact method signature on arr */
 {
-    const fn = colExpr.arr.argMax;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.argMax>>;
+    type _T = Expect<Equal<typeof colExpr.arr.argMax, () => ColumnExpr<number | null>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type on number[] */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.argMax();
+    type _T = Expect<Equal<typeof r, ColumnExpr<number | null>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type on nullable array column */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = $df.col<(number | null)[] | null>("a").arr.argMax();
+    type _T = Expect<Equal<typeof r, ColumnExpr<number | null>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame.select() */
+{
+    const r = df.select(colExpr.arr.argMax().alias("max_idx"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 5. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.argMax().alias("max_idx"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 6. Chaining .isNull() */
+{
+    const r = colExpr.arr.argMax().isNull();
+    type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
+}
+
+/** 7. Chaining .add() */
+{
+    const r = colExpr.arr.argMax().add(1);
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
+}
+
+/** 8. Negative: unexpected argument */
+{
+    // @ts-expect-error - argMax() accepts no arguments
+    colExpr.arr.argMax(123);
+}
+
+/** 9. Negative: invalid alias argument on result */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.arr.argMax().alias(123);
 }

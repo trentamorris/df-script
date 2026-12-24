@@ -13,6 +13,7 @@ import type {
 import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes"
 import type { RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
 import { ExprBase } from "../exprBase"
+import { ELEMENT_MARKER } from "../constants"
 import { computeIsIn, compareMissing, computeRank, evaluateExpression, evaluateArg } from "../utils"
 import { ComputeError, InvalidArgumentError } from "../../exceptions"
 import {
@@ -1065,7 +1066,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
     filter(predicate: IExpr): ColumnExpr<T> {
         return this._derive((vArray, columns) => {
             const mask = evaluateExpression(predicate, columns, vArray.length);
-            return filterByMask(vArray, mask, { nullify: true });
+            return filterByMask(vArray, mask, { nullify: !(ELEMENT_MARKER in columns) });
         });
     }
 
@@ -2131,7 +2132,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").sum().alias("total"));
      */
     sum(): ColumnExpr<number> {
-        return this._deriveAgg(v => getArrayStats(v).sum);
+        return this._deriveAgg(v => v.length === 0 ? 0 : getArrayStats(v).sum);
     }
 
     /**

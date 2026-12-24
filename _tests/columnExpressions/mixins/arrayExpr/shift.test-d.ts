@@ -2,29 +2,63 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Default shift() returns ColumnExpr<unknown> */
 {
-    const fn = colExpr.arr.shift;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.shift>>;
+    const expr = colExpr.arr.shift();
+    type _Test1_Default = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. shift(n) with positive, negative, and zero number */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const e1 = colExpr.arr.shift(2);
+    const e2 = colExpr.arr.shift(-1);
+    const e3 = colExpr.arr.shift(0);
+    type _Test2a = Expect<Equal<typeof e1, ColumnExpr<unknown>>>;
+    type _Test2b = Expect<Equal<typeof e2, ColumnExpr<unknown>>>;
+    type _Test2c = Expect<Equal<typeof e3, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. shift(n, { fillValue }) with options object */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const e1 = colExpr.arr.shift(1, { fillValue: 0 });
+    const e2 = colExpr.arr.shift(1, { fillValue: "N/A" });
+    const e3 = colExpr.arr.shift(1, {});
+    type _Test3a = Expect<Equal<typeof e1, ColumnExpr<unknown>>>;
+    type _Test3b = Expect<Equal<typeof e2, ColumnExpr<unknown>>>;
+    type _Test3c = Expect<Equal<typeof e3, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame select and withColumns accept shift() */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const selected = df.select(colExpr.arr.shift(1).alias("out"));
+    const withCol = df.withColumns(colExpr.arr.shift(-1, { fillValue: 0 }).alias("out"));
+    type _Test4a = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    type _Test4b = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 5. Chaining after arr.shift() */
+{
+    const chained = colExpr.arr.shift(1).arr.reverse().alias("rev");
+    type _Test5_Chain = Expect<Equal<typeof chained, ColumnExpr<unknown>>>;
+}
+
+/** 6. Negative: non-number shift amount */
+{
+    // @ts-expect-error - n must be a number
+    colExpr.arr.shift("1");
+}
+
+/** 7. Negative: non-object options argument */
+{
+    // @ts-expect-error - options must be a ShiftOptions object
+    colExpr.arr.shift(1, 0);
+}
+
+/** 8. Negative: too many arguments */
+{
+    // @ts-expect-error - shift accepts at most 2 arguments
+    colExpr.arr.shift(1, { fillValue: 0 }, true);
 }

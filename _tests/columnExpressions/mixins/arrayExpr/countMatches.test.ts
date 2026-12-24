@@ -94,3 +94,131 @@ console.log("Running columnExpressions/mixins/arrayExpr/countMatches.test.ts..."
     if (resNulls[1].match_null !== null) throw new Error("Edge Case 5 failed: Expected null when array column is null");
     if (resNulls[2].match_null !== 0) throw new Error("Edge Case 5 failed: Expected 0 when array is empty and target is valid");
 }
+
+/** 7. Literal null target counts internal nulls */
+{
+    const df = $df.dataFrame({ items: [[1, null, 2, null], [1, 2], []] });
+    const res = df.select($df.col("items").arr.countMatches(null).alias("null_cnt")).toDicts() as any[];
+    if (res[0].null_cnt !== 2) throw new Error("Expected 2 null matches");
+    if (res[1].null_cnt !== 0) throw new Error("Expected 0 null matches");
+    if (res[2].null_cnt !== 0) throw new Error("Expected 0 for empty array");
+}
+
+/** 8. Signed zero (-0 vs +0) */
+{
+    const df = $df.dataFrame({ nums: [[0, -0, 0, 1]] });
+    const res = df.select(
+        $df.col("nums").arr.countMatches(0).alias("pos_zero"),
+        $df.col("nums").arr.countMatches(-0).alias("neg_zero")
+    ).toDicts() as any[];
+    if (res[0].pos_zero !== 3) throw new Error("Expected 3 matches for 0");
+    if (res[0].neg_zero !== 3) throw new Error("Expected 3 matches for -0");
+}
+
+/** 9. Strict equality (no JS coercion) */
+{
+    const df = $df.dataFrame({ nums: [[1, 1, 0]], strs: [["1", ""]] });
+    const res = df.select(
+        $df.col("nums").arr.countMatches("1").alias("str_in_num"),
+        $df.col("nums").arr.countMatches(false).alias("bool_in_num"),
+        $df.col("nums").arr.countMatches(true).alias("true_in_num"),
+        $df.col("nums").arr.countMatches(1n).alias("bigint_in_num"),
+        $df.col("strs").arr.countMatches(1).alias("num_in_str"),
+        $df.col("strs").arr.countMatches(false).alias("false_in_str")
+    ).toDicts() as any[];
+    if (res[0].str_in_num !== 0) throw new Error("Expected 0 for '1' in [1,1,0]");
+    if (res[0].bool_in_num !== 0) throw new Error("Expected 0 for false in [1,1,0]");
+    if (res[0].true_in_num !== 0) throw new Error("Expected 0 for true in [1,1,0]");
+    if (res[0].bigint_in_num !== 0) throw new Error("Expected 0 for 1n in [1,1,0]");
+    if (res[0].num_in_str !== 0) throw new Error("Expected 0 for 1 in ['1','']");
+    if (res[0].false_in_str !== 0) throw new Error("Expected 0 for false in ['1','']");
+}
+
+/** 10. Non-array cell values return null */
+{
+    const df = $df.dataFrame({ num: [42], str: ["abc"], obj: [{}] });
+    const res = df.select(
+        $df.col("num").arr.countMatches(42).alias("n"),
+        $df.col("str").arr.countMatches("a").alias("s"),
+        $df.col("obj").arr.countMatches(1).alias("o")
+    ).toDicts() as any[];
+    if (res[0].n !== null) throw new Error("Expected null for number cell");
+    if (res[0].s !== null) throw new Error("Expected null for string cell");
+    if (res[0].o !== null) throw new Error("Expected null for object cell");
+}
+
+/** 11. TypedArray (Int32Array, Float64Array with NaN) */
+{
+    const df = $df.dataFrame({
+        i32: [new Int32Array([1, 2, 1, 3, 1])],
+        f64: [new Float64Array([NaN, 1.5, NaN])]
+    });
+    const res = df.select(
+        $df.col("i32").arr.countMatches(1).alias("c1"),
+        $df.col("f64").arr.countMatches(NaN).alias("cnan")
+    ).toDicts() as any[];
+    if (res[0].c1 !== 3) throw new Error("Expected 3 for Int32Array");
+    if (res[0].cnan !== 2) throw new Error("Expected 2 NaNs for Float64Array");
+}
+
+/** 12. Sparse array holes */
+{
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [1, , 1, , 3];
+    const df = $df.dataFrame({ a: [sparse] });
+    const res = df.select(
+        $df.col("a").arr.countMatches(1).alias("c1"),
+        $df.col("a").arr.countMatches(3).alias("c3")
+    ).toDicts() as any[];
+    if (res[0].c1 !== 2) throw new Error("Expected 2 matches for 1 in sparse array");
+    if (res[0].c3 !== 1) throw new Error("Expected 1 match for 3 in sparse array");
+}
+
+/** 13. TypedArray subarray with non-zero byteOffset */
+{
+    const backing = new Int32Array([5, 5, 1, 5, 5]);
+    const view = backing.subarray(1, 4); // [5, 1, 5]
+    const df = $df.dataFrame({ a: [view] });
+    const res = df.select($df.col("a").arr.countMatches(5).alias("c5")).toDicts() as any[];
+    if (res[0].c5 !== 2) throw new Error("Expected 2 matches in subarray view");
+}
+
+/** 14. BigInt and BigInt64Array positive matches */
+{
+    const df = $df.dataFrame({
+        js: [[1n, 2n, 1n]],
+        ta: [new BigInt64Array([1n, 2n, 1n])]
+    });
+    const res = df.select(
+        $df.col("js").arr.countMatches(1n).alias("c_js"),
+        $df.col("ta").arr.countMatches(1n).alias("c_ta")
+    ).toDicts() as any[];
+    if (res[0].c_js !== 2) throw new Error("Expected 2 BigInt matches in JS array");
+    if (res[0].c_ta !== 2) throw new Error("Expected 2 BigInt matches in BigInt64Array");
+}
+
+/** 15. Infinity and -Infinity */
+{
+    const df = $df.dataFrame({ a: [[Infinity, -Infinity, Infinity]] });
+    const res = df.select(
+        $df.col("a").arr.countMatches(Infinity).alias("pos"),
+        $df.col("a").arr.countMatches(-Infinity).alias("neg")
+    ).toDicts() as any[];
+    if (res[0].pos !== 2) throw new Error("Expected 2 Infinity matches");
+    if (res[0].neg !== 1) throw new Error("Expected 1 -Infinity match");
+}
+
+/** 16. Literal null target on null row vs [null] row */
+{
+    const df = $df.dataFrame({ items: [[null], null] });
+    const res = df.select($df.col("items").arr.countMatches(null).alias("c")).toDicts() as any[];
+    if (res[0].c !== 1) throw new Error("Expected 1 for [null]");
+    if (res[1].c !== null) throw new Error("Expected null for null row");
+}
+
+/** 17. Empty DataFrame (0 rows) */
+{
+    const df = $df.dataFrame({ a: [] as number[][] });
+    const res = df.select($df.col("a").arr.countMatches(1).alias("c")).toDicts() as any[];
+    if (res.length !== 0) throw new Error("Expected 0 rows for empty df");
+}

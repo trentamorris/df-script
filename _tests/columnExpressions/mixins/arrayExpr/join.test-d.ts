@@ -5,26 +5,50 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ a: [[1, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact signature of arr.join */
 {
     const fn = colExpr.arr.join;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.join>>;
+    type _Test1_Ret = Expect<Equal<ReturnType<typeof fn>, ColumnExpr<string>>>;
+    type _Test1_Sep = Expect<Equal<Parameters<typeof fn>[0], string | undefined>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Valid calls with default, separator, and full JoinArrayOptions */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const defaultCall = colExpr.arr.join();
+    type _Test2a_Default = Expect<Equal<typeof defaultCall, ColumnExpr<string>>>;
+
+    const sepOnly = colExpr.arr.join(" | ");
+    type _Test2b_Sep = Expect<Equal<typeof sepOnly, ColumnExpr<string>>>;
+
+    const fullOpts = colExpr.arr.join(", ", {
+        ignoreNulls: true,
+        nullValue: "N/A",
+        prefix: "[",
+        suffix: "]",
+        limit: 5,
+        truncationMarker: "…",
+        valueFormatter: (val: unknown, idx: number) => `${idx}:${String(val)}`
+    });
+    type _Test2c_FullOpts = Expect<Equal<typeof fullOpts, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select and withColumns accept arr.join() */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const selected = df.select(colExpr.arr.join(",").alias("out"));
+    type _Test3a_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+
+    const withCol = df.withColumns(colExpr.arr.join("-", { ignoreNulls: true }).alias("out"));
+    type _Test3b_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: non-string separator */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - separator must be a string
+    colExpr.arr.join(123);
+}
+
+/** 5. Negative: extra positional arguments */
+{
+    // @ts-expect-error - join accepts at most 2 arguments
+    colExpr.arr.join(",", { ignoreNulls: true }, "extra");
 }

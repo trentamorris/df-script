@@ -436,8 +436,8 @@ export function stepSliceArray<T>(
     if (maxItemsGathered !== undefined && maxItemsGathered <= 0) {
         return [];
     }
-    if (step === 0) {
-        throw new InvalidArgumentError("Step size step cannot be zero");
+    if (!Number.isFinite(step) || step === 0) {
+        throw new InvalidArgumentError("Step size step must be a finite non-zero number");
     }
 
     const len = arr.length;

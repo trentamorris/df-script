@@ -238,7 +238,7 @@ export function toCanonicalString(
 }
 
 const _CONTRACTION_REGEX = /(\p{L})['’]+(?=\p{L})/gu;
-const _WORDS_REGEX = new RegExp(
+const _WORDS_REGEX = /* @__PURE__ */ new RegExp(
     [
         // Rule A: Acronym Plurals (e.g., 'KPIs', 'APIs')
         `${UNICODE_UPPER_PATTERN}+s(?!${UNICODE_LOWER_PATTERN})`,
@@ -392,10 +392,10 @@ export function decodeString(
 const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
 
 // TC39 mode: Syntax characters + C0 controls + DEL + lone/unpaired surrogates
-const _TC39_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
+const _TC39_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
 
 // nonAlphanumeric mode: C0 controls/surrogates + ASCII non-alphanumerics (< 0x80)
-const _NON_ALPHANUMERIC_ASCII_REGEX = new RegExp(`[${_BASE_CONTROL_PATTERN}\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]`, "gu");
+const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]`, "gu");
 
 function _isUnicodeSurrogate(code: number, options: IsUnicodeSurrogateOptions = {}): boolean {
     if (!isValidInt(code, { range: "UInt16" })) return false;

@@ -1,30 +1,83 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr, DataFrame, IExpr, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 3]], mask: [[true, false, true]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Exact method signature on arr */
 {
-    const fn = colExpr.arr.filter;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.filter>>;
+    type _T = Expect<Equal<typeof colExpr.arr.filter, (expr: IExpr) => ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Valid call with $df.element() predicate */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.filter($df.element().gt(2));
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Valid call with outer column mask */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = colExpr.arr.filter($df.col("mask"));
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame.select() */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = df.select(colExpr.arr.filter($df.element().gt(2)).alias("filtered"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 5. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.filter($df.element().gt(2)).alias("filtered"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: missing argument */
+{
+    // @ts-expect-error - filter() requires an expression argument
+    colExpr.arr.filter();
+}
+
+/** 7. Negative: number argument */
+{
+    // @ts-expect-error - filter() requires an IExpr, not number
+    colExpr.arr.filter(123);
+}
+
+/** 8. Negative: string argument */
+{
+    // @ts-expect-error - filter() requires an IExpr, not string
+    colExpr.arr.filter("a > 2");
+}
+
+/** 9. Negative: boolean argument */
+{
+    // @ts-expect-error - filter() requires an IExpr, not boolean
+    colExpr.arr.filter(true);
+}
+
+/** 10. Negative: null argument */
+{
+    // @ts-expect-error - filter() requires an IExpr, not null
+    colExpr.arr.filter(null);
+}
+
+/** 11. Negative: undefined argument */
+{
+    // @ts-expect-error - filter() requires an IExpr, not undefined
+    colExpr.arr.filter(undefined);
+}
+
+/** 12. Negative: callback function instead of IExpr */
+{
+    // @ts-expect-error - filter() requires an IExpr, not callback
+    colExpr.arr.filter((x: number) => x > 2);
+}
+
+/** 13. Negative: extra argument */
+{
+    // @ts-expect-error - filter() accepts only one argument
+    colExpr.arr.filter($df.element().gt(2), true);
 }

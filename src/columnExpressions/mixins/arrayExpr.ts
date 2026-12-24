@@ -1,7 +1,7 @@
 import type { ColumnData, ColumnDict } from "../../types";
 import type { ColumnExpr } from "../columnExpr";
 import { ExprBase, isExpr } from "../exprBase";
-import { evaluateExpression } from "../utils";
+import { evaluateExpression, evaluateGlobalAgg } from "../utils";
 import {
     isArrayOrTypedArray,
     getArrayStats,
@@ -66,7 +66,9 @@ export class ArrayExprNamespace {
         return this._expr._derive((vArray: ColumnData, columns: ColumnDict) => {
             const height = vArray.length;
             const result = new Array(height);
-            const subColumns = Object.create(columns);
+            const colNames = Object.keys(columns);
+            const colCount = colNames.length;
+            const subColumns: ColumnDict = Object.create(null);
             for (let i = 0; i < height; i++) {
                 const val = vArray[i];
                 if (!isArrayOrTypedArray(val)) {
@@ -74,8 +76,17 @@ export class ArrayExprNamespace {
                     continue;
                 }
                 const subHeight = val.length;
+                const bcastLen = subHeight > 0 ? subHeight : 1;
+                for (let c = 0; c < colCount; c++) {
+                    const name = colNames[c];
+                    subColumns[name] = new Array(bcastLen).fill(columns[name][i]);
+                }
                 subColumns[ELEMENT_MARKER] = val;
-                const evaluated = evaluator ? evaluator(expr, subColumns, subHeight) : evaluateExpression(expr, subColumns, subHeight);
+                const evaluated = evaluator
+                    ? evaluator(expr, subColumns, subHeight)
+                    : expr._isGlobalAgg?.() && subHeight === 0
+                        ? evaluateGlobalAgg(expr, subColumns, 0)
+                        : evaluateExpression(expr, subColumns, subHeight);
                 result[i] = fn(val, evaluated);
             }
             return result;
@@ -193,13 +204,11 @@ export class ArrayExprNamespace {
      */
     eval(expr: IExpr): ColumnExpr<unknown> {
         return this._evalSubExpr(expr, (_val, res) => res, (subExpr, subColumns, subHeight) => {
-            if (subExpr._isGlobalAgg?.()) {
-                const preOpsIdx = subExpr._groupingOpsIndex !== undefined ? subExpr._groupingOpsIndex : subExpr._ops.length;
-                const preVal = subExpr._evaluatePre(preOpsIdx, subColumns as ColumnDict, subHeight);
-                const aggVal = subExpr._aggFn!(Array.from(preVal));
-                return subExpr._evaluatePost(preOpsIdx, [aggVal], subColumns as ColumnDict);
+            if (subExpr._isGlobalAgg?.() && subHeight === 0) {
+                return evaluateGlobalAgg(subExpr, subColumns as ColumnDict, 0);
             }
-            return evaluateExpression(subExpr, subColumns as ColumnDict, subHeight);
+            const res = evaluateExpression(subExpr, subColumns as ColumnDict, subHeight);
+            return subExpr._isGlobalAgg?.() && Array.isArray(res) && res.length > 0 ? [res[0]] : res;
         });
     }
 
@@ -309,7 +318,8 @@ export class ArrayExprNamespace {
             const numIndices = idxs.length;
             const res = new Array(numIndices);
             for (let i = 0; i < numIndices; i++) {
-                res[i] = getArrayElement(arr, Number(idxs[i]), nullOnOob);
+                const idx = idxs[i];
+                res[i] = idx == null ? null : getArrayElement(arr, Number(idx), nullOnOob);
             }
             return res;
         });

@@ -99,3 +99,57 @@ export function benchStep<T>(label: string, fn: () => T): T {
     console.log(`  [${label}] ${(performance.now() - start).toFixed(2)} ms`);
     return res;
 }
+
+export interface BenchRun {
+    timestamp: string;
+    commit: string;
+    node: string;
+    results: BenchResult[];
+}
+
+export type BenchHistory = Record<string, BenchRun[]>;
+
+declare const require: any;
+declare const __dirname: string;
+declare const process: any;
+
+export function saveBenchResults(
+    benchKey: string,
+    results: BenchResult[],
+    options: { filePath?: string; maxRuns?: number } = {}
+): void {
+    const fs = require("fs");
+    const path = require("path");
+    const { execSync } = require("child_process");
+
+    const filePath = options.filePath ?? path.resolve(__dirname, "bench-results.json");
+    const maxRuns = options.maxRuns ?? 20;
+
+    let commit = "unknown";
+    try {
+        commit = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+    } catch {
+        // ignore if git is unavailable
+    }
+
+    let history: BenchHistory = {};
+    if (fs.existsSync(filePath)) {
+        try {
+            history = JSON.parse(fs.readFileSync(filePath, "utf8"));
+        } catch {
+            history = {};
+        }
+    }
+
+    const runs = history[benchKey] ?? [];
+    runs.push({
+        timestamp: new Date().toISOString(),
+        commit,
+        node: process.version,
+        results,
+    });
+    history[benchKey] = runs.slice(-maxRuns);
+
+    fs.writeFileSync(filePath, JSON.stringify(history, null, 2) + "\n", "utf8");
+    console.log(`  [saved] ${benchKey} -> ${filePath} (${history[benchKey].length}/${maxRuns} runs)`);
+}

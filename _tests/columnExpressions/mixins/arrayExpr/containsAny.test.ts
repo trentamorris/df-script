@@ -89,3 +89,134 @@ console.log("Running columnExpressions/mixins/arrayExpr/containsAny.test.ts...")
 
     if (resF64[0].dyn_any !== true) throw new Error("Expected dyn_any true for Float64Array match");
 }
+
+/** 7. Special numeric equality: NaN, -0/+0, Infinity/-Infinity */
+{
+    const df = $df.dataFrame({ a: [[0, NaN, Infinity]] });
+    const res = df.select(
+        $df.col("a").arr.containsAny([-0, 99]).alias("neg_zero"),
+        $df.col("a").arr.containsAny([NaN, 99]).alias("nan"),
+        $df.col("a").arr.containsAny([-Infinity, 99]).alias("neg_inf")
+    ).toDicts() as any[];
+    if (res[0].neg_zero !== true) throw new Error("Expected -0 match");
+    if (res[0].nan !== true) throw new Error("Expected NaN match");
+    if (res[0].neg_inf !== false) throw new Error("Expected -Infinity false");
+}
+
+/** 8. Duplicate elements in target list */
+{
+    const df = $df.dataFrame({ a: [[1, 2]] });
+    const res = df.select(
+        $df.col("a").arr.containsAny([9, 9, 1]).alias("dup_any")
+    ).toDicts() as any[];
+    if (res[0].dup_any !== true) throw new Error("Expected dup_any true");
+}
+
+/** 9. null and undefined inside target array */
+{
+    const df = $df.dataFrame({ a: [[null, 1]], b: [[undefined, 1]], c: [[1, 2]] });
+    const res = df.select(
+        $df.col("a").arr.containsAny([null, 9]).alias("has_null"),
+        $df.col("b").arr.containsAny([undefined, 9]).alias("has_undef"),
+        $df.col("c").arr.containsAny([null, 9]).alias("no_null")
+    ).toDicts() as any[];
+    if (res[0].has_null !== true) throw new Error("Expected has_null true");
+    if (res[0].has_undef !== false) throw new Error("Expected has_undef false (undefined normalized to null)");
+    if (res[0].no_null !== false) throw new Error("Expected no_null false");
+}
+
+/** 10. Empty row array with non-empty target */
+{
+    const df = $df.dataFrame({ a: [[]] as string[][] });
+    const res = df.select(
+        $df.col("a").arr.containsAny(["a"]).alias("out")
+    ).toDicts() as any[];
+    if (res[0].out !== false) throw new Error("Expected false for empty row with non-empty target");
+}
+
+/** 11. TypedArray subarray with non-zero byteOffset */
+{
+    const backing = new Int32Array([99, 1, 2, 3, 88]);
+    const view = backing.subarray(1, 4); // [1, 2, 3]
+    const df = $df.dataFrame({ a: [view] });
+    const res = df.select(
+        $df.col("a").arr.containsAny([99, 2]).alias("in_view"),
+        $df.col("a").arr.containsAny([99, 88]).alias("outside_view")
+    ).toDicts() as any[];
+    if (res[0].in_view !== true) throw new Error("Expected 2 in view");
+    if (res[0].outside_view !== false) throw new Error("Expected 99/88 outside view");
+}
+
+/** 12. BigInt64Array and empty DataFrame */
+{
+    const df = $df.dataFrame({ a: [new BigInt64Array([1n, 2n, 3n])] });
+    const res = df.select(
+        $df.col("a").arr.containsAny([9n, 3n]).alias("ok"),
+        $df.col("a").arr.containsAny([8n, 9n]).alias("miss")
+    ).toDicts() as any[];
+    if (res[0].ok !== true) throw new Error("Expected ok true");
+    if (res[0].miss !== false) throw new Error("Expected miss false");
+
+    const empty = $df.dataFrame({ a: [] as number[][] });
+    if (empty.select($df.col("a").arr.containsAny([1]).alias("out")).toDicts().length !== 0) {
+        throw new Error("Expected empty df result");
+    }
+}
+
+/** 13. Strict type equality (no coercion) */
+{
+    const df = $df.dataFrame({ n: [[1]], z: [[0]], b: [[1n]] });
+    const res = df.select(
+        $df.col("n").arr.containsAny(["1"]).alias("str_num"),
+        $df.col("z").arr.containsAny([false]).alias("bool_zero"),
+        $df.col("b").arr.containsAny([1]).alias("num_bigint")
+    ).toDicts() as any[];
+    if (res[0].str_num !== false) throw new Error("Expected false for [1] vs ['1']");
+    if (res[0].bool_zero !== false) throw new Error("Expected false for [0] vs [false]");
+    if (res[0].num_bigint !== false) throw new Error("Expected false for [1n] vs [1]");
+}
+
+/** 14. NaN and -0 inside Float64Array / Float32Array */
+{
+    const df = $df.dataFrame({
+        f64: [new Float64Array([0, NaN])],
+        f32: [new Float32Array([1.5, NaN])]
+    });
+    const res = df.select(
+        $df.col("f64").arr.containsAny([99, -0]).alias("f64_zero"),
+        $df.col("f32").arr.containsAny([99, NaN]).alias("f32_nan")
+    ).toDicts() as any[];
+    if (res[0].f64_zero !== true) throw new Error("Expected f64_zero true");
+    if (res[0].f32_nan !== true) throw new Error("Expected f32_nan true");
+}
+
+/** 15. Cross-type JS array / TypedArray matching */
+{
+    const df = $df.dataFrame({ js: [[1, 2, 3]], i32: [new Int32Array([1, 2, 3])] });
+    const res = df.select(
+        $df.col("js").arr.containsAny(new Int32Array([9, 3])).alias("js_i32"),
+        $df.col("i32").arr.containsAny(new Float64Array([9, 2])).alias("i32_f64")
+    ).toDicts() as any[];
+    if (res[0].js_i32 !== true) throw new Error("Expected js_i32 true");
+    if (res[0].i32_f64 !== true) throw new Error("Expected i32_f64 true");
+}
+
+/** 16. null row with empty target [] returns null (Kleene logic) */
+{
+    const df = $df.dataFrame({ list: [null], targets: [[]] }, { list: ObjectDataType, targets: ObjectDataType });
+    const res = df.select(
+        $df.col("list").arr.containsAny([]).alias("lit_empty"),
+        $df.col("list").arr.containsAny($df.col("targets")).alias("dyn_empty")
+    ).toDicts() as any[];
+    if (res[0].lit_empty !== null) throw new Error("Expected null for null list with literal []");
+    if (res[0].dyn_empty !== null) throw new Error("Expected null for null list with dynamic []");
+}
+
+/** 17. Subarray with non-zero byteOffset as target */
+{
+    const backing = new Int32Array([99, 2, 88]);
+    const targetView = backing.subarray(1, 2); // [2]
+    const df = $df.dataFrame({ a: [[1, 2, 3]] });
+    const res = df.select($df.col("a").arr.containsAny(targetView).alias("ok")).toDicts() as any[];
+    if (res[0].ok !== true) throw new Error("Expected ok true for subarray target");
+}

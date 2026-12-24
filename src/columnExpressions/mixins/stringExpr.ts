@@ -353,7 +353,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.lenChars().alias("length"));
      */
     lenChars(): ColumnExpr<number> {
-        return this._deriveString((str) => str.length, DataTypeRegistry.Int32);
+        return this._deriveString((str) => Array.from(str).length, DataTypeRegistry.Int32);
     }
 
     /**

@@ -2,29 +2,69 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[10, 20, 30]], idx: [[0, 2]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Return type with number array */
 {
-    const fn = colExpr.arr.gather;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.gather>>;
+    const r = colExpr.arr.gather([0, 2]);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type with scalar number */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.gather(0);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type with ColumnExpr indices */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = colExpr.arr.gather($df.col("idx"));
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Return type with nullOnOob: false */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = colExpr.arr.gather([0, 2], false);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
+}
+
+/** 5. Return type with nullOnOob: true */
+{
+    const r = colExpr.arr.gather([0, 2], true);
+    type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
+}
+
+/** 6. DataFrame.select() */
+{
+    const r = df.select(colExpr.arr.gather([0, 2]).alias("g"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 7. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.gather([0, 2]).alias("g"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 8. Negative: missing required indices argument */
+{
+    // @ts-expect-error - gather() requires indices
+    colExpr.arr.gather();
+}
+
+/** 9. Negative: invalid indices type */
+{
+    // @ts-expect-error - string is not a NumericSeriesArg
+    colExpr.arr.gather("0");
+    // @ts-expect-error - object is not a NumericSeriesArg
+    colExpr.arr.gather({});
+}
+
+/** 10. Negative: invalid nullOnOob type */
+{
+    // @ts-expect-error - nullOnOob must be boolean
+    colExpr.arr.gather([0], "true");
+    // @ts-expect-error - nullOnOob must be boolean
+    colExpr.arr.gather([0], 1);
 }

@@ -2,29 +2,71 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [[1, 2]] });
+const df = $df.dataFrame({ a: [[1, 2, 1]], b: [1] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Namespace method exists on arr */
+/** 1. Return type with number scalar */
 {
-    const fn = colExpr.arr.countMatches;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.arr.countMatches>>;
+    const r = colExpr.arr.countMatches(2);
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type with string scalar */
 {
-    const ns = colExpr.arr;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.arr>>;
+    const r = colExpr.arr.countMatches("a");
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type with boolean scalar */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const r = colExpr.arr.countMatches(true);
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Return type with IExpr column reference */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const r = colExpr.arr.countMatches($df.col("b"));
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
+}
+
+/** 5. Return type with empty options */
+{
+    const r = colExpr.arr.countMatches(2, {});
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
+}
+
+/** 6. Return type with keySelector option */
+{
+    const r = colExpr.arr.countMatches(2, { keySelector: (val: unknown) => String(val) });
+    type _T = Expect<Equal<typeof r, ColumnExpr<number>>>;
+}
+
+/** 7. DataFrame.select() */
+{
+    const r = df.select(colExpr.arr.countMatches(1).alias("out"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 8. DataFrame.withColumns() */
+{
+    const r = df.withColumns(colExpr.arr.countMatches(1).alias("out"));
+    type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
+}
+
+/** 9. Negative: missing argument */
+{
+    // @ts-expect-error - countMatches() requires an item argument
+    colExpr.arr.countMatches();
+}
+
+/** 10. Negative: plain object argument */
+{
+    // @ts-expect-error - plain object is not a ScalarArg
+    colExpr.arr.countMatches({});
+}
+
+/** 11. Negative: extra argument */
+{
+    // @ts-expect-error - countMatches() accepts at most two arguments
+    colExpr.arr.countMatches(2, {}, "extra");
 }
