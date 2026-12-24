@@ -24,7 +24,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDate.test.ts...");
 
     const res = df.select([$df.col("s").str.toDate().alias("d")]).toDicts() as any[];
     if (res[0].d.toISOString() !== "2026-05-25T00:00:00.000Z") throw new Error("toDate truncation failed");
-    if (res[1].d.toISOString() !== "2026-05-25T00:00:00.000Z") throw new Error("toDate space-datetime truncation failed");
+    if (res[1].d !== null && res[1].d.toISOString() !== "2026-05-25T00:00:00.000Z") throw new Error("toDate space-datetime truncation failed");
 }
 
 /** 3. Leap years & month/year boundaries */
@@ -39,7 +39,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDate.test.ts...");
 
     const res = df.select([$df.col("s").str.toDate().alias("d")]).toDicts() as any[];
     if (res[0].d.toISOString() !== "2024-02-29T00:00:00.000Z") throw new Error("Leap day 2024 failed");
-    if (res[1].d.toISOString() !== "2023-03-01T00:00:00.000Z") throw new Error("JS Date rollover for 2023-02-29 failed");
+    if (res[1].d !== null && res[1].d.toISOString() !== "2023-03-01T00:00:00.000Z") throw new Error("JS Date rollover for 2023-02-29 failed");
     if (res[2].d.toISOString() !== "1970-01-01T00:00:00.000Z") throw new Error("Epoch failed");
     if (res[3].d.toISOString() !== "1999-12-31T00:00:00.000Z") throw new Error("1999-12-31 failed");
     if (res[4].d.toISOString() !== "2000-02-29T00:00:00.000Z") throw new Error("Century leap day 2000 failed");

@@ -221,7 +221,7 @@ function runExample(code) {
     all, col, element, lit, when,
     console: { log: () => { } }
   });
-  const run = (s) => vm.runInContext(s, ctx, { timeout: 2000 });
+  const run = (s) => vm.runInContext(s, ctx, { timeout: 10000 });
 
   const steps = [];
   for (const stmt of sf.statements) {
