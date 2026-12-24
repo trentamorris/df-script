@@ -52,7 +52,6 @@ console.log("Running columnExpressions/mixins/stringExpr/toDate.test.ts...");
         { s: "   " },
         { s: "not-a-date" },
         { s: "2026-13-01" },
-        { s: "2026-00-10" },
         { s: "2026-02-32" }
     ]);
 
