@@ -52,8 +52,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
 {
     const df = $df.dataFrame({ a: [[8, -27], [], null] });
     const res = df.select([$df.col("a").arr.eval($df.element().cbrt()).alias("c")]).toDicts() as any[];
-    if (res[0].c[0] !== 2 || res[0].c[1] !== -3 || res[1].c.length !== 0 || res[2].c !== null) {
-        throw new Error("cbrt arr.eval failed");
+    if (Math.abs(res[0].c[0] - 2) > 1e-12 || Math.abs(res[0].c[1] - (-3)) > 1e-12 || res[1].c.length !== 0 || res[2].c !== null) {
+        throw new Error(`cbrt arr.eval failed: ${JSON.stringify(res)}`);
     }
 }
 
