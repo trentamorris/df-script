@@ -155,6 +155,12 @@ export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): D
     } else if (typeof cleanInput === "string") {
         const s = cleanInput.trim();
         if (s.length === 0) return null;
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(s);
+        if (isoMatch) {
+            const month = Number(isoMatch[2]);
+            const day = Number(isoMatch[3]);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        }
         d = new Date(s);
     }
 

@@ -2561,8 +2561,8 @@
     "utils/date.ts:_D2_PATTERN": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 235,
-      "lineStart": 235,
+      "lineEnd": 241,
+      "lineStart": 241,
       "name": "_D2_PATTERN",
       "value": "\"\\\\d{2}\"",
       "visibility": "internal"
@@ -2570,8 +2570,8 @@
     "utils/date.ts:_DIRECTIVES": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 321,
-      "lineStart": 238,
+      "lineEnd": 327,
+      "lineStart": 244,
       "name": "_DIRECTIVES",
       "type": "Record<string, DateDirective>",
       "value": "{\n    \"Y\": {\n        _format: (_d, _locale, _tz, parts) => {\n            const y = parts.year;\n            return y >= 0 ? String(y).padStart(4, \"0\") : \"-\" + String(Math.abs(y)).padStart(4, \"0\");\n        },\n        _parseRegex: _YEAR_PATTERN,\n        _parseField: \"year\"\n    },\n    \"y\": {\n        _format: (_d, _locale, _tz, parts) => _pad2(Math.abs(parts.year) % 100),\n        _parseRegex: _D2_PATTERN,\n        _parseField: \"year\",\n        _parseNormalize: (s) => {\n            const val = parseInt(s, 10);\n            return val + (val >= 69 ? 1900 : 2000);\n        }\n    },\n    \"m\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.month), _parseRegex: _D2_PATTERN, _parseField: \"month\" },\n    \"d\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.day), _parseRegex: _D2_PATTERN, _parseField: \"day\" },\n    \"e\": { _format: (_d, _locale, _tz, parts) => String(parts.day).padStart(2, \" \"), _parseRegex: \"\\\\s?\\\\d{1,2}\", _parseField: \"day\" },\n    \"H\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.hour), _parseRegex: _D2_PATTERN, _parseField: \"hour\" },\n    \"I\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.hour % 12 || 12), _parseRegex: _D2_PATTERN, _parseField: \"hour\" },\n    \"p\": {\n        _format: (_d, _locale, _tz, parts) => parts.hour >= 12 ? \"PM\" : \"AM\",\n        _parseRegex: \"AM|PM|am|pm\",\n        _parseField: \"ampm\",\n        _parseNormalize: (s) => s.toUpperCase()\n    },\n    \"M\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.minute), _parseRegex: _D2_PATTERN, _parseField: \"minute\" },\n    \"S\": { _format: (_d, _locale, _tz, parts) => _pad2(parts.second), _parseRegex: _D2_PATTERN, _parseField: \"second\" },\n    \"A\": { _format: (d, locale, tz) => d.toLocaleDateString(locale, { weekday: \"long\", timeZone: tz }) },\n    \"a\": { _format: (d, locale, tz) => d.toLocaleDateString(locale, { weekday: \"short\", timeZone: tz }) },\n    \"B\": { _format: (d, locale, tz) => d.toLocaleDateString(locale, { month: \"long\", timeZone: tz }) },\n    \"b\": { _format: (d, locale, tz) => d.toLocaleDateString(locale, { month: \"short\", timeZone: tz }) },\n    \"j\": {\n        _format: (_d, _locale, _tz, parts) => String(_getOrdinalDay(createUTCDate(parts.year, parts.month - 1, parts.day)) ?? 1).padStart(3, \"0\"),\n        _parseRegex: \"\\\\d{3}\",\n        _parseField: \"day\",\n        _parseNormalize: (s) => parseInt(s, 10)\n    },\n    \"u\": { _format: (_d, _locale, _tz, parts) => String(parts.dayOfWeek || 7) },\n    \"w\": { _format: (_d, _locale, _tz, parts) => String(parts.dayOfWeek) },\n    \"V\": {\n        _format: (_d, _locale, _tz, parts) => _pad2(_getISO(parts.year, parts.month, parts.day, \"week\") ?? 1),\n        _parseRegex: _D2_PATTERN,\n        _parseNormalize: (s) => parseInt(s, 10)\n    },\n    \"G\": {\n        _format: (_d, _locale, _tz, parts) => String(_getISO(parts.year, parts.month, parts.day, \"year\") ?? parts.year).padStart(4, \"0\"),\n        _parseRegex: _YEAR_PATTERN,\n        _parseNormalize: (s) => parseInt(s, 10)\n    },\n    \"Z\": {\n        _format: (d, locale, tz) => {\n            if (tz.toUpperCase() === \"UTC\") return \"UTC\";\n            const parts = _getCachedTimeZoneNameDtf(locale, tz).formatToParts(d);\n            for (let i = 0, len = parts.length; i < len; i++) {\n                if (parts[i].type === \"timeZoneName\") {\n                    return parts[i].value;\n                }\n            }\n            return \"UTC\";\n        }\n    },\n    \"z\": {\n        _format: (d, _locale, tz) => getTimeZoneOffset(d, tz, { format: \"basic\" }) as string,\n        _parseRegex: `[+-]${_D2_PATTERN}(?::?${_D2_PATTERN})?`,\n        _parseField: \"offset\",\n        _parseNormalize: (s) => s.replace(\":\", \"\")\n    },\n    \"ms\": {\n        _format: (_d, _locale, _tz, parts) => String(parts.ms).padStart(3, \"0\"),\n        _parseRegex: \"\\\\d{1,3}\",\n        _parseField: \"ms\",\n        _parseNormalize: _normalizeSubsecond\n    },\n    \"f\": {\n        _format: (_d, _locale, _tz, parts) => String(parts.ms).padStart(3, \"0\").padEnd(6, \"0\"),\n        _parseRegex: \"\\\\d{1,9}\",\n        _parseField: \"ms\",\n        _parseNormalize: _normalizeSubsecond\n    }\n}",
@@ -2580,8 +2580,8 @@
     "utils/date.ts:_DIRECTIVE_KEYS": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 323,
-      "lineStart": 323,
+      "lineEnd": 329,
+      "lineStart": 329,
       "name": "_DIRECTIVE_KEYS",
       "value": "Object.keys(_DIRECTIVES).concat(\"%\").sort((a, b) => b.length - a.length)",
       "visibility": "internal"
@@ -2589,8 +2589,8 @@
     "utils/date.ts:_FORMAT_REGEX": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 324,
-      "lineStart": 324,
+      "lineEnd": 330,
+      "lineStart": 330,
       "name": "_FORMAT_REGEX",
       "value": "new RegExp(\"%(\" + _DIRECTIVE_KEYS.join(\"|\") + \")\", \"g\")",
       "visibility": "internal"
@@ -2598,8 +2598,8 @@
     "utils/date.ts:_SHORTHANDS": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 332,
-      "lineStart": 326,
+      "lineEnd": 338,
+      "lineStart": 332,
       "name": "_SHORTHANDS",
       "type": "Record<string, string>",
       "value": "{\n    \"%F\": \"%Y-%m-%d\",\n    \"%T\": \"%H:%M:%S\",\n    \"%R\": \"%H:%M\",\n    \"%D\": \"%m/%d/%y\",\n    \"%h\": \"%b\"\n}",
@@ -2608,8 +2608,8 @@
     "utils/date.ts:_YEAR_PATTERN": {
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 236,
-      "lineStart": 236,
+      "lineEnd": 242,
+      "lineStart": 242,
       "name": "_YEAR_PATTERN",
       "value": "\"[+-]?\\\\d{4,}\"",
       "visibility": "internal"
@@ -37582,8 +37582,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 336,
-      "lineStart": 334,
+      "lineEnd": 342,
+      "lineStart": 340,
       "returns": "string",
       "signature": "_expandFormatShorthands(format: string): string",
       "visibility": "internal"
@@ -37743,8 +37743,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 226,
-      "lineStart": 220,
+      "lineEnd": 232,
+      "lineStart": 226,
       "returns": "number | null",
       "signature": "_getISO(y: number, m: number, d: number, field: \"week\" | \"year\" = \"week\"): number | null",
       "visibility": "internal"
@@ -37763,8 +37763,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 218,
-      "lineStart": 214,
+      "lineEnd": 224,
+      "lineStart": 220,
       "returns": "number | null",
       "signature": "_getOrdinalDay(d: Date): number | null",
       "visibility": "internal"
@@ -37897,8 +37897,8 @@
       "code": "function _isDateExcluded(d: Date, excludeWeekdays: number[], holidayTimestamps: Set<number>): boolean {\n    return (excludeWeekdays.length > 0 && excludeWeekdays.includes(d.getUTCDay())) || holidayTimestamps.has(d.getTime());\n}",
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 483,
-      "lineStart": 481,
+      "lineEnd": 489,
+      "lineStart": 487,
       "returns": "boolean",
       "signature": "_isDateExcluded(d: Date, excludeWeekdays: number[], holidayTimestamps: Set<number>): boolean",
       "visibility": "internal"
@@ -38035,8 +38035,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 212,
-      "lineStart": 198,
+      "lineEnd": 218,
+      "lineStart": 204,
       "returns": "number",
       "signature": "_normalizeEpochToMs(n: number | bigint): number",
       "visibility": "internal"
@@ -38051,8 +38051,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 230,
-      "lineStart": 228,
+      "lineEnd": 236,
+      "lineStart": 234,
       "returns": "number",
       "signature": "_normalizeSubsecond(s: string): number",
       "visibility": "internal"
@@ -38066,8 +38066,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 233,
-      "lineStart": 231,
+      "lineEnd": 239,
+      "lineStart": 237,
       "returns": "string",
       "signature": "_pad2(n: number): string",
       "visibility": "internal"
@@ -38097,8 +38097,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 374,
-      "lineStart": 368,
+      "lineEnd": 380,
+      "lineStart": 374,
       "returns": "number",
       "signature": "_parseOffsetMinutes(offsetStr: string): number",
       "visibility": "internal"
@@ -38149,8 +38149,8 @@
       },
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 479,
-      "lineStart": 465,
+      "lineEnd": 485,
+      "lineStart": 471,
       "returns": "Set<number>",
       "signature": "_resolveHolidaySet(holidays?: Set<number> | unknown[], excludeWeekdays: number[] = []): Set<number>",
       "visibility": "internal"
@@ -38180,8 +38180,8 @@
       "code": "function _resolveOffset(val: number | undefined, fallback: number, capacity: number, isOneIndexed = false): number {\n    const raw = val ?? fallback;\n    return raw < 0 ? capacity + (isOneIndexed ? 1 : 0) + raw : raw;\n}",
       "exported": false,
       "filePath": "utils/date.ts",
-      "lineEnd": 581,
-      "lineStart": 578,
+      "lineEnd": 587,
+      "lineStart": 584,
       "returns": "number",
       "signature": "_resolveOffset(val: number | undefined, fallback: number, capacity: number, isOneIndexed = false): number",
       "visibility": "internal"
@@ -40245,8 +40245,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 576,
-      "lineStart": 541,
+      "lineEnd": 582,
+      "lineStart": 547,
       "returns": "number | string",
       "signature": "getTimeZoneOffset(d: Date, timeZone?: string, options?: UtcOffsetOptions): number | string",
       "tests": {
@@ -40630,8 +40630,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 539,
-      "lineStart": 530,
+      "lineEnd": 545,
+      "lineStart": 536,
       "returns": "boolean | null",
       "signature": "isBusinessDay(d: Date, options: IsBusinessDayOptions = {}): boolean | null",
       "tests": {
@@ -41699,8 +41699,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 528,
-      "lineStart": 485,
+      "lineEnd": 534,
+      "lineStart": 491,
       "returns": "number",
       "signature": "offsetDay(d: Date, n: number, {\n        excludeWeekdays = [],\n        holidays = [],\n        roll\n    }: DayOffsetOptions = {}): number",
       "tests": {
@@ -41964,8 +41964,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 597,
-      "lineStart": 582,
+      "lineEnd": 603,
+      "lineStart": 588,
       "returns": "Date",
       "signature": "replaceDateComponents(d: Date, opts: ReplaceDateOptions = {}): Date",
       "tests": {
@@ -42599,8 +42599,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 366,
-      "lineStart": 338,
+      "lineEnd": 372,
+      "lineStart": 344,
       "returns": "string",
       "signature": "strftime(d: Date, {\n        format,\n        locale,\n        timeZone = \"UTC\"\n    }: StrftimeOptions): string",
       "tests": {
@@ -42784,8 +42784,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 463,
-      "lineStart": 376,
+      "lineEnd": 469,
+      "lineStart": 382,
       "returns": "Date | null",
       "signature": "strptime(str: string, {\n        format,\n        strict = true,\n        defaultTimeZone = \"UTC\"\n    }: StrptimeOptions): Date | null",
       "tests": {
@@ -43043,8 +43043,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 197,
-      "lineStart": 189,
+      "lineEnd": 203,
+      "lineStart": 195,
       "returns": "number | bigint",
       "signature": "toEpoch(d: Date, unit: TimeUnit = \"ms\"): number | bigint",
       "tests": {
@@ -43324,7 +43324,7 @@
       "visibility": "internal"
     },
     "toValidDate": {
-      "code": "export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): Date | null {\n    const cleanInput = unboxPrimitiveObj(input);\n    if (cleanInput == null) return null;\n\n    let d: Date | null = null;\n    if (isValidDateObj(cleanInput)) {\n        d = cleanInput;\n    } else if (typeof cleanInput === \"number\" || typeof cleanInput === \"bigint\") {\n        d = new Date(_normalizeEpochToMs(cleanInput));\n    } else if (typeof cleanInput === \"string\") {\n        const s = cleanInput.trim();\n        if (s.length === 0) return null;\n        d = new Date(s);\n    }\n\n    if (!d || !isValidDateObj(d)) return null;\n\n    if (options?.dateOnly) {\n        return createUTCDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());\n    }\n\n    return d;\n}",
+      "code": "export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): Date | null {\n    const cleanInput = unboxPrimitiveObj(input);\n    if (cleanInput == null) return null;\n\n    let d: Date | null = null;\n    if (isValidDateObj(cleanInput)) {\n        d = cleanInput;\n    } else if (typeof cleanInput === \"number\" || typeof cleanInput === \"bigint\") {\n        d = new Date(_normalizeEpochToMs(cleanInput));\n    } else if (typeof cleanInput === \"string\") {\n        const s = cleanInput.trim();\n        if (s.length === 0) return null;\n        const isoMatch = /^(\\d{4})-(\\d{2})-(\\d{2})(?:$|[T\\s])/.exec(s);\n        if (isoMatch) {\n            const month = Number(isoMatch[2]);\n            const day = Number(isoMatch[3]);\n            if (month < 1 || month > 12 || day < 1 || day > 31) return null;\n        }\n        d = new Date(s);\n    }\n\n    if (!d || !isValidDateObj(d)) return null;\n\n    if (options?.dateOnly) {\n        return createUTCDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());\n    }\n\n    return d;\n}",
       "dependencies": {
         "functions": [
           "_normalizeEpochToMs",
@@ -43336,7 +43336,7 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 168,
+      "lineEnd": 174,
       "lineStart": 146,
       "returns": "Date | null",
       "signature": "toValidDate(input: unknown, options?: { dateOnly?: boolean }): Date | null",
@@ -43545,8 +43545,8 @@
       },
       "exported": true,
       "filePath": "utils/date.ts",
-      "lineEnd": 187,
-      "lineStart": 170,
+      "lineEnd": 193,
+      "lineStart": 176,
       "returns": "string | null",
       "signature": "toValidTime(val: unknown): string | null",
       "tests": {
