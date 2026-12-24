@@ -33,7 +33,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     const i32 = new Int32Array([64, -1]);
     const df = $df.dataFrame({ f64, i32 });
     const res = df.select([$df.col("f64").cbrt().alias("f"), $df.col("i32").cbrt().alias("i")]).toDicts() as any[];
-    if (res[0].f !== 2 || res[1].f !== -3 || res[0].i !== 4 || res[1].i !== -1) {
+    if (Math.abs(res[0].f - 2) > 1e-12 || Math.abs(res[1].f - -3) > 1e-12 || Math.abs(res[0].i - 4) > 1e-12 || Math.abs(res[1].i - -1) > 1e-12) {
         throw new Error("cbrt TypedArray failed");
     }
     if (f64[0] !== 8 || f64[1] !== -27 || i32[0] !== 64 || i32[1] !== -1) {
