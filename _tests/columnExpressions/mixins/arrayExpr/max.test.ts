@@ -100,7 +100,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/max.test.ts...");
 {
     const df = $df.dataFrame({ a: [[-0, 0], [0, -0]] });
     const res = df.select([$df.col("a").arr.max().alias("m")]).toDict()["m"];
-    assertEqual(res[0], 0, "-0 before +0");
+    assertEqual(res[0], -0, "-0 before +0");
     assertEqual(res[1], 0, "+0 before -0");
 }
 

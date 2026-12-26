@@ -126,7 +126,7 @@ console.log("Running columnExpressions/mixins/stringExpr/jsonDecode.test.ts...")
     }
 }
 
-/** 12. allowPrimitives: true parses primitive JSON values */
+/** 12. allowPrimitives: true with mixed primitive JSON types throws under strict inference */
 {
     const df = $df.dataFrame([
         { json: "42" },
@@ -134,13 +134,15 @@ console.log("Running columnExpressions/mixins/stringExpr/jsonDecode.test.ts...")
         { json: '"hello"' },
         { json: "null" }
     ]);
-    const res = df.select([
-        $df.col("json").str.jsonDecode({ allowPrimitives: true, fallback: "ERR" }).alias("val")
-    ]).toDicts() as any[];
-    assertEqual(res[0].val, "42", "Primitive number should parse when allowPrimitives is true");
-    assertEqual(res[1].val, "true", "Primitive boolean should parse when allowPrimitives is true");
-    assertEqual(res[2].val, "hello", "Primitive string should parse when allowPrimitives is true");
-    assertEqual(res[3].val, null, "Primitive null should parse when allowPrimitives is true");
+    let threw = false;
+    try {
+        df.select([
+            $df.col("json").str.jsonDecode({ allowPrimitives: true, fallback: "ERR" }).alias("val")
+        ]);
+    } catch (e) {
+        threw = e instanceof TypeError;
+    }
+    assertEqual(threw, true, "Mixed primitive JSON values should throw TypeError under strict inference");
 }
 
 /** 13. trimBeforeParse: true trims leading and trailing whitespace */

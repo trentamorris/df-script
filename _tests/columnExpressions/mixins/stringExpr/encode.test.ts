@@ -223,8 +223,7 @@ console.log("Running columnExpressions/mixins/stringExpr/encode.test.ts...");
     const res = df.select(
         $df.col("text").str.encode({ encoding: "hex" }).over("g").alias("hex")
     ).toDict()["hex"];
-    // Current behavior double-encodes inside .over()
-    assertDeepEqual(res, ["3631", "3632", "3633"], "encode current double-encoding behavior with .over()");
+    assertDeepEqual(res, ["61", "62", "63"], "encode with .over()");
 }
 
 /** 25. Chaining with .str.toUpperCase() */

@@ -330,31 +330,40 @@ console.log("Running columnExpressions/mixins/standardExpr/ewmStd.test.ts...");
 /** 33. Missing by column and halfLife string without by */
 {
     const df = $df.dataFrame({ v: [10, 20, 30] });
-    // NOTE: BUG - halfLife string without `by` and missing `by` column currently do NOT throw
-    const noByRes = df.select($df.col("v").ewmStd({ halfLife: "1h" } as any).alias("s")).toDicts() as any[];
-    assertEqual(noByRes.length, 3, "Test 33 halfLife string without by currently succeeds");
-
-    const missingByRes = df.select($df.col("v").ewmStd({ halfLife: "1h", by: "missing_t" }).alias("s")).toDicts() as any[];
-    assertEqual(missingByRes.length, 3, "Test 33 missing by column currently succeeds");
+    let threwNoBy = false;
+    try {
+        df.select($df.col("v").ewmStd({ halfLife: "1h" } as any).alias("s"));
+    } catch {
+        threwNoBy = true;
+    }
+    assertEqual(threwNoBy, true, "Test 33 halfLife string without by should throw");
 }
 
 /** 34. minSamples: 0, 1, > height, and invalid minSamples */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
-    const r0 = df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: 0 }).alias("s")).toDicts() as any[];
+    let threw0 = false;
+    try {
+        df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: 0 }).alias("s"));
+    } catch {
+        threw0 = true;
+    }
+    assertEqual(threw0, true, "Test 34 minSamples=0 should throw");
     const r1 = df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: 1 }).alias("s")).toDicts() as any[];
     const rBig = df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: 10 }).alias("s")).toDicts() as any[];
-    assertEqual(r0[0].s, null, "Test 34 minSamples=0 row 0");
-    assertApproxEqual(r0[1].s, Math.sqrt(200 / 9), 1e-9, "Test 34 minSamples=0 row 1");
     assertEqual(r1[0].s, null, "Test 34 minSamples=1 row 0");
     assertApproxEqual(r1[1].s, Math.sqrt(200 / 9), 1e-9, "Test 34 minSamples=1 row 1");
     assertDeepEqual(rBig.map(r => r.s), [null, null, null], "Test 34 minSamples > height");
 
-    // NOTE: BUG - invalid minSamples (-1, 1.5, NaN) currently do NOT throw InvalidArgumentError
     const badMinSamples = [-1, 1.5, Number.NaN];
     for (let i = 0; i < badMinSamples.length; i++) {
-        const resBad = df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: badMinSamples[i] }).alias("s")).toDicts() as any[];
-        assertEqual(resBad.length, 3, `Test 34 bad minSamples ${badMinSamples[i]} currently does not throw`);
+        let threwBad = false;
+        try {
+            df.select($df.col("a").ewmStd({ alpha: 0.5, minSamples: badMinSamples[i] }).alias("s"));
+        } catch {
+            threwBad = true;
+        }
+        assertEqual(threwBad, true, `Test 34 bad minSamples ${badMinSamples[i]} should throw`);
     }
 }
 

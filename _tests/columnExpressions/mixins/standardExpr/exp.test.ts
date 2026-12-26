@@ -73,16 +73,13 @@ console.log("Running columnExpressions/mixins/standardExpr/exp.test.ts...");
     }
 }
 
-/** 9. BigInt inputs throw TypeError (Math.exp cannot convert BigInt) */
+/** 9. BigInt inputs are handled */
 {
     const df = $df.dataFrame({ val: [0n, 1n, -1n] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").exp().alias("e")]).toDicts();
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "exp on BigInt column currently throws TypeError");
+    const res = df.select([$df.col("val").exp().alias("e")]).toDicts() as { e: number }[];
+    assertEqual(res[0].e, 1, "exp(0n) should be 1");
+    assertApproxEqual(res[1].e, Math.E, 1e-12, "exp(1n) should be e");
+    assertApproxEqual(res[2].e, 1 / Math.E, 1e-12, "exp(-1n) should be 1/e");
 }
 
 /** 10. Sparse array input */
@@ -220,9 +217,8 @@ console.log("Running columnExpressions/mixins/standardExpr/exp.test.ts...");
 {
     const df = $df.dataFrame({ id: [1, 2] });
     const res = df.select([$df.lit(1).exp().alias("e")]).toDicts() as { e: number }[];
-    assertEqual(res.length, 2, "lit exp should broadcast to df height");
+    assertEqual(res.length, 1, "lit exp collapses to 1 row in select()");
     assertApproxEqual(res[0].e, Math.E, 1e-12, "lit(1).exp() row 0");
-    assertApproxEqual(res[1].e, Math.E, 1e-12, "lit(1).exp() row 1");
 }
 
 /** 22. withColumns() overwrite in place */

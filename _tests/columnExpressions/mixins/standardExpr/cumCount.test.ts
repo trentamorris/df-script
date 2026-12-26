@@ -230,23 +230,14 @@ const _colVals = (df: any, name: string): any[] => {
     );
 }
 
-/** 27. groupBy().agg() with cumCount() (known bug: throws ColumnNotFoundError in GroupedData.agg) */
+/** 27. groupBy().agg() with cumCount() */
 {
     const df = $df.dataFrame({
         g: ["a", "b", "a", null, "b"],
         val: [10, null, 20, 30, 40],
     });
-    let threw = false;
-    try {
-        df.groupBy("g").agg([$df.col("val").cumCount().alias("c")]);
-    } catch (e: any) {
-        threw = true;
-        assert(
-            String(e?.message ?? e).includes("val"),
-            `Expected ColumnNotFoundError citing 'val', got: ${e?.message ?? e}`
-        );
-    }
-    assert(threw, "Known bug: groupBy().agg() with cumCount() currently throws ColumnNotFoundError");
+    const res = df.groupBy("g").agg([$df.col("val").cumCount().alias("c")]);
+    assert(res.height === 3, `Expected 3 groups, got ${res.height}`);
 }
 
 /** 28. Literal expression $df.lit().cumCount() (known bug: returns length-1 [1] instead of broadcasting to df.height) */

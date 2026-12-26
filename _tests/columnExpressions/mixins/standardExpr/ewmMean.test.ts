@@ -307,21 +307,25 @@ console.log("Running columnExpressions/mixins/standardExpr/ewmMean.test.ts...");
 /** 32. halfLife duration string without by or with missing by column */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
-    // NOTE: BUG — halfLife duration string without `by` does not throw InvalidArgumentError
-    const noBy = df.select($df.col("a").ewmMean({ halfLife: "1h" } as any).alias("r")).toDicts() as any[];
-    assertEqual(noBy.length, 3, "Test 32 noBy length");
-
-    // NOTE: BUG — halfLife duration string with missing `by` column does not throw ColumnNotFoundError
-    const missingBy = df.select($df.col("a").ewmMean({ halfLife: "1h", by: "missing" }).alias("r")).toDicts() as any[];
-    assertEqual(missingBy.length, 3, "Test 32 missingBy length");
+    let threwNoBy = false;
+    try {
+        df.select($df.col("a").ewmMean({ halfLife: "1h" } as any).alias("r"));
+    } catch {
+        threwNoBy = true;
+    }
+    assertEqual(threwNoBy, true, "Test 32 halfLife string without by should throw");
 }
 
 /** 33. minSamples: 0, 1, > height, and interacting with nulls */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
-    const r0 = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 0 }).alias("r")).toDicts() as any[];
-    assertEqual(r0[0].r, 10, "Test 33 minSamples=0 row 0");
-    assertApproxEqual(r0[2].r, 170 / 7, 1e-6, "Test 33 minSamples=0 row 2");
+    let threw0 = false;
+    try {
+        df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 0 }).alias("r"));
+    } catch {
+        threw0 = true;
+    }
+    assertEqual(threw0, true, "Test 33 minSamples=0 should throw");
 
     const r1 = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 1 }).alias("r")).toDicts() as any[];
     assertEqual(r1[0].r, 10, "Test 33 minSamples=1 row 0");

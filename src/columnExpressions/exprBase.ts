@@ -96,7 +96,9 @@ export class ExprBase implements IExpr {
     }
 
     _deriveUnary<V = number, Out = unknown, Res = ColumnExpr<unknown>>(fn: (v: V) => Out, options: DeriveNumericOptions): Res {
-        return _derive(this, kleeneUnary(fn as (v: unknown) => unknown, options), options.outputType) as unknown as Res;
+        const res = _derive(this, kleeneUnary(fn as (v: unknown) => unknown, options), options.outputType);
+        if (this._isLiteral) res._isLiteral = true;
+        return res as unknown as Res;
     }
 
     _evaluate(columns: ColumnDict, height: number): ColumnData {

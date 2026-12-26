@@ -21,7 +21,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arctan.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").arctan().alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arctan(-0) should be 0");
+    assertEqual(res[0].a, -0, "arctan(-0) should be -0");
 }
 
 /** 4. Exact domain value 1 returns pi/4 */
@@ -362,42 +362,32 @@ console.log("Running columnExpressions/mixins/standardExpr/arctan.test.ts...");
     assertApproxEqual(res[2].a, Math.atan(0.5), 1e-12, "sparse[2] arctan(0.5)");
 }
 
-/** 44. BigInt array input throws TypeError */
+/** 44. BigInt array input */
 {
     const df = $df.dataFrame({ val: [-1n, 0n, 1n] as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arctan().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan(BigInt[]) should throw TypeError");
+    const res = df.select([$df.col("val").arctan().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 4, 1e-12, "arctan(-1n)");
+    assertEqual(res[1].a, 0, "arctan(0n)");
+    assertApproxEqual(res[2].a, Math.PI / 4, 1e-12, "arctan(1n)");
 }
 
-/** 45. BigInt64Array input throws TypeError */
+/** 45. BigInt64Array input */
 {
     const b64 = new BigInt64Array([-1n, 0n, 1n]);
     const df = $df.dataFrame({ val: b64 as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arctan().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan(BigInt64Array) should throw TypeError");
+    const res = df.select([$df.col("val").arctan().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 4, 1e-12, "arctan(-1n)");
+    assertEqual(res[1].a, 0, "arctan(0n)");
+    assertApproxEqual(res[2].a, Math.PI / 4, 1e-12, "arctan(1n)");
 }
 
-/** 46. BigUint64Array input throws TypeError */
+/** 46. BigUint64Array input */
 {
     const bu64 = new BigUint64Array([0n, 1n]);
     const df = $df.dataFrame({ val: bu64 as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arctan().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan(BigUint64Array) should throw TypeError");
+    const res = df.select([$df.col("val").arctan().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arctan(0n)");
+    assertApproxEqual(res[1].a, Math.PI / 4, 1e-12, "arctan(1n)");
 }
 
 /** 47. ObjectType coercion trap: single-element numeric array [0.5] returns null */

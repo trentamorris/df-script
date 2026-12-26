@@ -21,7 +21,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsin.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").arcsin().alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arcsin(-0) should be 0");
+    assertEqual(res[0].a, -0, "arcsin(-0) should be -0");
 }
 
 /** 4. Exact domain value 1 returns pi/2 */
@@ -406,42 +406,35 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsin.test.ts...");
     assertApproxEqual(res[2].a, Math.PI / 6, 1e-12, "sparse[2] arcsin(0.5)");
 }
 
-/** 49. BigInt array input throws TypeError */
+/** 49. BigInt array input */
 {
     const df = $df.dataFrame({ val: [-1n, 0n, 1n, 2n] as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arcsin().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arcsin(BigInt[]) should throw TypeError");
+    const res = df.select([$df.col("val").arcsin().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 2, 1e-12, "arcsin(-1n)");
+    assertEqual(res[1].a, 0, "arcsin(0n)");
+    assertApproxEqual(res[2].a, Math.PI / 2, 1e-12, "arcsin(1n)");
+    assertEqual(res[3].a, null, "arcsin(2n)");
 }
 
-/** 50. BigInt64Array input throws TypeError */
+/** 50. BigInt64Array input */
 {
     const b64 = new BigInt64Array([-1n, 0n, 1n, -2n]);
     const df = $df.dataFrame({ val: b64 as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arcsin().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arcsin(BigInt64Array) should throw TypeError");
+    const res = df.select([$df.col("val").arcsin().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 2, 1e-12, "arcsin(-1n)");
+    assertEqual(res[1].a, 0, "arcsin(0n)");
+    assertApproxEqual(res[2].a, Math.PI / 2, 1e-12, "arcsin(1n)");
+    assertEqual(res[3].a, null, "arcsin(-2n)");
 }
 
-/** 51. BigUint64Array input throws TypeError */
+/** 51. BigUint64Array input */
 {
     const bu64 = new BigUint64Array([0n, 1n, 2n]);
     const df = $df.dataFrame({ val: bu64 as any });
-    let threw = false;
-    try {
-        df.select([$df.col("val").arcsin().alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arcsin(BigUint64Array) should throw TypeError");
+    const res = df.select([$df.col("val").arcsin().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arcsin(0n)");
+    assertApproxEqual(res[1].a, Math.PI / 2, 1e-12, "arcsin(1n)");
+    assertEqual(res[2].a, null, "arcsin(2n)");
 }
 
 /** 52. ObjectType coercion trap: single-element numeric array [0.5] returns null */

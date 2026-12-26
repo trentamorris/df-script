@@ -195,7 +195,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/contains.test.ts...");
     const dt = new Date(0);
     const df = $df.dataFrame({ arr: [[nested]], dates: [[dt]] });
     const res = df.select(
-        $df.col("arr").arr.contains($df.lit([1, 2])).alias("new_arr"),
+        $df.col("arr").arr.contains([1, 2] as any).alias("new_arr"),
         $df.col("dates").arr.contains(new Date(0)).alias("new_date")
     ).toDicts() as any[];
     if (res[0].new_arr !== false) throw new Error("Expected reference equality (false) for new array");

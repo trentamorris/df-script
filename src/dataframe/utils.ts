@@ -125,6 +125,7 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
     let isArrayVal = true;
     let isBinary = true;
     let isObject = true;
+    let isString = true;
     let fitsInInt64 = true;
     let hasDateObj = false;
     let hasNonNull = false;
@@ -167,8 +168,9 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
         if (!isObj(val) || isUint8) {
             isObject = false;
         }
+        if (typeof val !== "string") isString = false;
 
-        if (!isBinary && !isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject) {
+        if (!isBinary && !isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject && !isString) {
             if (strict) throw new TypeError("Cannot infer a single column type from mixed incompatible values");
             return DataTypeRegistry.Utf8;
         }
@@ -181,6 +183,7 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
     if (isBigInt) return fitsInInt64 ? DataTypeRegistry.Int64 : DataTypeRegistry.UInt64;
     if (isNumeric) return fitsInInt32 ? DataTypeRegistry.Int32 : DataTypeRegistry.Float64;
     if (isDate && hasDateObj) return DataTypeRegistry.Datetime;
+    if (isString) return DataTypeRegistry.Utf8;
     if (isObject) return DataTypeRegistry.Object;
     if (strict) throw new TypeError("Cannot infer a single column type from mixed incompatible values");
     return DataTypeRegistry.Utf8;
@@ -282,7 +285,8 @@ export function writeStringToFileOrStream(
         if (typeof require !== "function") {
             throw new IOStreamError("File writing is not supported in this environment (missing require('fs')).");
         }
-        const fs = require("fs");
+        const req = require;
+        const fs = req("fs");
         fs.writeFileSync(file, content, "utf8");
         return;
     }

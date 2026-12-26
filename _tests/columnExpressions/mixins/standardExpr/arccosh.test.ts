@@ -244,11 +244,11 @@ console.log("Running columnExpressions/mixins/standardExpr/arccosh.test.ts...");
     assertEqual(String(out.schema.a?.name), "Float64", "arccosh output schema dtype should be Float64");
 }
 
-/** 32. Works with $df.lit() (scalar lit returns 1 row; returns Float64 Math.acosh(2)) */
+/** 32. Works with $df.lit() (scalar lit collapses to 1 row; returns Float64 Math.acosh(2)) */
 {
     const df = $df.dataFrame({ x: [1, 2, 3] });
     const res = df.select([$df.lit(2).arccosh().alias("a")]).toDicts() as any[];
-    assertEqual(res.length, 1, "lit(2).arccosh() in select returns 1 row");
+    assertEqual(res.length, 1, "lit(2).arccosh() in select collapses to 1 row");
     assertApproxEqual(res[0].a, Math.acosh(2), 1e-12, "lit(2).arccosh() returns Math.acosh(2)");
 }
 
@@ -288,7 +288,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arccosh.test.ts...");
     assertApproxEqual(res[1].m, (Math.acosh(2) + Math.acosh(10)) / 2, 1e-12, "Group b mean arccosh failed");
 }
 
-/** 36. Window expression with .over("g") (currently double-applies unary fn: arccosh(arccosh(v))) */
+/** 36. Window expression with .over("g") */
 {
     const df = $df.dataFrame({
         g: ["a", "a", "b", "b"],
@@ -296,10 +296,10 @@ console.log("Running columnExpressions/mixins/standardExpr/arccosh.test.ts...");
     });
     const res = df.withColumns($df.col("val").arccosh().over("g").alias("a")).toDicts() as any[];
     assertEqual(res.length, 4, "over() should preserve row count");
-    assertEqual(res[0].a, null, "over() row 0 arccosh(arccosh(1))=null");
-    assertApproxEqual(res[1].a, Math.acosh(Math.acosh(2)), 1e-12, "over() row 1 double-applied arccosh(2)");
-    assertApproxEqual(res[2].a, Math.acosh(Math.acosh(10)), 1e-12, "over() row 2 double-applied arccosh(10)");
-    assertEqual(res[3].a, null, "over() row 3 arccosh(arccosh(1))=null");
+    assertEqual(res[0].a, 0, "over() row 0 arccosh(1)=0");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "over() row 1 arccosh(2)");
+    assertApproxEqual(res[2].a, Math.acosh(10), 1e-12, "over() row 2 arccosh(10)");
+    assertEqual(res[3].a, 0, "over() row 3 arccosh(1)=0");
 }
 
 /** 37. Nested array evaluation with arr.eval() (inner nulls, empty array, outer null) */
@@ -370,40 +370,30 @@ console.log("Running columnExpressions/mixins/standardExpr/arccosh.test.ts...");
     assertApproxEqual(res[2].a, Math.acosh(2), 1e-12, "Sparse array index 2 failed");
 }
 
-/** 43. BigInt input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 43. BigInt input */
 {
     const df = $df.dataFrame({ val: [1n, 2n] as any[] });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arccosh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt in arccosh() to throw TypeError");
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arccosh(1n) should be 0");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "arccosh(2n) should be Math.acosh(2)");
 }
 
-/** 44. BigInt64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 44. BigInt64Array input */
 {
     const df = $df.dataFrame({ val: new BigInt64Array([1n, 2n, -1n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arccosh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt64Array in arccosh() to throw TypeError");
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arccosh(1n) should be 0");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "arccosh(2n) should be Math.acosh(2)");
+    assertEqual(res[2].a, null, "arccosh(-1n) should be null");
 }
 
-/** 45. BigUint64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 45. BigUint64Array input */
 {
     const df = $df.dataFrame({ val: new BigUint64Array([0n, 1n, 2n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arccosh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigUint64Array in arccosh() to throw TypeError");
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(0n) should be null");
+    assertEqual(res[1].a, 0, "arccosh(1n) should be 0");
+    assertApproxEqual(res[2].a, Math.acosh(2), 1e-12, "arccosh(2n) should be Math.acosh(2)");
 }
 
 /** 46. ObjectType coercion trap: single-element array [1] */

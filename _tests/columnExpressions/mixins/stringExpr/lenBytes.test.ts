@@ -299,7 +299,7 @@ console.log("Running columnExpressions/mixins/stringExpr/lenBytes.test.ts...");
 {
     const df = $df.dataFrame({ id: [1, 2] });
     const res = df.select([$df.lit("😀é").str.lenBytes().alias("lb")]).toDict().lb;
-    assertDeepEqual(res, [6, 6], "lit string expression should broadcast UTF-8 byte length (4 + 2 = 6)");
+    assertDeepEqual(res, [6], "lit string expression collapses to 1-row UTF-8 byte length (4 + 2 = 6)");
 }
 
 /** 40. Large 4-byte UTF-8 emoji string (30k emojis = 120,000 bytes) */

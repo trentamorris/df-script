@@ -84,16 +84,14 @@ console.log("Running columnExpressions/mixins/standardExpr/cos.test.ts...");
     }
 }
 
-/** 9. BigInt input (known issue: evalUnaryOp calls Math.cos on BigInt without coercion) */
+/** 9. BigInt input coerces to number before calling Math.cos */
 {
     const df = $df.dataFrame({ val: [0n, 1n, -1n, null] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").cos().alias("c")]);
-    } catch (err: any) {
-        threw = err instanceof TypeError;
-    }
-    assert(threw, "cos on BigInt currently throws TypeError in evalUnaryOp");
+    const res = df.select([$df.col("val").cos().alias("c")]).toDicts() as any[];
+    assertEqual(res[0].c, 1, "cos(0n)");
+    assertApproxEqual(res[1].c, Math.cos(1), 1e-12, "cos(1n)");
+    assertApproxEqual(res[2].c, Math.cos(-1), 1e-12, "cos(-1n)");
+    assertEqual(res[3].c, null, "cos(null)");
 }
 
 /** 10. TypedArray inputs (Int32Array, Float64Array, Float32Array) */
@@ -204,8 +202,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cos.test.ts...");
 {
     const df = $df.dataFrame({ a: [10, 20] });
     const res = df.select([$df.lit(Math.PI).cos().alias("c")]).toDicts() as any[];
+    assertEqual(res.length, 1, "lit(pi).cos() in select() returns 1 row");
     assertApproxEqual(res[0].c, -1, 1e-12, "lit(pi).cos() row 0");
-    assertApproxEqual(res[1].c, -1, 1e-12, "lit(pi).cos() row 1");
 }
 
 /** 20. Default unaliased column name */
@@ -367,7 +365,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cos.test.ts...");
 
     const empty = $df.dataFrame({ a: [] as number[] });
     const emptyOut = empty.select([$df.lit(0).cos().alias("c")]);
-    assertEqual(emptyOut.height, 0, "0-row lit().cos() height should be 0");
+    assertEqual(emptyOut.height, 1, "0-row lit().cos() height should be 1");
     assertEqual(emptyOut.schema.c, DataTypeRegistry.Float64, "0-row lit().cos() schema should be Float64");
 }
 

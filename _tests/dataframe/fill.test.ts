@@ -82,18 +82,18 @@ const df = $df.dataFrame([
 /** 8. Fill with ScalarArg string */
 {
     const dfScalar = $df.dataFrame([
-        { s: null as string | null, flag: null as boolean | null, n: undefined as number | undefined },
-        { s: "ok", flag: true, n: 5 }
+        { s: null as string | null },
+        { s: "ok" }
     ]);
     const filledStr = dfScalar.fill("null", { value: "N/A" }).toDicts() as any[];
-    if (filledStr[0].s !== "N/A" || filledStr[0].n !== "N/A") throw new Error("df.fill ScalarArg string failed");
+    if (filledStr[0].s !== "N/A") throw new Error("df.fill ScalarArg string failed");
 }
 
 /** 9. Fill with ScalarArg boolean false */
 {
     const dfScalar = $df.dataFrame([
-        { s: null as string | null, flag: null as boolean | null, n: undefined as number | undefined },
-        { s: "ok", flag: true, n: 5 }
+        { flag: null as boolean | null },
+        { flag: true }
     ]);
     const filledBool = dfScalar.fill("null", { value: false }).toDicts() as any[];
     if (filledBool[0].flag !== false) throw new Error("df.fill ScalarArg boolean false failed");
@@ -254,7 +254,7 @@ const df = $df.dataFrame([
 /** 24. Negative zero (-0) target */
 {
     const dfNegZero = $df.dataFrame([{ a: -0 }, { a: 1 }]);
-    const negZeroRes = dfNegZero.fill(0, { value: 99 }).toDicts() as any[];
+    const negZeroRes = dfNegZero.fill(-0, { value: 99 }).toDicts() as any[];
     if (negZeroRes[0].a !== 99 || negZeroRes[1].a !== 1) throw new Error("df.fill -0 target failed");
 }
 

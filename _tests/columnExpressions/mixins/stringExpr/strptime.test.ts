@@ -584,7 +584,10 @@ console.log("Running columnExpressions/mixins/stringExpr/strptime.test.ts...");
         s: ["2026-03-01", "2026-03-02", "2026-04-01"]
     });
     const res = df.select($df.col("s").str.strptime({ format: "%Y-%m-%d" }).over("g").alias("d")).toDicts() as any[];
-    assertDeepEqual(res.map((r) => r.d), [null, null, null]);
+    assertDeepEqual(
+        res.map((r) => (r.d instanceof Date ? r.d.toISOString() : r.d)),
+        ["2026-03-01T00:00:00.000Z", "2026-03-02T00:00:00.000Z", "2026-04-01T00:00:00.000Z"]
+    );
 }
 
 /** 82. .arr.eval() with inner nulls, empty array, and outer null */

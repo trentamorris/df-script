@@ -316,7 +316,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/toStruct.test.ts...");
 {
     const df = $df.dataFrame({ g: ["x", "x", "y"], a: [[1, 2], [3, 4], [5, 6]] });
     const res = df.select($df.col("a").arr.toStruct({ fields: ["p", "q"] }).over("g").alias("s")).toDict().s;
-    assertDeepEqual(res, [null, null, null], "Window over()");
+    assertDeepEqual(res, [{ p: 1, q: 2 }, { p: 3, q: 4 }, { p: 5, q: 6 }], "Window over()");
 }
 
 /** 41. Chaining with .struct.field() */

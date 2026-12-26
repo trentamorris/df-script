@@ -265,7 +265,7 @@ console.log("Running columnExpressions/mixins/stringExpr/findMany.test.ts...");
 {
     const df = $df.dataFrame({ g: ["x", "x", "y"], s: ["a", "ba", "a"] });
     const out = df.select($df.col("s").str.findMany(["a"]).over("g").alias("r")).toDict()["r"];
-    assertDeepEqual(out, [[null], [null], [null]], "window over()");
+    assertDeepEqual(out, [[0], [1], [0]], "window over()");
 }
 
 /** 37. Chaining .arr.eval() */

@@ -4,7 +4,7 @@
 import type { IExpr, ColumnData, ColumnDict } from "../types";
 import type { BinaryMeta, KleeneOpOptions, ProxyPropertyResolver } from "./types";
 import { isExpr } from "./exprBase";
-import { isArrayOrTypedArray, sortArray, toCanonicalString } from "../utils";
+import { isArrayOrTypedArray, isScalarEqual, sortArray, toCanonicalString } from "../utils";
 import { isValidDateObj } from "../utils/object";
 import { resolveWindowExpr } from "../dataframe/utils";
 
@@ -96,6 +96,15 @@ export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: un
         const rResolved = expr._resolve(other, columns, height);
         const result = new Array(height);
         if (isArrayOrTypedArray(rResolved)) {
+            if (height === 1 && rResolved.length > 1) {
+                const v0 = vArray[0];
+                const rLen = rResolved.length;
+                const broadcast = new Array(rLen);
+                for (let i = 0; i < rLen; i++) {
+                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric);
+                }
+                return broadcast;
+            }
             for (let i = 0; i < height; i++) {
                 result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric);
             }
@@ -220,9 +229,7 @@ export function compareMissing(vArray: ArrayLike<unknown>, rResolved: unknown): 
         if (v == null || r == null) {
             result[i] = v == null && r == null;
         } else {
-            const normV = typeof v === "object" && isValidDateObj(v) ? v.getTime() : v;
-            const normR = typeof r === "object" && isValidDateObj(r) ? r.getTime() : r;
-            result[i] = normV === normR;
+            result[i] = isScalarEqual(v, r);
         }
     }
     return result;

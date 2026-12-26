@@ -163,7 +163,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMin.test.ts...");
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMin().alias("c")]);
     assertEqual(res.height, 0, "0-row result has height 0");
-    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Utf8.name, "0-row result currently yields Utf8 schema");
+    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row result yields Float64 schema");
 }
 
 /** 21. 1-row DataFrame */
@@ -330,7 +330,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMin.test.ts...");
     const df = $df.dataFrame({ val: new Float64Array([0, -0, 0]) });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assert(Object.is(res[0].c, 0), "reverse signed zero row 0");
-    assert(Object.is(res[1].c, 0), "reverse signed zero row 1");
+    assert(Object.is(res[1].c, -0), "reverse signed zero row 1");
     assert(Object.is(res[2].c, 0), "reverse signed zero row 2");
 }
 
@@ -361,7 +361,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMin.test.ts...");
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]);
     assertEqual(res.height, 0, "0-row reverse result has height 0");
-    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Utf8.name, "0-row reverse result schema");
+    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row reverse result schema");
 }
 
 /** 41. reverse: true on 1-row DataFrame */

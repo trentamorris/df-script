@@ -24,7 +24,8 @@ import {
     materializeJoinedDataFrame,
     resolveExprOutputType,
     writeStringToFileOrStream,
-    partitionByColumns
+    partitionByColumns,
+    resolveWindowExpr
 } from "./utils"
 
 /**
@@ -455,7 +456,10 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
         const evaluatedExprs: ColumnData[] = new Array(numExprs);
         for (let i = 0; i < numExprs; i++) {
-            evaluatedExprs[i] = expandedExprs[i]._evaluate(this._columns, height);
+            const expr = expandedExprs[i];
+            evaluatedExprs[i] = (expr._evaluateWindow || expr._partitionBy)
+                ? resolveWindowExpr(expr, this._columns, height)
+                : expr._evaluate(this._columns, height);
         }
 
         let currentIndex = 0;
@@ -1673,7 +1677,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * Transposes rows into columns and columns into rows.
      * @param {TransposeOptions} [options] Transpose layout options.
      * @example
-     * const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
+     * const df = $df.dataFrame({ q1: [100, 150], q2: [120, 180], q3: [140, 200] });
      * df.transpose({ includeHeader: true, headerName: "metric" });
      */
     transpose<U extends RowRecord = RowRecord>({
@@ -1995,7 +1999,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             throw new IOStreamError("File writing is not supported (missing require('fs')).");
         }
 
-        const fs = require("fs");
+        const req = require;
+        const fs = req("fs");
         const fd = fs.openSync(file, "w");
         try {
             stringifyCSV(this._columns, this._height, {

@@ -270,7 +270,7 @@ console.log("Running columnExpressions/mixins/stringExpr/escapeRegex.test.ts..."
 {
     const df = $df.dataFrame({ g: ["A", "B", "A"], s: ["1.2", "3+4", null] });
     const out = df.select($df.col("s").str.escapeRegex().over("g").alias("e")).toDict().e;
-    assertDeepEqual(out, ["1\\\\\\.2", "3\\\\\\+4", null]);
+    assertDeepEqual(out, ["1\\.2", "3\\+4", null]);
 }
 
 /** 41. Works inside .arr.eval() */

@@ -70,7 +70,7 @@ console.log("Running columnExpressions/mixins/standardExpr/copySign.test.ts...")
 {
     const df = $df.dataFrame({ a: [3], b: [-0] });
     const res = df.select([$df.col("a").copySign($df.col("b")).alias("c")]).toDicts() as any[];
-    assertEqual(res[0].c, 3, "copySign(3, -0) returns 3 in current impl (Math.sign(-0) || 1)");
+    assertEqual(res[0].c, -3, "copySign(3, -0) returns -3");
 }
 
 /** 11. NaN in magnitude */

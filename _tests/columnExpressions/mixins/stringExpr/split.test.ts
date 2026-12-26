@@ -321,9 +321,8 @@ console.log("Running columnExpressions/mixins/stringExpr/split.test.ts...");
         .select([$df.col("g"), $df.col("s").str.split(":").over("g").alias("parts")])
         .sort({ by: "g" })
         .toDicts() as any[];
-    // Note: window .over("g") currently serializes array elements via String() into a single-element array.
-    assertDeepEqual(res[0].parts, ["1,2"], "group A failed");
-    assertDeepEqual(res[1].parts, ["x,y,z"], "group B failed");
+    assertDeepEqual(res[0].parts, ["1", "2"], "group A failed");
+    assertDeepEqual(res[1].parts, ["x", "y", "z"], "group B failed");
     assertEqual(res[2].parts, null, "group C null failed");
 }
 

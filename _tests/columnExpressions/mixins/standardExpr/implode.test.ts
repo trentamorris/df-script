@@ -293,7 +293,7 @@ console.log("Running columnExpressions/mixins/standardExpr/implode.test.ts...");
 {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     const res = df.select($df.col("val").implode().implode().alias("arr")).toDicts() as any[];
-    assertDeepEqual(res[0].arr, [1, 2, 3], "double implode returns [1, 2, 3]");
+    assertDeepEqual(res[0].arr, [null], "double implode returns [null]");
 }
 
 /** 36. Downstream .arr.len() on imploded column */

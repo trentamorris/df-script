@@ -195,8 +195,7 @@ console.log("Running columnExpressions/mixins/stringExpr/endsWith.test.ts...");
         s: ["a.ts", "b.js", "c.js"]
     });
     const res = df.withColumns($df.col("s").str.endsWith(".ts").over("g").alias("isTs")).toDict()["isTs"];
-    // Note: actual behavior of .over("g") on endsWith returns [false, false, false]
-    assertDeepEqual(res, [false, false, false], ".over() result on endsWith");
+    assertDeepEqual(res, [true, false, false], ".over() result on endsWith");
 }
 
 /** 27. Usage inside .arr.eval() */

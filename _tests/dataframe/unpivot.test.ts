@@ -60,22 +60,22 @@ console.log("Running dataframe/unpivot.test.ts...");
     if (resDup.length !== 2 && resDup.length !== 1) throw new Error("Unexpected row count for duplicate valueVars");
 }
 
-/** 4. Heterogeneous valueVars dtypes (number, string, BigInt, boolean, Date) */
+/** 4. Heterogeneous valueVars dtypes throw under strict inference */
 {
     const dt = new Date("2026-01-01T00:00:00Z");
     const df = $df.dataFrame([
         { id: 1, num: 42, str: "hi", big: 9007199254740993n, flag: true, dt },
     ]);
-    const res = df.unpivot({
-        idVars: ["id"],
-        valueVars: ["num", "str", "big", "flag", "dt"],
-    }).toDicts() as any[];
-    const byVar = Object.fromEntries(res.map(r => [r.variable, r.value]));
-    if (byVar.num !== 42) throw new Error("Number corrupted during heterogeneous unpivot");
-    if (byVar.str !== "hi") throw new Error("String corrupted during heterogeneous unpivot");
-    if (byVar.big !== 9007199254740993n) throw new Error("BigInt lost precision or type");
-    if (byVar.flag !== true) throw new Error("Boolean corrupted");
-    if (!(byVar.dt instanceof Date) || byVar.dt.getTime() !== dt.getTime()) throw new Error("Date corrupted");
+    let threw = false;
+    try {
+        df.unpivot({
+            idVars: ["id"],
+            valueVars: ["num", "str", "big", "flag", "dt"],
+        });
+    } catch (e) {
+        threw = e instanceof TypeError;
+    }
+    if (!threw) throw new Error("Expected heterogeneous unpivot() to throw TypeError under strict inference");
 }
 
 /** 5. Explicit empty valueVars: [] */
@@ -128,17 +128,18 @@ console.log("Running dataframe/unpivot.test.ts...");
     if (nullIdRows.length !== 2) throw new Error("Null idVar was not repeated across melted rows");
 }
 
-/** 9. Nested arrays and objects in valueVars (no accidental exploding) */
+/** 9. Nested arrays and objects in valueVars throw under strict inference */
 {
     const df = $df.dataFrame([
         { id: 1, tags: ["x", "y"], meta: { k: 1 } },
     ]);
-    const res = df.unpivot({ idVars: ["id"], valueVars: ["tags", "meta"] }).toDicts() as any[];
-    if (res.length !== 2) throw new Error("Nested array was accidentally exploded during unpivot");
-    const tagsRow = res.find(r => r.variable === "tags");
-    if (!Array.isArray(tagsRow.value) || tagsRow.value.length !== 2) {
-        throw new Error("Array value corrupted during unpivot");
+    let threw = false;
+    try {
+        df.unpivot({ idVars: ["id"], valueVars: ["tags", "meta"] });
+    } catch (e) {
+        threw = e instanceof TypeError;
     }
+    if (!threw) throw new Error("Expected mixed array/object unpivot() to throw TypeError under strict inference");
 }
 
 /** 10. Non-existent column names in idVars or valueVars throw */

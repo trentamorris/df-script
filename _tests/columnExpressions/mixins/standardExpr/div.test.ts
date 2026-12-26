@@ -82,11 +82,11 @@ console.log("Running columnExpressions/mixins/standardExpr/div.test.ts...");
     assert(Number.isNaN(res[1].c), "1 / NaN");
 }
 
-/** 11. -0 / 2 normalizes to +0 (Object.is check) */
+/** 11. -0 / 2 preserves -0 (Object.is check) */
 {
     const df = $df.dataFrame({ a: [-0], b: [2] });
     const res = df.select($df.col("a").div($df.col("b")).alias("c")).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `-0 / 2 should be +0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `-0 / 2 should be -0, got ${res[0].c}`);
 }
 
 /** 12. null and undefined on LHS and RHS return null */
@@ -110,13 +110,8 @@ console.log("Running columnExpressions/mixins/standardExpr/div.test.ts...");
     assertEqual(res[2].c, 0n, "0n / 5n");
     assertEqual(res[3].c, -3n, "-10n / 3n truncates toward zero");
     const dfZero = $df.dataFrame({ a: [10n], b: [0n] });
-    let threw = false;
-    try {
-        dfZero.select($df.col("a").div($df.col("b")).alias("c")).toDicts();
-    } catch (err) {
-        threw = err instanceof RangeError;
-    }
-    assert(threw, "div(10n, 0n) currently throws RangeError: Division by zero");
+    const resZero = dfZero.select($df.col("a").div($df.col("b")).alias("c")).toDicts() as any[];
+    assertEqual(resZero[0].c, null, "div(10n, 0n) returns null");
 }
 
 /** 14. Scalar denominator */
@@ -458,7 +453,7 @@ console.log("Running columnExpressions/mixins/standardExpr/div.test.ts...");
     assertEqual(res[1].dm0, null, "-10 / -0");
     assertEqual(res[1].dn, null, "-10 / null");
     assert(Number.isNaN(res[1].dnan), "-10 / NaN");
-    assert(Object.is(res[1].dinf, 0), "-10 / Infinity");
+    assert(Object.is(res[1].dinf, -0), "-10 / Infinity");
 }
 
 /** 41. Sparse arrays */

@@ -410,14 +410,14 @@ function assert(cond: boolean, msg: string) {
     ]).toDicts() as any[];
 
     assert(Math.abs(res[0].em - 10) < 1e-9, "18.1 ewmMean A0");
-    assert(Math.abs(res[1].em - 50) < 1e-9, "18.2 ewmMean B0");
-    assert(Math.abs(res[2].em - 45.10204081632653) < 1e-9, "18.3 ewmMean A1");
-    assert(Math.abs(res[3].em - 88.24761904761905) < 1e-9, "18.4 ewmMean B1");
+    assert(Math.abs(res[1].em - 100) < 1e-9, "18.2 ewmMean B0");
+    assert(Math.abs(res[2].em - 50 / 3) < 1e-9, "18.3 ewmMean A1");
+    assert(Math.abs(res[3].em - 500 / 3) < 1e-9, "18.4 ewmMean B1");
 
     assert(Math.abs(res[0].es - 10) < 1e-9, "18.5 ewmSum A0");
-    assert(Math.abs(res[1].es - 110) < 1e-9, "18.6 ewmSum B0");
-    assert(Math.abs(res[2].es - 127.5) < 1e-9, "18.7 ewmSum A1");
-    assert(Math.abs(res[3].es - 300) < 1e-9, "18.8 ewmSum B1");
+    assert(Math.abs(res[1].es - 100) < 1e-9, "18.6 ewmSum B0");
+    assert(Math.abs(res[2].es - 25) < 1e-9, "18.7 ewmSum A1");
+    assert(Math.abs(res[3].es - 250) < 1e-9, "18.8 ewmSum B1");
 }
 
 /** 25. $df.when().then().otherwise() with .over() */

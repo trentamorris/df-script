@@ -293,9 +293,8 @@ console.log("Running columnExpressions/mixins/standardExpr/abs.test.ts...");
 {
     const df = $df.dataFrame({ a: [1, 2] });
     const res = df.select([$df.lit(-42).abs().alias("r")]).toDicts() as any[];
-    assertEqual(res.length, 2, "lit(-42).abs() in select() broadcasts to df.height");
+    assertEqual(res.length, 1, "lit(-42).abs() in select() collapses to 1 row");
     assertEqual(res[0].r, 42, "lit(-42).abs() row 0 should be 42");
-    assertEqual(res[1].r, 42, "lit(-42).abs() row 1 should be 42");
 }
 
 /** 36. df.slice(1, 3) */
@@ -514,15 +513,16 @@ console.log("Running columnExpressions/mixins/standardExpr/abs.test.ts...");
     assertEqual(res[1].r, 5000, "abs(Date(5000)) should be 5000");
 }
 
-/** 55. Mixed-type ObjectType column (number, BigInt, string, null) */
+/** 55. Mixed-type ObjectType column (number, BigInt, string, null) throws under strict inference */
 {
     const df = $df.dataFrame({ m: [-10, -20n, "-30", null, -0] as any[] }, { m: $df.Object });
-    const res = df.select([$df.col("m").abs().alias("r")]).toDicts() as any[];
-    assertEqual(res[0].r, "10", "mixed number returned as string");
-    assertEqual(res[1].r, "20", "mixed BigInt returned as string");
-    assertEqual(res[2].r, null, "mixed string stays null");
-    assertEqual(res[3].r, null, "mixed null stays null");
-    assertEqual(res[4].r, "0", "mixed -0 -> '0'");
+    let threw = false;
+    try {
+        df.select([$df.col("m").abs().alias("r")]);
+    } catch (e) {
+        threw = e instanceof TypeError;
+    }
+    assertEqual(threw, true, "mixed number/BigInt abs() should throw TypeError under strict inference");
 }
 
 /** 56. Repeated evaluation of the same expression instance is idempotent */

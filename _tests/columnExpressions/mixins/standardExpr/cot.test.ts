@@ -292,8 +292,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cot.test.ts...");
     const df = $df.dataFrame({ x: [1, 2] });
     const res = df.select([$df.lit(Math.PI / 4).cot().alias("c")]).toDicts() as any[];
 
+    assertEqual(res.length, 1, "lit cot collapses to 1 row in select");
     assertApproxEqual(res[0].c, 1, 1e-12, "lit cot row 0");
-    assertApproxEqual(res[1].c, 1, 1e-12, "lit cot row 1");
 }
 
 /** 27. Default unaliased column name and computed value */
@@ -480,12 +480,12 @@ console.log("Running columnExpressions/mixins/standardExpr/cot.test.ts...");
 {
     const df = $df.dataFrame({ x: [1, 2] });
     const resZero = df.select([$df.lit(0).cot().alias("c")]).toDicts() as any[];
+    assertEqual(resZero.length, 1, "lit(0).cot() collapses to 1 row in select");
     assert(Object.is(resZero[0].c, null), "lit(0).cot() row 0");
-    assert(Object.is(resZero[1].c, null), "lit(0).cot() row 1");
 
     const empty = $df.dataFrame({ x: [] as number[] });
     const outEmpty = empty.select([$df.lit(Math.PI / 4).cot().alias("c")]);
-    assertEqual(outEmpty.height, 0, "lit cot on 0-row DF height");
+    assertEqual(outEmpty.height, 1, "lit cot on 0-row DF height");
 }
 
 /** 41. Empty slice df.slice(2, 2) and 0-row groupBy */

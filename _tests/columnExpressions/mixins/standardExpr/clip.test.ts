@@ -65,12 +65,12 @@ console.log("Running columnExpressions/mixins/standardExpr/clip.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0, 0, -5, 5] });
     const res = df.select($df.col("val").clip(0, 10).alias("c")).toDicts() as any[];
-    assertEqual(res[0].c, 0, "-0 clipped to [0, 10]");
+    assertEqual(res[0].c, -0, "-0 clipped to [0, 10]");
     assertEqual(res[1].c, 0, "0 clipped to [0, 10]");
     assertEqual(res[2].c, 0, "-5 clipped to [0, 10]");
     assertEqual(res[3].c, 5, "5 clipped to [0, 10]");
     const inRange = $df.dataFrame({ val: [-0] }).select($df.col("val").clip(-5, 5).alias("c")).toDicts() as any[];
-    assert(Object.is(inRange[0].c, 0), "-0 inside [-5, 5] normalizes to +0");
+    assert(Object.is(inRange[0].c, -0), "-0 inside [-5, 5] preserves -0");
 }
 
 /** 10. NaN in value propagates NaN */
@@ -374,11 +374,11 @@ console.log("Running columnExpressions/mixins/standardExpr/clip.test.ts...");
 {
     const df = $df.dataFrame({ x: [1, 2, 3] });
     const res = df.select($df.lit(15).clip(0, 10).alias("c")).toDicts() as any[];
-    assertDeepEqual(res.map(r => r.c), [10, 10, 10], "lit(15).clip(0, 10) broadcast");
+    assertDeepEqual(res.map(r => r.c), [10], "lit(15).clip(0, 10) in select() returns 1 row");
 
     const empty = $df.dataFrame({ x: [] as number[] });
     const emptyOut = empty.select($df.lit(15).clip(0, 10).alias("c"));
-    assertEqual(emptyOut.height, 0, "lit(15).clip(0, 10) on 0-row DF height");
+    assertEqual(emptyOut.height, 1, "lit(15).clip(0, 10) on 0-row DF height");
     assertEqual(emptyOut.schema.c, DataTypeRegistry.Float64, "lit(15).clip(0, 10) on 0-row DF schema");
 }
 

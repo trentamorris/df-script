@@ -531,7 +531,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eq.test.ts...");
     });
     const ab = df.select($df.col("a").eq($df.col("b")).alias("r")).toDict()["r"];
     const ba = df.select($df.col("b").eq($df.col("a")).alias("r")).toDict()["r"];
-    assertDeepEqual(ab, [true, false, true, false, false, false, null, null, null, false], "Expected Kleene results");
+    assertDeepEqual(ab, [true, false, true, true, false, false, null, null, null, false], "Expected Kleene results");
     assertDeepEqual(ab, ba, "eq() must be symmetric");
 }
 
@@ -545,7 +545,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eq.test.ts...");
     const df2 = $df.dataFrame({ x: [NaN, null, undefined, Infinity, -Infinity, -0, ""] });
     assertDeepEqual(
         df2.select($df.col("x").eq($df.col("x")).alias("r")).toDict()["r"],
-        [false, null, null, true, true, true, true],
+        [true, null, null, true, true, true, true],
         "Reflexivity exceptions"
     );
 }
@@ -562,7 +562,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eq.test.ts...");
 {
     const df = $df.dataFrame({ a: [1, 2, 3, 2] });
     assertDeepEqual(df.select($df.col("a").eq($df.col("a").first()).alias("r")).toDict()["r"], [true, false, false, false], "col.eq(first())");
-    assertDeepEqual(df.select($df.col("a").first().eq($df.col("a")).alias("r")).toDict()["r"], [true, false, false, false], "first().eq(col)");
+    assertDeepEqual(df.select($df.col("a").first().eq($df.col("a")).alias("r")).toDict()["r"], [true], "first().eq(col)");
 }
 
 /** 61. Aliased RHS does not override default LHS column name */

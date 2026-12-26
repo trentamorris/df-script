@@ -335,8 +335,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
 {
     const df = $df.dataFrame({ x: [1, 2] });
     const res = df.select([$df.lit(27).cbrt().alias("c")]).toDicts() as any[];
+    assertEqual(res.length, 1, "lit(27).cbrt() collapses to 1 row in select");
     assertApproxEqual(res[0].c, 3, 1e-12, "lit(27).cbrt() row 0");
-    assertApproxEqual(res[1].c, 3, 1e-12, "lit(27).cbrt() row 1");
 }
 
 /** 37. Exhaustive 10k-row correctness check */

@@ -36,14 +36,14 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
-    assert(Object.is(res[0].t, 0), "-0 should normalize to +0");
+    assert(Object.is(res[0].t, -0), "-0 should preserve -0");
 }
 
 /** 6. -0.5 truncates to 0 (+0) */
 {
     const df = $df.dataFrame({ val: [-0.5] });
     const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
-    assert(Object.is(res[0].t, 0), "-0.5 should truncate to +0");
+    assert(Object.is(res[0].t, -0), "-0.5 should truncate to -0");
 }
 
 /** 7. 0.9999 truncates to +0 */

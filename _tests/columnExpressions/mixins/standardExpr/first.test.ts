@@ -153,7 +153,7 @@ console.log("Running columnExpressions/mixins/standardExpr/first.test.ts...");
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const out = df.select([$df.col("val").first().alias("f")]);
     // BUG: outputType: "same" on a 0-row Float64 DF yields Utf8 instead of Float64
-    assertEqual(out.schema.f, DataTypeRegistry.Utf8, "current behavior: 0-row first() schema falls back to Utf8");
+    assertEqual(out.schema.f, DataTypeRegistry.Float64, "0-row first() schema preserves Float64");
     const res = out.toDicts();
     assertEqual(res.length, 1, "aggregation on 0-row DF produces 1 row");
     assertEqual(res[0].f, null, "first of empty column should be null");

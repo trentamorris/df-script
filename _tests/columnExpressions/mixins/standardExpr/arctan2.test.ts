@@ -70,21 +70,21 @@ console.log("Running columnExpressions/mixins/standardExpr/arctan2.test.ts...");
 {
     const df = $df.dataFrame({ y: [0], x: [-0] });
     const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arctan2(+0, -0) should be 0 after -0 normalization");
+    assertEqual(res[0].a, Math.PI, "arctan2(+0, -0) should be Math.PI");
 }
 
 /** 11. Signed zeros (-0, +0) returns 0 (-0 is normalized to +0) */
 {
     const df = $df.dataFrame({ y: [-0], x: [0] });
     const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arctan2(-0, +0) should be 0 after -0 normalization");
+    assertEqual(res[0].a, -0, "arctan2(-0, +0) should be -0");
 }
 
 /** 12. Signed zeros (-0, -0) returns 0 (-0 is normalized to +0) */
 {
     const df = $df.dataFrame({ y: [-0], x: [-0] });
     const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arctan2(-0, -0) should be 0 after -0 normalization");
+    assertEqual(res[0].a, -Math.PI, "arctan2(-0, -0) should be -Math.PI");
 }
 
 /** 13. (+Infinity, +Infinity) returns pi/4 */
@@ -410,44 +410,34 @@ console.log("Running columnExpressions/mixins/standardExpr/arctan2.test.ts...");
     assertApproxEqual(res[2].a, Math.atan2(0.5, 1), 1e-12, "sparse[2] arctan2(0.5, 1)");
 }
 
-/** 51. BigInt array input throws TypeError */
+/** 51. BigInt array input */
 {
     const df = $df.dataFrame({ y: [-1n, 0n, 1n] as any, x: [1n, 1n, 1n] as any });
-    let threw = false;
-    try {
-        df.select([$df.col("y").arctan2($df.col("x")).alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan2(BigInt[], BigInt[]) should throw TypeError");
+    const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 4, 1e-12, "arctan2(-1n, 1n)");
+    assertEqual(res[1].a, 0, "arctan2(0n, 1n)");
+    assertApproxEqual(res[2].a, Math.PI / 4, 1e-12, "arctan2(1n, 1n)");
 }
 
-/** 52. BigInt64Array input throws TypeError */
+/** 52. BigInt64Array input */
 {
     const y = new BigInt64Array([-1n, 0n, 1n]);
     const x = new BigInt64Array([1n, 1n, 1n]);
     const df = $df.dataFrame({ y: y as any, x: x as any });
-    let threw = false;
-    try {
-        df.select([$df.col("y").arctan2($df.col("x")).alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan2(BigInt64Array, BigInt64Array) should throw TypeError");
+    const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, -Math.PI / 4, 1e-12, "arctan2(-1n, 1n)");
+    assertEqual(res[1].a, 0, "arctan2(0n, 1n)");
+    assertApproxEqual(res[2].a, Math.PI / 4, 1e-12, "arctan2(1n, 1n)");
 }
 
-/** 53. BigUint64Array input throws TypeError */
+/** 53. BigUint64Array input */
 {
     const y = new BigUint64Array([0n, 1n]);
     const x = new BigUint64Array([1n, 1n]);
     const df = $df.dataFrame({ y: y as any, x: x as any });
-    let threw = false;
-    try {
-        df.select([$df.col("y").arctan2($df.col("x")).alias("a")]);
-    } catch (e: any) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "arctan2(BigUint64Array, BigUint64Array) should throw TypeError");
+    const res = df.select([$df.col("y").arctan2($df.col("x")).alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arctan2(0n, 1n)");
+    assertApproxEqual(res[1].a, Math.PI / 4, 1e-12, "arctan2(1n, 1n)");
 }
 
 /** 54. ObjectType coercion trap: single-element numeric array [0.5] returns null */

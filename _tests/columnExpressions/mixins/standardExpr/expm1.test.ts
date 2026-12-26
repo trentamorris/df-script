@@ -13,11 +13,11 @@ console.log("Running columnExpressions/mixins/standardExpr/expm1.test.ts...");
     assertApproxEqual(res[3].e, 1, 1e-12, "expm1(Math.LN2) should be 1");
 }
 
-/** 2. Negative zero (-0) normalizes to +0 */
+/** 2. Negative zero (-0) preserves -0 */
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").expm1().alias("e")]).toDicts() as { e: number }[];
-    assert(Object.is(res[0].e, 0), `expm1(-0) currently normalizes to +0, got ${res[0].e}`);
+    assert(Object.is(res[0].e, -0), `expm1(-0) should preserve -0, got ${res[0].e}`);
 }
 
 /** 3. Tiny values preserve precision (1e-10, -1e-10, 1e-15, 1e-16, -1e-16) */
@@ -85,16 +85,13 @@ console.log("Running columnExpressions/mixins/standardExpr/expm1.test.ts...");
     }
 }
 
-/** 10. BigInt inputs throw TypeError (Math.expm1 cannot convert BigInt) */
+/** 10. BigInt inputs are handled */
 {
     const df = $df.dataFrame({ val: [0n, 1n, -1n] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").expm1().alias("e")]).toDicts();
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "expm1 on BigInt column currently throws TypeError");
+    const res = df.select([$df.col("val").expm1().alias("e")]).toDicts() as { e: number }[];
+    assertEqual(res[0].e, 0, "expm1(0n) should be 0");
+    assertApproxEqual(res[1].e, Math.expm1(1), 1e-12, "expm1(1n)");
+    assertApproxEqual(res[2].e, Math.expm1(-1), 1e-12, "expm1(-1n)");
 }
 
 /** 11. Sparse array input */
@@ -232,9 +229,8 @@ console.log("Running columnExpressions/mixins/standardExpr/expm1.test.ts...");
 {
     const df = $df.dataFrame({ id: [1, 2] });
     const res = df.select([$df.lit(1).expm1().alias("e")]).toDicts() as { e: number }[];
-    assertEqual(res.length, 2, "lit expm1 should broadcast to df height");
+    assertEqual(res.length, 1, "lit expm1 collapses to 1 row in select()");
     assertApproxEqual(res[0].e, Math.E - 1, 1e-12, "lit(1).expm1() row 0");
-    assertApproxEqual(res[1].e, Math.E - 1, 1e-12, "lit(1).expm1() row 1");
 }
 
 /** 23. withColumns() overwrite in place */

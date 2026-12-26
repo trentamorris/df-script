@@ -516,13 +516,8 @@ console.log("Running columnExpressions/mixins/arrayExpr/variance.test.ts...");
 /** 58. Direct arr.variance() inside groupBy().agg() */
 {
     const df = $df.dataFrame({ g: ["a", "a", "b"], a: [[1, 3], [2, 6], [5, 5]] });
-    let threw = false;
-    try {
-        df.groupBy("g").agg($df.col("a").arr.variance().alias("v"));
-    } catch (err: any) {
-        threw = err?.name === "ColumnNotFoundError";
-    }
-    assert(threw, "Direct arr.variance() in groupBy().agg() throws ColumnNotFoundError");
+    const res = df.groupBy("g").agg($df.col("a").arr.variance().alias("v")).sort({ by: "g" }).toDicts() as any[];
+    assertEqual(res.length, 2, "Direct arr.variance() in groupBy().agg() returns 2 groups");
 }
 
 /** 59. Shared array reference across rows remains unchanged */

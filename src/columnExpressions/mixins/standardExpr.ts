@@ -41,6 +41,7 @@ import {
     isArrayOfType,
     safeDiv,
     isArrayOrTypedArray,
+    isScalarEqual,
     isValidNumber,
     mulberry32,
     parseDurationString,
@@ -1277,11 +1278,17 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     isNDistinct(index: number, options: IsNDistinctOptions = {}): ColumnExpr<boolean> {
         const { nullOnOob = true } = options;
-        return this._derive((vArray, columns) => {
-            const { values } = getUniqueArrayStats(vArray, { strict: true, includeNulls: false });
-            const targetVal = getArrayElement(values, index, nullOnOob);
-            const expr = Number.isNaN(targetVal) ? this.isNan() : this.eq(targetVal as ComparisonArg);
-            return expr._evaluate(columns, vArray.length);
+        let lastGroup: unknown[] | null = null;
+        let lastTarget: unknown = null;
+        return this._window((group, _indices, k) => {
+            if (group !== lastGroup) {
+                lastGroup = group;
+                const { values } = getUniqueArrayStats(group, { strict: true, includeNulls: false });
+                lastTarget = getArrayElement(values, index, nullOnOob);
+            }
+            const val = group[k];
+            if (val == null || lastTarget == null) return null;
+            return isScalarEqual(val, lastTarget);
         }, { outputType: DataTypeRegistry.Boolean });
     }
 

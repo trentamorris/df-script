@@ -1526,7 +1526,7 @@ df.transpose<U extends RowRecord = RowRecord>({ includeHeader = false, headerNam
 
 #### Examples
 ```typescript
-const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
+const df = $df.dataFrame({ q1: [100, 150], q2: [120, 180], q3: [140, 200] });
 df.transpose({ includeHeader: true, headerName: "metric" });
 ```
 

@@ -98,16 +98,14 @@ console.log("Running columnExpressions/mixins/standardExpr/cosh.test.ts...");
     }
 }
 
-/** 10. BigInt input (known issue: evalUnaryOp calls Math.cosh on BigInt without coercion) */
+/** 10. BigInt input coerces to number before calling Math.cosh */
 {
     const df = $df.dataFrame({ val: [0n, 1n, -1n, null] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").cosh().alias("c")]);
-    } catch (err: any) {
-        threw = err instanceof TypeError;
-    }
-    assert(threw, "cosh on BigInt currently throws TypeError in evalUnaryOp");
+    const res = df.select([$df.col("val").cosh().alias("c")]).toDicts() as any[];
+    assertEqual(res[0].c, 1, "cosh(0n)");
+    assertApproxEqual(res[1].c, Math.cosh(1), 1e-12, "cosh(1n)");
+    assertApproxEqual(res[2].c, Math.cosh(-1), 1e-12, "cosh(-1n)");
+    assertEqual(res[3].c, null, "cosh(null)");
 }
 
 /** 11. TypedArray inputs (Int32Array, Float64Array, Float32Array) */
@@ -218,8 +216,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cosh.test.ts...");
 {
     const df = $df.dataFrame({ a: [10, 20] });
     const res = df.select([$df.lit(1).cosh().alias("c")]).toDicts() as any[];
+    assertEqual(res.length, 1, "lit(1).cosh() in select() returns 1 row");
     assertApproxEqual(res[0].c, Math.cosh(1), 1e-12, "lit(1).cosh() row 0");
-    assertApproxEqual(res[1].c, Math.cosh(1), 1e-12, "lit(1).cosh() row 1");
 }
 
 /** 21. Default unaliased column name */
@@ -390,11 +388,11 @@ console.log("Running columnExpressions/mixins/standardExpr/cosh.test.ts...");
 {
     const df = $df.dataFrame({ a: [1, 2] });
     const res = df.select([$df.lit(711).cosh().alias("c")]).toDicts() as any[];
+    assertEqual(res.length, 1, "lit(711).cosh() in select() returns 1 row");
     assertEqual(res[0].c, Infinity, "lit(711).cosh() row 0");
-    assertEqual(res[1].c, Infinity, "lit(711).cosh() row 1");
     const empty = $df.dataFrame({ a: [] as number[] });
     const outEmpty = empty.select([$df.lit(1).cosh().alias("c")]);
-    assertEqual(outEmpty.height, 0, "lit(1).cosh() on 0-row DF height");
+    assertEqual(outEmpty.height, 1, "lit(1).cosh() on 0-row DF height");
     assertEqual(outEmpty.schema.c, DataTypeRegistry.Float64, "lit(1).cosh() on 0-row DF schema");
 }
 

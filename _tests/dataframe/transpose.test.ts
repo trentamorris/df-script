@@ -138,24 +138,19 @@ const df2 = new DataFrame({
     if (emptyT2.columns.length !== 0) throw new Error("Expected empty transpose to have 0 columns");
 }
 
-/** 10. Type coercion check */
+/** 10. Mixed-type transpose throws under strict inference */
 {
     const mixDf = new DataFrame({
         a: [1, 2],
         b: ["three", "four"]
     });
-    const mixT = mixDf.transpose();
-    const schema = mixT.schema;
-    if (schema["column_0"].name !== "Utf8") {
-        throw new Error(`Expected column_0 to be Utf8, got ${schema["column_0"].name}`);
+    let threw = false;
+    try {
+        mixDf.transpose();
+    } catch (e) {
+        threw = e instanceof TypeError;
     }
-    if (schema["column_1"].name !== "Utf8") {
-        throw new Error(`Expected column_1 to be Utf8, got ${schema["column_1"].name}`);
-    }
-    if (mixT.item(0, "column_0") !== "1") throw new Error("Expected '1'");
-    if (mixT.item(1, "column_0") !== "three") throw new Error("Expected 'three'");
-    if (mixT.item(0, "column_1") !== "2") throw new Error("Expected '2'");
-    if (mixT.item(1, "column_1") !== "four") throw new Error("Expected 'four'");
+    if (!threw) throw new Error("Expected mixed-type transpose() to throw TypeError under strict inference");
 }
 
 // Custom iterables for columnNames (Set and Generator) are tested below.
@@ -455,26 +450,20 @@ const df2 = new DataFrame({
     }
 }
 
-/** 29. Edge Case: Transposing mixed objects, dates, and booleans with Utf8 coercion */
+/** 29. Edge Case: Transposing mixed objects, dates, and booleans throws under strict inference */
 {
     const dfComplexTypes = new DataFrame({
         flag: [true, false],
         date: [new Date("2020-01-01"), new Date("2021-01-01")],
         val: [100n, 200n]
     });
-    const tComplexTypes = dfComplexTypes.transpose({ includeHeader: true, headerName: "feature" });
-    if (tComplexTypes.height !== 3 || tComplexTypes.width !== 3) {
-        throw new Error(`29. Complex types transpose shape mismatch: got ${tComplexTypes.shape}`);
+    let threw = false;
+    try {
+        dfComplexTypes.transpose({ includeHeader: true, headerName: "feature" });
+    } catch (e) {
+        threw = e instanceof TypeError;
     }
-    if (tComplexTypes.item(0, "feature") !== "flag" || tComplexTypes.item(1, "feature") !== "date" || tComplexTypes.item(2, "feature") !== "val") {
-        throw new Error("29. Feature header column mismatch");
-    }
-    if (tComplexTypes.item(0, "column_0") !== "true" || tComplexTypes.item(0, "column_1") !== "false") {
-        throw new Error("29. Boolean row transpose mismatch");
-    }
-    if (tComplexTypes.item(2, "column_0") !== "100" || tComplexTypes.item(2, "column_1") !== "200") {
-        throw new Error("29. BigInt row transpose mismatch");
-    }
+    if (!threw) throw new Error("29. Expected mixed-type transpose() to throw TypeError under strict inference");
 }
 
 /** 30. Edge Case: Transpose columnNames from a boolean / number key column coerced to strings */

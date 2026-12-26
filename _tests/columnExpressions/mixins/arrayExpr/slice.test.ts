@@ -329,7 +329,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/slice.test.ts...");
 {
     const df = $df.dataFrame({ g: ["x", "x", "y"], a: [[1, 2, 3], [4, 5, 6], [7, 8, 9]] });
     const res = df.select($df.col("a").arr.slice(1).over("g").alias("s")).toDict().s;
-    assertDeepEqual(res, [[3], [6], [9]], "over() window");
+    assertDeepEqual(res, [[2, 3], [5, 6], [8, 9]], "over() window");
 }
 
 /** 40. Chaining arr.slice().arr.slice() */

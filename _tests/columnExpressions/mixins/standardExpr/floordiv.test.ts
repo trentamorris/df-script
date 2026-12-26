@@ -190,16 +190,12 @@ console.log("Running columnExpressions/mixins/standardExpr/floorDiv.test.ts...")
     assertEqual(res[1].f, null, "-7 // lit(null) should be null");
 }
 
-/** 27. BigInt divisor with number column throws TypeError (cannot mix BigInt and number) */
+/** 27. BigInt divisor with number column */
 {
     const df = $df.dataFrame({ a: [7, -7] });
-    let threw = false;
-    try {
-        df.select([$df.col("a").floorDiv(2n).alias("f")]).toDicts();
-    } catch (e: any) {
-        threw = e instanceof TypeError && String(e.message).includes("BigInt");
-    }
-    assert(threw, "number // BigInt currently throws TypeError: Cannot mix BigInt and other types");
+    const res = df.select([$df.col("a").floorDiv(2n).alias("f")]).toDicts() as any[];
+    assertEqual(res[0].f, 3n, "7 // 2n should be 3n");
+    assertEqual(res[1].f, -4n, "-7 // 2n should be -4n");
 }
 
 /** 28. Non-numeric coercion guard: empty string LHS */
@@ -615,17 +611,15 @@ console.log("Running columnExpressions/mixins/standardExpr/floorDiv.test.ts...")
     assertEqual(res[0].f, 2147483647, "Int32(-2147483648) // -1 currently clamps to 2147483647");
 }
 
-/** 68. BigInt // BigInt (currently throws TypeError in Math.floor) */
+/** 68. BigInt // BigInt */
 {
     const df = $df.dataFrame({ a: [7n, -7n, 7n, -7n, 10n], b: [2n, 2n, -2n, -2n, 0n] });
-    let caught: any = null;
-    try {
-        df.select([$df.col("a").floorDiv($df.col("b")).alias("f")]);
-    } catch (e: any) {
-        caught = e;
-    }
-    assert(caught instanceof TypeError, "BigInt // BigInt currently throws TypeError from Math.floor");
-    assert(String(caught.message).includes("BigInt"), "Error message should mention BigInt");
+    const res = df.select([$df.col("a").floorDiv($df.col("b")).alias("f")]).toDicts() as any[];
+    assertEqual(res[0].f, 3n, "7n // 2n");
+    assertEqual(res[1].f, -4n, "-7n // 2n");
+    assertEqual(res[2].f, -4n, "7n // -2n");
+    assertEqual(res[3].f, 3n, "-7n // -2n");
+    assertEqual(res[4].f, null, "10n // 0n");
 }
 
 /** 69. Scalar RHS special values and lit() on LHS */
@@ -646,8 +640,8 @@ console.log("Running columnExpressions/mixins/standardExpr/floorDiv.test.ts...")
     assertEqual(res[0].nul, null, "7 // null should be null");
     assert(Number.isNaN(res[0].nan), "7 // NaN should be NaN");
     assertEqual(res[0].inf, 0, "7 // Infinity should be 0");
-    assertEqual(res[1].inf, 0, "-7 // Infinity should be 0 (Int32 drops -0 sign)");
-    assertEqual(res[0].ninf, 0, "7 // -Infinity should be 0 (Int32 drops -0 sign)");
+    assertEqual(res[1].inf, -0, "-7 // Infinity should be -0");
+    assertEqual(res[0].ninf, -0, "7 // -Infinity should be -0");
     assertEqual(res[1].ninf, 0, "-7 // -Infinity should be 0");
     assertEqual(res[0].litLhs, 3, "lit(7) // 2 should be 3");
     assertEqual(res[1].litLhs, -4, "lit(7) // -2 should be -4");

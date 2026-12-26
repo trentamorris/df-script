@@ -69,10 +69,10 @@ const df = $df.dataFrame([
             endIndex: 4,
             n: 2,
             pad: true,
-            padValue: "missing"
+            padValue: -1
         }).alias("seq")
     ]).toDicts() as any[];
-    if (r6[0].seq !== "missing" || r6[1].seq !== "10" || r6[2].seq !== "11" || r6[3].seq !== "missing") {
+    if (r6[0].seq !== -1 || r6[1].seq !== 10 || r6[2].seq !== 11 || r6[3].seq !== -1) {
         throw new Error("r6 non-strict slice/padding failed: " + JSON.stringify(r6));
     }
 }
@@ -86,10 +86,10 @@ const df = $df.dataFrame([
             endIndex: 3,
             n: 4,
             truncate: true,
-            padValue: "missing"
+            padValue: -1
         }).alias("seq")
     ]).toDicts() as any[];
-    if (r7[0].seq !== "missing" || r7[1].seq !== "5" || r7[2].seq !== "6" || r7[3].seq !== "missing") {
+    if (r7[0].seq !== -1 || r7[1].seq !== 5 || r7[2].seq !== 6 || r7[3].seq !== -1) {
         throw new Error("r7 non-strict slice/truncation failed: " + JSON.stringify(r7));
     }
 }

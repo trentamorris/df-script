@@ -265,7 +265,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/get.test.ts...");
 /** 19. Sparse arrays (holes) and Object.freeze() arrays */
 {
     const sparse = new Array(3);
-    sparse[1] = "mid";
+    sparse[1] = 200;
     const frozen = Object.freeze([10, 20, 30]);
 
     const df = $df.dataFrame({ a: [sparse, frozen] }, { a: ObjectType });
@@ -276,10 +276,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/get.test.ts...");
     ]).toDicts() as any[];
 
     assertEqual(res[0].i0, null);
-    assertEqual(res[0].i1, "mid");
+    assertEqual(res[0].i1, 200);
     assertEqual(res[0].i2, null);
     assertEqual(res[1].i0, 10);
-    assertEqual(res[1].i1, "20");
+    assertEqual(res[1].i1, 20);
     assertEqual(res[1].i2, 30);
 }
 
@@ -301,7 +301,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/get.test.ts...");
     ]).toDicts() as any[];
 
     assertEqual(res[0].i0, 0);
-    assertEqual(res[0].i1, 0);
+    assertEqual(res[0].i1, -0);
     assertEqual(res[0].i2, 0n);
     assertEqual(res[0].i3, "");
     assertEqual(res[0].i4, false);
@@ -359,8 +359,13 @@ console.log("Running columnExpressions/mixins/arrayExpr/get.test.ts...");
         ]
     }, { a: ObjectType });
 
-    const res = df.select($df.col("a").arr.get(-1).alias("last")).toDicts() as any[];
-    assertDeepEqual(res.map((r) => r.last), ["3", "2.5", "-20", "200", "40", null]);
+    let threw = false;
+    try {
+        df.select($df.col("a").arr.get(-1).alias("last"));
+    } catch (e) {
+        threw = e instanceof TypeError;
+    }
+    assertEqual(threw, true, "mixed number/bigint TypedArray elements should throw TypeError under strict inference");
 }
 
 /** 24. 0-row DataFrame */

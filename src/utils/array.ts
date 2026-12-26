@@ -198,6 +198,13 @@ export function toArrayOfType<T = unknown>(
     return res as T[];
 }
 
+export function isScalarEqual(a: unknown, b: unknown): boolean {
+    if (a === b) return true;
+    if (Number.isNaN(a)) return Number.isNaN(b);
+    if (a instanceof Date && b instanceof Date) return Object.is(a.getTime(), b.getTime());
+    return false;
+}
+
 export function compareScalarValues(
     a: unknown,
     b: unknown,

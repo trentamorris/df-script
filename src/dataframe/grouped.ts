@@ -102,7 +102,7 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
             const targetKey = e._outputName || e._colName || ALL_COLUMNS_MARKER;
 
             let evaluated: ColumnDict[string];
-            const isKeyExpr = !e._aggFn && e._colName != null && (e._colName in newColumns) && !e._ops?.length;
+            const isKeyExpr = !e._aggFn && (e._isLiteral || (e._colName != null && (e._colName in newColumns) && !e._ops?.length));
             if (isKeyExpr) {
                 evaluated = e._evaluate(newColumns, numGroups);
             } else {

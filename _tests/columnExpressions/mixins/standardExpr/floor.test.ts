@@ -38,11 +38,11 @@ console.log("Running columnExpressions/mixins/standardExpr/floor.test.ts...");
     assert(Object.is(res[0].f, 0), `floor(0) should be +0, got ${res[0].f}`);
 }
 
-/** 6. Negative zero normalizes to +0 */
+/** 6. Negative zero preserves -0 */
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").floor().alias("f")]).toDicts() as any[];
-    assert(Object.is(res[0].f, 0), `floor(-0) should be +0, got ${res[0].f}`);
+    assert(Object.is(res[0].f, -0), `floor(-0) should be -0, got ${res[0].f}`);
 }
 
 /** 7. -0.5 floors to -1 */
@@ -235,42 +235,30 @@ console.log("Running columnExpressions/mixins/standardExpr/floor.test.ts...");
     assert(res[0].f === null || res[0].f === Math.floor(d.getTime()), `floor(Date) unexpected: ${res[0].f}`);
 }
 
-/** 34. BigInt input throws TypeError */
+/** 34. BigInt input */
 {
     const df = $df.dataFrame({ val: [5n, -3n] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").floor().alias("f")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "floor(BigInt) should throw TypeError");
+    const res = df.select([$df.col("val").floor().alias("f")]).toDicts() as any[];
+    assertEqual(res[0].f, 5, "floor(5n) should be 5");
+    assertEqual(res[1].f, -3, "floor(-3n) should be -3");
 }
 
-/** 35. BigInt64Array input throws TypeError */
+/** 35. BigInt64Array input */
 {
     const arr = new BigInt64Array([10n, -10n]);
     const df = $df.dataFrame({ val: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("val").floor().alias("f")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "floor(BigInt64Array) should throw TypeError");
+    const res = df.select([$df.col("val").floor().alias("f")]).toDicts() as any[];
+    assertEqual(res[0].f, 10, "floor(10n) should be 10");
+    assertEqual(res[1].f, -10, "floor(-10n) should be -10");
 }
 
-/** 36. BigUint64Array input throws TypeError */
+/** 36. BigUint64Array input */
 {
     const arr = new BigUint64Array([0n, 42n]);
     const df = $df.dataFrame({ val: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("val").floor().alias("f")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "floor(BigUint64Array) should throw TypeError");
+    const res = df.select([$df.col("val").floor().alias("f")]).toDicts() as any[];
+    assertEqual(res[0].f, 0, "floor(0n) should be 0");
+    assertEqual(res[1].f, 42, "floor(42n) should be 42");
 }
 
 /** 37. Sparse JS array */
@@ -424,7 +412,7 @@ console.log("Running columnExpressions/mixins/standardExpr/floor.test.ts...");
     assertEqual(res[0].f, 3, "floor(floor(3.7)) should be 3");
     assertEqual(res[1].f, -4, "floor(floor(-3.7)) should be -4");
     assert(Object.is(res[2].f, 0), "floor(floor(0)) should be +0");
-    assert(Object.is(res[3].f, 0), "floor(floor(-0)) should be +0");
+    assert(Object.is(res[3].f, -0), "floor(floor(-0)) should be -0");
 }
 
 /** 55. Cross-DataFrame expression reuse */

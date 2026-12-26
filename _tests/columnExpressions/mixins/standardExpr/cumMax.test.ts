@@ -50,9 +50,9 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMax.test.ts...");
 {
     const df = $df.dataFrame({ val: new Float64Array([-0, 0, -0]) });
     const res = df.select([$df.col("val").cumMax().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), "signed zero row 0 normalized to 0");
-    assert(Object.is(res[1].c, 0), "signed zero row 1 is 0");
-    assert(Object.is(res[2].c, 0), "signed zero row 2 is 0");
+    assert(Object.is(res[0].c, -0), "signed zero row 0 preserves -0");
+    assert(Object.is(res[1].c, -0), "signed zero row 1 preserves -0");
+    assert(Object.is(res[2].c, -0), "signed zero row 2 preserves -0");
 }
 
 /** 8. NaN behavior (leading NaN sticks; internal NaN after valid is ignored) */
@@ -330,9 +330,9 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMax.test.ts...");
 {
     const df = $df.dataFrame({ val: new Float64Array([-0, 0, -0]) });
     const res = df.select([$df.col("val").cumMax(true).alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), "reverse signed zero row 0");
+    assert(Object.is(res[0].c, -0), "reverse signed zero row 0");
     assert(Object.is(res[1].c, 0), "reverse signed zero row 1");
-    assert(Object.is(res[2].c, 0), "reverse signed zero row 2 normalized to 0");
+    assert(Object.is(res[2].c, -0), "reverse signed zero row 2");
 }
 
 /** 38. reverse: true with TypedArray subarray */

@@ -196,7 +196,7 @@ console.log("Running columnExpressions/mixins/stringExpr/concat.test.ts...");
         { g: Utf8, s: Utf8 }
     );
     const res = df.select($df.col("s").str.concat("-").over("g").alias("out")).toDict().out;
-    assertDeepEqual(res, ["x--", "y--", "z--"]);
+    assertDeepEqual(res, ["x-", "y-", "z-"]);
 }
 
 /** 26. Chaining multiple concat calls */

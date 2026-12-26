@@ -38,18 +38,18 @@ console.log("Running columnExpressions/mixins/standardExpr/ceil.test.ts...");
     assert(Object.is(res[0].c, 0), `ceil(0) should be +0, got ${res[0].c}`);
 }
 
-/** 6. Negative zero normalizes to +0 */
+/** 6. Negative zero preserves -0 */
 {
     const df = $df.dataFrame({ v: [-0] });
     const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `ceil(-0) should be 0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `ceil(-0) should be -0, got ${res[0].c}`);
 }
 
-/** 7. Negative fraction between -1 and 0 returns 0 */
+/** 7. Negative fraction between -1 and 0 returns -0 */
 {
     const df = $df.dataFrame({ v: [-0.5] });
     const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `ceil(-0.5) should be 0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `ceil(-0.5) should be -0, got ${res[0].c}`);
 }
 
 /** 8. Small positive fraction 0.0001 */
@@ -59,11 +59,11 @@ console.log("Running columnExpressions/mixins/standardExpr/ceil.test.ts...");
     assertEqual(res[0].c, 1, "ceil(0.0001) should be 1");
 }
 
-/** 9. Small negative fraction -0.0001 returns 0 */
+/** 9. Small negative fraction -0.0001 returns -0 */
 {
     const df = $df.dataFrame({ v: [-0.0001] });
     const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `ceil(-0.0001) should be 0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `ceil(-0.0001) should be -0, got ${res[0].c}`);
 }
 
 /** 10. Large positive float 1e20 */
@@ -115,11 +115,11 @@ console.log("Running columnExpressions/mixins/standardExpr/ceil.test.ts...");
     assertEqual(res[0].c, 1, "ceil(Number.MIN_VALUE) should be 1");
 }
 
-/** 17. Negative subnormal -Number.MIN_VALUE returns 0 */
+/** 17. Negative subnormal -Number.MIN_VALUE returns -0 */
 {
     const df = $df.dataFrame({ v: [-Number.MIN_VALUE] });
     const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `ceil(-Number.MIN_VALUE) should be 0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `ceil(-Number.MIN_VALUE) should be -0, got ${res[0].c}`);
 }
 
 /** 18. NaN propagates as NaN */
@@ -235,42 +235,30 @@ console.log("Running columnExpressions/mixins/standardExpr/ceil.test.ts...");
     assert(res[0].c === null || res[0].c === Math.ceil(d.getTime()), `unexpected Date ceil result: ${res[0].c}`);
 }
 
-/** 34. BigInt input throws TypeError */
+/** 34. BigInt input coerces to number before calling Math.ceil */
 {
     const df = $df.dataFrame({ v: [5n, -5n] });
-    let threw = false;
-    try {
-        df.select([$df.col("v").ceil().alias("c")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "ceil on BigInt should throw TypeError");
+    const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
+    assertEqual(res[0].c, 5, "ceil(5n) should be 5");
+    assertEqual(res[1].c, -5, "ceil(-5n) should be -5");
 }
 
-/** 35. BigInt64Array input throws TypeError */
+/** 35. BigInt64Array input coerces to number before calling Math.ceil */
 {
     const arr = new BigInt64Array([3n, -3n]);
     const df = $df.dataFrame({ v: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("v").ceil().alias("c")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "ceil on BigInt64Array should throw TypeError");
+    const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
+    assertEqual(res[0].c, 3, "ceil(3n) should be 3");
+    assertEqual(res[1].c, -3, "ceil(-3n) should be -3");
 }
 
-/** 36. BigUint64Array input throws TypeError */
+/** 36. BigUint64Array input coerces to number before calling Math.ceil */
 {
     const arr = new BigUint64Array([0n, 4n]);
     const df = $df.dataFrame({ v: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("v").ceil().alias("c")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "ceil on BigUint64Array should throw TypeError");
+    const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
+    assertEqual(res[0].c, 0, "ceil(0n) should be 0");
+    assertEqual(res[1].c, 4, "ceil(4n) should be 4");
 }
 
 /** 37. Sparse JS array */
@@ -531,7 +519,7 @@ console.log("Running columnExpressions/mixins/standardExpr/ceil.test.ts...");
 {
     const df = $df.dataFrame({ v: [-1 + Number.EPSILON] });
     const res = df.select([$df.col("v").ceil().alias("c")]).toDicts() as any[];
-    assert(Object.is(res[0].c, 0), `ceil(-1 + Number.EPSILON) should be 0, got ${res[0].c}`);
+    assert(Object.is(res[0].c, -0), `ceil(-1 + Number.EPSILON) should be -0, got ${res[0].c}`);
 }
 
 /** 66. Float64Array with specials */

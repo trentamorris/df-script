@@ -198,8 +198,8 @@ console.log("Running columnExpressions/mixins/stringExpr/explode.test.ts...");
     const res = df.withColumns($df.col("s").str.explode().over("g").alias("chars")).toDict()["chars"];
     assertDeepEqual(
         res,
-        [["h", ",", "i"], ["o", ",", "k"], ["n", ",", "o"]],
-        "explode().over('g') currently yields comma-interleaved chars due to .over() coercion"
+        [["h", "i"], ["o", "k"], ["n", "o"]],
+        "explode().over('g')"
     );
 }
 

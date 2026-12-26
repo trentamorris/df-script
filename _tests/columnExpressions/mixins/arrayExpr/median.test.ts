@@ -286,7 +286,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/median.test.ts...");
 {
     const df = $df.dataFrame({ g: ["x", "x", "y"], a: [[1, 2, 3], [10, 20, 30], [5, 7]] });
     const res = df.withColumns($df.col("a").arr.median().over("g").alias("med")).toDict()["med"];
-    assertDeepEqual(res, [null, null, null], "over window");
+    assertDeepEqual(res, [2, 20, 6], "over window");
 }
 
 /** 40. Chaining after arr.median() */

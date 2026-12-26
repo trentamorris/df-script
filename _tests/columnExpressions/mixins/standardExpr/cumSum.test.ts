@@ -171,7 +171,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumSum.test.ts...");
     assertEqual(res.height, 0, "0-row height");
     assertEqual(res.width, 1, "0-row width");
     assertDeepEqual(res.columns, ["c"], "0-row columns");
-    assertEqual(res.schema.c, DataTypeRegistry.Utf8, "0-row schema dtype (current behavior: Utf8)");
+    assertEqual(res.schema.c, DataTypeRegistry.Float64, "0-row schema dtype");
 }
 
 /** 21. Single 1-row DataFrame */

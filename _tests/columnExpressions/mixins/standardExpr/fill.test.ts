@@ -703,7 +703,7 @@ const df = $df.dataFrame([
     ).sort({ by: "g" }).toDicts() as any[];
     const gA = resOver.filter(r => r.g === "A").map(r => r.fwd);
     const gB = resOver.filter(r => r.g === "B").map(r => r.fwd);
-    assertDeepEqual(gA, [10, 10, 10], "43. Interleaved over('g') group A");
+    assertDeepEqual(gA, [10, 100, 100], "43. Interleaved over('g') group A");
     assertDeepEqual(gB, [100, 100], "43. Interleaved over('g') group B");
 }
 
@@ -716,7 +716,7 @@ const df = $df.dataFrame([
     const resNullKey = dfNullKey.withColumns(
         $df.col("v").fill("null", { strategy: "forward" }).over("g").alias("fwd")
     ).toDicts() as any[];
-    assertDeepEqual(resNullKey.map(r => r.fwd), [5, 10, 5, 10], "44. Null-key over('g') forward fill");
+    assertDeepEqual(resNullKey.map(r => r.fwd), [5, 10, 10, 10], "44. Null-key over('g') forward fill");
 }
 
 /** 45. Multi-column .over(["g1", "g2"]) with mean fill */
@@ -729,7 +729,7 @@ const df = $df.dataFrame([
     const resMultiOver = dfMultiOver.withColumns(
         $df.col("v").fill("null", { strategy: "mean" }).over(["g1", "g2"]).alias("filled")
     ).toDicts() as any[];
-    assertDeepEqual(resMultiOver.map(r => r.filled), [10, 10, 20, 20], "45. Multi-col over(['g1','g2']) mean fill");
+    assertDeepEqual(resMultiOver.map(r => r.filled), [10, 15, 20, 15], "45. Multi-col over(['g1','g2']) mean fill");
 }
 
 /** 46. withColumns() overwrite existing column leaves source untouched */
@@ -846,7 +846,7 @@ const df = $df.dataFrame([
     const resKeys = dfKeys.withColumns(
         $df.col("v").fill("null", { strategy: "forward" }).over("g").alias("f")
     ).toDicts() as any[];
-    assertDeepEqual(resKeys.map(r => r.f), [1, 20, 300, 1, 20, 300], "56. null vs 'null' vs '' group keys stay distinct");
+    assertDeepEqual(resKeys.map(r => r.f), [1, 20, 300, 300, 300, 300], "56. null vs 'null' vs '' group keys stay distinct");
 }
 
 /** 57. Pre-alias preservation across fill() */

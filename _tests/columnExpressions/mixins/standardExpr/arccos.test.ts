@@ -266,13 +266,12 @@ console.log("Running columnExpressions/mixins/standardExpr/arccos.test.ts...");
     assertEqual(String(out.schema.a.name), "Float64", "arccos output dtype should be Float64");
 }
 
-/** 36. $df.lit() evaluation (broadcasts to DataFrame height in select) */
+/** 36. $df.lit() evaluation (collapses to 1 row in select) */
 {
     const df = $df.dataFrame({ id: [1, 2] });
     const res = df.select([$df.lit(0.5).arccos().alias("a")]).toDicts() as any[];
-    assertEqual(res.length, 2, "lit(0.5).arccos() broadcasts to DataFrame height");
+    assertEqual(res.length, 1, "lit(0.5).arccos() collapses to 1 row in select");
     assertApproxEqual(res[0].a, Math.PI / 3, 1e-12, "lit(0.5).arccos() row 0");
-    assertApproxEqual(res[1].a, Math.PI / 3, 1e-12, "lit(0.5).arccos() row 1");
 }
 
 /** 37. df.slice(1, 3) evaluation */

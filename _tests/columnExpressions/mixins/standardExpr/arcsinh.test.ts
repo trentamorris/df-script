@@ -14,7 +14,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsinh.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").arcsinh().alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arcsinh(-0) should be 0");
+    assertEqual(res[0].a, -0, "arcsinh(-0) should be -0");
 }
 
 /** 3. Exact domain value arcsinh(1) */
@@ -263,7 +263,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsinh.test.ts...");
     assertApproxEqual(res[1].m, (Math.asinh(1) + Math.asinh(2)) / 2, 1e-12, "Group b mean arcsinh failed");
 }
 
-/** 33. Window expression with .over("g") (currently double-applies unary fn: arcsinh(arcsinh(v))) */
+/** 33. Window expression with .over("g") */
 {
     const df = $df.dataFrame({
         g: ["a", "a", "b", "b"],
@@ -271,10 +271,10 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsinh.test.ts...");
     });
     const res = df.withColumns($df.col("val").arcsinh().over("g").alias("a")).toDicts() as any[];
     assertEqual(res.length, 4, "over() should preserve row count");
-    assertApproxEqual(res[0].a, Math.asinh(Math.asinh(-1)), 1e-12, "over() row 0 double-applied arcsinh(-1)");
+    assertApproxEqual(res[0].a, Math.asinh(-1), 1e-12, "over() row 0 arcsinh(-1)");
     assertEqual(res[1].a, 0, "over() row 1 failed");
-    assertApproxEqual(res[2].a, Math.asinh(Math.asinh(1)), 1e-12, "over() row 2 double-applied arcsinh(1)");
-    assertApproxEqual(res[3].a, Math.asinh(Math.asinh(2)), 1e-12, "over() row 3 double-applied arcsinh(2)");
+    assertApproxEqual(res[2].a, Math.asinh(1), 1e-12, "over() row 2 arcsinh(1)");
+    assertApproxEqual(res[3].a, Math.asinh(2), 1e-12, "over() row 3 arcsinh(2)");
 }
 
 /** 34. Nested array evaluation with arr.eval() (inner nulls, empty array, outer null) */
@@ -352,40 +352,30 @@ console.log("Running columnExpressions/mixins/standardExpr/arcsinh.test.ts...");
     assertApproxEqual(res[2].a, Math.asinh(1), 1e-12, "Sparse array index 2 failed");
 }
 
-/** 41. BigInt input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 41. BigInt input */
 {
     const df = $df.dataFrame({ val: [0n, 1n] as any[] });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arcsinh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt in arcsinh() to throw TypeError");
+    const res = df.select([$df.col("val").arcsinh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arcsinh(0n) should be 0");
+    assertApproxEqual(res[1].a, Math.asinh(1), 1e-12, "arcsinh(1n)");
 }
 
-/** 42. BigInt64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 42. BigInt64Array input */
 {
     const df = $df.dataFrame({ val: new BigInt64Array([-1n, 0n, 1n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arcsinh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt64Array in arcsinh() to throw TypeError");
+    const res = df.select([$df.col("val").arcsinh().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.asinh(-1), 1e-12, "arcsinh(-1n)");
+    assertEqual(res[1].a, 0, "arcsinh(0n) should be 0");
+    assertApproxEqual(res[2].a, Math.asinh(1), 1e-12, "arcsinh(1n)");
 }
 
-/** 43. BigUint64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 43. BigUint64Array input */
 {
     const df = $df.dataFrame({ val: new BigUint64Array([0n, 1n, 2n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arcsinh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigUint64Array in arcsinh() to throw TypeError");
+    const res = df.select([$df.col("val").arcsinh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arcsinh(0n) should be 0");
+    assertApproxEqual(res[1].a, Math.asinh(1), 1e-12, "arcsinh(1n)");
+    assertApproxEqual(res[2].a, Math.asinh(2), 1e-12, "arcsinh(2n)");
 }
 
 /** 44. ObjectType coercion trap: single-element array [1] */

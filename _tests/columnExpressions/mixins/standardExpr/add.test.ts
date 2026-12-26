@@ -98,7 +98,7 @@ console.log("Running columnExpressions/mixins/standardExpr/add.test.ts...");
 {
     const df = $df.dataFrame([{ a: -0, b: -0 }]);
     const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
-    assertEqual(res[0].r, 0);
+    assertEqual(res[0].r, -0);
 }
 
 /** 15. IEEE-754: -0 + 0 produces +0 */

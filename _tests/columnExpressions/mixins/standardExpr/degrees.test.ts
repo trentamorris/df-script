@@ -10,11 +10,11 @@ console.log("Running columnExpressions/mixins/standardExpr/degrees.test.ts...");
     assert(Object.is(res[0].d, 0), `degrees(0) should be +0, got ${res[0].d}`);
 }
 
-/** 2. degrees(-0) normalizes to +0 (Object.is check) */
+/** 2. degrees(-0) preserves -0 (Object.is check) */
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select($df.col("val").degrees().alias("d")).toDicts() as any[];
-    assert(Object.is(res[0].d, 0), `degrees(-0) should be +0, got ${res[0].d}`);
+    assert(Object.is(res[0].d, -0), `degrees(-0) should be -0, got ${res[0].d}`);
 }
 
 /** 3. degrees(pi/6) equals 30 */
@@ -123,16 +123,13 @@ console.log("Running columnExpressions/mixins/standardExpr/degrees.test.ts...");
     }
 }
 
-/** 17. degrees with BigInt input (known bug: throws TypeError mixing BigInt and number) */
+/** 17. degrees with BigInt input */
 {
     const df = $df.dataFrame({ val: [0n, 1n, -2n] });
-    let threw = false;
-    try {
-        df.select($df.col("val").degrees().alias("d")).toDicts();
-    } catch (err) {
-        threw = err instanceof TypeError;
-    }
-    assert(threw, "degrees(BigInt) currently throws TypeError: Cannot mix BigInt and other types");
+    const res = df.select($df.col("val").degrees().alias("d")).toDicts() as any[];
+    assertEqual(res[0].d, 0, "degrees(0n)");
+    assertApproxEqual(res[1].d, 180 / Math.PI, 1e-12, "degrees(1n)");
+    assertApproxEqual(res[2].d, (-2 * 180) / Math.PI, 1e-12, "degrees(-2n)");
 }
 
 /** 18. degrees with Int32Array */
@@ -276,8 +273,8 @@ console.log("Running columnExpressions/mixins/standardExpr/degrees.test.ts...");
 {
     const df = $df.dataFrame({ x: [1, 2] });
     const res = df.select($df.lit(Math.PI).degrees().alias("d")).toDicts() as any[];
+    assertEqual(res.length, 1, "lit degrees collapses to 1 row in select()");
     assertApproxEqual(res[0].d, 180, 1e-12, "lit row 0");
-    assertApproxEqual(res[1].d, 180, 1e-12, "lit row 1");
 }
 
 /** 31. degrees with withColumns() overwriting existing column and appending */

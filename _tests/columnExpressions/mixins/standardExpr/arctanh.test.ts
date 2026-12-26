@@ -14,7 +14,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arctanh.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0] });
     const res = df.select([$df.col("val").arctanh().alias("a")]).toDicts() as any[];
-    assertEqual(res[0].a, 0, "arctanh(-0) should be 0");
+    assertEqual(res[0].a, -0, "arctanh(-0) should be -0");
 }
 
 /** 3. Exact domain value arctanh(0.5) */
@@ -301,7 +301,7 @@ console.log("Running columnExpressions/mixins/standardExpr/arctanh.test.ts...");
     assertApproxEqual(res[1].m, (Math.atanh(0.5) + Math.atanh(0.25)) / 2, 1e-12, "Group b mean arctanh failed");
 }
 
-/** 38. Window expression with .over("g") (currently double-applies unary fn: arctanh(arctanh(v))) */
+/** 38. Window expression with .over("g") */
 {
     const df = $df.dataFrame({
         g: ["a", "a", "b", "b"],
@@ -309,10 +309,10 @@ console.log("Running columnExpressions/mixins/standardExpr/arctanh.test.ts...");
     });
     const res = df.withColumns($df.col("val").arctanh().over("g").alias("a")).toDicts() as any[];
     assertEqual(res.length, 4, "over() should preserve row count");
-    assertApproxEqual(res[0].a, Math.atanh(Math.atanh(-0.5)), 1e-12, "over() row 0 double-applied arctanh(-0.5)");
+    assertApproxEqual(res[0].a, Math.atanh(-0.5), 1e-12, "over() row 0 failed");
     assertEqual(res[1].a, 0, "over() row 1 failed");
-    assertApproxEqual(res[2].a, Math.atanh(Math.atanh(0.5)), 1e-12, "over() row 2 double-applied arctanh(0.5)");
-    assertApproxEqual(res[3].a, Math.atanh(Math.atanh(0.25)), 1e-12, "over() row 3 double-applied arctanh(0.25)");
+    assertApproxEqual(res[2].a, Math.atanh(0.5), 1e-12, "over() row 2 failed");
+    assertApproxEqual(res[3].a, Math.atanh(0.25), 1e-12, "over() row 3 failed");
 }
 
 /** 39. Nested array evaluation with arr.eval() (inner nulls, empty array, outer null) */
@@ -390,40 +390,30 @@ console.log("Running columnExpressions/mixins/standardExpr/arctanh.test.ts...");
     assertApproxEqual(res[2].a, Math.atanh(0.5), 1e-12, "Sparse array index 2 failed");
 }
 
-/** 46. BigInt input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 46. BigInt input coerces to number before calling Math.atanh */
 {
     const df = $df.dataFrame({ val: [0n, 1n] as any[] });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arctanh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt in arctanh() to throw TypeError");
+    const res = df.select([$df.col("val").arctanh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arctanh(0n) should be 0");
+    assertEqual(res[1].a, null, "arctanh(1n) should be null (out of domain)");
 }
 
-/** 47. BigInt64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 47. BigInt64Array input coerces to number before calling Math.atanh */
 {
     const df = $df.dataFrame({ val: new BigInt64Array([-1n, 0n, 1n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arctanh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigInt64Array in arctanh() to throw TypeError");
+    const res = df.select([$df.col("val").arctanh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arctanh(-1n) should be null (out of domain)");
+    assertEqual(res[1].a, 0, "arctanh(0n) should be 0");
+    assertEqual(res[2].a, null, "arctanh(1n) should be null (out of domain)");
 }
 
-/** 48. BigUint64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+/** 48. BigUint64Array input coerces to number before calling Math.atanh */
 {
     const df = $df.dataFrame({ val: new BigUint64Array([0n, 1n, 2n]) as any });
-    let errMsg = "";
-    try {
-        df.select([$df.col("val").arctanh().alias("a")]);
-    } catch (e: any) {
-        errMsg = String(e?.message ?? e);
-    }
-    assert(errMsg.includes("BigInt"), "Expected BigUint64Array in arctanh() to throw TypeError");
+    const res = df.select([$df.col("val").arctanh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arctanh(0n) should be 0");
+    assertEqual(res[1].a, null, "arctanh(1n) should be null (out of domain)");
+    assertEqual(res[2].a, null, "arctanh(2n) should be null (out of domain)");
 }
 
 /** 49. ObjectType coercion trap: single-element array [1] */

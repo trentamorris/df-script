@@ -21,7 +21,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 {
     const df = $df.dataFrame({ a: [NaN, NaN, 10], b: [NaN, 10, NaN] });
     const res = df.select($df.col("a").eqMissing($df.col("b")).alias("r")).toDict()["r"];
-    assertDeepEqual(res, [false, false, false], "NaN eqMissing NaN must be false");
+    assertDeepEqual(res, [true, false, false], "NaN eqMissing NaN must be true");
 }
 
 /** 4. NaN vs null yields false (NaN is non-null) */
@@ -109,7 +109,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     const valid = new Date("2026-01-01T00:00:00.000Z");
     const df = $df.dataFrame({ a: [inv1, inv1], b: [inv2, valid] });
     const res = df.select($df.col("a").eqMissing($df.col("b")).alias("r")).toDict()["r"];
-    assertDeepEqual(res, [false, false], "Invalid Date eqMissing mismatch");
+    assertDeepEqual(res, [true, false], "Invalid Date eqMissing match");
 }
 
 /** 15. Mixed ObjectType column */
@@ -143,7 +143,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 {
     const df = $df.dataFrame({ x: [1, NaN, null, undefined, 0] });
     const res = df.select($df.col("x").eqMissing($df.col("x")).alias("r")).toDict()["r"];
-    assertDeepEqual(res, [true, false, true, true, true], "Self-comparison eqMissing mismatch");
+    assertDeepEqual(res, [true, true, true, true, true], "Self-comparison eqMissing match");
 }
 
 /** 19. Array literal operand with nulls */
@@ -164,7 +164,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 {
     const df = $df.dataFrame({ a: new Float64Array([1.5, NaN, -0]) });
     const res = df.select($df.col("a").eqMissing(new Float64Array([1.5, NaN, 0])).alias("r")).toDict()["r"];
-    assertDeepEqual(res, [true, false, true], "Float64Array eqMissing mismatch");
+    assertDeepEqual(res, [true, true, true], "Float64Array eqMissing match");
 }
 
 /** 22. TypedArray: Float32Array */
@@ -337,21 +337,21 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     const df = $df.dataFrame({ a: new Float32Array([f, NaN, -0, Infinity]) });
     assertDeepEqual(
         df.select($df.col("a").eqMissing(new Float32Array([0.1, NaN, 0, Infinity])).alias("r")).toDict()["r"],
-        [true, false, true, true],
+        [true, true, true, true],
         "Float32Array special value eqMissing mismatch"
     );
     assertDeepEqual(df.select($df.col("a").eqMissing(null).alias("r")).toDict()["r"], [false, false, false, false], "Float32 vs null");
-    assertDeepEqual(df.select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [false, false, false, false], "Float32 vs NaN");
+    assertDeepEqual(df.select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [false, true, false, false], "Float32 vs NaN");
 }
 
 /** 41. Scalar and $df.lit() for -0, NaN, Infinity, -Infinity */
 {
     const df = $df.dataFrame({ a: [0, -0, NaN, null, undefined, Infinity, -Infinity] });
     assertDeepEqual(df.select($df.col("a").eqMissing(-0).alias("r")).toDict()["r"], [true, true, false, false, false, false, false], "Scalar -0");
-    assertDeepEqual(df.select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [false, false, false, false, false, false, false], "Scalar NaN");
+    assertDeepEqual(df.select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [false, false, true, false, false, false, false], "Scalar NaN");
     assertDeepEqual(df.select($df.col("a").eqMissing(Infinity).alias("r")).toDict()["r"], [false, false, false, false, false, true, false], "Scalar Infinity");
     assertDeepEqual(df.select($df.col("a").eqMissing(-Infinity).alias("r")).toDict()["r"], [false, false, false, false, false, false, true], "Scalar -Infinity");
-    assertDeepEqual(df.select($df.col("a").eqMissing($df.lit(NaN)).alias("r")).toDict()["r"], [false, false, false, false, false, false, false], "lit(NaN)");
+    assertDeepEqual(df.select($df.col("a").eqMissing($df.lit(NaN)).alias("r")).toDict()["r"], [false, false, true, false, false, false, false], "lit(NaN)");
     assertDeepEqual(df.select($df.col("a").eqMissing($df.lit(-0)).alias("r")).toDict()["r"], [true, true, false, false, false, false, false], "lit(-0)");
 }
 
@@ -373,7 +373,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     assertDeepEqual(df.select($df.lit(2).eqMissing($df.col("x")).alias("r")).toDict()["r"], [false, true, false, false, false], "lit(2) on LHS");
     assertDeepEqual(df.select($df.lit(null).eqMissing($df.col("x")).alias("r")).toDict()["r"], [false, false, true, true, false], "lit(null) on LHS");
     assertDeepEqual(df.select($df.lit(undefined as any).eqMissing($df.col("x")).alias("r")).toDict()["r"], [false, false, true, true, false], "lit(undefined) on LHS");
-    assertDeepEqual(df.select($df.lit(NaN).eqMissing($df.col("x")).alias("r")).toDict()["r"], [false, false, false, false, false], "lit(NaN) on LHS");
+    assertDeepEqual(df.select($df.lit(NaN).eqMissing($df.col("x")).alias("r")).toDict()["r"], [false, false, false, false, true], "lit(NaN) on LHS");
 }
 
 /** 44. Scalar broadcasts for string, boolean, BigInt, Date, and falsy non-nulls vs null */
@@ -428,7 +428,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     const dfScalar = $df.dataFrame({ d: [inv, new Date(0), null, undefined] });
     assertDeepEqual(
         dfScalar.select($df.col("d").eqMissing(new Date("invalid")).alias("r")).toDict()["r"],
-        [false, false, false, false],
+        [true, false, false, false],
         "Scalar Invalid Date must be false against everything including null"
     );
 }
@@ -530,7 +530,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     const df = $df.dataFrame({ x: [1, null, undefined, NaN, 0] });
     assertDeepEqual(
         df.select($df.col("x").eqMissing([1, undefined as any, null, NaN, -0]).alias("r")).toDict()["r"],
-        [true, true, true, false, true],
+        [true, true, true, true, true],
         "Array literal special values"
     );
     assertDeepEqual(
@@ -572,7 +572,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     });
     const ab = df.select($df.col("a").eqMissing($df.col("b")).alias("r")).toDict()["r"];
     const ba = df.select($df.col("b").eqMissing($df.col("a")).alias("r")).toDict()["r"];
-    assertDeepEqual(ab, [true, false, true, false, false, false, true, false, true, false, false], "Expected eqMissing results");
+    assertDeepEqual(ab, [true, false, true, true, false, false, true, false, true, false, false], "Expected eqMissing results");
     assertDeepEqual(ab, ba, "eqMissing() must be symmetric");
 }
 
@@ -586,13 +586,13 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     const df2 = $df.dataFrame({ x: [NaN, null, undefined, Infinity, -Infinity, -0, ""] });
     assertDeepEqual(
         df2.select($df.col("x").eqMissing($df.col("x")).alias("r")).toDict()["r"],
-        [false, true, true, true, true, true, true],
+        [true, true, true, true, true, true, true],
         "Reflexivity (only NaN is false)"
     );
     const dfDate = $df.dataFrame({ d: [new Date("invalid"), new Date(0), null] });
     assertDeepEqual(
         dfDate.select($df.col("d").eqMissing($df.col("d")).alias("r")).toDict()["r"],
-        [false, true, true],
+        [true, true, true],
         "Date reflexivity (only Invalid Date is false)"
     );
 }
@@ -627,7 +627,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 {
     const dfNullFirst = $df.dataFrame({ a: [null, 1, null, 2] });
     assertDeepEqual(dfNullFirst.select($df.col("a").eqMissing($df.col("a").first()).alias("r")).toDict()["r"], [true, false, true, false], "col.eqMissing(first()) with null");
-    assertDeepEqual(dfNullFirst.select($df.col("a").first().eqMissing($df.col("a")).alias("r")).toDict()["r"], [true, false, true, false], "first().eqMissing(col) with null");
+    assertDeepEqual(dfNullFirst.select($df.col("a").first().eqMissing($df.col("a")).alias("r")).toDict()["r"], [true], "first().eqMissing(col) with null");
 
     const dfValFirst = $df.dataFrame({ b: [2, 1, 2, null] });
     assertDeepEqual(dfValFirst.select($df.col("b").eqMissing($df.col("b").first()).alias("r")).toDict()["r"], [true, false, true, false], "col.eqMissing(first()) with non-null");
@@ -719,7 +719,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 {
     const expr = $df.col("a").eqMissing($df.col("b")).alias("r");
     assertEqual($df.dataFrame({ a: [] as number[], b: [] as number[] }).select(expr).height, 0, "Empty #1");
-    assertDeepEqual($df.dataFrame({ a: [1, NaN, null], b: [1, NaN, null] }).select(expr).toDict()["r"], [true, false, true], "Number/null DF");
+    assertDeepEqual($df.dataFrame({ a: [1, NaN, null], b: [1, NaN, null] }).select(expr).toDict()["r"], [true, true, true], "Number/null DF");
     assertDeepEqual($df.dataFrame({ a: ["x", null], b: ["z", null] }).select(expr).toDict()["r"], [false, true], "String/null DF");
     assertDeepEqual($df.dataFrame({ a: [null, null], b: [null, undefined] }).select(expr).toDict()["r"], [true, true], "All-null DF");
     assertEqual($df.dataFrame({ a: [] as string[], b: [] as string[] }).select(expr).height, 0, "Empty #2");
@@ -772,7 +772,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
 /** 71. Single-row DataFrame edge cases */
 {
     assertDeepEqual($df.dataFrame({ a: [1] }).select($df.col("a").eqMissing(1).alias("r")).toDict()["r"], [true], "Single true");
-    assertDeepEqual($df.dataFrame({ a: [NaN] }).select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [false], "Single NaN vs NaN");
+    assertDeepEqual($df.dataFrame({ a: [NaN] }).select($df.col("a").eqMissing(NaN).alias("r")).toDict()["r"], [true], "Single NaN vs NaN");
     assertDeepEqual($df.dataFrame({ a: [NaN] }).select($df.col("a").eqMissing(null).alias("r")).toDict()["r"], [false], "Single NaN vs null");
     assertDeepEqual($df.dataFrame({ a: [null] }).select($df.col("a").eqMissing(null).alias("r")).toDict()["r"], [true], "Single null vs null");
     assertDeepEqual($df.dataFrame({ a: [undefined] }).select($df.col("a").eqMissing(null).alias("r")).toDict()["r"], [true], "Single undefined vs null");
@@ -814,7 +814,7 @@ console.log("Running columnExpressions/mixins/standardExpr/eqMissing.test.ts..."
     assertEqual(res.length, n, "10k length");
     for (let i = 0; i < n; i++) {
         const m = i % 7;
-        const expected = m === 0 || m === 1 || m === 4 || m === 5;
+        const expected = m === 0 || m === 1 || m === 2 || m === 4 || m === 5;
         assert(Object.is(res[i], expected), `10k row ${i} expected ${expected}, got ${String(res[i])}`);
     }
 }

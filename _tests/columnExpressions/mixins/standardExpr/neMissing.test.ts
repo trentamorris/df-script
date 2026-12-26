@@ -103,7 +103,7 @@ const dfCol = $df.dataFrame([
     const resNaN = dfNaN.select([
         $df.col("a").neMissing($df.col("b")).alias("n")
     ]).toDicts() as any[];
-    if (resNaN[0].n !== true) throw new Error("Case 8 failed: NaN neMissing NaN should be true");
+    if (resNaN[0].n !== false) throw new Error("Case 8 failed: NaN neMissing NaN should be false");
     if (resNaN[1].n !== true) throw new Error("Case 8 failed: NaN neMissing 10 should be true");
     if (resNaN[2].n !== true) throw new Error("Case 8 failed: NaN neMissing null should be true");
 }

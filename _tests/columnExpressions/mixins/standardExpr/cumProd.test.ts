@@ -43,8 +43,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cumProd.test.ts...");
     const df = $df.dataFrame({ val: [-1, 0, 2] });
     const res = df.select([$df.col("val").cumProd().alias("c")]).toDicts() as { c: number }[];
     assert(Object.is(res[0].c, -1), "first element should be -1");
-    assert(Object.is(res[1].c, 0), "second element should be +0 (normalized)");
-    assert(Object.is(res[2].c, 0), "third element should be +0 (normalized)");
+    assert(Object.is(res[1].c, -0), "second element should be -0");
+    assert(Object.is(res[2].c, -0), "third element should be -0");
 }
 
 /** 7. NaN propagation */
@@ -211,7 +211,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumProd.test.ts...");
     const df = $df.dataFrame({ val: [2, 3, 4] }).filter($df.col("val").gt(100));
     const res = df.select([$df.col("val").cumProd().alias("c")]);
     assertEqual(res.height, 0, "empty filter height");
-    assertEqual(res.schema.c, DataTypeRegistry.Utf8, "empty filter schema dtype (current behavior: Utf8)");
+    assertEqual(res.schema.c, DataTypeRegistry.Int32, "empty filter schema dtype");
 }
 
 /** 26. Interleaved and null-key over("g") */
@@ -342,8 +342,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cumProd.test.ts...");
 
     const dfNegZero = $df.dataFrame({ val: [2, 0, -1] });
     const resNegZero = dfNegZero.select([$df.col("val").cumProd(true).alias("c")]).toDicts() as { c: number }[];
-    assert(Object.is(resNegZero[0].c, 0), "reverse +0 at 0 (normalized)");
-    assert(Object.is(resNegZero[1].c, 0), "reverse +0 at 1 (normalized)");
+    assert(Object.is(resNegZero[0].c, -0), "reverse -0 at 0");
+    assert(Object.is(resNegZero[1].c, -0), "reverse -0 at 1");
     assert(Object.is(resNegZero[2].c, -1), "reverse -1 at 2");
 }
 

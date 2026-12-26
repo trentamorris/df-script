@@ -105,7 +105,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/min.test.ts...");
     const df = $df.dataFrame({ a: [[0, -0], [-0, 0]] });
     const res = df.select($df.col("a").arr.min().alias("m")).toDict()["m"];
     assertEqual(res[0], 0, "min of [0, -0] is 0");
-    assertEqual(res[1], 0, "min of [-0, 0] is 0");
+    assertEqual(res[1], -0, "min of [-0, 0] is -0");
 }
 
 /** 15. NaN mixed with numbers */
