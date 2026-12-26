@@ -1514,6 +1514,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
         for (let i = 0; i < numExprs; i++) {
             const targetKey = targetKeys[i];
+            if (targetKey === "__proto__") continue;
             let col = evaluatedCols[i];
             const hasRowMap = col && (col as { rowMap?: Int32Array }).rowMap;
 
@@ -1537,6 +1538,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         for (let i = 0; i < numExprs; i++) {
             const expr = expandedExprs[i];
             const targetKey = targetKeys[i];
+            if (targetKey === "__proto__") continue;
             const col = evaluatedCols[i];
 
             if (this._isPlainCol(expr) && !activeRowMap && !shouldCollapse) {
