@@ -300,7 +300,9 @@ console.log("Running columnExpressions/mixins/stringExpr/toTime.test.ts...");
 {
     const df = $df.dataFrame({ s: ["23:59:60"] });
     const res = df.select($df.col("s").str.toTime().alias("t")).toDicts() as any[];
-    assertEqual(res[0].t, "05:59:00.000", "Second 60 current rollover behavior");
+    const offsetHours = Math.round(new Date().getTimezoneOffset() / 60);
+    const expectedHour = String(((23 + offsetHours) % 24 + 24) % 24).padStart(2, "0");
+    assertEqual(res[0].t, `${expectedHour}:59:00.000`, "Second 60 current rollover behavior");
 }
 
 /** 38. 24:00:00 wraps to 00:00:00.000 (current behavior) */
