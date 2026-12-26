@@ -277,7 +277,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/mode.test.ts...");
         id: [1, 2, 3],
         a: [[1, 1, 2], [], [5, 5, 6]]
     });
-    const res = df.filter($df.col("a").arr.mode().isNotNull()).toDict();
+    const res = df.filter($df.col("a").arr.mode().isNull().not()).toDict();
     assertDeepEqual(Array.from(res.id as ArrayLike<number>), [1, 3]);
 }
 

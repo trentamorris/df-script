@@ -8,23 +8,23 @@ const colExpr = $df.col<string>("s");
 /** 1. Namespace method exists on str */
 {
     const fn = colExpr.str.lenChars;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.lenChars>>;
+    type _Test1_Exists = Expect<Equal<typeof fn, () => ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type of lenChars() is ColumnExpr<number> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const out = colExpr.str.lenChars();
+    type _Test2_Return = Expect<Equal<typeof out, ColumnExpr<number>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts lenChars expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.lenChars().alias("out"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: lenChars() takes no arguments */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - lenChars() does not accept arguments
+    colExpr.str.lenChars(1);
 }

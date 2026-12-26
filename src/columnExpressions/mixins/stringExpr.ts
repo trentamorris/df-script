@@ -13,9 +13,9 @@ import type {
 } from "../../types";
 import type { ColumnData } from "../../types";
 import type { ColumnExpr } from "../columnExpr";
-import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes";
+import { DataTypeRegistry } from "../../datatypes";
 import { ExprBase } from "../exprBase";
-import type { StringArg, StringReplacementArg, StringReplacementSeriesArg, ReplaceAllOptions, CountMatchesOptions, UnicodeNormalizeForm, StringDecodeOptions, StringEncodeOptions } from "../types";
+import type { DeriveOptions, StringArg, StringReplacementArg, StringReplacementSeriesArg, ReplaceAllOptions, CountMatchesOptions, UnicodeNormalizeForm, StringDecodeOptions, StringEncodeOptions } from "../types";
 import { TEXT_ENCODER } from "../../constants";
 import {
     toValidDate,
@@ -59,15 +59,15 @@ export class StringExprNamespace {
         this._expr = expr;
     }
 
-    _deriveString(fn: (v: string) => unknown, outputType?: RegisteredDataType) {
-        return this._expr._deriveUnary((v: unknown) => fn(String(v)), { outputType });
+    _deriveString(fn: (v: string) => unknown, options: DeriveOptions) {
+        return this._expr._deriveUnary((v: unknown) => fn(String(v)), options);
     }
 
-    _derivePattern(pattern: unknown, fn: (v: string) => unknown, outputType?: RegisteredDataType) {
+    _derivePattern(pattern: unknown, fn: (v: string) => unknown, options: DeriveOptions) {
         if (pattern == null) {
-            return this._expr._derive((vArray: ColumnData) => new Array(vArray.length).fill(null), outputType);
+            return this._expr._derive((vArray: ColumnData) => new Array(vArray.length).fill(null), options);
         }
-        return this._deriveString(fn, outputType);
+        return this._deriveString(fn, options);
     }
 
     _matchPattern(str: string, pattern: RegexPatternArg): boolean {
@@ -96,7 +96,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.contains("ap").alias("has_ap"));
      */
     contains(pattern: RegexPatternArg): ColumnExpr<boolean> {
-        return this._derivePattern(pattern, (str) => this._matchPattern(str, pattern), DataTypeRegistry.Boolean);
+        return this._derivePattern(pattern, (str) => this._matchPattern(str, pattern), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -112,7 +112,7 @@ export class StringExprNamespace {
                 if (this._matchPattern(str, patterns[i])) return true;
             }
             return false;
-        }, DataTypeRegistry.Boolean);
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -132,7 +132,7 @@ export class StringExprNamespace {
 
             const matches = cleanObj.input.match(cleanObj.reg);
             return matches ? matches.length : 0;
-        }, DataTypeRegistry.Int32);
+        }, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -145,7 +145,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).str.decode({ encoding: "hex" }).alias("decoded"));
      */
     decode(options: StringDecodeOptions): ColumnExpr<string> {
-        return this._deriveString((str) => decodeString(str, options.encoding, options), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => decodeString(str, options.encoding, options), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -157,7 +157,7 @@ export class StringExprNamespace {
     decodeUriComponent(): ColumnExpr<string> {
         return this._deriveString((str) => {
             try { return decodeURIComponent(str); } catch { return str; }
-        }, DataTypeRegistry.Utf8);
+        }, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -170,7 +170,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.encode({ encoding: "hex" }).alias("encoded"));
      */
     encode(options: StringEncodeOptions): ColumnExpr<string> {
-        return this._deriveString((str) => encodeString(str, options.encoding), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => encodeString(str, options.encoding), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -182,7 +182,7 @@ export class StringExprNamespace {
     encodeUriComponent(): ColumnExpr<string> {
         return this._deriveString((str) => {
             try { return encodeURIComponent(str); } catch { return str; }
-        }, DataTypeRegistry.Utf8);
+        }, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -193,7 +193,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("email").str.endsWith(".org").alias("is_org"));
      */
     endsWith(suffix: string): ColumnExpr<boolean> {
-        return this._deriveString((str) => str.endsWith(suffix), DataTypeRegistry.Boolean);
+        return this._deriveString((str) => str.endsWith(suffix), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -203,7 +203,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.escapeRegex().alias("escaped"));
      */
     escapeRegex(options: EscapeRegexOptions = {}): ColumnExpr<string> {
-        return this._deriveString((str) => escapeRegExp(str, options), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => escapeRegExp(str, options), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -213,7 +213,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.explode().alias("chars"));
      */
     explode(): ColumnExpr<string[]> {
-        return this._deriveString((str) => str.split(""), DataTypeRegistry.Array(DataTypeRegistry.Utf8));
+        return this._deriveString((str) => str.split(""), { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
     /**
@@ -225,7 +225,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
      */
     extract(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string | null> {
-        return this._derivePattern(pattern, (str) => extractRegex(str, pattern, options), DataTypeRegistry.Utf8);
+        return this._derivePattern(pattern, (str) => extractRegex(str, pattern, options), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -237,7 +237,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.extractAll(/([aeiou])/).alias("vowels"));
      */
     extractAll(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string[]> {
-        return this._derivePattern(pattern, (str) => extractRegexAll(str, pattern, options) ?? [], DataTypeRegistry.Array(DataTypeRegistry.Utf8));
+        return this._derivePattern(pattern, (str) => extractRegexAll(str, pattern, options) ?? [], { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
     /**
@@ -248,7 +248,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("email").str.extractGroups(/(?<user>\w+)@(?<domain>\w+)/).alias("parsed"));
      */
     extractGroups(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}): ColumnExpr<unknown> {
-        return this._derivePattern(pattern, (str) => extractRegexEngine(str, pattern, options)?.[0] ?? null);
+        return this._derivePattern(pattern, (str) => extractRegexEngine(str, pattern, options)?.[0] ?? null, { outputType: "infer" });
     }
 
     /**
@@ -260,7 +260,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.extractMany([/app/, /ban/, /che/]).alias("extracted"));
      */
     extractMany(patterns: RegexPatternSeriesArg, options: ExtractManyOptions = {}): ColumnExpr<string[]> {
-        return this._derivePattern(patterns, (str) => extractRegexMany(str, patterns, options), DataTypeRegistry.Array(DataTypeRegistry.Utf8));
+        return this._derivePattern(patterns, (str) => extractRegexMany(str, patterns, options), { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
     /**
@@ -273,7 +273,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.find("a").alias("pos"));
      */
     find(value: RegexPatternArg, options: FindOptions = {}): ColumnExpr<number | null> {
-        return this._derivePattern(value, (str) => findRegex(str, value, options), DataTypeRegistry.Int32);
+        return this._derivePattern(value, (str) => findRegex(str, value, options), { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -285,7 +285,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.findMany(["a", "e"]).alias("positions"));
      */
     findMany(patterns: RegexPatternSeriesArg, options: FindManyOptions = {}): ColumnExpr<number[]> {
-        return this._derivePattern(patterns, (str) => findManyRegex(str, patterns, options), DataTypeRegistry.Array(DataTypeRegistry.Int32));
+        return this._derivePattern(patterns, (str) => findManyRegex(str, patterns, options), { outputType: DataTypeRegistry.Array(DataTypeRegistry.Int32) });
     }
 
     /**
@@ -322,7 +322,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("json").str.jsonDecode({ fallback: null }).alias("safe"));
      */
     jsonDecode(options: SafeJsonParseOptions = {}): ColumnExpr<unknown> {
-        return this._deriveString((str) => safeJsonParse(str, options));
+        return this._deriveString((str) => safeJsonParse(str, options), { outputType: "infer" });
     }
 
     /**
@@ -333,17 +333,17 @@ export class StringExprNamespace {
      * df.withColumns($df.col("json").str.jsonPathMatch("$.a").alias("val"));
      */
     jsonPathMatch(jsonPath: string): ColumnExpr<unknown> {
-        return this._deriveString((str) => jsonPathMatch(str, jsonPath));
+        return this._deriveString((str) => jsonPathMatch(str, jsonPath), { outputType: "infer" });
     }
 
     /**
      * Returns string length in UTF-8 encoded bytes.
      * @example
-     * const df = $df.dataFrame({ s: ["apple", "café", "🚀"] });
+     * const df = $df.dataFrame({ s: ["apple", "cafÃ©", "ðŸš€"] });
      * df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
      */
     lenBytes(): ColumnExpr<number> {
-        return this._deriveString((str) => TEXT_ENCODER.encode(str).length, DataTypeRegistry.Int32);
+        return this._deriveString((str) => TEXT_ENCODER.encode(str).length, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -353,7 +353,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.lenChars().alias("length"));
      */
     lenChars(): ColumnExpr<number> {
-        return this._deriveString((str) => Array.from(str).length, DataTypeRegistry.Int32);
+        return this._deriveString((str) => Array.from(str).length, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -365,7 +365,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.normalize("NFC").alias("normalized"));
      */
     normalize(form: UnicodeNormalizeForm = "NFC"): ColumnExpr<string> {
-        return this._deriveString((str) => str.normalize(form), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.normalize(form), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -377,7 +377,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.padEnd(8, "_").alias("padded"));
      */
     padEnd(width: number, fill: string = " "): ColumnExpr<string> {
-        return this._deriveString((str) => str.padEnd(width, fill), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.padEnd(width, fill), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -389,7 +389,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.padStart(8, "_").alias("padded"));
      */
     padStart(width: number, fill: string = " "): ColumnExpr<string> {
-        return this._deriveString((str) => str.padStart(width, fill), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.padStart(width, fill), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -406,7 +406,7 @@ export class StringExprNamespace {
         replacement: StringReplacementArg,
         options?: ReplaceOptions
     ): ColumnExpr<string> {
-        return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { n: 1, ...options }) ?? str, DataTypeRegistry.Utf8);
+        return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { n: 1, ...options }) ?? str, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -423,7 +423,7 @@ export class StringExprNamespace {
         replacement: StringReplacementArg,
         options: ReplaceAllOptions = {}
     ): ColumnExpr<string> {
-        return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { ...options, n: -1 }) ?? str, DataTypeRegistry.Utf8);
+        return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { ...options, n: -1 }) ?? str, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -441,7 +441,7 @@ export class StringExprNamespace {
         replacements?: StringReplacementSeriesArg,
         options?: ReplaceManyOptions
     ): ColumnExpr<string> {
-        return this._derivePattern(patterns, (str) => replaceManyString(str, patterns, replacements, options) ?? str, DataTypeRegistry.Utf8);
+        return this._derivePattern(patterns, (str) => replaceManyString(str, patterns, replacements, options) ?? str, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -451,7 +451,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.reverse().alias("rev"));
      */
     reverse(): ColumnExpr<string> {
-        return this._deriveString((str) => str.split("").reverse().join(""), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.split("").reverse().join(""), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -467,7 +467,7 @@ export class StringExprNamespace {
             const start = offset < 0 ? str.length + offset : offset;
             const end = length !== undefined ? start + length : undefined;
             return str.slice(start, end);
-        }, DataTypeRegistry.Utf8);
+        }, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -488,7 +488,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.split("[,;]\\s*", { literal: false, inclusive: true }).alias("parts"));
      */
     split(delimiter: string, options?: SplitOptions): ColumnExpr<string[]> {
-        return this._deriveString((str) => splitString(str, delimiter, options), DataTypeRegistry.Array(DataTypeRegistry.Utf8));
+        return this._deriveString((str) => splitString(str, delimiter, options), { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
     /**
@@ -499,7 +499,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.startsWith("a").alias("starts_a"));
      */
     startsWith(prefix: string): ColumnExpr<boolean> {
-        return this._deriveString((str) => str.startsWith(prefix), DataTypeRegistry.Boolean);
+        return this._deriveString((str) => str.startsWith(prefix), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -518,7 +518,7 @@ export class StringExprNamespace {
                 returnStringOnNull: true,
                 stringOptions: { literal: true }
             }) as string;
-        }, DataTypeRegistry.Utf8);
+        }, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -537,7 +537,7 @@ export class StringExprNamespace {
                 returnStringOnNull: true,
                 stringOptions: { literal: true }
             }) as string;
-        }, DataTypeRegistry.Utf8);
+        }, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -567,7 +567,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("d").str.strptime({ format: "%Y-%m-%d" }).alias("parsed"));
      */
     strptime(options: StrptimeOptions): ColumnExpr<Date | null> {
-        return this._deriveString((str) => strptime(str, options), DataTypeRegistry.Datetime);
+        return this._deriveString((str) => strptime(str, options), { outputType: DataTypeRegistry.Datetime });
     }
 
     /**
@@ -577,7 +577,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toCamelCase().alias("camel"));
      */
     toCamelCase(): ColumnExpr<string> {
-        return this._deriveString((str) => changeCase(str, { format: "camel" }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => changeCase(str, { format: "camel" }), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -596,7 +596,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("d").str.toDate().alias("date"));
      */
     toDate(): ColumnExpr<Date | null> {
-        return this._deriveString((str) => toValidDate(str, { dateOnly: true }), DataTypeRegistry.Date);
+        return this._deriveString((str) => toValidDate(str, { dateOnly: true }), { outputType: DataTypeRegistry.Date });
     }
 
     /**
@@ -615,7 +615,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("d").str.toDatetime().alias("dt"));
      */
     toDatetime(): ColumnExpr<Date | null> {
-        return this._deriveString(toValidDate, DataTypeRegistry.Datetime);
+        return this._deriveString(toValidDate, { outputType: DataTypeRegistry.Datetime });
     }
 
     /**
@@ -627,7 +627,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toDecimal(10, 2).alias("num"));
      */
     toDecimal(precision?: number, scale?: number): ColumnExpr<number> {
-        return this._deriveString((str) => toValidDecimal(str, { precision, scale }), DataTypeRegistry.Decimal(precision, scale));
+        return this._deriveString((str) => toValidDecimal(str, { precision, scale }), { outputType: DataTypeRegistry.Decimal(precision, scale) });
     }
 
     /**
@@ -637,7 +637,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toInteger().alias("num"));
      */
     toInteger(): ColumnExpr<number> {
-        return this._deriveString(toValidInt, DataTypeRegistry.Int32);
+        return this._deriveString(toValidInt, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -647,7 +647,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toKebabCase().alias("kebab"));
      */
     toKebabCase(): ColumnExpr<string> {
-        return this._deriveString((str) => changeCase(str, { format: "kebab" }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => changeCase(str, { format: "kebab" }), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -657,7 +657,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toLowerCase().alias("lower_name"));
      */
     toLowerCase(): ColumnExpr<string> {
-        return this._deriveString((str) => str.toLowerCase(), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.toLowerCase(), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -667,7 +667,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toPascalCase().alias("pascal"));
      */
     toPascalCase(): ColumnExpr<string> {
-        return this._deriveString((str) => changeCase(str, { format: "pascal" }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => changeCase(str, { format: "pascal" }), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -677,7 +677,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toSnakeCase().alias("snake"));
      */
     toSnakeCase(): ColumnExpr<string> {
-        return this._deriveString((str) => changeCase(str, { format: "snake" }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => changeCase(str, { format: "snake" }), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -687,7 +687,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toTime().alias("time"));
      */
     toTime(): ColumnExpr<string | null> {
-        return this._deriveString(toValidTime, DataTypeRegistry.Utf8);
+        return this._deriveString(toValidTime, { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -697,7 +697,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toTitleCase().alias("title"));
      */
     toTitleCase(): ColumnExpr<string> {
-        return this._deriveString((str) => changeCase(str, { format: "title" }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => changeCase(str, { format: "title" }), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -707,7 +707,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.toUpperCase().alias("upper"));
      */
     toUpperCase(): ColumnExpr<string> {
-        return this._deriveString((str) => str.toUpperCase(), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => str.toUpperCase(), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -719,7 +719,7 @@ export class StringExprNamespace {
      * df.withColumns($df.col("s").str.trim().alias("clean"));
      */
     trim(characters?: RegexPatternArg, options?: TrimOptions): ColumnExpr<string> {
-        return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }), DataTypeRegistry.Utf8);
+        return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }), { outputType: DataTypeRegistry.Utf8 });
     }
 }
 

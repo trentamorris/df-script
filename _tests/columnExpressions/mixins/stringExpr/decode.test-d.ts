@@ -2,7 +2,7 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["68656c6c6f"] });
 const colExpr = $df.col<string>("s");
 
 /** 1. Namespace method exists on str */
@@ -11,20 +11,38 @@ const colExpr = $df.col<string>("s");
     type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.decode>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. decode with hex returns ColumnExpr<string> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const out = colExpr.str.decode({ encoding: "hex" });
+    type _Test2_Hex = Expect<Equal<typeof out, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. decode with base64 returns ColumnExpr<string> */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const out = colExpr.str.decode({ encoding: "base64" });
+    type _Test3_Base64 = Expect<Equal<typeof out, ColumnExpr<string>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. decode accepts strict option */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const out = colExpr.str.decode({ encoding: "hex", strict: false });
+    type _Test4_Strict = Expect<Equal<typeof out, ColumnExpr<string>>>;
+}
+
+/** 5. DataFrame select accepts decode ColumnExpr */
+{
+    const selected = df.select(colExpr.str.decode({ encoding: "hex" }).alias("out"));
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: decode requires options object */
+{
+    // @ts-expect-error - decode() requires StringDecodeOptions
+    colExpr.str.decode();
+}
+
+/** 7. Negative: decode rejects unsupported encoding */
+{
+    // @ts-expect-error - unsupported encoding
+    colExpr.str.decode({ encoding: "base64url" });
 }

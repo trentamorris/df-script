@@ -19,7 +19,7 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     if (Math.abs(res[0].ln - Math.log(10)) > 1e-6 || Math.abs(res[0].l10 - 1) > 1e-6 || Math.abs(res[0].l2 - Math.log2(10)) > 1e-6) {
         throw new Error("Standard positive log test failed");
     }
-    if (res[1].ln !== null || res[1].l10 !== null || res[1].l2 !== null) throw new Error("Negative value should produce null");
+    if (!Number.isNaN(res[1].ln) || !Number.isNaN(res[1].l10) || !Number.isNaN(res[1].l2)) throw new Error("Negative value should produce NaN");
     if (res[2].ln !== null || res[2].l10 !== null || res[2].l2 !== null) throw new Error("null value should produce null");
     if (res[3].ln !== null || res[3].l10 !== null || res[3].l2 !== null) throw new Error("undefined value should produce null");
 }
@@ -32,8 +32,8 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
         $df.col("val").log(10).alias("l10")
     ]).toDicts() as any[];
 
-    if (resZero[0].ln !== null || resZero[0].l10 !== null) throw new Error("Zero must return null");
-    if (resZero[1].ln !== null || resZero[1].l10 !== null) throw new Error("-0 must return null");
+    if (resZero[0].ln !== -Infinity || resZero[0].l10 !== -Infinity) throw new Error("Zero must return -Infinity");
+    if (resZero[1].ln !== -Infinity || resZero[1].l10 !== -Infinity) throw new Error("-0 must return -Infinity");
 }
 
 /** 3. input value 1 (log_b(1) should always be 0 for any valid base) */
@@ -97,7 +97,7 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     ]).toDicts() as any[];
 
     if (resInf[0].ln !== Infinity) throw new Error("log(Infinity) should be Infinity");
-    if (resInf[1].ln !== null) throw new Error("log(-Infinity) should be null");
+    if (!Number.isNaN(resInf[1].ln)) throw new Error("log(-Infinity) should be NaN");
 }
 
 /** 8. NaN handling */
@@ -167,8 +167,8 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
     if (res[0].l !== null && !Number.isNaN(res[0].l)) throw new Error(`log(NaN) unexpected: ${res[0].l}`);
     if (res[1].l !== null && res[1].l !== Infinity) throw new Error(`log(Infinity) unexpected: ${res[1].l}`);
-    if (res[2].l !== null) throw new Error(`log(-Infinity) should be null, got ${res[2].l}`);
-    if (res[3].l !== null) throw new Error(`log(-0) should be null, got ${res[3].l}`);
+    if (!Number.isNaN(res[2].l)) throw new Error(`log(-Infinity) should be NaN, got ${res[2].l}`);
+    if (res[3].l !== -Infinity) throw new Error(`log(-0) should be -Infinity, got ${res[3].l}`);
     if (res[4].l !== null) throw new Error(`log(null) should be null, got ${res[4].l}`);
 }
 

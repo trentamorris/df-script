@@ -2,7 +2,7 @@ import { ColumnExpr, resolveColumnSelectors, ALL_COLUMNS_MARKER, LITERAL_MARKER,
 import { GroupedData } from "./grouped"
 import { NEWLINE, MS_PER_DAY, DAY_OF_WEEK_MAP } from "../constants"
 import { createSafeJsonReplacer } from "../utils/json"
-import type { IExpr, ColumnData, ColumnDict, ColumnKeyArg, ColumnOrExprArg, ConcatOptions, DataFrameDataArg, RenameMappingArg, RowRecord, DataFrameSchema, ExplodeOptions, IntoExpr, IntoExprArg, FillOptions, FillTarget, SortArrayOptions, CastOptions } from "../types"
+import type { IExpr, ColumnData, ColumnDict, ColumnKeyArg, ColumnOrExprArg, ConcatOptions, DataFrameDataArg, RenameMappingArg, RowRecord, DataFrameSchema, ExplodeOptions, IntoExpr, IntoExprArg, FillOptions, FillTarget, SortArrayOptions, CastOptions, StrictOptions } from "../types"
 import type { CastTargetArg, DataFrameColumns, DataFrameShape, DynamicIndexColumnArg, EqualsOptions, FilterPredicateArg, GroupByDynamicOptions, InsertColumnArg, IterRowResult, IterRowsOptions, JoinAsofOptions, JoinMaintainOrder, JoinOptions, JoinWhereArg, JoinWhereOptions, LimitOptions, PartitionByKey, PartitionByOptions, PartitionByResult, PivotOptions, Rename, RowPredicateFn, SelectArg, SortOptions, TransposeOptions, UnpivotOptions, UnstackOptions, WritableStreamTarget, WriteFileTargetArg, WriteJSONOptions } from "./types"
 import { DataTypeRegistry, DataType, type RegisteredDataType } from "../datatypes"
 import { isArrayOrTypedArray, toValidArray, toArrayOfType, isObj, isRegExp, clamp, stringifyCSV, compareScalarValues, filterByMask, toDuration, toValidDate, toValidNumber, isValidNumber, binarySearch, addCalendarDuration, parseDurationInterval, createUTCDate, type WriteCSVOptions } from "../utils"
@@ -59,7 +59,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * const df = $df.dataFrame([{ a: 1, b: "x" }, { a: 2, b: "y" }]);
      */
-    constructor(data: DataFrameDataArg<T>, schema?: DataFrameSchema, height?: number) {
+    constructor(data: DataFrameDataArg<T>, schema?: DataFrameSchema, height?: number, options?: StrictOptions) {
         if (Array.isArray(data)) {
             const { columns, height: h } = rowsToColumns(data);
             this._columns = columns as DataFrameColumns<T>;
@@ -72,7 +72,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             this._height = 0;
         }
 
-        schema ? this._applySchema(schema) : (this._height > 0 || Object.keys(this._columns).length > 0 ? this._inferSchema() : (this._schema = {}));
+        schema ? this._applySchema(schema) : (this._height > 0 || Object.keys(this._columns).length > 0 ? this._inferSchema(options?.strict ?? false) : (this._schema = {}));
     }
 
     private _applySchema(schema: DataFrameSchema) {
@@ -89,19 +89,19 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         this._columns = newColumns as DataFrameColumns<T>;
     }
 
-    private _inferSchema() {
+    private _inferSchema(strict: boolean = false) {
         const schema: DataFrameSchema = {};
         const keys = Object.keys(this._columns);
         const numKeys = keys.length;
         for (let i = 0; i < numKeys; i++) {
             const key = keys[i];
-            schema[key] = inferColumnType(this._columns[key]);
+            schema[key] = inferColumnType(this._columns[key], { strict });
         }
         this._applySchema(schema);
     }
 
     private _isPlainCol(expr: IExpr): boolean {
-        return !!(expr._ops.length === 0 && !expr._aggFn && !expr._isLiteral && expr._colName && this._schema[expr._colName]);
+        return !!(expr._ops.length === 0 && !expr._aggFn && !expr._evaluateWindow && !expr._isLiteral && expr._colName && this._schema[expr._colName]);
     }
 
     static _normalizeArgs(args: SelectArg[]): IExpr[] {
@@ -272,7 +272,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * df.dropNulls("a");
      */
     dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T> {
-        return this.filter(subset ? new ColumnExpr(subset).isNotNull() : all().isNotNull());
+        return this.filter(subset ? new ColumnExpr(subset).isNull().not() : all().isNull().not());
     }
 
     /**
@@ -838,7 +838,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      */
     insertColumn<K extends string, U extends RowRecord = Record<K, unknown>>(index: number, name: K, expr: InsertColumnArg): DataFrame<T & U> {
         const colExpr = isArrayOrTypedArray(expr)
-            ? (toColExpr(LITERAL_MARKER, ColumnExpr) as ColumnExpr<RowRecord>)._derive(() => expr as ColumnData).alias(name)
+            ? (toColExpr(LITERAL_MARKER, ColumnExpr) as ColumnExpr<RowRecord>)._derive(() => expr as ColumnData, { outputType: "infer" }).alias(name)
             : (toColExpr(expr, ColumnExpr) as ColumnExpr<RowRecord>).alias(name);
 
         const keys = Object.keys(this._columns);

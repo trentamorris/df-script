@@ -9,13 +9,13 @@ const boolCol = $df.col<boolean>("b");
 /** 1. Returns ColumnExpr */
 {
     const res = boolCol.all();
-    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<boolean>>>;
 }
 
 /** 2. Supports chaining with alias() */
 {
     const aliased = boolCol.all().alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<boolean>>>;
 }
 
 /** 3. Works inside df.select() */

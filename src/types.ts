@@ -5,6 +5,11 @@ import type { DataType } from "./datatypes/dataTypes";
 import type { JSONParseOptions, NDJSONParseOptions } from "./utils";
 
 /**
+ * Primitive numeric scalar value (number or bigint).
+ */
+export type NumericValue = number | bigint;
+
+/**
  * Aggregation function mapping an array of column values to a single scalar or summary value.
  */
 export type AggFn<V, R = unknown> = (values: V[]) => R;
@@ -824,6 +829,16 @@ export interface SplitOptions extends RegexEngineOptions, EscapeRegexOptions {
     /**
      * If `true`, throws an `InvalidArgumentError` when the split yields fewer than `limit + 1` elements.
      * @default false
+     */
+    strict?: boolean;
+}
+
+/**
+ * Configuration options for strict type inference/validation.
+ */
+export interface StrictOptions {
+    /**
+     * When true, throw a TypeError on incompatible/mixed values instead of coercing.
      */
     strict?: boolean;
 }

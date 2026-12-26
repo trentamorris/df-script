@@ -1,30 +1,42 @@
-import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
-import type { Expect, Equal } from "../../../testTypeHelper";
+import { $df, ColumnExpr } from "../../../../src/index";
 
-const df = $df.dataFrame({ s: ["hello"] });
-const colExpr = $df.col<string>("s");
-
-/** 1. Namespace method exists on str */
+/** 1. Basic findMany returns ColumnExpr<number[]> */
 {
-    const fn = colExpr.str.findMany;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.findMany>>;
+    const e: ColumnExpr<number[]> = $df.col("s").str.findMany(["a", "b"]);
+    void e;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Negative: single string pattern is rejected */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    // @ts-expect-error - findMany requires an array of patterns
+    $df.col("s").str.findMany("a");
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Negative: single RegExp pattern is rejected */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    // @ts-expect-error - findMany requires an array of patterns
+    $df.col("s").str.findMany(/a/);
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Mixed string and RegExp array returns ColumnExpr<number[]> */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const e: ColumnExpr<number[]> = $df.col("s").str.findMany(["a", /b/]);
+    void e;
+}
+
+/** 5. Options object accepted */
+{
+    const e: ColumnExpr<number[]> = $df.col("s").str.findMany(["a", "b"], {
+        overlapping: false,
+        leftmost: true,
+        literal: true,
+        asciiCaseInsensitive: true,
+    });
+    void e;
+}
+
+/** 6. Chained alias preserves ColumnExpr<number[]> */
+{
+    const e: ColumnExpr<number[]> = $df.col("s").str.findMany(["a", "b"]).alias("pos");
+    void e;
 }

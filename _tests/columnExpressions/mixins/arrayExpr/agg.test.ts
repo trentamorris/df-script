@@ -587,7 +587,7 @@ assertDeepEqual(res[1].s, 0, "empty float64 sum");
     const df = $df.dataFrame({ a: [[10, null, 30, 20, 5], [1, 2]] });
     const res = df.select(
         $df.col("a")
-            .arr.filter($df.element().isNotNull())
+            .arr.filter($df.element().isNull().not())
             .arr.sort({ descending: true })
             .arr.slice(0, 2)
             .arr.agg($df.element().mean())

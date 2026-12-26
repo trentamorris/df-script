@@ -9,7 +9,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
         { numbers: null }
     ]);
     const res1 = df1.select([
-        $df.col("numbers").arr.filter($df.element().isNotNull()).alias("no_nulls")
+        $df.col("numbers").arr.filter($df.element().isNull().not()).alias("no_nulls")
     ]).toDicts() as any[];
 
     if (res1[0].no_nulls.length !== 7 || res1[0].no_nulls.includes(null)) throw new Error("1. no_nulls failed");
@@ -74,7 +74,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
         vals: [[1, NaN, 2, NaN, 3], [NaN, NaN], [4, 5]]
     });
     const resNans = dfNans.select([
-        $df.col("vals").arr.filter($df.element().isNotNan()).alias("clean")
+        $df.col("vals").arr.filter($df.element().isNan().not()).alias("clean")
     ]).toDicts() as any[];
     if (JSON.stringify(resNans[0].clean) !== JSON.stringify([1, 2, 3])) throw new Error("6. NaN filter failed for row 0");
     if (JSON.stringify(resNans[1].clean) !== JSON.stringify([])) throw new Error("6. NaN filter failed for row 1");

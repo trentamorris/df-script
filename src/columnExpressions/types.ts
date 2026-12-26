@@ -1,4 +1,5 @@
 /** @typefile */
+import type { RegisteredDataType } from "../datatypes";
 import type {
     AnyTypedArray,
     CentralMomentsOptions,
@@ -7,6 +8,7 @@ import type {
     ColumnOrExprArg,
     DurationValueArg,
     IExpr,
+    NumericValue,
     KurtosisOptions,
     ReplaceOptions,
     RowRecord,
@@ -82,6 +84,25 @@ export interface CountOptions {
      * @default false
      */
     includeNulls?: boolean;
+}
+
+/**
+ * Output data type specification for derived column expressions.
+ */
+export type DeriveOutputType = RegisteredDataType | "same" | "infer";
+
+/**
+ * Options for derived column expressions.
+ */
+export interface DeriveOptions {
+    outputType: DeriveOutputType;
+}
+
+/**
+ * Options for Kleene-logic derived column expressions.
+ */
+export interface DeriveNumericOptions extends DeriveOptions {
+    numeric?: boolean;
 }
 
 /**
@@ -213,7 +234,7 @@ export interface IsNDistinctOptions {
  * Operand for arithmetic expressions.
  * Accepts a literal number, bigint, another column expression, or null.
  */
-export type NumericArg = number | bigint | IExpr | null;
+export type NumericArg = NumericValue | IExpr | null;
 
 /**
  * Operand for bivariate or series-level operations (corr, cov, dot, etc.).

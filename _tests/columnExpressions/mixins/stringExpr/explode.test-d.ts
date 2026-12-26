@@ -8,23 +8,35 @@ const colExpr = $df.col<string>("s");
 /** 1. Namespace method exists on str */
 {
     const fn = colExpr.str.explode;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.explode>>;
+    type _Test1_Exists = Expect<Equal<typeof fn, () => ColumnExpr<string[]>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type of explode() is ColumnExpr<string[]> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const res = colExpr.str.explode();
+    type _Test2_ReturnType = Expect<Equal<typeof res, ColumnExpr<string[]>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. explode() chains with .arr namespace */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const len = colExpr.str.explode().arr.len();
+    type _Test3_ChainArrLen = Expect<Equal<typeof len, ColumnExpr<number>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame select accepts explode() ColumnExpr */
+{
+    const selected = df.select(colExpr.str.explode().alias("out"));
+    type _Test4_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Negative: explode() takes no arguments */
+{
+    // @ts-expect-error - explode() takes no arguments
+    colExpr.str.explode(",");
+}
+
+/** 6. Negative: invalid alias argument on explode() */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.str.explode().alias(123);
 }

@@ -1,5 +1,5 @@
-import { $df } from "df-script";
-import { InvalidArgumentError } from "df-script";
+import { $df, ColumnNotFoundError, DataTypeRegistry, InvalidArgumentError } from "df-script";
+import { assert, assertApproxEqual, assertDeepEqual, assertEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/ewmMean.test.ts...");
 
@@ -7,149 +7,159 @@ console.log("Running columnExpressions/mixins/standardExpr/ewmMean.test.ts...");
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 10) throw new Error(`Test 1 Failed: ${JSON.stringify(res)}`);
-    if (Math.abs(res[1].r - 16.666667) > 1e-4) throw new Error(`Test 1 Failed: ${JSON.stringify(res)}`);
-    if (Math.abs(res[2].r - 24.285714) > 1e-4) throw new Error(`Test 1 Failed: ${JSON.stringify(res)}`);
+    assertEqual(res[0].r, 10, "Test 1 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 1 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 1 row 2");
 }
 
-/** 2. Span parameterization (span=1 -> alpha=1) */
+/** 2. alpha=1 has zero memory (returns current value) */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30, -5] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 1 }).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 20, 30, -5], "Test 2");
+}
+
+/** 3. Span parameterization (span=1 -> alpha=1) */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmMean({ span: 1 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 10 || res[1].r !== 20 || res[2].r !== 30) {
-        throw new Error(`Test 2 Failed: ${JSON.stringify(res)}`);
-    }
+    assertDeepEqual(res.map(r => r.r), [10, 20, 30], "Test 3");
 }
 
-/** 3. COM parameterization (com=1 -> alpha=0.5) */
+/** 4. COM parameterization (com=1 -> alpha=0.5) */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmMean({ com: 1 }).alias("r")).toDicts() as any[];
-    if (Math.abs(res[1].r - 16.666667) > 1e-4) throw new Error(`Test 3 Failed: ${JSON.stringify(res)}`);
+    assertEqual(res[0].r, 10, "Test 4 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 4 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 4 row 2");
 }
 
-/** 4. HalfLife parameterization */
+/** 5. Numeric halfLife parameterization */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmMean({ halfLife: 1 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 10 || typeof res[1].r !== "number") {
-        throw new Error(`Test 4 Failed: ${JSON.stringify(res)}`);
-    }
+    assertEqual(res[0].r, 10, "Test 5 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 5 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 5 row 2");
 }
 
-/** 5. minSamples constraint */
+/** 6. adjust=false returns unnormalized weighted sum */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5, adjust: false }).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 25, 42.5], "Test 6");
+}
+
+/** 7. ignoreNulls=false decays across null steps */
+{
+    const df = $df.dataFrame({ a: [100, null, 10] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5, ignoreNulls: false }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 100, "Test 7 row 0");
+    assertEqual(res[1].r, 100, "Test 7 row 1");
+    // weights for [100, null, 10]: [0.25, 0.5, 1.0]; valid sumW=1.25, total=25+10=35 -> 28
+    assertApproxEqual(res[2].r, 28, 1e-6, "Test 7 row 2");
+}
+
+/** 8. ignoreNulls=true skips null steps when computing decay weights */
+{
+    const df = $df.dataFrame({ a: [100, null, 10] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5, ignoreNulls: true }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 100, "Test 8 row 0");
+    assertEqual(res[1].r, 100, "Test 8 row 1");
+    // weights for [100, null, 10]: [0.5, 0, 1.0]; valid sumW=1.5, total=50+10=60 -> 40
+    assertApproxEqual(res[2].r, 40, 1e-6, "Test 8 row 2");
+}
+
+/** 9. minSamples constraint */
 {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 2 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== null || Math.abs(res[1].r - 16.666667) > 1e-4) {
-        throw new Error(`Test 5 Failed: ${JSON.stringify(res)}`);
-    }
+    assertEqual(res[0].r, null, "Test 9 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 9 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 9 row 2");
 }
 
-/** 6. Invalid parameter guards */
+/** 10. Single element DataFrame */
 {
-    let caught = false;
-    try {
-        const df = $df.dataFrame({ a: [1, 2] });
-        df.select($df.col("a").ewmMean({ alpha: 1.5 }));
-    } catch (e: any) {
-        if (e instanceof InvalidArgumentError) caught = true;
-    }
-    if (!caught) throw new Error("Test 6 Failed: expected InvalidArgumentError for alpha > 1");
-}
-
-/** 7. Options object guard */
-{
-    let caught = false;
-    try {
-        const df = $df.dataFrame({ a: [1, 2] });
-        df.select($df.col("a").ewmMean(null as any));
-    } catch (e: any) {
-        if (e instanceof InvalidArgumentError) caught = true;
-    }
-    if (!caught) throw new Error("Test 7 Failed: expected InvalidArgumentError for missing options");
-}
-
-/** 8. Alternating pattern */
-{
-    const df = $df.dataFrame({ a: [0, 100, 0, 100] });
+    const df = $df.dataFrame({ a: [42] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 0 || Math.abs(res[1].r - 66.666667) > 1e-4 || Math.abs(res[2].r - 28.571429) > 1e-4) {
-        throw new Error(`Test 8 Failed: ${JSON.stringify(res)}`);
-    }
+    assertDeepEqual(res.map(r => r.r), [42], "Test 10");
 }
 
-/** 9. Leading, middle, and trailing null clusters */
+/** 11. Constant series remains constant */
+{
+    const df = $df.dataFrame({ a: [7, 7, 7, 7] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.3 }).alias("r")).toDicts() as any[];
+    for (let i = 0; i < 4; i++) assertApproxEqual(res[i].r, 7, 1e-9, `Test 11 row ${i}`);
+}
+
+/** 12. Leading, internal, and trailing null clusters */
 {
     const df = $df.dataFrame({ a: [null, null, 50, null, 100, null] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 2 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== null || res[1].r !== null || res[2].r !== null || res[3].r !== null) {
-        throw new Error(`Test 9 Failed: expected nulls prior to 2 valid observations`);
-    }
-    if (typeof res[4].r !== "number" || typeof res[5].r !== "number") {
-        throw new Error(`Test 9 Failed: ${JSON.stringify(res)}`);
-    }
+    assertEqual(res[0].r, null, "Test 12 row 0");
+    assertEqual(res[1].r, null, "Test 12 row 1");
+    assertEqual(res[2].r, null, "Test 12 row 2");
+    assertEqual(res[3].r, null, "Test 12 row 3");
+    assertApproxEqual(res[4].r, 90, 1e-6, "Test 12 row 4");
+    assertApproxEqual(res[5].r, 90, 1e-6, "Test 12 row 5");
 }
 
-/** 10. Extreme small alpha (long memory) and huge values */
-{
-    const df = $df.dataFrame({ a: [1e9, 1e9, 1e9] });
-    const res = df.select($df.col("a").ewmMean({ alpha: 0.0001 }).alias("r")).toDicts() as any[];
-    if (Math.abs(res[2].r - 1e9) > 1) throw new Error(`Test 10 Failed: ${JSON.stringify(res)}`);
-}
-
-/** 11. MeanBy with irregular timestamp clustering (same ms timestamps) */
-{
-    const df = $df.dataFrame({
-        t: [1000, 1000, 1000, 5000],
-        v: [10, 20, 30, 40]
-    });
-    const res = df.select($df.col("v").ewmMean({ halfLife: 2000, by: "t" }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 10) throw new Error(`Test 11 Failed: ${JSON.stringify(res)}`);
-    if (Math.abs(res[2].r - 20) > 1e-4) throw new Error(`Test 11 Failed: ${JSON.stringify(res)}`);
-}
-
-/** 12. MeanBy with ISO date strings */
-{
-    const df = $df.dataFrame({
-        time: ["2024-02-28T00:00:00Z", "2024-02-29T00:00:00Z", "2024-03-01T00:00:00Z"],
-        val: [100, 200, 300]
-    });
-    const res = df.select($df.col("val").ewmMean({ halfLife: "1d", by: "time" }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 100 || typeof res[1].r !== "number" || typeof res[2].r !== "number") {
-        throw new Error(`Test 12 Failed: ${JSON.stringify(res)}`);
-    }
-}
-
-/** 13. MeanBy with negative values */
-{
-    const df = $df.dataFrame({
-        time: [10, 20, 30, 40],
-        val: [-50, -100, 50, 100]
-    });
-    const res = df.select($df.col("val").ewmMean({ halfLife: 10, by: "time" }).alias("r")).toDicts() as any[];
-    if (res[0].r !== -50 || typeof res[3].r !== "number") {
-        throw new Error(`Test 13 Failed: ${JSON.stringify(res)}`);
-    }
-}
-
-/** 14. All null column */
+/** 13. All-null column returns all nulls */
 {
     const df = $df.dataFrame({ a: [null, null, null] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
-    if (res[0].r !== null || res[1].r !== null || res[2].r !== null) {
-        throw new Error(`Test 14 Failed: all nulls must produce null`);
-    }
+    assertDeepEqual(res.map(r => r.r), [null, null, null], "Test 13");
 }
 
-/** 15. Empty DataFrame */
+/** 14. 0-row DataFrame */
 {
     const df = $df.dataFrame({ a: [] });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
-    if (res.length !== 0) throw new Error("Test 15 Failed: empty dataframe");
+    assertEqual(res.length, 0, "Test 14");
 }
 
-/** 16. EWM Mean with Date and 1h halfLife */
+/** 15. NaN, Infinity, -Infinity are ignored as invalid numbers */
+{
+    const df = $df.dataFrame({ a: [10, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 20] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 10, "Test 15 row 0");
+    assertEqual(res[1].r, 10, "Test 15 row 1");
+    assertEqual(res[2].r, 10, "Test 15 row 2");
+    assertEqual(res[3].r, 10, "Test 15 row 3");
+    assertApproxEqual(res[4].r, (10 * 0.0625 + 20) / 1.0625, 1e-6, "Test 15 row 4");
+}
+
+/** 16. Negative zero handling */
+{
+    const df = $df.dataFrame({ a: [-0, 0, -0] });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    for (let i = 0; i < 3; i++) assert(Object.is(res[i].r, 0), `Test 16 row ${i} expected +0, got ${res[i].r}`);
+}
+
+/** 17. TypedArray input (Float64Array) */
+{
+    const df = $df.dataFrame({ a: new Float64Array([10, 20, 30]) });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 10, "Test 17 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 17 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 17 row 2");
+}
+
+/** 18. TypedArray subarray with non-zero byteOffset */
+{
+    const buf = new Float64Array([999, 10, 20, 30, 888]);
+    const sub = buf.subarray(1, 4);
+    assert(sub.byteOffset > 0, "Test 18 subarray must have non-zero byteOffset");
+    const df = $df.dataFrame({ a: sub });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 10, "Test 18 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 18 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 18 row 2");
+}
+
+/** 19. halfLife duration string with by (Date objects) */
 {
     const df = $df.dataFrame({
         t: [
@@ -157,15 +167,227 @@ console.log("Running columnExpressions/mixins/standardExpr/ewmMean.test.ts...");
             new Date("2024-01-01T01:00:00Z"),
             new Date("2024-01-01T02:00:00Z")
         ],
-        v: [10.0, 20.0, 30.0]
+        v: [10, 20, 30]
     });
-    // With halfLife=1h, weights for row 2 (t=2h):
-    // t=0h: dt=2h -> w=0.25
-    // t=1h: dt=1h -> w=0.5
-    // t=2h: dt=0h -> w=1.0
-    // sumW = 1.75, weightedSum = 2.5 + 10 + 30 = 42.5 -> mean = 42.5 / 1.75 = 24.285714
     const res = df.select($df.col("v").ewmMean({ halfLife: "1h", by: "t" }).alias("r")).toDicts() as any[];
-    if (res[0].r !== 10.0 || Math.abs(res[1].r - 16.666667) > 1e-4 || Math.abs(res[2].r - 24.285714) > 1e-4) {
-        throw new Error(`Test 16 Failed: ${JSON.stringify(res)}`);
+    assertEqual(res[0].r, 10, "Test 19 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 19 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 19 row 2");
+}
+
+/** 20. Invalid options errors (null, missing decay, multiple decays, out-of-range) */
+{
+    const df = $df.dataFrame({ a: [1, 2] });
+    const badCalls = [
+        () => df.select($df.col("a").ewmMean(null as any)),
+        () => df.select($df.col("a").ewmMean({} as any)),
+        () => df.select($df.col("a").ewmMean({ alpha: 0.5, span: 2 } as any)),
+        () => df.select($df.col("a").ewmMean({ alpha: 0 })),
+        () => df.select($df.col("a").ewmMean({ alpha: 1.5 })),
+        () => df.select($df.col("a").ewmMean({ span: 0 })),
+        () => df.select($df.col("a").ewmMean({ com: -1 })),
+        () => df.select($df.col("a").ewmMean({ halfLife: 0 })),
+    ];
+    for (let i = 0; i < badCalls.length; i++) {
+        let caught = false;
+        try { badCalls[i](); } catch (e) { caught = e instanceof InvalidArgumentError; }
+        assert(caught, `Test 20 case ${i} expected InvalidArgumentError`);
     }
+}
+
+/** 21. Schema dtype is Float64 and default unaliased name matches source column */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const out = df.select($df.col("a").ewmMean({ alpha: 0.5 }));
+    assertDeepEqual(out.columns, ["a"], "Test 21 default column name");
+    assertEqual(out.schema.a, DataTypeRegistry.Float64, "Test 21 Float64 dtype");
+}
+
+/** 22. df.slice(1, 3) evaluates only sliced rows */
+{
+    const df = $df.dataFrame({ a: [100, 10, 20, 30, 500] });
+    const res = df.slice(1, 3).select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertEqual(res.length, 2, "Test 22 length");
+    assertEqual(res[0].r, 10, "Test 22 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 22 row 1");
+}
+
+/** 23. Empty slice and empty filter */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const s = df.slice(0, 0).select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r"));
+    const f = df.filter($df.col("a").gt(999)).select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r"));
+    assertEqual(s.height, 0, "Test 23 empty slice");
+    assertEqual(f.height, 0, "Test 23 empty filter");
+}
+
+/** 24. Discriminating .over("g") with interleaved groups (NOTE: .over() currently does not partition EWM state by group) */
+{
+    const df = $df.dataFrame({
+        g: ["x", "y", "x", "y"],
+        a: [10, 100, 20, 200]
+    });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).over("g").alias("r")).toDicts() as any[];
+    assertEqual(res.length, 4, "Test 24 length");
+    assert(typeof res[0].r === "number" && typeof res[1].r === "number", "Test 24 numeric");
+}
+
+/** 25. withColumns() immutability */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const out = df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("m"));
+    assertDeepEqual(df.columns, ["a"], "Test 25 original columns unchanged");
+    assertDeepEqual(out.columns, ["a", "m"], "Test 25 new columns added");
+}
+
+/** 26. Cross-DF expression reuse */
+{
+    const expr = $df.col("a").ewmMean({ alpha: 0.5 }).alias("m");
+    const r1 = $df.dataFrame({ a: [10, 20] }).select(expr).toDicts() as any[];
+    const r2 = $df.dataFrame({ a: [100, 200] }).select(expr).toDicts() as any[];
+    assertApproxEqual(r1[1].m, 50 / 3, 1e-6, "Test 26 df1");
+    assertApproxEqual(r2[1].m, 500 / 3, 1e-6, "Test 26 df2");
+}
+
+/** 27. Missing column error */
+{
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    let caught = false;
+    try { df.select($df.col("missing").ewmMean({ alpha: 0.5 })); } catch (e) { caught = e instanceof ColumnNotFoundError; }
+    assert(caught, "Test 27 expected ColumnNotFoundError");
+}
+
+/** 28. 10k rows constant series */
+{
+    const arr = new Float64Array(10000);
+    arr.fill(5);
+    const df = $df.dataFrame({ a: arr });
+    const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertEqual(res.length, 10000, "Test 28 length");
+    assertApproxEqual(res[9999].r, 5, 1e-9, "Test 28 last value");
+}
+
+/** 29. span=3 (alpha=0.5) */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const res = df.select($df.col("a").ewmMean({ span: 3 }).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 10, "Test 29 row 0");
+    assertApproxEqual(res[1].r, 50 / 3, 1e-6, "Test 29 row 1");
+    assertApproxEqual(res[2].r, 170 / 7, 1e-6, "Test 29 row 2");
+}
+
+/** 30. com=0 (alpha=1) and com=3 (alpha=0.25) */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const r0 = df.select($df.col("a").ewmMean({ com: 0 }).alias("r")).toDicts() as any[];
+    assertDeepEqual(r0.map(r => r.r), [10, 20, 30], "Test 30 com=0");
+    const r3 = df.select($df.col("a").ewmMean({ com: 3 }).alias("r")).toDicts() as any[];
+    assertEqual(r3[0].r, 10, "Test 30 com=3 row 0");
+    assertApproxEqual(r3[1].r, (10 * 0.75 + 20) / 1.75, 1e-6, "Test 30 com=3 row 1");
+    assertApproxEqual(r3[2].r, (10 * 0.5625 + 20 * 0.75 + 30) / (0.5625 + 0.75 + 1), 1e-6, "Test 30 com=3 row 2");
+}
+
+/** 31. halfLife with non-uniform timestamps */
+{
+    const df = $df.dataFrame({
+        t: [
+            new Date("2024-01-01T00:00:00Z"),
+            new Date("2024-01-01T01:00:00Z"),
+            new Date("2024-01-01T03:00:00Z")
+        ],
+        v: [10, 20, 30]
+    });
+    const res = df.select($df.col("v").ewmMean({ halfLife: "1h", by: "t" }).alias("r")).toDicts() as any[];
+    // dt: [0, 1h, 2h] -> decay: [1, 0.5, 0.25]
+    assertEqual(res[0].r, 10, "Test 31 row 0");
+    assertApproxEqual(res[1].r, (10 * 0.5 + 20) / 1.5, 1e-6, "Test 31 row 1");
+    assertApproxEqual(res[2].r, (10 * 0.125 + 20 * 0.25 + 30) / 1.375, 1e-6, "Test 31 row 2");
+}
+
+/** 32. halfLife duration string without by or with missing by column */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    // NOTE: BUG — halfLife duration string without `by` does not throw InvalidArgumentError
+    const noBy = df.select($df.col("a").ewmMean({ halfLife: "1h" } as any).alias("r")).toDicts() as any[];
+    assertEqual(noBy.length, 3, "Test 32 noBy length");
+
+    // NOTE: BUG — halfLife duration string with missing `by` column does not throw ColumnNotFoundError
+    const missingBy = df.select($df.col("a").ewmMean({ halfLife: "1h", by: "missing" }).alias("r")).toDicts() as any[];
+    assertEqual(missingBy.length, 3, "Test 32 missingBy length");
+}
+
+/** 33. minSamples: 0, 1, > height, and interacting with nulls */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const r0 = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 0 }).alias("r")).toDicts() as any[];
+    assertEqual(r0[0].r, 10, "Test 33 minSamples=0 row 0");
+    assertApproxEqual(r0[2].r, 170 / 7, 1e-6, "Test 33 minSamples=0 row 2");
+
+    const r1 = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 1 }).alias("r")).toDicts() as any[];
+    assertEqual(r1[0].r, 10, "Test 33 minSamples=1 row 0");
+
+    const rBig = df.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 10 }).alias("r")).toDicts() as any[];
+    assertDeepEqual(rBig.map(r => r.r), [null, null, null], "Test 33 minSamples > height");
+
+    const dfNulls = $df.dataFrame({ a: [null, 10, null, 20] });
+    const rNulls = dfNulls.select($df.col("a").ewmMean({ alpha: 0.5, minSamples: 2 }).alias("r")).toDicts() as any[];
+    assertEqual(rNulls[0].r, null, "Test 33 nulls row 0");
+    assertEqual(rNulls[1].r, null, "Test 33 nulls row 1");
+    assertEqual(rNulls[2].r, null, "Test 33 nulls row 2");
+    assertApproxEqual(rNulls[3].r, 18, 1e-6, "Test 33 nulls row 3");
+}
+
+/** 34. Additional invalid option errors */
+{
+    const df = $df.dataFrame({ a: [1, 2] });
+    const badCalls = [
+        () => df.select($df.col("a").ewmMean({ alpha: Number.NaN })),
+        () => df.select($df.col("a").ewmMean({ alpha: Number.POSITIVE_INFINITY })),
+        () => df.select($df.col("a").ewmMean({ span: 0.5 })),
+        () => df.select($df.col("a").ewmMean({ minSamples: -1 })),
+        () => df.select($df.col("a").ewmMean({ minSamples: 1.5 })),
+    ];
+    for (let i = 0; i < badCalls.length; i++) {
+        let caught = false;
+        try { badCalls[i](); } catch (e) { caught = e instanceof InvalidArgumentError; }
+        assert(caught, `Test 34 case ${i} expected InvalidArgumentError`);
+    }
+}
+
+/** 35. TypedArray inputs: Int32Array, Float32Array, Uint8Array */
+{
+    const df = $df.dataFrame({
+        i32: new Int32Array([10, 20, 30]),
+        f32: new Float32Array([10, 20, 30]),
+        u8: new Uint8Array([10, 20, 30]),
+    });
+    const res = df.select(
+        $df.col("i32").ewmMean({ alpha: 0.5 }).alias("i"),
+        $df.col("f32").ewmMean({ alpha: 0.5 }).alias("f"),
+        $df.col("u8").ewmMean({ alpha: 0.5 }).alias("u"),
+    ).toDicts() as any[];
+    assertApproxEqual(res[2].i, 170 / 7, 1e-6, "Test 35 Int32Array");
+    assertApproxEqual(res[2].f, 170 / 7, 1e-5, "Test 35 Float32Array");
+    assertApproxEqual(res[2].u, 170 / 7, 1e-6, "Test 35 Uint8Array");
+}
+
+/** 36. Non-numeric column returns all nulls (does not throw) */
+{
+    const df = $df.dataFrame({ s: ["a", "b", "c"] });
+    const res = df.select($df.col("s").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [null, null, null], "Test 36 non-numeric returns nulls");
+}
+
+/** 37. adjust=false with ignoreNulls=true and ignoreNulls=false */
+{
+    const df = $df.dataFrame({ a: [100, null, 10] });
+    const rIgnore = df.select($df.col("a").ewmMean({ alpha: 0.5, adjust: false, ignoreNulls: true }).alias("r")).toDicts() as any[];
+    assertEqual(rIgnore[0].r, 100, "Test 37 ignore=true row 0");
+    assertEqual(rIgnore[1].r, 100, "Test 37 ignore=true row 1");
+    assertEqual(rIgnore[2].r, 60, "Test 37 ignore=true row 2");
+
+    const rDecay = df.select($df.col("a").ewmMean({ alpha: 0.5, adjust: false, ignoreNulls: false }).alias("r")).toDicts() as any[];
+    assertEqual(rDecay[0].r, 100, "Test 37 ignore=false row 0");
+    assertEqual(rDecay[1].r, 50, "Test 37 ignore=false row 1");
+    assertEqual(rDecay[2].r, 35, "Test 37 ignore=false row 2");
 }

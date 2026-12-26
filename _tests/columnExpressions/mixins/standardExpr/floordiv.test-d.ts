@@ -1,86 +1,115 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
-const res1 = numCol.floordiv(2);
+const res1 = numCol.floorDiv(2);
 
-/** 1. Accepts number literal */
+/** 1. Signature returns ColumnExpr<number> for number literal */
 {
-    type _Test1_Number = Expect<Equal<typeof res1, ColumnExpr<any>>>;
+    type _Test1_Number = Expect<Equal<typeof res1, ColumnExpr<number>>>;
 }
 
-/** 2. Accepts ColumnExpr */
+/** 2. Accepts ColumnExpr<number> */
 {
-    const res2 = numCol.floordiv($df.col<number>("b"));
-    type _Test2_Expr = Expect<Equal<typeof res1, typeof res2>>;
+    const res2 = numCol.floorDiv($df.col<number>("b"));
+    type _Test2_Expr = Expect<Equal<typeof res2, ColumnExpr<number>>>;
 }
 
-/** 3. Supports chaining with alias() */
+/** 3. Accepts bigint literal */
 {
-    const aliased = numCol.floordiv(2).alias("out");
-    type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    const res3 = numCol.floorDiv(10n);
+    type _Test3_BigInt = Expect<Equal<typeof res3, ColumnExpr<number>>>;
 }
 
-/** 4. Negative: missing required argument */
+/** 4. Accepts null literal */
 {
-    // @ts-expect-error - floordiv() requires an argument
-    numCol.floordiv();
+    const res4 = numCol.floorDiv(null);
+    type _Test4_Null = Expect<Equal<typeof res4, ColumnExpr<number>>>;
 }
 
-/** 5. Negative: invalid boolean argument */
+/** 5. Accepts $df.lit() */
 {
-    // @ts-expect-error - floordiv() does not accept boolean
-    numCol.floordiv(true);
+    const res5 = numCol.floorDiv($df.lit(5));
+    type _Test5_Lit = Expect<Equal<typeof res5, ColumnExpr<number>>>;
 }
 
-/** 6. Accepts bigint */
+/** 6. Supports chaining with alias() */
 {
-    const resBi = numCol.floordiv(10n);
-    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
+    const aliased = numCol.floorDiv(2).alias("out");
+    type _Test6_Alias = Expect<Equal<typeof aliased, ColumnExpr<number>>>;
 }
 
-/** 7. Accepts null */
+/** 7. Supports chaining with sum() and over() */
 {
-    const resNull = numCol.floordiv(null);
-    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
+    const windowed = numCol.floorDiv(2).sum().over("g");
+    type _Test7_Window = Expect<Equal<typeof windowed, ColumnExpr<number>>>;
 }
 
-/** 8. Accepts lit */
+/** 8. Negative: missing required argument */
 {
-    const resLit = numCol.floordiv($df.lit(5));
-    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
+    // @ts-expect-error - floorDiv() requires an argument
+    numCol.floorDiv();
 }
 
-/** 9. Negative: invalid string argument */
+/** 9. Negative: invalid boolean argument */
 {
-    // @ts-expect-error - floordiv() does not accept string
-    numCol.floordiv("2");
+    // @ts-expect-error - floorDiv() does not accept boolean
+    numCol.floorDiv(true);
 }
 
-/** 10. Negative: invalid undefined argument */
+/** 10. Negative: invalid string argument */
 {
-    // @ts-expect-error - floordiv() does not accept undefined
-    numCol.floordiv(undefined);
+    // @ts-expect-error - floorDiv() does not accept string
+    numCol.floorDiv("2");
 }
 
-/** 11. Negative: invalid Date argument */
+/** 11. Negative: invalid undefined argument */
 {
-    // @ts-expect-error - floordiv() does not accept Date
-    numCol.floordiv(new Date());
+    // @ts-expect-error - floorDiv() does not accept undefined
+    numCol.floorDiv(undefined);
 }
 
-/** 12. Negative: invalid plain object argument */
+/** 12. Negative: invalid Date argument */
 {
-    // @ts-expect-error - floordiv() does not accept plain object
-    numCol.floordiv({});
+    // @ts-expect-error - floorDiv() does not accept Date
+    numCol.floorDiv(new Date());
 }
 
-/** 13. Negative: invalid raw array argument */
+/** 13. Negative: invalid plain object argument */
 {
-    // @ts-expect-error - floordiv() does not accept raw array
-    numCol.floordiv([1, 2]);
+    // @ts-expect-error - floorDiv() does not accept plain object
+    numCol.floorDiv({});
+}
+
+/** 14. Negative: invalid raw array argument */
+{
+    // @ts-expect-error - floorDiv() does not accept raw array
+    numCol.floorDiv([1, 2]);
+}
+
+/** 15. Nullable ColumnExpr<number | null> returns ColumnExpr<number | null> or ColumnExpr<number> */
+{
+    const nullableCol = $df.col<number | null>("a");
+    const res15 = nullableCol.floorDiv(2);
+    type _Test15_Nullable = Expect<Equal<typeof res15, ColumnExpr<number | null>>>;
+}
+
+/** 16. Chaining with comparison predicate gt() returns ColumnExpr<boolean> */
+{
+    const pred = numCol.floorDiv(2).gt(1);
+    type _Test16_Gt = Expect<Equal<typeof pred, ColumnExpr<boolean>>>;
+}
+
+/** 17. Accepts literal 0 */
+{
+    const res17 = numCol.floorDiv(0);
+    type _Test17_Zero = Expect<Equal<typeof res17, ColumnExpr<number>>>;
+}
+
+/** 18. Chaining with negative scalar literal */
+{
+    const res18 = numCol.floorDiv(-2);
+    type _Test18_Neg = Expect<Equal<typeof res18, ColumnExpr<number>>>;
 }

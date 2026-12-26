@@ -1,11 +1,11 @@
-import { $df } from "df-script";
+import { $df, DataTypeRegistry } from "df-script";
+import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/filter.test.ts...");
 
-/** 1. Standalone expression evaluation & withColumns masking */
+/** 1. Standalone expression evaluation via select */
 {
     const colData = [10, 20, 30, 40, 50];
-    const cols = { a: colData };
     const expr = $df.col("a").filter($df.col("a").gt(25));
     const dfStandalone = $df.dataFrame({ a: colData });
     const resStandalone = dfStandalone.select([expr.alias("res")]).toDicts() as any[];
@@ -34,8 +34,8 @@ console.log("Running columnExpressions/mixins/standardExpr/filter.test.ts...");
 {
     const df2 = $df.dataFrame({ a: [10, null, 30, null, 50] });
     const resNullAgg = df2.select([
-        $df.col("a").filter($df.col("a").isNotNull()).sum().alias("sum_clean"),
-        $df.col("a").filter($df.col("a").isNotNull()).count().alias("count_clean")
+        $df.col("a").filter($df.col("a").isNull().not()).sum().alias("sum_clean"),
+        $df.col("a").filter($df.col("a").isNull().not()).count().alias("count_clean")
     ]).toDicts() as any[];
 
     if (resNullAgg[0].sum_clean !== 90 || resNullAgg[0].count_clean !== 3) {
@@ -47,8 +47,8 @@ console.log("Running columnExpressions/mixins/standardExpr/filter.test.ts...");
 {
     const dfNans = $df.dataFrame({ a: [10, NaN, 30, NaN, 50] });
     const resNanAgg = dfNans.select([
-        $df.col("a").filter($df.col("a").isNotNan()).sum().alias("sum_no_nan"),
-        $df.col("a").filter($df.col("a").isNotNan()).mean().alias("mean_no_nan")
+        $df.col("a").filter($df.col("a").isNan().not()).sum().alias("sum_no_nan"),
+        $df.col("a").filter($df.col("a").isNan().not()).mean().alias("mean_no_nan")
     ]).toDicts() as any[];
 
     if (resNanAgg[0].sum_no_nan !== 90 || resNanAgg[0].mean_no_nan !== 30) {
@@ -99,7 +99,7 @@ const dfWithCol = $df.dataFrame({ val: [10, 20, 30, 40] });
     if (resAllMatch[0].all_sum !== 100) throw new Error("7. All match filter failed");
 }
 
-/** 8. No elements match (all nullified -> sum returns 0 or null) */
+/** 8. No elements match (all nullified -> count returns 0) */
 {
     const resNoMatch = dfWithCol.select([
         $df.col("val").filter($df.col("val").gt(1000)).count().alias("zero_cnt")
@@ -331,7 +331,7 @@ const dfMulti = $df.dataFrame({ a: [1, 2, 3, 4, 5], b: [10, 20, 30, 40, 50] });
     }
 }
 
-/** 29. Edge Case: Empty DataFrame (schema preserved) */
+/** 29. Edge Case: Empty DataFrame */
 {
     const dfEmpty = $df.dataFrame([{ a: 1 }]).filter($df.col("a").eq(999));
     const resEmpty = dfEmpty.select([$df.col("a").filter($df.col("a").eq(1)).alias("res")]).toDicts();
@@ -339,3 +339,252 @@ const dfMulti = $df.dataFrame({ a: [1, 2, 3, 4, 5], b: [10, 20, 30, 40, 50] });
         throw new Error("29. Empty DataFrame filter failed");
     }
 }
+
+
+/** 30. TypedArray inputs (Int32Array, Float64Array) */
+{
+    const dfTyped = $df.dataFrame({
+        i: new Int32Array([1, 2, 3, 4]),
+        f: new Float64Array([1.5, NaN, 3.5, 4.5])
+    });
+    const resTyped = dfTyped.select([
+        $df.col("i").filter($df.col("i").gt(2)).alias("i_f"),
+        $df.col("f").filter($df.col("f").gt(2)).alias("f_f")
+    ]).toDicts() as any[];
+    assertDeepEqual(resTyped.map(r => r.i_f), [null, null, 3, 4], "30. Int32Array filter");
+    assertDeepEqual(resTyped.map(r => r.f_f), [null, null, 3.5, 4.5], "30. Float64Array filter with NaN");
+}
+
+/** 31. Float64Array.subarray() view and backing buffer immutability */
+{
+    const backing = new Float64Array([99, 10, 20, 30, 40, 88]);
+    const view = backing.subarray(1, 5);
+    const snapshot = Array.from(backing);
+    const dfSub = $df.dataFrame({ v: view });
+    const resSub = dfSub.select([
+        $df.col("v").filter($df.col("v").ge(25)).alias("f")
+    ]).toDicts() as any[];
+    assertDeepEqual(resSub.map(r => r.f), [null, null, 30, 40], "31. Subarray filter result");
+    assertDeepEqual(Array.from(backing), snapshot, "31. Backing buffer unmodified");
+}
+
+/** 32. 0-row DataFrame schema preservation with DataTypeRegistry */
+{
+    const emptyTyped = $df.dataFrame({ a: [] as number[] }, { a: DataTypeRegistry.Float64 });
+    const res = emptyTyped.select([$df.col("a").filter($df.col("a").gt(0))]);
+    assertEqual(res.height, 0, "32. 0-row height preserved");
+    assertEqual(res.schema.a, DataTypeRegistry.Float64, "32. 0-row schema preserved");
+}
+
+/** 33. slice(start, end) view with expr filter */
+{
+    const dfBase = $df.dataFrame({ v: [10, 20, 30, 40, 50] });
+    const resSlice = dfBase.slice(1, 4).select([
+        $df.col("v").filter($df.col("v").gt(25)).alias("f")
+    ]).toDicts() as any[];
+    assertDeepEqual(resSlice.map(r => r.f), [null, 30, 40], "33. slice(1,4) filter");
+}
+
+/** 34. Empty DataFrame.filter() result passed to expr filter */
+{
+    const dfBase = $df.dataFrame({ v: [10, 20, 30] });
+    const resEmpty = dfBase.filter($df.col("v").eq(999)).select([
+        $df.col("v").filter($df.col("v").gt(0)).alias("f")
+    ]);
+    assertEqual(resEmpty.height, 0, "34. Empty DF filter height is 0");
+}
+
+/** 35. .over("g") with expr filter */
+{
+    const dfOver = $df.dataFrame({
+        g: ["A", "A", "B", "B"],
+        v: [10, 30, 5, 25]
+    });
+    const resOver = dfOver.withColumns(
+        $df.col("v").filter($df.col("v").gt(15)).over("g").alias("f")
+    ).sort({ by: "g" }).toDicts() as any[];
+    assertDeepEqual(resOver.map(r => r.f), [null, 30, null, 25], "35. over('g') filter");
+}
+
+/** 36. Interleaved & null-key .over("g") with expr filter */
+{
+    const dfInter = $df.dataFrame({
+        g: [null, "A", null, "A"],
+        v: [1, 20, 30, 5]
+    });
+    const resInter = dfInter.withColumns(
+        $df.col("v").filter($df.col("v").gt(10)).over("g").alias("f")
+    ).toDicts() as any[];
+    assertDeepEqual(resInter.map(r => r.f), [null, 20, 30, null], "36. Interleaved null-key over('g') filter");
+}
+
+/** 37. Multi-column .over(["g1", "g2"]) with expr filter */
+{
+    const dfMultiOver = $df.dataFrame({
+        g1: ["A", "A", "A", "A"],
+        g2: [1, 1, 2, 2],
+        v: [5, 15, 25, 3]
+    });
+    const resMultiOver = dfMultiOver.withColumns(
+        $df.col("v").filter($df.col("v").ge(15)).over(["g1", "g2"]).alias("f")
+    ).toDicts() as any[];
+    assertDeepEqual(resMultiOver.map(r => r.f), [null, 15, 25, null], "37. Multi-col over(['g1','g2']) filter");
+}
+
+/** 38. withColumns() overwrite existing column leaves source untouched */
+{
+    const dfSrc = $df.dataFrame({ v: [10, 20, 30] });
+    const dfOut = dfSrc.withColumns($df.col("v").filter($df.col("v").gt(15)));
+    assertDeepEqual(dfOut.toDicts().map((r: any) => r.v), [null, 20, 30], "38. withColumns overwrite");
+    assertDeepEqual(dfSrc.toDicts().map((r: any) => r.v), [10, 20, 30], "38. Source untouched");
+}
+
+/** 39. Default unaliased column name matches source column name */
+{
+    const dfUnaliased = $df.dataFrame({ price: [5, 15, 25] });
+    const res = dfUnaliased.select([$df.col("price").filter($df.col("price").gt(10))]);
+    assertDeepEqual(res.columns, ["price"], "39. Unaliased filter preserves column name");
+}
+
+/** 40. Missing column error cites "missing" */
+{
+    const dfMiss = $df.dataFrame({ a: [1, 2] });
+    let msg = "";
+    try {
+        dfMiss.select([$df.col("missing").filter($df.col("a").gt(0))]);
+    } catch (e) {
+        msg = e instanceof Error ? e.message : String(e);
+    }
+    assert(msg.toLowerCase().includes("missing"), `40. Missing column error should cite 'missing', got: ${msg}`);
+}
+
+/** 41. Cross-DataFrame expression reuse */
+{
+    const expr = $df.col("v").filter($df.col("v").gt(10)).alias("f");
+    const r1 = $df.dataFrame({ v: [5, 15] }).select([expr]).toDicts() as any[];
+    const r2 = $df.dataFrame({ v: [20, 2] }).select([expr]).toDicts() as any[];
+    assertDeepEqual(r1.map(r => r.f), [null, 15], "41. Reuse on df1");
+    assertDeepEqual(r2.map(r => r.f), [20, null], "41. Reuse on df2");
+}
+
+/** 42. Materialized source DataFrame immutability check */
+{
+    const dfMat = $df.dataFrame({ v: [10, 20, 30] });
+    const before = dfMat.toDicts();
+    dfMat.select([$df.col("v").filter($df.col("v").gt(20))]).toDicts();
+    assertDeepEqual(dfMat.toDicts(), before, "42. Source DF immutable after filter");
+}
+
+/** 43. Explicit undefined in predicate and value columns dropped under Kleene logic */
+{
+    const dfUndef = $df.dataFrame({
+        v: [1, undefined, 3, 4],
+        p: [undefined, 10, 20, null]
+    });
+    const resUndef = dfUndef.select([
+        $df.col("v").filter($df.col("p").gt(5)).alias("f")
+    ]).toDicts() as any[];
+    assertDeepEqual(resUndef.map(r => r.f), [null, null, 3, null], "43. Undefined/null predicate dropped");
+}
+
+/** 44. Sparse array input with holes */
+{
+    const sparse = new Array<number | null>(4);
+    sparse[0] = 10;
+    sparse[2] = 30;
+    const dfSparse = $df.dataFrame({ v: sparse });
+    const resSparse = dfSparse.select([
+        $df.col("v").filter($df.col("v").ge(10)).alias("f")
+    ]).toDicts() as any[];
+    assertDeepEqual(resSparse.map(r => r.f), [10, null, 30, null], "44. Sparse array filter");
+}
+
+/** 45. NaN, +Infinity, -Infinity, and -0 handling */
+{
+    const dfSpec = $df.dataFrame({ v: [NaN, Infinity, -Infinity, -0, 5] });
+    const resSpec = dfSpec.select([
+        $df.col("v").filter($df.col("v").ge(0)).alias("ge0"),
+        $df.col("v").filter($df.col("v").isFinite()).alias("fin")
+    ]).toDicts() as any[];
+    assertEqual(resSpec[0].ge0, null, "45. NaN fails ge(0)");
+    assertEqual(resSpec[1].ge0, Infinity, "45. +Infinity passes ge(0)");
+    assertEqual(resSpec[2].ge0, null, "45. -Infinity fails ge(0)");
+    assert(Object.is(resSpec[3].ge0, -0), "45. -0 preserved on pass");
+    assertEqual(resSpec[4].ge0, 5, "45. 5 passes ge(0)");
+    assertEqual(resSpec[1].fin, null, "45. +Infinity fails isFinite");
+    assertEqual(resSpec[2].fin, null, "45. -Infinity fails isFinite");
+    assertEqual(resSpec[4].fin, 5, "45. 5 passes isFinite");
+}
+
+/** 46. Empty slice(2, 2) passed to expr filter */
+{
+    const dfBase = $df.dataFrame({ v: [10, 20, 30, 40] });
+    const resEmptySlice = dfBase.slice(2, 2).select([
+        $df.col("v").filter($df.col("v").gt(0)).alias("f")
+    ]);
+    assertEqual(resEmptySlice.height, 0, "46. Empty slice(2,2) filter height is 0");
+}
+
+/** 47. 0-row DataFrame with over("g") */
+{
+    const dfZeroOver = $df.dataFrame({ g: [] as string[], v: [] as number[] });
+    const resZeroOver = dfZeroOver.withColumns(
+        $df.col("v").filter($df.col("v").gt(0)).over("g").alias("f")
+    );
+    assertEqual(resZeroOver.height, 0, "47. 0-row over('g') height is 0");
+    assertDeepEqual(resZeroOver.columns, ["g", "v", "f"], "47. 0-row over('g') columns preserved");
+}
+
+/** 48. Distinct null, "null", and "" group keys in over("g") */
+{
+    const dfKeys = $df.dataFrame({
+        g: [null, "null", "", null, "null", ""],
+        v: [1, 20, 300, 10, 2, 30]
+    });
+    const resKeys = dfKeys.withColumns(
+        $df.col("v").filter($df.col("v").ge(10)).over("g").alias("f")
+    ).toDicts() as any[];
+    assertDeepEqual(resKeys.map(r => r.f), [null, 20, 300, 10, null, 30], "48. null vs 'null' vs '' group keys stay distinct");
+}
+
+/** 49. Pre-alias preservation across expr filter */
+{
+    const dfPre = $df.dataFrame({ raw: [5, 15, 25] });
+    const resPre = dfPre.select([
+        $df.col("raw").alias("renamed").filter($df.col("raw").gt(10))
+    ]);
+    assertDeepEqual(resPre.columns, ["renamed"], "49. Pre-alias name preserved after filter");
+    assertDeepEqual(resPre.toDicts().map((r: any) => r.renamed), [null, 15, 25], "49. Pre-alias values filtered");
+}
+
+/** 50. Multiple filter() calls on the same column in one select() */
+{
+    const dfMultiCall = $df.dataFrame({ v: [1, 2, 3, 4] });
+    const resMultiCall = dfMultiCall.select([
+        $df.col("v").filter($df.col("v").gt(2)).alias("gt2"),
+        $df.col("v").filter($df.col("v").le(2)).alias("le2")
+    ]).toDicts() as any[];
+    assertDeepEqual(resMultiCall.map(r => r.gt2), [null, null, 3, 4], "50. Multi-call gt2");
+    assertDeepEqual(resMultiCall.map(r => r.le2), [1, 2, null, null], "50. Multi-call le2");
+}
+
+/** 51. Extended cross-DataFrame expression reuse with different heights */
+{
+    const expr = $df.col("v").filter($df.col("v").ge(10)).alias("f");
+    const r1 = $df.dataFrame({ v: [5, 10, 15] }).select([expr]).toDicts() as any[];
+    const r2 = $df.dataFrame({ v: [20, 1, 9, 10, 100] }).select([expr]).toDicts() as any[];
+    assertDeepEqual(r1.map(r => r.f), [null, 10, 15], "51. Extended reuse df1");
+    assertDeepEqual(r2.map(r => r.f), [20, null, null, 10, 100], "51. Extended reuse df2");
+}
+
+/** 52. Non-empty TypedArray input immutability */
+{
+    const srcArr = new Int32Array([10, 20, 30, 40]);
+    const snap = Array.from(srcArr);
+    const dfTa = $df.dataFrame({ v: srcArr });
+    const resTa = dfTa.select([$df.col("v").filter($df.col("v").gt(25)).alias("f")]).toDicts() as any[];
+    assertDeepEqual(resTa.map(r => r.f), [null, null, 30, 40], "52. TypedArray filter result");
+    assertDeepEqual(Array.from(srcArr), snap, "52. Non-empty TypedArray untouched");
+}
+
+console.log("Passed columnExpressions/mixins/standardExpr/filter.test.ts");

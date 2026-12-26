@@ -146,7 +146,7 @@ const df = $df.dataFrame(data);
         str_flag: ["true", "", "yes", null]
     });
     const res7 = dfTruthy.withColumns(
-        $df.when($df.col("str_flag").isNotNull()).then("has_str").otherwise("no_str").alias("null_check")
+        $df.when($df.col("str_flag").isNull().not()).then("has_str").otherwise("no_str").alias("null_check")
     ).toDicts() as any[];
 
     if (res7[0].null_check !== "has_str") throw new Error("res7[0].null_check failed");

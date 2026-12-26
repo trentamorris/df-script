@@ -4,34 +4,53 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
-/** 1. Returns ColumnExpr */
+/** 1. Returns ColumnExpr<number> with no arguments */
 {
     const res = numCol.count();
-    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<number>>>;
 }
 
-/** 2. Supports chaining with alias() */
+/** 2. Accepts empty options object */
+{
+    const res = numCol.count({});
+    type _Test2_EmptyOpts = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}
+
+/** 3. Accepts includeNulls boolean option */
+{
+    const resTrue = numCol.count({ includeNulls: true });
+    const resFalse = numCol.count({ includeNulls: false });
+    type _Test3_True = Expect<Equal<typeof resTrue, ColumnExpr<number>>>;
+    type _Test3_False = Expect<Equal<typeof resFalse, ColumnExpr<number>>>;
+}
+
+/** 4. Supports chaining with alias() */
 {
     const aliased = numCol.count().alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    type _Test4_Alias = Expect<Equal<typeof aliased, ColumnExpr<number>>>;
 }
 
-/** 3. Works inside df.select() */
+/** 5. Works inside df.select() */
 {
     const selected = df.select(numCol.count().alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: unexpected string argument */
+/** 6. Negative: unexpected string argument */
 {
-    // @ts-expect-error - count() takes 0 arguments
+    // @ts-expect-error - count() expects CountOptions object, not string
     numCol.count("invalid");
 }
 
-/** 5. Negative: unexpected number argument */
+/** 7. Negative: unexpected number argument */
 {
-    // @ts-expect-error - count() takes 0 arguments
+    // @ts-expect-error - count() expects CountOptions object, not number
     numCol.count(123);
+}
+
+/** 8. Negative: invalid includeNulls option type */
+{
+    // @ts-expect-error - includeNulls must be boolean
+    numCol.count({ includeNulls: "yes" });
 }

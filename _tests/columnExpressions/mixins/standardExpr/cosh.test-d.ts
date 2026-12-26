@@ -4,34 +4,50 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
-/** 1. Returns ColumnExpr */
+/** 1. Method signature accepts zero arguments and returns ColumnExpr<number> */
+{
+    type _Sig = Expect<Equal<typeof numCol.cosh, () => ColumnExpr<number>>>;
+}
+
+/** 2. Return type is ColumnExpr<number> */
 {
     const res = numCol.cosh();
-    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+    type _Ret = Expect<Equal<typeof res, ColumnExpr<number>>>;
 }
 
-/** 2. Supports chaining with alias() */
+/** 3. Supports chaining with alias() */
 {
     const aliased = numCol.cosh().alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    type _Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
 }
 
-/** 3. Works inside df.select() */
+/** 4. Works inside df.select() */
 {
     const selected = df.select(numCol.cosh().alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    type _Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: unexpected string argument */
+/** 5. Works inside df.withColumns() */
+{
+    const withCol = df.withColumns(numCol.cosh().alias("out"));
+    type _With = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: unexpected string argument */
 {
     // @ts-expect-error - cosh() takes 0 arguments
     numCol.cosh("invalid");
 }
 
-/** 5. Negative: unexpected number argument */
+/** 7. Negative: unexpected number argument */
 {
     // @ts-expect-error - cosh() takes 0 arguments
     numCol.cosh(123);
+}
+
+/** 8. Negative: unexpected options object argument */
+{
+    // @ts-expect-error - cosh() takes 0 arguments
+    numCol.cosh({});
 }

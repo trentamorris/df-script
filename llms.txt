@@ -1,6 +1,6 @@
 # df-script
 
-> A ~42 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
+> A ~43 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
 
 ## Overview
 
@@ -16,7 +16,7 @@
 
 ## Introduction
 
-**df-script** is a ~42 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
+**df-script** is a ~43 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
 
 Heavily inspired by modern columnar engines like **Polars** and **Pandas**, `df-script` brings declarative, high-performance data transformations directly to modern JavaScript and TypeScript environments. Easily execute complex multi-column groupings, relational joins, windowed rolling statistics, string parsing, temporal conversions, and nested structs with a fluent, expressive API and zero external dependencies.
 
@@ -394,10 +394,8 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.add`**](https://df-script.js.org/docs/StandardExpr.add) | Adds a scalar value or another column expression. |
 | [**`.alias`**](https://df-script.js.org/docs/StandardExpr.alias) | Renames the output expression column key. |
 | [**`.all`**](https://df-script.js.org/docs/StandardExpr.all) | Aggregation: Returns true if all values in the group are truthy. |
-| [**`.allNull`**](https://df-script.js.org/docs/StandardExpr.allNull) | Aggregation: Checks if all values in the group are null. |
 | [**`.and`**](https://df-script.js.org/docs/StandardExpr.and) | Performs an element-wise logical AND operation between the column and another operand using Kleene 3-valued logic (true, false, null). |
 | [**`.any`**](https://df-script.js.org/docs/StandardExpr.any) | Aggregation: Checks if any value in the group is truthy. |
-| [**`.anyNull`**](https://df-script.js.org/docs/StandardExpr.anyNull) | Aggregation: Checks if any value in the group is null. |
 | [**`.arccos`**](https://df-script.js.org/docs/StandardExpr.arccos) | Computes the mathematical arccosine (inverse cosine) of the column values. |
 | [**`.arccosh`**](https://df-script.js.org/docs/StandardExpr.arccosh) | Computes the hyperbolic arccosine of the column values. |
 | [**`.arcsin`**](https://df-script.js.org/docs/StandardExpr.arcsin) | Computes the arcsine of the column values. |
@@ -415,7 +413,7 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.cbrt`**](https://df-script.js.org/docs/StandardExpr.cbrt) | Computes the cube root of the column values. |
 | [**`.ceil`**](https://df-script.js.org/docs/StandardExpr.ceil) | Rounds column values up to the nearest integer. |
 | [**`.clip`**](https://df-script.js.org/docs/StandardExpr.clip) | Clamps column values between lower and upper numeric thresholds. |
-| [**`.copysign`**](https://df-script.js.org/docs/StandardExpr.copysign) | Returns absolute value of expr with the sign of other. |
+| [**`.copySign`**](https://df-script.js.org/docs/StandardExpr.copySign) | Returns absolute value of expr with the sign of other. |
 | [**`.corr`**](https://df-script.js.org/docs/StandardExpr.corr) | Aggregation: Computes the Pearson correlation coefficient between this column and another column expression or numeric array. |
 | [**`.cos`**](https://df-script.js.org/docs/StandardExpr.cos) | Computes the cosine of the column values. |
 | [**`.cosh`**](https://df-script.js.org/docs/StandardExpr.cosh) | Computes the hyperbolic cosine of the column values. |
@@ -445,20 +443,17 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.filter`**](https://df-script.js.org/docs/StandardExpr.filter) | Filters elements of the column expression where the predicate evaluates to truthy. |
 | [**`.first`**](https://df-script.js.org/docs/StandardExpr.first) | Aggregation: Finds the first value in the group. |
 | [**`.floor`**](https://df-script.js.org/docs/StandardExpr.floor) | Rounds column values down to the nearest integer. |
-| [**`.floordiv`**](https://df-script.js.org/docs/StandardExpr.floordiv) | Performs integer division floor(x / y) on column values. |
+| [**`.floorDiv`**](https://df-script.js.org/docs/StandardExpr.floorDiv) | Performs integer division floor(x / y) on column values. |
 | [**`.ge`**](https://df-script.js.org/docs/StandardExpr.ge) | Boolean comparison: Returns true if greater than or equal to argument. |
 | [**`.gt`**](https://df-script.js.org/docs/StandardExpr.gt) | Boolean comparison: Returns true if column value is greater than argument. |
 | [**`.hypot`**](https://df-script.js.org/docs/StandardExpr.hypot) | Computes the hypotenuse sqrt(x^2 + y^2) of two values. |
 | [**`.implode`**](https://df-script.js.org/docs/StandardExpr.implode) | Aggregation: Combines all values in the group into a single array/list cell. |
 | [**`.isClose`**](https://df-script.js.org/docs/StandardExpr.isClose) | Determines if floating-point values are approximately equal within tolerances. |
-| [**`.isDuplicated`**](https://df-script.js.org/docs/StandardExpr.isDuplicated) | Checks if values occur more than once in the column. |
 | [**`.isFinite`**](https://df-script.js.org/docs/StandardExpr.isFinite) | Checks if values are finite numbers (not NaN or Infinity). |
 | [**`.isIn`**](https://df-script.js.org/docs/StandardExpr.isIn) | Checks if column values are members of a specified array or list. |
 | [**`.isInfinite`**](https://df-script.js.org/docs/StandardExpr.isInfinite) | Checks if values are positive or negative Infinity. |
 | [**`.isNan`**](https://df-script.js.org/docs/StandardExpr.isNan) | Checks if values are NaN. |
 | [**`.isNDistinct`**](https://df-script.js.org/docs/StandardExpr.isNDistinct) | Checks if column values match the N-th distinct value by positive or negative index position. |
-| [**`.isNotNan`**](https://df-script.js.org/docs/StandardExpr.isNotNan) | Checks if values are not NaN. |
-| [**`.isNotNull`**](https://df-script.js.org/docs/StandardExpr.isNotNull) | Checks if column values are non-null and valid (not null, undefined, or missing). |
 | [**`.isNull`**](https://df-script.js.org/docs/StandardExpr.isNull) | Checks if column values are null, undefined, or missing. |
 | [**`.isUnique`**](https://df-script.js.org/docs/StandardExpr.isUnique) | Checks if values occur exactly once in the column. |
 | [**`.kurtosis`**](https://df-script.js.org/docs/StandardExpr.kurtosis) | Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column. |
@@ -481,10 +476,8 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.nanMax`**](https://df-script.js.org/docs/StandardExpr.nanMax) | Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates). |
 | [**`.nanMin`**](https://df-script.js.org/docs/StandardExpr.nanMin) | Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates). |
 | [**`.ne`**](https://df-script.js.org/docs/StandardExpr.ne) | Boolean comparison: Returns true if values do not match. |
-| [**`.negate`**](https://df-script.js.org/docs/StandardExpr.negate) | Negates column values (-x). |
 | [**`.neMissing`**](https://df-script.js.org/docs/StandardExpr.neMissing) | Difference check that treats null values as equal to each other. |
 | [**`.not`**](https://df-script.js.org/docs/StandardExpr.not) | Logical negation. |
-| [**`.notIn`**](https://df-script.js.org/docs/StandardExpr.notIn) | Checks if values are not elements of a specific array or set list. |
 | [**`.nullCount`**](https://df-script.js.org/docs/StandardExpr.nullCount) | Aggregation: Counts the number of null or missing records. |
 | [**`.nUnique`**](https://df-script.js.org/docs/StandardExpr.nUnique) | Aggregation: Computes number of unique elements. |
 | [**`.or`**](https://df-script.js.org/docs/StandardExpr.or) | Logical OR check supporting Kleene logic. |
@@ -496,7 +489,6 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.rand`**](https://df-script.js.org/docs/StandardExpr.rand) | Fills sequence with pseudo-random generated floats or integers. |
 | [**`.rank`**](https://df-script.js.org/docs/StandardExpr.rank) | Window: Computes rank within group partition. |
 | [**`.reverse`**](https://df-script.js.org/docs/StandardExpr.reverse) | Reverses the order of values in the column. |
-| [**`.rolling`**](https://df-script.js.org/docs/StandardExpr.rolling) | Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function. |
 | [**`.rollingMax`**](https://df-script.js.org/docs/StandardExpr.rollingMax) | Window: Computes rolling window maximum value. |
 | [**`.rollingMean`**](https://df-script.js.org/docs/StandardExpr.rollingMean) | Window: Computes rolling window mean average. |
 | [**`.rollingMedian`**](https://df-script.js.org/docs/StandardExpr.rollingMedian) | Window: Computes rolling window median value. |

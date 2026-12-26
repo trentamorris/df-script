@@ -1,24 +1,52 @@
-import { $df } from "df-script";
+import { $df, ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
 const numCol = $df.col<number>("a");
 
-const res1 = numCol.corr(2);
-
-/** 1. Accepts number or ColumnExpr */
+/** 1. Accepts numeric scalar and returns ColumnExpr<number | null> */
 {
-    const res2 = numCol.corr($df.col<number>("b"));
-    type _Test1_SameReturn = Expect<Equal<typeof res1, typeof res2>>;
+    const res = numCol.corr(2);
+    type _Check = Expect<Equal<typeof res, ColumnExpr<number | null>>>;
 }
 
-/** 2. Supports chaining with alias() */
+/** 2. Accepts ColumnExpr<number> and returns ColumnExpr<number | null> */
 {
-    const aliased = numCol.corr(2).alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, typeof res1>>;
+    const res = numCol.corr($df.col<number>("b"));
+    type _Check = Expect<Equal<typeof res, ColumnExpr<number | null>>>;
 }
 
-/** 3. Negative: missing required argument */
+/** 3. Accepts numeric array literal */
+{
+    const res = numCol.corr([1, 2, 3]);
+    type _Check = Expect<Equal<typeof res, ColumnExpr<number | null>>>;
+}
+
+/** 4. Supports chaining with alias() */
+{
+    const aliased = numCol.corr($df.col<number>("b")).alias("out");
+    type _Check = Expect<Equal<typeof aliased, ColumnExpr<number | null>>>;
+}
+
+/** 5. Supports chaining with over() */
+{
+    const windowed = numCol.corr($df.col<number>("b")).over("g");
+    type _Check = Expect<Equal<typeof windowed, ColumnExpr<number | null>>>;
+}
+
+/** 6. Negative: missing required argument */
 {
     // @ts-expect-error - corr() requires an argument
     numCol.corr();
+}
+
+/** 7. Negative: string is not a valid NumericSeriesArg */
+{
+    // @ts-expect-error - string is not accepted by corr()
+    numCol.corr("b");
+}
+
+/** 8. Negative: extra unexpected options argument */
+{
+    // @ts-expect-error - corr() takes only 1 argument
+    numCol.corr($df.col<number>("b"), { method: "pearson" });
 }

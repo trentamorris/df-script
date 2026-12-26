@@ -26,7 +26,7 @@ declare const dfGeneric: DataFrame<RowRecord>;
 
 /** 3. Filtering with multiple predicates (ANDed) preserves T */
 {
-    const filteredMulti = df.filter($df.col("active").eq(true), $df.col("score").isNotNull());
+    const filteredMulti = df.filter($df.col("active").eq(true), $df.col("score").isNull().not());
     type _Test3_MultiPreservesT = Expect<Equal<typeof filteredMulti, DataFrame<UserRow>>>;
 }
 

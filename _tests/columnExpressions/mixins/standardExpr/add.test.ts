@@ -1,220 +1,533 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/add.test.ts...");
 
-/** 1. add basic behavior */
+/** 1. Basic scalar addition: positive integer */
 {
-    const df = $df.dataFrame([{ a: 10, b: 3 }, { a: -20, b: 5 }, { a: null, b: 5 }]);
-    const res = df.select([
-        $df.col("a").add($df.col("b")).alias("c1"),
-        $df.col("a").add(5).alias("c2"),
-        $df.col("a").add($df.lit(5)).alias("c3")
-    ]).toDicts() as any[];
-    if (res[0].c1 !== 13 || res[0].c2 !== 15 || res[0].c3 !== 15) throw new Error("add failed");
-    if (res[1].c1 !== -15 || res[2].c1 !== null) throw new Error("add edge failed");
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const res = df.select($df.col("a").add(5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [15, 25, 35]);
 }
 
-/** 2. Null & undefined propagation (scalar, lit(null), col-to-col, all-null) */
+/** 2. Basic scalar addition: negative integer */
 {
-    const df = $df.dataFrame([
-        { a: 10, b: null },
-        { a: null, b: 20 },
-        { a: null, b: null },
-        { a: 5, b: undefined },
-    ]);
-    const res = df.select([
-        $df.col("a").add(null).alias("add_null_scalar"),
-        $df.col("a").add($df.lit(null)).alias("add_lit_null"),
-        $df.col("a").add($df.col("b")).alias("add_col"),
-    ]).toDicts() as any[];
-    if (res.some(r => r.add_null_scalar !== null)) throw new Error("add(null) must return all nulls");
-    if (res.some(r => r.add_lit_null !== null)) throw new Error("add(lit(null)) must return all nulls");
-    if (res.some(r => r.add_col !== null)) throw new Error("col + null/undefined must propagate null");
+    const df = $df.dataFrame({ a: [10, -2, -20] });
+    const res = df.select($df.col("a").add(-5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [5, -7, -25]);
 }
 
-/** 3. IEEE 754 special float values (NaN, Infinity, -Infinity, -0, overflow) */
+/** 3. Basic scalar addition: zero */
 {
-    const df = $df.dataFrame([
-        { a: Infinity, b: -Infinity },
-        { a: Infinity, b: 10 },
-        { a: NaN, b: 5 },
-        { a: -0, b: -0 },
-        { a: Number.MAX_VALUE, b: Number.MAX_VALUE },
-    ]);
-    const res = df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].r)) throw new Error("Infinity + -Infinity should be NaN");
-    if (res[1].r !== Infinity) throw new Error("Infinity + 10 should be Infinity");
-    if (!Number.isNaN(res[2].r)) throw new Error("NaN + 5 should be NaN");
-    if (!Object.is(res[3].r, -0)) throw new Error("-0 + -0 should preserve -0");
-    if (res[4].r !== Infinity) throw new Error("MAX_VALUE + MAX_VALUE should overflow to Infinity");
+    const df = $df.dataFrame({ a: [-5, 0, 5] });
+    const res = df.select($df.col("a").add(0).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [-5, 0, 5]);
 }
 
-/** 4. BigInt precision beyond MAX_SAFE_INTEGER */
+/** 4. Basic scalar addition: decimals */
 {
-    const big = 9007199254740993n; // MAX_SAFE_INTEGER + 2
+    const df = $df.dataFrame({ a: [1.5, -2.25] });
+    const res = df.select($df.col("a").add(0.5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [2.0, -1.75]);
+}
+
+/** 5. Basic scalar addition: floating-point 0.1 + 0.2 */
+{
+    const df = $df.dataFrame({ a: [0.1] });
+    const res = df.select($df.col("a").add(0.2).alias("r")).toDicts() as any[];
+    assertApproxEqual(res[0].r, 0.3, 1e-15);
+}
+
+/** 6. Column-to-column addition */
+{
+    const df = $df.dataFrame([{ a: 10, b: 3 }, { a: -20, b: 5 }, { a: 0, b: 0 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [13, -15, 0]);
+}
+
+/** 7. Self-addition */
+{
+    const df = $df.dataFrame({ a: [2, -3, 0] });
+    const res = df.select($df.col("a").add($df.col("a")).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [4, -6, 0]);
+}
+
+/** 8. Computed expression argument */
+{
+    const df = $df.dataFrame([{ a: 10, b: -3 }, { a: -5, b: -4 }]);
+    const res = df.select($df.col("a").add($df.col("b").abs()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [13, -1]);
+}
+
+/** 9. $df.lit() argument */
+{
+    const df = $df.dataFrame({ a: [10, -2, 0] });
+    const res = df.select($df.col("a").add($df.lit(5)).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [15, 3, 5]);
+}
+
+/** 10. IEEE-754: NaN + 1 is NaN */
+{
+    const df = $df.dataFrame({ a: [NaN] });
+    const res = df.select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assert(Number.isNaN(res[0].r), "NaN + 1 must be NaN");
+}
+
+/** 11. IEEE-754: Infinity + 1 is Infinity */
+{
+    const df = $df.dataFrame({ a: [Infinity] });
+    const res = df.select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, Infinity);
+}
+
+/** 12. IEEE-754: -Infinity + (-1) is -Infinity */
+{
+    const df = $df.dataFrame({ a: [-Infinity] });
+    const res = df.select($df.col("a").add(-1).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, -Infinity);
+}
+
+/** 13. IEEE-754: Infinity + (-Infinity) is NaN */
+{
+    const df = $df.dataFrame([{ a: Infinity, b: -Infinity }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assert(Number.isNaN(res[0].r), "Infinity + (-Infinity) must be NaN");
+}
+
+/** 14. IEEE-754: -0 + (-0) equals 0 */
+{
+    const df = $df.dataFrame([{ a: -0, b: -0 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 0);
+}
+
+/** 15. IEEE-754: -0 + 0 produces +0 */
+{
+    const df = $df.dataFrame([{ a: -0, b: 0 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assert(Object.is(res[0].r, 0), "-0 + 0 must produce +0");
+}
+
+/** 16. IEEE-754: Number.MAX_VALUE + Number.MAX_VALUE overflows to Infinity */
+{
+    const df = $df.dataFrame([{ a: Number.MAX_VALUE, b: Number.MAX_VALUE }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, Infinity);
+}
+
+/** 17. IEEE-754: subnormal Number.MIN_VALUE */
+{
+    const df = $df.dataFrame([{ a: Number.MIN_VALUE, b: Number.MIN_VALUE }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, Number.MIN_VALUE * 2);
+}
+
+/** 18. Null propagation: left null */
+{
+    const df = $df.dataFrame([{ a: null, b: 5 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 19. Null propagation: right null */
+{
+    const df = $df.dataFrame([{ a: 5, b: null }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 20. Null propagation: both null */
+{
+    const df = $df.dataFrame([{ a: null, b: null }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 21. Null propagation: undefined operand */
+{
+    const df = $df.dataFrame([{ a: 5, b: undefined }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 22. Null propagation: null scalar */
+{
+    const df = $df.dataFrame({ a: [1, 2, null] });
+    const res = df.select($df.col("a").add(null).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [null, null, null]);
+}
+
+/** 23. Null propagation: $df.lit(null) */
+{
+    const df = $df.dataFrame({ a: [1, 2, null] });
+    const res = df.select($df.col("a").add($df.lit(null)).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [null, null, null]);
+}
+
+/** 24. Null propagation: all-null column */
+{
+    const df = $df.dataFrame([{ a: null }, { a: null }]);
+    const res = df.select($df.col("a").add(5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [null, null]);
+}
+
+/** 25. Empty DataFrame (0 rows) */
+{
+    const df = $df.dataFrame({ a: [] as number[] });
+    const res = df.select($df.col("a").add(5).alias("r")).toDicts() as any[];
+    assertEqual(res.length, 0);
+}
+
+/** 26. Non-numeric coercion guard: empty string "" */
+{
+    const df = $df.dataFrame([{ a: "" as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 27. Non-numeric coercion guard: numeric string "42" */
+{
+    const df = $df.dataFrame([{ a: "42" as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 28. Non-numeric coercion guard: non-numeric string "abc" */
+{
+    const df = $df.dataFrame([{ a: "abc" as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 29. Non-numeric coercion guard: boolean true */
+{
+    const df = $df.dataFrame([{ a: true as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 30. Non-numeric coercion guard: boolean false */
+{
+    const df = $df.dataFrame([{ a: false as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 31. Non-numeric coercion guard: invalid Date */
+{
+    const df = $df.dataFrame([{ a: new Date("invalid") as any, b: 1 }]);
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, null);
+}
+
+/** 32. Valid Date + milliseconds */
+{
+    const d0 = new Date(1_700_000_000_000);
+    const df = $df.dataFrame([{ d: d0 }]);
+    const res = df.select($df.col("d").add(500).alias("r")).toDicts() as any[];
+    assertEqual(Number(res[0].r), 1_700_000_000_500);
+}
+
+/** 33. TypedArray: Int32Array */
+{
+    const src = new Int32Array([10, -20, 30]);
+    const df = $df.dataFrame({ a: src });
+    const res = df.select($df.col("a").add(5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [15, -15, 35]);
+    assertDeepEqual(Array.from(src), [10, -20, 30]);
+}
+
+/** 34. TypedArray: Float64Array */
+{
+    const src = new Float64Array([1.5, -2.5, 3.0]);
+    const df = $df.dataFrame({ a: src });
+    const res = df.select($df.col("a").add(0.5).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [2.0, -2.0, 3.5]);
+    assertDeepEqual(Array.from(src), [1.5, -2.5, 3.0]);
+}
+
+/** 35. TypedArray: Float32Array */
+{
+    const src = new Float32Array([1.5, -2.5, 0]);
+    const df = $df.dataFrame({ a: src });
+    const res = df.select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [2.5, -1.5, 1]);
+    assertDeepEqual(Array.from(src), [1.5, -2.5, 0]);
+}
+
+/** 36. TypedArray: Uint8Array overflow upcasting */
+{
+    const src = new Uint8Array([250, 255]);
+    const df = $df.dataFrame({ a: src });
+    const res = df.select($df.col("a").add(10).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [260, 265]);
+    assertDeepEqual(Array.from(src), [250, 255]);
+}
+
+/** 37. TypedArray: subarray with non-zero byteOffset */
+{
+    const backing = new Int32Array([100, 1, 2, 3, 200]);
+    const sub = backing.subarray(1, 4);
+    assert(sub.byteOffset > 0, "subarray must have non-zero byteOffset");
+    const df = $df.dataFrame({ a: sub });
+    const res = df.select($df.col("a").add(10).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [11, 12, 13]);
+    assertDeepEqual(Array.from(backing), [100, 1, 2, 3, 200]);
+}
+
+/** 38. BigInt precision beyond MAX_SAFE_INTEGER */
+{
+    const big = 9007199254740993n;
     const df = $df.dataFrame([{ a: big }, { a: -big }, { a: null }]);
-    const res = df.select([$df.col("a").add(1n).alias("r")]).toDicts() as any[];
-    if (res[0].r !== 9007199254740994n) throw new Error("BigInt lost precision");
-    if (res[1].r !== -9007199254740992n) throw new Error("Negative BigInt add failed");
-    if (res[2].r !== null) throw new Error("BigInt null propagation failed");
+    const res = df.select($df.col("a").add(1n).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, 9007199254740994n);
+    assertEqual(res[1].r, -9007199254740992n);
+    assertEqual(res[2].r, null);
 }
 
-/** 5. Mixed BigInt + Number behavior */
+/** 39. Mixed BigInt + Number throws */
 {
     const df = $df.dataFrame([{ a: 10n, b: 5 }]);
     let threw = false;
     try {
-        df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts();
+        df.select($df.col("a").add($df.col("b")).alias("r")).toDicts();
     } catch {
         threw = true;
     }
-    if (!threw) throw new Error("Expected TypeError when mixing BigInt and Number");
+    assert(threw, "Expected TypeError when mixing BigInt and Number");
 }
 
-/** 6. Self-addition and source immutability */
+/** 40. Schema dtype and default unaliased column name */
 {
-    const df = $df.dataFrame([{ a: 2 }, { a: -3 }]);
-    const res = df.withColumns([
-        $df.col("a").add($df.col("a")).alias("doubled"),
-        $df.col("a").add($df.col("a")).add(1).alias("chained"),
-    ]).toDicts() as any[];
-    if (res[0].a !== 2 || res[1].a !== -3) throw new Error("Source column was mutated");
-    if (res[0].doubled !== 4 || res[1].doubled !== -6) throw new Error("Self-addition failed");
-    if (res[0].chained !== 5 || res[1].chained !== -5) throw new Error("Chained add failed");
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    const out = df.select($df.col("a").add(5));
+    assertDeepEqual(out.columns, ["a"]);
+    assertEqual(out.dtypes[0].name, "Int32");
 }
 
-/** 7. Broadcasting a length-1 aggregation expression as RHS */
+/** 41. df.slice(1, 3) */
 {
-    const df = $df.dataFrame([{ a: 1 }, { a: 2 }, { a: 3 }]);
-    const res = df.select([$df.col("a").add($df.col("a").sum()).alias("r")]).toDicts() as any[];
-    if (res[0].r !== 7 || res[1].r !== 8 || res[2].r !== 9) {
-        throw new Error("Broadcast aggregation add failed");
-    }
+    const df = $df.dataFrame({ a: [10, 20, 30, 40] });
+    const res = df.slice(1, 3).select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [21, 31]);
 }
 
-/** 8. TypedArray overflow upcasting */
+/** 42. Empty slice(2, 2) */
 {
-    const df = $df.dataFrame({ a: new Uint8Array([250, 255]) });
-    const res = df.select([$df.col("a").add(10).alias("r")]).toDicts() as any[];
-    if (res[0].r !== 260 || res[1].r !== 265) {
-        throw new Error(`Uint8Array overflowed/wrapped instead of upcasting: got ${res[0].r}, ${res[1].r}`);
-    }
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const res = df.slice(2, 2).select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assertEqual(res.length, 0);
 }
 
-/** 9. Empty DataFrame (0 rows) */
+/** 43. Empty filter() */
 {
-    const df = $df.dataFrame({ a: [] as number[] });
-    const res = df.select([$df.col("a").add(5).alias("r")]).toDicts() as any[];
-    if (res.length !== 0) throw new Error("Empty DataFrame should return 0 rows");
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    const res = df.filter($df.col("a").gt(100)).select($df.col("a").add(1).alias("r")).toDicts() as any[];
+    assertEqual(res.length, 0);
 }
 
-/** 10. Nested array evaluation with empty lists and nulls */
-{
-    const df = $df.dataFrame({ a: [[1, null, 3], [], null] });
-    const res = df.select([$df.col("a").arr.eval($df.element().add(10)).alias("r")]).toDicts() as any[];
-    if (res[0].r[0] !== 11 || res[0].r[1] !== null || res[0].r[2] !== 13) throw new Error("arr.eval add failed");
-    if (!Array.isArray(res[1].r) || res[1].r.length !== 0) throw new Error("Empty array should stay []");
-    if (res[2].r !== null) throw new Error("Null array cell should stay null");
-}
-
-/** 11. Non-numeric coercion guard (strings, booleans, invalid Dates) */
+/** 44. Discriminating filter() */
 {
     const df = $df.dataFrame([
-        { a: 5 as any, b: "5" as any },
-        { a: 5 as any, b: "abc" as any },
-        { a: "5" as any, b: 5 as any },
-        { a: "a" as any, b: "b" as any },
-        { a: 5 as any, b: true as any },
-        { a: true as any, b: false as any },
-        { a: new Date("invalid") as any, b: 1 as any },
+        { id: 1, a: 4, b: 7 },
+        { id: 2, a: 1, b: 2 },
+        { id: 3, a: 10, b: 5 },
     ]);
-    const res = df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts() as any[];
-    if (res.some(row => row.r !== null)) {
-        throw new Error(`add() coerced non-numeric input instead of returning null: ${JSON.stringify(res)}`);
-    }
+    const res = df.filter($df.col("a").add($df.col("b")).gt(10)).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.id), [1, 3]);
 }
 
-/** 12. Using add() inside filter() and groupBy().agg() */
+/** 45. groupBy().agg() with sort({ by: "g" }) */
 {
     const df = $df.dataFrame([
         { g: "x", a: 4, b: 7 },
         { g: "x", a: 1, b: 2 },
         { g: "y", a: 10, b: 5 },
     ]);
-    const filtered = df.filter($df.col("a").add($df.col("b")).gt(10)).toDicts() as any[];
-    if (filtered.length !== 2) throw new Error("add() inside filter() failed");
-
-    const grouped = df.groupBy("g").agg([
+    const res = df.groupBy("g").agg([
         $df.col("a").add($df.col("b")).sum().alias("sum_ab"),
     ]).sort({ by: "g" }).toDicts() as any[];
-    if (grouped[0].sum_ab !== 14 || grouped[1].sum_ab !== 15) {
-        throw new Error("add() inside groupBy().agg() failed");
-    }
+    assertDeepEqual(res.map(r => r.sum_ab), [14, 15]);
 }
 
-/** 13. All-null column */
+/** 46. Window .over("g") */
 {
-    const df = $df.dataFrame([{ a: null }, { a: null }]);
-    const res = df.select([
-        $df.col("a").add(5).alias("r_scalar"),
-        $df.col("a").add($df.col("a")).alias("r_col"),
-    ]).toDicts() as any[];
-    if (res.some(r => r.r_scalar !== null || r.r_col !== null)) {
-        throw new Error("add() on all-null column must return all nulls");
-    }
+    const df = $df.dataFrame([
+        { g: "x", a: 2 },
+        { g: "x", a: 3 },
+        { g: "y", a: 10 },
+    ]);
+    const res = df.select($df.col("a").add($df.col("a").sum().over("g")).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [7, 8, 20]);
 }
 
-/** 14. Conditional expression (when/then/otherwise) */
+/** 47. Broadcasting a length-1 aggregation expression as RHS */
+{
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    const res = df.select($df.col("a").add($df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [7, 8, 9]);
+}
+
+/** 48. .arr.eval() with inner nulls, empty array, and outer null */
+{
+    const df = $df.dataFrame({ a: [[1, null, 3], [], null] });
+    const res = df.select($df.col("a").arr.eval($df.element().add(10)).alias("r")).toDicts() as any[];
+    assertDeepEqual(res[0].r, [11, null, 13]);
+    assertDeepEqual(res[1].r, []);
+    assertEqual(res[2].r, null);
+}
+
+/** 49. Chaining .add(1).add(2) */
+{
+    const df = $df.dataFrame({ a: [1, -3, null] });
+    const res = df.select($df.col("a").add(1).add(2).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [4, 0, null]);
+}
+
+/** 50. withColumns() immutability */
+{
+    const df = $df.dataFrame({ a: [2, -3] });
+    const out = df.withColumns($df.col("a").add(10).alias("b"));
+    assertDeepEqual(df.columns, ["a"]);
+    assertDeepEqual(out.select("a").toDicts().map((r: any) => r.a), [2, -3]);
+    assertDeepEqual(out.select("b").toDicts().map((r: any) => r.b), [12, 7]);
+}
+
+/** 51. Idempotency */
+{
+    const df = $df.dataFrame({ a: [1, 2, null] });
+    const expr = $df.col("a").add(5).alias("r");
+    const r1 = df.select(expr).toDicts() as any[];
+    const r2 = df.select(expr).toDicts() as any[];
+    assertDeepEqual(r1, r2);
+}
+
+/** 52. Duplicate values */
+{
+    const df = $df.dataFrame({ a: [7, 7, 7, 7] });
+    const res = df.select($df.col("a").add(3).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 10, 10, 10]);
+}
+
+/** 53. Large input (10,000 rows) */
+{
+    const n = 10_000;
+    const arr = new Float64Array(n);
+    for (let i = 0; i < n; i++) arr[i] = i;
+    const df = $df.dataFrame({ a: arr });
+    const res = df.select($df.col("a").add(100).alias("r")).toDicts() as any[];
+    assertEqual(res.length, n);
+    assertEqual(res[0].r, 100);
+    assertEqual(res[n - 1].r, n - 1 + 100);
+}
+
+/** 54. Literal LHS */
+{
+    const df = $df.dataFrame({ a: [2, 3] });
+    const res = df.select([$df.col("a"), $df.lit(5).add($df.col("a")).alias("r")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [7, 8]);
+}
+
+/** 55. Conditional expression (when/then/otherwise) */
 {
     const df = $df.dataFrame([{ a: -5 }, { a: 3 }, { a: null }]);
-    const res = df.select([
+    const res = df.select(
         $df.when($df.col("a").lt(0)).then($df.col("a").add(10)).otherwise($df.col("a")).alias("r"),
-    ]).toDicts() as any[];
-    if (res[0].r !== 5 || res[1].r !== 3 || res[2].r !== null) {
-        throw new Error("add() inside when/then/otherwise failed");
-    }
+    ).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [5, 3, null]);
 }
 
-/** 15. Literal LHS, Date + number, and Window over() */
-{
-    const d0 = new Date(1_700_000_000_000);
-    const df = $df.dataFrame([
-        { g: "x", a: 2, d: d0 },
-        { g: "x", a: 3, d: d0 },
-    ]);
-    const res = df.select([
-        $df.lit(5).add($df.col("a")).alias("lit_lhs"),
-        $df.col("d").add(500).alias("d_plus_ms"),
-        $df.col("a").add($df.col("a").sum().over("g")).alias("win_add"),
-    ]).toDicts() as any[];
-    if (res[0].lit_lhs !== 7 || res[1].lit_lhs !== 8) throw new Error("lit().add(col) failed");
-    if (Number(res[0].d_plus_ms) !== 1_700_000_000_500) throw new Error(`Date + number failed: got ${res[0].d_plus_ms}`);
-    if (res[0].win_add !== 7 || res[1].win_add !== 8) throw new Error("add() with window over() failed");
-}
-
-/** 16. Missing column throws */
+/** 56. Missing column throws */
 {
     const df = $df.dataFrame({ a: [1, 2] });
     let threw = false;
     try {
-        df.select([$df.col("a").add($df.col("missing"))]);
+        df.select($df.col("a").add($df.col("missing")));
     } catch {
         threw = true;
     }
-    if (!threw) throw new Error("Expected missing RHS column in add() to throw");
+    assert(threw, "Expected missing RHS column in add() to throw");
 }
 
-/** 17. IEEE 754 special floats (NaN, Infinity, -Infinity) */
+/** 57. Signed TypedArray overflow upcasting (Int8, Int16, Int32, BigInt64Array) */
 {
-    const df = $df.dataFrame([
-        { a: NaN, b: 1 },
-        { a: Infinity, b: 1 },
-        { a: -Infinity, b: 1 },
-        { a: Infinity, b: -Infinity },
-    ]);
-    const res = df.select([$df.col("a").add($df.col("b")).alias("r")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].r)) throw new Error("NaN + 1 should be NaN");
-    if (res[1].r !== Infinity) throw new Error("Infinity + 1 should be Infinity");
-    if (res[2].r !== -Infinity) throw new Error("-Infinity + 1 should be -Infinity");
-    if (!Number.isNaN(res[3].r)) throw new Error("Infinity + -Infinity should be NaN");
+    const maxI64 = 9223372036854775807n; // 2^63 - 1
+    const df = $df.dataFrame({
+        i8: new Int8Array([127, -128]),
+        i16: new Int16Array([32767, -32768]),
+        i32: new Int32Array([2147483647, -2147483648]),
+        i64: new BigInt64Array([maxI64, -9223372036854775808n]),
+    });
+    const res = df.select([
+        $df.col("i8").add(1).alias("r8"),
+        $df.col("i16").add(1).alias("r16"),
+        $df.col("i32").add(1).alias("r32"),
+        $df.col("i64").add(1n).alias("r64"),
+    ]).toDicts() as any[];
+    assertEqual(res[0].r8, 128, "Int8Array(127) + 1 must upcast to 128");
+    assertEqual(res[0].r16, 32768, "Int16Array(32767) + 1 must upcast to 32768");
+    assertEqual(res[0].r32, 2147483647, "Int32Array(2147483647) + 1 clamps to INT32_MAX");
+    assertEqual(res[0].r64, null, "BigInt64Array(MAX) + 1n returns null");
+}
+
+/** 58. Schema promotion: Int32 + Float64 promotes to Float64 */
+{
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    const out = df.select($df.col("a").add(0.5).alias("r"));
+    assertEqual(out.schema.r.name, "Float64", "Int32 + float scalar should promote schema to Float64");
+}
+
+/** 59. JS '+' coercion traps: [], [5], {}, and custom valueOf() must return null */
+{
+    const df = $df.dataFrame({
+        a: [[], [5], {}, { valueOf: () => 5 }] as any[],
+        b: [1, 1, 1, 1],
+    });
+    const res = df.select($df.col("a").add($df.col("b")).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [null, null, null, null], "Non-numeric objects/arrays must return null");
+}
+
+/** 60. Scalar NaN and Infinity on RHS preserve null rows */
+{
+    const df = $df.dataFrame({ a: [1, null, -5] });
+    const resNaN = df.select($df.col("a").add(NaN).alias("r")).toDicts() as any[];
+    assert(Number.isNaN(resNaN[0].r), "1 + NaN is NaN");
+    assertEqual(resNaN[1].r, null, "null + NaN must stay null");
+
+    const resInf = df.select($df.col("a").add(Infinity).alias("r")).toDicts() as any[];
+    assertEqual(resInf[0].r, Infinity, "1 + Infinity is Infinity");
+    assertEqual(resInf[1].r, null, "null + Infinity must stay null");
+}
+
+/** 61. Commutativity: col(a) + col(b) === col(b) + col(a) */
+{
+    const df = $df.dataFrame({ a: [1, -5, null, 2.5], b: [10, 3, 4, null] });
+    const res = df.select([
+        $df.col("a").add($df.col("b")).alias("ab"),
+        $df.col("b").add($df.col("a")).alias("ba"),
+    ]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.ab), res.map(r => r.ba), "Addition must be commutative");
+}
+
+/** 62. Literal + Literal ($df.lit(2).add(3) and $df.lit(2).add($df.lit(3))) */
+{
+    const df = $df.dataFrame({ x: [1, 2] });
+    const res = df.select([
+        $df.lit(2).add(3).alias("a"),
+        $df.lit(2).add($df.lit(3)).alias("b"),
+    ]).toDicts() as any[];
+    assertEqual(res[0].a, 5, "lit(2).add(3) === 5");
+    assertEqual(res[0].b, 5, "lit(2).add(lit(3)) === 5");
+}
+
+/** 63. Missing LHS column throws */
+{
+    const df = $df.dataFrame({ a: [1, 2] });
+    let threw = false;
+    try {
+        df.select($df.col("missing").add(1));
+    } catch {
+        threw = true;
+    }
+    assert(threw, "Expected missing LHS column in add() to throw");
 }

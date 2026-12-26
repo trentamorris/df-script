@@ -2,29 +2,23 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["42"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. Return type of toInteger() is ColumnExpr<number> */
 {
-    const fn = colExpr.str.toInteger;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.toInteger>>;
+    const expr = colExpr.str.toInteger();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<number>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. DataFrame select accepts toInteger() expression */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const selected = df.select(colExpr.str.toInteger().alias("out"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Negative: toInteger() takes no arguments */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
-
-/** 4. Negative: invalid alias argument */
-{
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - toInteger() accepts 0 arguments
+    colExpr.str.toInteger(10);
 }

@@ -2,6 +2,7 @@ import type { ColumnExpr } from "../columnExpr";
 import type {
     IExpr,
     AggFn,
+    NumericValue,
     CastOptions,
     SkewOptions,
     KurtosisOptions,
@@ -11,7 +12,7 @@ import type {
     CentralMomentsResult
 } from "../../types"
 import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes"
-import type { RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
+import type { DeriveOptions, RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
 import { ExprBase } from "../exprBase"
 import { ELEMENT_MARKER } from "../constants"
 import { computeIsIn, compareMissing, computeRank, evaluateExpression, evaluateArg } from "../utils"
@@ -38,6 +39,7 @@ import {
     getUniqueArrayStats,
     UniqueArrayStatsOptions,
     isArrayOfType,
+    safeDiv,
     isArrayOrTypedArray,
     isValidNumber,
     mulberry32,
@@ -55,20 +57,17 @@ import {
  */
 export class StandardExpr<T = unknown> extends ExprBase {
 
-    _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>, outputType?: RegisteredDataType): R {
-        const newInst = this._derive<this>();
-        newInst._aggFn = fn;
+    _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>, options: DeriveOptions): R {
+        const prevAgg = this._aggFn;
+        const newInst = this._derive<this>(undefined, options);
+        newInst._aggFn = prevAgg ? (vals) => fn([prevAgg(vals)]) : fn;
         newInst._groupingOpsIndex = this._ops.length;
         newInst._partitionOpsIndex = this._ops.length;
-        if (outputType) {
-            newInst._targetType = outputType;
-            newInst._castType = undefined;
-        }
         return newInst as unknown as R;
     }
 
-    _deriveAggBinary<R = ColumnExpr<unknown>>(other: unknown, fn: AggFn<[unknown, unknown]>): R {
-        const result = this._deriveBinary<unknown, unknown, [unknown, unknown], this>(other, (x, y) => [x, y])._deriveAgg<this>(fn as unknown as AggFn<unknown>);
+    _deriveAggBinary<R = ColumnExpr<unknown>>(other: unknown, fn: AggFn<[unknown, unknown]>, options: DeriveOptions): R {
+        const result = this._deriveBinary<unknown, unknown, [unknown, unknown], this>(other, (x, y) => [x, y], { outputType: "infer" })._deriveAgg<this>(fn as unknown as AggFn<unknown>, options);
         result._binaryMeta = undefined;
         return result as unknown as R;
     }
@@ -77,8 +76,8 @@ export class StandardExpr<T = unknown> extends ExprBase {
         return this._partitionBy !== null || this._evaluateWindow !== undefined || this._aggFn !== null;
     }
 
-    _window<R = ColumnExpr<unknown>>(evaluateWindow: (groupPreValues: unknown[], partitionIndices: number[], currentIndex: number) => unknown): R {
-        const newInst = this._derive<this>();
+    _window<R = ColumnExpr<unknown>>(evaluateWindow: (groupPreValues: unknown[], partitionIndices: number[], currentIndex: number) => unknown, options: DeriveOptions): R {
+        const newInst = this._derive<this>(undefined, options);
         newInst._partitionOpsIndex = this._ops.length;
         newInst._groupingOpsIndex = this._ops.length;
         newInst._evaluateWindow = evaluateWindow;
@@ -89,6 +88,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
         reverse: boolean,
         initialVal: Acc,
         stepFn: (acc: Acc, val: Val) => Acc,
+        options: DeriveOptions,
         postFn?: (acc: Acc, hasValid: boolean) => unknown
     ) {
         return this._window((vals, _, currIdx) => {
@@ -104,15 +104,30 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 }
             }
             return postFn ? postFn(acc, hasValid) : acc;
-        });
+        }, options);
     }
 
-    _ewmUnary(options: EwmOptions, extract: (stats: CentralMomentsResult) => unknown) {
+    _ewmUnary(options: EwmOptions, extract: (stats: CentralMomentsResult) => unknown, deriveOptions: DeriveOptions) {
         if (!options || typeof options !== "object") {
             throw new InvalidArgumentError("ewm: options object must be provided");
         }
         const { alpha: a, span, com, halfLife, by, minSamples = 1, adjust = true, ignoreNulls = false } = options;
-        const hlMs = typeof halfLife === "string" ? parseDurationString(halfLife, { to: "ms" }) : (halfLife ?? null);
+        if (!Number.isInteger(minSamples) || minSamples < 1) {
+            throw new InvalidArgumentError("ewm: minSamples must be a positive integer");
+        }
+        if (typeof halfLife === "string" && by === undefined) {
+            throw new InvalidArgumentError("ewm: halfLife duration string requires 'by'");
+        }
+        let hlMs: number | null = null;
+        if (typeof halfLife === "string") {
+            try {
+                hlMs = parseDurationString(halfLife, { to: "ms" });
+            } catch {
+                throw new InvalidArgumentError("ewm: invalid halfLife");
+            }
+        } else {
+            hlMs = halfLife ?? null;
+        }
 
         const count = (a !== undefined ? 1 : 0) + (span !== undefined ? 1 : 0) + (com !== undefined ? 1 : 0) + (halfLife !== undefined ? 1 : 0);
         if (count !== 1 && (!by || count > 1)) {
@@ -129,43 +144,56 @@ export class StandardExpr<T = unknown> extends ExprBase {
         } else if (com !== undefined) {
             if (!isValidNumber(com) || com < 0) throw new InvalidArgumentError("ewm: invalid com");
             alpha = 1 / (1 + com);
-        } else if (hlMs !== null) {
-            if (!isValidNumber(hlMs) || hlMs <= 0) throw new InvalidArgumentError("ewm: invalid halfLife");
+        } else if (halfLife !== undefined) {
+            if (hlMs === null || !isValidNumber(hlMs) || hlMs <= 0) throw new InvalidArgumentError("ewm: invalid halfLife");
             alpha = 1 - Math.exp(-Math.LN2 / hlMs);
         }
 
         const decay = 1 - alpha;
         const toNum = (val: unknown): number => (val == null ? 0 : toValidNumber(val) ?? toValidDate(val)?.getTime() ?? 0);
 
-        return this._derive((vArray, columns) => {
-            const height = vArray.length;
-            const res = new Array(height);
-            const rawBy = by !== undefined ? evaluateArg(by, columns, height) : undefined;
-            const byVals = rawBy && hlMs != null ? Array.from(rawBy as ArrayLike<unknown>, toNum) : null;
+        const hasBy = by !== undefined && hlMs != null;
+        const base = hasBy
+            ? this._derive<this>((vArray, columns) => {
+                const height = vArray.length;
+                const rawBy = evaluateArg(by, columns, height) as ArrayLike<unknown>;
+                const paired = new Array(height);
+                for (let i = 0; i < height; i++) {
+                    paired[i] = [vArray[i], toNum(rawBy[i])];
+                }
+                return paired;
+            }, { outputType: "infer" })
+            : this;
 
-            for (let i = 0; i < height; i++) {
-                const len = i + 1;
-                const vals = Array.prototype.slice.call(vArray, 0, len);
-                let weights: number[];
+        return base._window((groupPreValues, _, currIdx) => {
+            const len = currIdx + 1;
+            const vals = new Array(len);
+            let weights: number[];
 
-                if (byVals) {
-                    weights = new Array(len);
-                    for (let k = 0; k < len; k++) weights[k] = computeHalfLifeDecay(byVals[i] - byVals[k], hlMs!);
-                } else if (ignoreNulls) {
+            if (hasBy) {
+                const currBy = (groupPreValues[currIdx] as [unknown, number])[1];
+                weights = new Array(len);
+                for (let k = 0; k < len; k++) {
+                    const pair = groupPreValues[k] as [unknown, number];
+                    vals[k] = pair[0];
+                    weights[k] = computeHalfLifeDecay(currBy - pair[1], hlMs!);
+                }
+            } else {
+                for (let k = 0; k < len; k++) vals[k] = groupPreValues[k];
+                if (ignoreNulls) {
                     weights = new Array(len);
                     let step = 0;
-                    for (let k = i; k >= 0; k--) {
+                    for (let k = currIdx; k >= 0; k--) {
                         weights[k] = (vals[k] != null && isValidNumber(vals[k])) ? Math.pow(decay, step++) : 0;
                     }
                 } else {
                     weights = computeExponentialWeights(len, alpha);
                 }
-
-                const stats = getCentralMoments(vals, weights, { adjust, minSamples });
-                res[i] = stats && stats.mean !== null ? extract(stats) : null;
             }
-            return res;
-        });
+
+            const stats = getCentralMoments(vals, weights, { adjust, minSamples });
+            return stats && stats.mean !== null ? extract(stats) : null;
+        }, deriveOptions);
     }
 
     /**
@@ -185,7 +213,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").abs());
      */
     abs(): ColumnExpr<number> {
-        return this._deriveUnary((v) => typeof v === "bigint" ? (v < 0n ? -v : v) : Math.abs(v), { numeric: true });
+        return this._deriveUnary((v) => typeof v === "bigint" ? (v < 0n ? -v : v) : Math.abs(v), { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -206,7 +234,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").add(500));
      */
     add(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v + r, { numeric: true });
+        return this._deriveBinary(val, (v, r) => v + r, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -218,7 +246,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").alias("renamed_a"));
      */
     alias(name: string): ColumnExpr<T> {
-        const newInst = this._derive();
+        const newInst = this._derive(undefined, { outputType: "same" });
         newInst._outputName = name;
         return newInst;
     }
@@ -230,17 +258,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").all().alias("all_true"));
      */
     all(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "every" }), DataTypeRegistry.Boolean);
-    }
-
-    /**
-     * Aggregation: Checks if all values in the group are null.
-     * @example
-     * const df = $df.dataFrame({ a: [1, null, 3] });
-     * df.select($df.col("a").allNull().alias("all_null"));
-     */
-    allNull(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "every" }), DataTypeRegistry.Boolean);
+        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "every" }), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -272,7 +290,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 else result[i] = true;
             }
             return result;
-        });
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -282,17 +300,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").any().alias("any_true"));
      */
     any(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "some" }), DataTypeRegistry.Boolean);
-    }
-
-    /**
-     * Aggregation: Checks if any value in the group is null.
-     * @example
-     * const df = $df.dataFrame({ a: [1, null, 3] });
-     * df.select($df.col("a").anyNull().alias("has_null"));
-     */
-    anyNull(): ColumnExpr<boolean> {
-        return this._deriveAgg(v => isArrayOfType(v, "nullish", { mode: "some" }), DataTypeRegistry.Boolean);
+        return this._deriveAgg(v => isArrayOfType(v, (x) => !!x, { mode: "some" }), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -312,7 +320,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arccos());
      */
     arccos(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.acos(v), { numeric: true });
+        return this._deriveUnary(Math.acos, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -332,7 +340,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arccosh());
      */
     arccosh(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v < 1 ? null : Math.acosh(v), { numeric: true });
+        return this._deriveUnary(Math.acosh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -352,7 +360,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arcsin());
      */
     arcsin(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) > 1 ? null : Math.asin(v), { numeric: true });
+        return this._deriveUnary(Math.asin, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -433,7 +441,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").arctanh());
      */
     arctanh(): ColumnExpr<number> {
-        return this._deriveUnary((v) => Math.abs(v) >= 1 ? null : Math.atanh(v), { numeric: true });
+        return this._deriveUnary(Math.atanh, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -443,7 +451,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").argMax().alias("max_idx"));
      */
     argMax(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).maxIdx);
+        return this._deriveAgg(v => getArrayStats(v).maxIdx, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -453,7 +461,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").argMin().alias("min_idx"));
      */
     argMin(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).minIdx);
+        return this._deriveAgg(v => getArrayStats(v).minIdx, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -481,7 +489,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").bitwiseAnd().alias("res"));
      */
     bitwiseAnd(): ColumnExpr<number> {
-        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a & b));
+        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a & b), { outputType: "infer" });
     }
 
     /**
@@ -491,7 +499,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").bitwiseOr().alias("res"));
      */
     bitwiseOr(): ColumnExpr<number> {
-        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a | b));
+        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a | b), { outputType: "infer" });
     }
 
     /**
@@ -501,7 +509,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").bitwiseXor().alias("res"));
      */
     bitwiseXor(): ColumnExpr<number> {
-        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a ^ b));
+        return this._deriveAgg(v => reduceBitwise(v, (a, b) => a ^ b), { outputType: "infer" });
     }
 
     /**
@@ -517,7 +525,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
         const strict = options.strict ?? true;
         const derivedInst = this._deriveUnary((v) => strict ? dataType.coerce(v) : (() => {
             try { return dataType.coerce(v); } catch { return null; }
-        })());
+        })(), { outputType: dataType });
         derivedInst._castType = dataType;
         return derivedInst;
     }
@@ -557,7 +565,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ceil().alias("ceil_a"));
      */
     ceil(): ColumnExpr<number> {
-        return this._deriveUnary(Math.ceil, { numeric: true });
+        return this._deriveUnary(Math.ceil, { numeric: true, outputType: "same" });
     }
 
     /**
@@ -578,7 +586,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
      */
     clip(lower: number | null = null, upper: number | null = null): ColumnExpr<number> {
-        return this._deriveUnary((v) => clamp(v, { min: lower, max: upper }), { numeric: true });
+        return this._deriveUnary((v) => clamp(v, { min: lower, max: upper, safe: false }), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -587,18 +595,18 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @example
      * // Basic usage
      * const df = $df.dataFrame({ a: [1, -2, 3], b: [-1, 1, -1] });
-     * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+     * df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
      * @example
      * // Edge cases: zero, null, NaN, and Infinity
      * const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, -1, 1, -Infinity] });
-     * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+     * df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
      * @example
      * // Non-numeric values coerce to null
      * const df = $df.dataFrame({ a: ["", false, "5"], b: [-1, -1, "-1"] });
-     * df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+     * df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
      */
-    copysign(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => Math.abs(v) * (Math.sign(r) || 1), { numeric: true });
+    copySign(val: NumericArg): ColumnExpr<number> {
+        return this._deriveBinary(val, (v, r) => Math.abs(v) * (Object.is(r, -0) || r < 0 ? -1 : 1), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -614,7 +622,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").corr($df.col("b")).alias("correlation"));
      */
     corr(other: NumericSeriesArg): ColumnExpr<number | null> {
-        return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.correlation ?? null);
+        return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.correlation ?? null, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -657,7 +665,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     /**
      * Computes the cotangent of the column values.
-     * @note Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `π`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
+     * @note Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `Ï€`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
      * @example
      * // Basic usage
      * const df = $df.dataFrame({ a: [Math.PI / 4, Math.PI / 2, 1] });
@@ -675,9 +683,8 @@ export class StandardExpr<T = unknown> extends ExprBase {
         return this._deriveUnary((v) => {
             if (Number.isNaN(v)) return NaN;
             if (!isValidNumber(v)) return null;
-            const tan = Math.tan(v);
-            return tan === 0 ? null : 1 / tan;
-        }, { numeric: true });
+            return safeDiv(1, Math.tan(v));
+        }, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -688,8 +695,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").count().alias("cnt"));
      */
     count(options: CountOptions = {}): ColumnExpr<number> {
-        if (options.includeNulls) return this._deriveAgg(v => v.length);
-        return this._deriveAgg(v => getArrayStats(v).count);
+        return this._deriveAgg(v => options.includeNulls ? v.length : getArrayStats(v).count, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -705,7 +711,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").cov($df.col("b")).alias("covariance"));
      */
     cov(other: NumericSeriesArg): ColumnExpr<number | null> {
-        return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.covariance ?? null);
+        return this._deriveAggBinary(other, pairs => computeStatisticalMatrix(pairs)?.covariance ?? null, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -716,7 +722,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").cumCount().alias("c_count"));
      */
     cumCount(reverse: boolean = false): ColumnExpr<number> {
-        return this._cum(reverse, 0, (acc: number) => acc + 1);
+        return this._cum(reverse, 0, (acc: number) => acc + 1, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -727,7 +733,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").cumMax().alias("c_max"));
      */
     cumMax(reverse: boolean = false): ColumnExpr<T> {
-        return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val > acc ? val : acc));
+        return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val > acc ? val : acc), { outputType: "same" });
     }
 
     /**
@@ -738,7 +744,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").cumMin().alias("c_min"));
      */
     cumMin(reverse: boolean = false): ColumnExpr<T> {
-        return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val < acc ? val : acc));
+        return this._cum(reverse, null, (acc: number | null, val: number) => (acc === null || val < acc ? val : acc), { outputType: "same" });
     }
 
     /**
@@ -749,7 +755,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").cumProd().alias("c_prod"));
      */
     cumProd(reverse: boolean = false): ColumnExpr<number> {
-        return this._cum(reverse, 1, (acc: number, val: number) => acc * val, (acc, hasValid) => (hasValid ? acc : null));
+        return this._cum(reverse, 1, (acc: number, val: number) => acc * val, { outputType: "infer" }, (acc, hasValid) => (hasValid ? acc : null));
     }
 
     /**
@@ -760,7 +766,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").cumSum().alias("c_sum"));
      */
     cumSum(reverse: boolean = false): ColumnExpr<number> {
-        return this._cum(reverse, 0, (acc: number, val: number) => acc + val);
+        return this._cum(reverse, 0, (acc: number, val: number) => acc + val, { outputType: "infer" });
     }
 
     /**
@@ -779,7 +785,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").degrees().alias("deg"));
      */
     degrees(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v * (180 / Math.PI), { numeric: true, outputType: DataTypeRegistry.Float64 });
+        return this._deriveUnary((v) => (typeof v === "bigint" ? Number(v) : v) * (180 / Math.PI), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -800,7 +806,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").div(2).alias("div_a"));
      */
     div(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : v / r, { numeric: true });
+        return this._deriveBinary<NumericValue, NumericValue>(val, safeDiv, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -815,7 +821,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").dot($df.col("b")).alias("dot_product"));
      */
     dot(other: NumericSeriesArg): ColumnExpr<number | null> {
-        return this._deriveAggBinary(other, pairs => computeDotProduct(pairs));
+        return this._deriveAggBinary(other, pairs => computeDotProduct(pairs), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -826,7 +832,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").entropy().alias("h"));
      */
     entropy(options: EntropyOptions = { base: Math.E, normalize: true }): ColumnExpr<number | null> {
-        return this._deriveAgg(v => computeEntropy(v, options));
+        return this._deriveAgg(v => computeEntropy(v, options), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -859,7 +865,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
         return this._derive((vArray, columns) => {
             const rResolved = this._resolve(val, columns, vArray.length);
             return compareMissing(vArray, rResolved);
-        });
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -876,7 +882,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             const m4 = s.m4Sum / s.count;
             const g2 = (m4 / (m2 * m2)) - 3;
             return isValidNumber(g2) ? g2 : null;
-        });
+        }, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -887,7 +893,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ewmMean({ alpha: 0.5 }).alias("ewm_mean"));
      */
     ewmMean(options: EwmMeanOptions): ColumnExpr<number | null> {
-        return this._ewmUnary(options, s => s.mean);
+        return this._ewmUnary(options, s => s.mean, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -904,7 +910,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             const m3 = s.m3Sum / s.count;
             const g1 = m3 / Math.pow(m2, 1.5);
             return isValidNumber(g1) ? g1 : null;
-        });
+        }, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -915,7 +921,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ewmStd({ alpha: 0.5 }).alias("ewm_std"));
      */
     ewmStd(options: EwmStdOptions): ColumnExpr<number | null> {
-        return this._ewmUnary(options, s => s.count < 2 ? null : s.std);
+        return this._ewmUnary(options, s => s.count < 2 ? null : s.std, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -926,7 +932,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ewmSum({ alpha: 0.5 }).alias("ewm_sum"));
      */
     ewmSum(options: EwmSumOptions): ColumnExpr<number | null> {
-        return this._ewmUnary(options, s => s.weightedSum);
+        return this._ewmUnary(options, s => s.weightedSum, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -937,7 +943,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").ewmVariance({ alpha: 0.5 }).alias("ewm_var"));
      */
     ewmVariance(options: EwmVarianceOptions): ColumnExpr<number | null> {
-        return this._ewmUnary(options, s => s.count < 2 ? null : s.variance);
+        return this._ewmUnary(options, s => s.count < 2 ? null : s.variance, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1053,7 +1059,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
             });
 
             return result;
-        });
+        }, { outputType: "same" });
     }
 
     /**
@@ -1067,7 +1073,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
         return this._derive((vArray, columns) => {
             const mask = evaluateExpression(predicate, columns, vArray.length);
             return filterByMask(vArray, mask, { nullify: !(ELEMENT_MARKER in columns) });
-        });
+        }, { outputType: "same" });
     }
 
     /**
@@ -1077,7 +1083,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").first().alias("first_val"));
      */
     first(): ColumnExpr<T> {
-        return this._deriveAgg(v => v[0] ?? null);
+        return this._deriveAgg(v => v[0] ?? null, { outputType: "same" });
     }
 
     /**
@@ -1096,7 +1102,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").floor().alias("floor_a"));
      */
     floor(): ColumnExpr<number> {
-        return this._deriveUnary(Math.floor, { numeric: true });
+        return this._deriveUnary(Math.floor, { numeric: true, outputType: "same" });
     }
 
     /**
@@ -1106,18 +1112,28 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * @example
      * // Basic usage
      * const df = $df.dataFrame({ a: [7, -7, 8] });
-     * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+     * df.withColumns($df.col("a").floorDiv(2).alias("fdiv"));
      * @example
      * // Edge cases: division by zero, null, NaN, and Infinity
      * const df = $df.dataFrame({ a: [7, null, NaN, Infinity], b: [0, 2, 2, 2] });
-     * df.withColumns($df.col("a").floordiv($df.col("b")).alias("fdiv"));
+     * df.withColumns($df.col("a").floorDiv($df.col("b")).alias("fdiv"));
      * @example
      * // Non-numeric values coerce to null
      * const df = $df.dataFrame({ a: ["", false, "7", new Date("invalid")] });
-     * df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+     * df.withColumns($df.col("a").floorDiv(2).alias("fdiv"));
      */
-    floordiv(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : Math.floor(v / r), { numeric: true });
+    floorDiv(val: NumericArg): ColumnExpr<number> {
+        return this._deriveBinary<NumericValue, NumericValue>(val, (v, r) => {
+            if (r === 0 || r === 0n) return null;
+            if (typeof v === "bigint" || typeof r === "bigint") {
+                const bv = BigInt(v);
+                const br = BigInt(r);
+                const q = bv / br;
+                const rem = bv % br;
+                return (rem !== 0n && ((bv < 0n) !== (br < 0n))) ? q - 1n : q;
+            }
+            return Math.floor(v / r);
+        }, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -1169,7 +1185,8 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").implode().alias("list_val"));
      */
     implode(): ColumnExpr<T[]> {
-        return this._deriveAgg(v => v.slice());
+        const outputType = this._targetType ? DataTypeRegistry.Array(this._targetType as RegisteredDataType) : "infer";
+        return this._deriveAgg(v => v.slice(), { outputType });
     }
 
     /**
@@ -1210,32 +1227,13 @@ export class StandardExpr<T = unknown> extends ExprBase {
     }
 
     /**
-     * Checks if values occur more than once in the column.
-     * @example
-     * const df = $df.dataFrame({ a: [1, 2, 2, 3] });
-     * df.withColumns($df.col("a").isDuplicated().alias("dup"));
-     */
-    isDuplicated(): ColumnExpr<boolean> {
-        return this._derive((vArray) => {
-            const { frequencies } = getUniqueArrayStats(vArray, { strict: true });
-            const height = vArray.length;
-            const result = new Array(height);
-            for (let i = 0; i < height; i++) {
-                result[i] = (frequencies.get(vArray[i]) || 0) > 1;
-            }
-            return result;
-        });
-    }
-
-
-    /**
      * Checks if values are finite numbers (not NaN or Infinity).
      * @example
      * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
      * df.withColumns($df.col("a").isFinite().alias("finite"));
      */
     isFinite(): ColumnExpr<boolean> {
-        return this._deriveUnary(Number.isFinite);
+        return this._deriveUnary(Number.isFinite, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1246,7 +1244,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("s").isIn(["apple", "banana"]).alias("in_list"));
      */
     isIn(values: ComparisonArg): ColumnExpr<boolean> {
-        return this._derive((vArray, columns) => computeIsIn(vArray, columns, values));
+        return this._derive((vArray, columns) => computeIsIn(vArray, columns, values), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1280,30 +1278,11 @@ export class StandardExpr<T = unknown> extends ExprBase {
     isNDistinct(index: number, options: IsNDistinctOptions = {}): ColumnExpr<boolean> {
         const { nullOnOob = true } = options;
         return this._derive((vArray, columns) => {
-            const { values } = getUniqueArrayStats(vArray, { strict: true });
+            const { values } = getUniqueArrayStats(vArray, { strict: true, includeNulls: false });
             const targetVal = getArrayElement(values, index, nullOnOob);
-            return this.eq(targetVal as ComparisonArg)._evaluate(columns, vArray.length);
-        });
-    }
-
-    /**
-     * Checks if values are not NaN.
-     * @example
-     * const df = $df.dataFrame({ a: [1, NaN, Infinity] });
-     * df.withColumns($df.col("a").isNotNan().alias("not_nan"));
-     */
-    isNotNan(): ColumnExpr<boolean> {
-        return this.isNan().not();
-    }
-
-    /**
-     * Checks if column values are non-null and valid (not null, undefined, or missing).
-     * @example
-     * const df = $df.dataFrame({ a: [1, null, 3] });
-     * df.withColumns($df.col("a").isNotNull().alias("valid"));
-     */
-    isNotNull(): ColumnExpr<boolean> {
-        return this.isNull().not();
+            const expr = Number.isNaN(targetVal) ? this.isNan() : this.eq(targetVal as ComparisonArg);
+            return expr._evaluate(columns, vArray.length);
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1323,7 +1302,15 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").isUnique().alias("uniq"));
      */
     isUnique(): ColumnExpr<boolean> {
-        return this.isDuplicated().not();
+        let lastGroup: unknown[] | null = null;
+        let lastFreqs: Map<unknown, number> | null = null;
+        return this._window((group, _indices, k) => {
+            if (group !== lastGroup || !lastFreqs) {
+                lastGroup = group;
+                lastFreqs = getUniqueArrayStats(group, { strict: true }).frequencies;
+            }
+            return lastFreqs.get(group[k]) === 1;
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1334,7 +1321,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").kurtosis().alias("kurt"));
      */
     kurtosis(options: KurtosisOptions = {}): ColumnExpr<number | null> {
-        return this._deriveAgg(v => computeKurtosis(v, options));
+        return this._deriveAgg(v => computeKurtosis(v, options), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1355,7 +1342,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 return val === undefined ? fillValue : val;
             }
             return fillValue;
-        });
+        }, { outputType: "same" });
     }
 
     /**
@@ -1365,7 +1352,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").last().alias("last_val"));
      */
     last(): ColumnExpr<T> {
-        return this._deriveAgg(v => v[v.length - 1] ?? null);
+        return this._deriveAgg(v => v[v.length - 1] ?? null, { outputType: "same" });
     }
 
     /**
@@ -1409,7 +1396,10 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").log(10).alias("log_a"));
      */
     log(base: number = Math.E): ColumnExpr<number> {
-        return this._deriveUnary((v) => v <= 0 ? null : Math.log(v) / Math.log(base), { numeric: true });
+        return this._deriveUnary(
+            base === Math.E ? Math.log : (v) => Math.log(v) / Math.log(base),
+            { numeric: true, outputType: DataTypeRegistry.Float64 }
+        );
     }
 
     /**
@@ -1429,7 +1419,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").log1p().alias("log1p_a"));
      */
     log1p(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v <= -1 ? null : Math.log1p(v), { numeric: true });
+        return this._deriveUnary(Math.log1p, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1450,7 +1440,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").max().alias("max_val"));
      */
     max(): ColumnExpr<T> {
-        return this._deriveAgg(v => getArrayStats(v).max);
+        return this._deriveAgg(v => getArrayStats(v).max, { outputType: "same" });
     }
 
     /**
@@ -1461,7 +1451,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("group").maxBy($df.col("val")).alias("top_group"));
      */
     maxBy(by: ComparisonArg): ColumnExpr<T> {
-        return this._deriveAggBinary(by, p => computeBy(p, "maxIdx"));
+        return this._deriveAggBinary(by, p => computeBy(p, "maxIdx"), { outputType: "same" });
     }
 
     /**
@@ -1471,7 +1461,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").mean().alias("mean_val"));
      */
     mean(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).mean);
+        return this._deriveAgg(v => getArrayStats(v).mean, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1491,7 +1481,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").min().alias("min_val"));
      */
     min(): ColumnExpr<T> {
-        return this._deriveAgg(v => getArrayStats(v).min);
+        return this._deriveAgg(v => getArrayStats(v).min, { outputType: "same" });
     }
 
     /**
@@ -1502,7 +1492,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("group").minBy($df.col("val")).alias("lowest_group"));
      */
     minBy(by: ComparisonArg): ColumnExpr<T> {
-        return this._deriveAggBinary(by, p => computeBy(p, "minIdx"));
+        return this._deriveAggBinary(by, p => computeBy(p, "minIdx"), { outputType: "same" });
     }
 
     /**
@@ -1523,7 +1513,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").mod(3).alias("mod_a"));
      */
     mod(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => r === 0 ? null : v % r, { numeric: true });
+        return this._deriveBinary(val, (v, r) => r === 0 ? null : v % r, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -1533,7 +1523,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("group").mode().alias("mode_group"));
      */
     mode(): ColumnExpr<T> {
-        return this._deriveAgg(v => computeMode(v));
+        return this._deriveAgg(v => computeMode(v), { outputType: "same" });
     }
 
     /**
@@ -1553,7 +1543,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").mul(2).alias("multiplied"));
      */
     mul(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v * r, { numeric: true });
+        return this._deriveBinary(val, (v, r) => v * r, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -1563,7 +1553,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").nanMax().alias("nan_max_val"));
      */
     nanMax(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).nanMax);
+        return this._deriveAgg(v => getArrayStats(v).nanMax, { outputType: "same" });
     }
 
     /**
@@ -1573,7 +1563,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").nanMin().alias("nan_min_val"));
      */
     nanMin(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).nanMin);
+        return this._deriveAgg(v => getArrayStats(v).nanMin, { outputType: "same" });
     }
 
     /**
@@ -1585,16 +1575,6 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     ne(val: ComparisonArg): ColumnExpr<boolean> {
         return this.eq(val).not();
-    }
-
-    /**
-     * Negates column values (-x).
-     * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
-     * df.withColumns($df.col("a").negate().alias("negated"));
-     */
-    negate(): ColumnExpr<number> {
-        return this._deriveUnary((v) => -v, { numeric: true });
     }
 
     /**
@@ -1619,24 +1599,13 @@ export class StandardExpr<T = unknown> extends ExprBase {
     }
 
     /**
-     * Checks if values are not elements of a specific array or set list.
-     * @param values An array of candidate values or a single value to match against.
-     * @example
-     * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
-     * df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
-     */
-    notIn(values: ComparisonArg): ColumnExpr<boolean> {
-        return this.isIn(values).not();
-    }
-
-    /**
      * Aggregation: Counts the number of null or missing records.
      * @example
      * const df = $df.dataFrame({ a: [1, null, 3] });
      * df.select($df.col("a").nullCount().alias("nulls"));
      */
     nullCount(): ColumnExpr<number> {
-        return this._deriveAgg(v => getArrayStats(v).nullCount);
+        return this._deriveAgg(v => getArrayStats(v).nullCount, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -1647,7 +1616,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("group").nUnique().alias("unique_cnt"));
      */
     nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
-        return this._deriveAgg(v => getUniqueArrayStats(v, options).count);
+        return this._deriveAgg(v => getUniqueArrayStats(v, options).count, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -1671,7 +1640,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 else result[i] = false;
             }
             return result;
-        });
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -1694,9 +1663,10 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * ]);
      */
     over(columns: string | IExpr | (string | IExpr)[]): ColumnExpr<T> {
-        const newInst = this._derive<ColumnExpr<T>>();
+        const newInst = this._derive<ColumnExpr<T>>(undefined, { outputType: "same" });
         const cols = toValidArray(columns, { clone: false });
         newInst._partitionBy = cols;
+        newInst._partitionOpsIndex = this._ops.length;
         return newInst;
     }
 
@@ -1717,7 +1687,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").pow(2).alias("pow_a"));
      */
     pow(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, Math.pow, { numeric: true });
+        return this._deriveBinary(val, Math.pow, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1727,7 +1697,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").product().alias("p"));
      */
     product(): ColumnExpr<number> {
-        return this._deriveAgg(v => getArrayStats(v).product);
+        return this._deriveAgg(v => getArrayStats(v).product, { outputType: "infer" });
     }
 
     /**
@@ -1739,7 +1709,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     quantile(q: number): ColumnExpr<number | null> {
         if (q < 0 || q > 1) throw new ComputeError("Quantile q must be between 0 and 1");
-        return this._deriveAgg(v => computeQuantile(v, q));
+        return this._deriveAgg(v => computeQuantile(v, q), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1781,7 +1751,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 out[i] = integer ? Math.floor(raw * (range + 1)) + min : raw * range + min;
             }
             return out;
-        });
+        }, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1794,7 +1764,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("score").rank({ dense: true }).alias("dense_rank"));
      */
     rank(options: RankOptions = {}): ColumnExpr<number> {
-        return this._window((vals, _, currIdx) => computeRank(vals, vals[currIdx], options));
+        return this._window((vals, _, currIdx) => computeRank(vals, vals[currIdx], options), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1804,7 +1774,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").reverse().alias("reversed"));
      */
     reverse(): ColumnExpr<T> {
-        return this._derive((vArray) => (vArray as unknown[]).slice().reverse());
+        return this._derive((vArray) => (vArray as unknown[]).slice().reverse(), { outputType: "same" });
     }
 
     /**
@@ -1815,16 +1785,17 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
      */
-    rolling<R = unknown>(
+    _rolling<R = unknown>(
         optionsOrWindowSize: number | RollingOptions,
-        exprOrFn: IExpr | ((vals: unknown[]) => unknown)
+        exprOrFn: IExpr | ((vals: any[]) => unknown),
+        deriveOptions: DeriveOptions
     ): ColumnExpr<R> {
         const win = Math.floor(typeof optionsOrWindowSize === "number" ? optionsOrWindowSize : optionsOrWindowSize?.windowSize);
         if (!(win >= 1)) {
-            throw new InvalidArgumentError("rolling: windowSize must be a positive number >= 1");
+            throw new InvalidArgumentError("rolling: windowSize must be >= 1");
         }
         if (typeof exprOrFn !== "function" && typeof (exprOrFn as IExpr)?._evaluate !== "function") {
-            throw new InvalidArgumentError("rolling: second argument must be a reducer function or ColumnExpression");
+            throw new InvalidArgumentError("rolling: expected a reducer function or ColumnExpr");
         }
 
         const col = (exprOrFn as IExpr)._colName || (this as unknown as IExpr)._colName || "val";
@@ -1835,7 +1806,14 @@ export class StandardExpr<T = unknown> extends ExprBase {
                 return Array.isArray(res) ? res[res.length - 1] : res;
             });
 
-        return this._window((vals, _, currIdx) => reducer(vals.slice(Math.max(0, currIdx - win + 1), currIdx + 1)));
+        return this._window((vals, _, currIdx) => reducer(vals.slice(Math.max(0, currIdx - win + 1), currIdx + 1)), deriveOptions);
+    }
+
+    rolling<R = unknown>(
+        optionsOrWindowSize: number | RollingOptions,
+        exprOrFn: IExpr | ((vals: any[]) => unknown)
+    ): ColumnExpr<R> {
+        return this._rolling(optionsOrWindowSize, exprOrFn, { outputType: "infer" });
     }
 
     /**
@@ -1846,7 +1824,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingMax(2).alias("r_max"));
      */
     rollingMax(windowSize: number): ColumnExpr<T> {
-        return this.rolling(windowSize, v => getArrayStats(v).max);
+        return this._rolling(windowSize, v => getArrayStats(v).max, { outputType: "same" });
     }
 
     /**
@@ -1857,7 +1835,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingMean(2).alias("r_mean"));
      */
     rollingMean(windowSize: number): ColumnExpr<number> {
-        return this.rolling(windowSize, v => getArrayStats(v).mean);
+        return this._rolling(windowSize, v => getArrayStats(v).mean, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1879,7 +1857,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingMin(2).alias("r_min"));
      */
     rollingMin(windowSize: number): ColumnExpr<T> {
-        return this.rolling(windowSize, v => getArrayStats(v).min);
+        return this._rolling(windowSize, v => getArrayStats(v).min, { outputType: "same" });
     }
 
     /**
@@ -1891,7 +1869,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingQuantile(0.5, 2).alias("r_quant"));
      */
     rollingQuantile(quantile: number, windowSize: number): ColumnExpr<number> {
-        return this.rolling(windowSize, v => computeQuantile(v, quantile));
+        return this._rolling(windowSize, v => computeQuantile(v, quantile), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1902,9 +1880,9 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingRank(2).alias("r_rank"));
      */
     rollingRank(windowSize: number): ColumnExpr<number> {
-        return this.rolling(windowSize, (vals) => {
+        return this._rolling(windowSize, (vals) => {
             return computeRank(vals, vals[vals.length - 1], { ignoreNulls: true });
-        });
+        }, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1915,7 +1893,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingStd(2).alias("r_std"));
      */
     rollingStd(windowSize: number): ColumnExpr<number> {
-        return this.rolling(windowSize, v => getArrayStats(v).std);
+        return this._rolling(windowSize, v => getArrayStats(v).std, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1926,7 +1904,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rollingSum(2).alias("r_sum"));
      */
     rollingSum(windowSize: number): ColumnExpr<number> {
-        return this.rolling(windowSize, v => getArrayStats(v).sum);
+        return this._rolling(windowSize, v => getArrayStats(v).sum, { outputType: "infer" });
     }
 
     /**
@@ -1946,7 +1924,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").round(1).alias("rounded"));
      */
     round(decimals: number = 0): ColumnExpr<number> {
-        return this._deriveUnary((v) => roundToScale(v, decimals), { numeric: true });
+        return this._deriveUnary((v) => roundToScale(v, decimals), { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1966,7 +1944,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").roundSigFigs(2).alias("sig_figs"));
      */
     roundSigFigs(sigFigs: number): ColumnExpr<number> {
-        return this._deriveUnary((v) => isValidNumber(v) ? Number(v.toPrecision(sigFigs)) : v, { numeric: true });
+        return this._deriveUnary((v) => isValidNumber(v) ? Number(v.toPrecision(sigFigs)) : v, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -1976,7 +1954,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("val").rowNumber().over("group").alias("rn"));
      */
     rowNumber(): ColumnExpr<number> {
-        const inst = this._window((_, __, idx) => idx + 1);
+        const inst = this._window((_, __, idx) => idx + 1, { outputType: DataTypeRegistry.Int32 });
         inst._outputName = "row_number";
         return inst;
     }
@@ -2012,7 +1990,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").sign().alias("sign_a"));
      */
     sign(): ColumnExpr<number> {
-        return this._deriveUnary(Math.sign, { numeric: true });
+        return this._deriveUnary(Math.sign, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -2061,7 +2039,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").skew().alias("skewness"));
      */
     skew(options: SkewOptions = {}): ColumnExpr<number | null> {
-        return this._deriveAgg(v => computeSkewness(v, options));
+        return this._deriveAgg(v => computeSkewness(v, options), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2072,7 +2050,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").spearmanCorr($df.col("b")).alias("spearman"));
      */
     spearmanCorr(other: NumericSeriesArg): ColumnExpr<number | null> {
-        return this._deriveAggBinary(other, pairs => computeSpearmanCorrelation(pairs));
+        return this._deriveAggBinary(other, pairs => computeSpearmanCorrelation(pairs), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2092,7 +2070,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").sqrt().alias("sqrt_a"));
      */
     sqrt(): ColumnExpr<number> {
-        return this._deriveUnary((v) => v < 0 ? null : Math.sqrt(v), { numeric: true });
+        return this._deriveUnary(Math.sqrt, { numeric: true, outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2102,7 +2080,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").std().alias("std_dev"));
      */
     std(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).std);
+        return this._deriveAgg(v => getArrayStats(v).std, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2122,7 +2100,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").sub(5).alias("sub_a"));
      */
     sub(val: NumericArg): ColumnExpr<number> {
-        return this._deriveBinary(val, (v, r) => v - r, { numeric: true });
+        return this._deriveBinary(val, (v, r) => v - r, { numeric: true, outputType: "infer" });
     }
 
     /**
@@ -2132,7 +2110,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").sum().alias("total"));
      */
     sum(): ColumnExpr<number> {
-        return this._deriveAgg(v => v.length === 0 ? 0 : getArrayStats(v).sum);
+        return this._deriveAgg(v => v.length === 0 ? 0 : getArrayStats(v).sum, { outputType: "infer" });
     }
 
     /**
@@ -2189,7 +2167,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").trunc().alias("trunc_a"));
      */
     trunc(): ColumnExpr<number> {
-        return this._deriveUnary(Math.trunc, { numeric: true });
+        return this._deriveUnary(Math.trunc, { numeric: true, outputType: "same" });
     }
 
     /**
@@ -2199,7 +2177,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("val").variance().alias("v"));
      */
     variance(): ColumnExpr<number | null> {
-        return this._deriveAgg(v => getArrayStats(v).variance);
+        return this._deriveAgg(v => getArrayStats(v).variance, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -2210,7 +2188,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("a").wAvg($df.col("b")).alias("w_mean"));
      */
     wAvg(weights: NumericSeriesArg): ColumnExpr<number | null> {
-        return this._deriveAggBinary(weights, pairs => computeWeightedAverage(pairs));
+        return this._deriveAggBinary(weights, pairs => computeWeightedAverage(pairs), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**

@@ -239,6 +239,7 @@ export function resolveColumnSelectors(
                 concrete._groupingOpsIndex = typedExpr._groupingOpsIndex;
                 concrete._partitionBy = typedExpr._partitionBy;
                 if (typedExpr._castType) concrete._castType = typedExpr._castType;
+                if (typedExpr._targetType !== undefined) concrete._targetType = typedExpr._targetType;
                 if (typedExpr._evaluateWindow) concrete._evaluateWindow = typedExpr._evaluateWindow;
                 if (typedExpr._outputName && typedExpr._outputName !== ALL_COLUMNS_MARKER) {
                     concrete._outputName = typedExpr._outputName;

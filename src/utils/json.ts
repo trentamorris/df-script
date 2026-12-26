@@ -188,6 +188,7 @@ const _TOKEN_REGEX = /(\.\.|\.)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(
  * Returns null if path contains unparsed/invalid syntax fragments.
  */
 function _tokenizeJsonPath(path: string): JsonToken[] | null {
+    if (typeof path !== "string") return null;
     const cleanPath = path.trim().replace(/^\$/, "");
     if (!cleanPath) return [];
 

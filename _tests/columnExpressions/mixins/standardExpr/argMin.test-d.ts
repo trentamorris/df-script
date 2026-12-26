@@ -2,7 +2,7 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
+const df = $df.dataFrame({ a: [1, 2], b: [true, false], g: ["x", "y"] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
@@ -24,14 +24,34 @@ const boolCol = $df.col<boolean>("b");
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: unexpected string argument */
+/** 4. Works on boolean ColumnExpr */
+{
+    const res = boolCol.argMin();
+    type _Test4_Bool = Expect<Equal<typeof res, ColumnExpr<any>>>;
+}
+
+/** 5. Works with over() single and multi-column */
+{
+    const overOne = numCol.argMin().over("g");
+    const overMany = numCol.argMin().over(["g", "a"]);
+    type _Test5_OverOne = Expect<Equal<typeof overOne, ColumnExpr<any>>>;
+    type _Test5_OverMany = Expect<Equal<typeof overMany, ColumnExpr<any>>>;
+}
+
+/** 6. Negative: unexpected string argument */
 {
     // @ts-expect-error - argMin() takes 0 arguments
     numCol.argMin("invalid");
 }
 
-/** 5. Negative: unexpected number argument */
+/** 7. Negative: unexpected number argument */
 {
     // @ts-expect-error - argMin() takes 0 arguments
     numCol.argMin(123);
+}
+
+/** 8. Negative: unexpected boolean argument */
+{
+    // @ts-expect-error - argMin() takes 0 arguments
+    numCol.argMin(true);
 }

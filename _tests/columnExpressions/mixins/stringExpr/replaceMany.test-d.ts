@@ -5,26 +5,32 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. replaceMany returns ColumnExpr<string> with array args */
 {
-    const fn = colExpr.str.replaceMany;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.replaceMany>>;
+    const expr = colExpr.str.replaceMany(["a", /b/], ["1", "2"]);
+    type _Test1_Array = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. replaceMany accepts dictionary mapping */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.replaceMany({ a: "1", b: "2" });
+    type _Test2_Dict = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. replaceMany accepts options object */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.str.replaceMany(["a"], ["b"], { literal: true, asciiCaseInsensitive: true });
+    type _Test3_Options = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame select accepts replaceMany result */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const selected = df.select(colExpr.str.replaceMany(["a"], ["b"]).alias("out"));
+    type _Test4_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Negative: invalid patterns argument */
+{
+    // @ts-expect-error - patterns must be array or record
+    colExpr.str.replaceMany(123);
 }

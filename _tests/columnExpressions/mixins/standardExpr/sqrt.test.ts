@@ -6,7 +6,7 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
 {
     const df = $df.dataFrame([{ val: 144 }, { val: -9 }, { val: null }]);
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
-    if (res[0].s !== 12 || res[1].s !== null || res[2].s !== null) throw new Error("sqrt failed");
+    if (res[0].s !== 12 || !Number.isNaN(res[1].s) || res[2].s !== null) throw new Error("sqrt failed");
 }
 
 /** 2. Non-numeric coercion guards */
@@ -24,17 +24,17 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     if (res[0].s !== null && !Number.isNaN(res[0].s)) throw new Error(`sqrt(NaN) unexpected: ${res[0].s}`);
     if (res[1].s !== null && res[1].s !== Infinity) throw new Error(`sqrt(Infinity) unexpected: ${res[1].s}`);
-    if (res[2].s !== null) throw new Error(`sqrt(-Infinity) should be null, got ${res[2].s}`);
+    if (!Number.isNaN(res[2].s)) throw new Error(`sqrt(-Infinity) should be NaN, got ${res[2].s}`);
     if (res[3].s !== 0) throw new Error(`sqrt(-0) should be 0, got ${res[3].s}`);
     if (res[4].s !== null) throw new Error(`sqrt(null) should be null, got ${res[4].s}`);
 }
 
-/** 4. Domain edge cases: sqrt(< 0) -> null */
+/** 4. Domain edge cases: sqrt(< 0) -> NaN */
 {
     const df = $df.dataFrame({ val: [-1, -100, -1e-10] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
-        if (res[i].s !== null) throw new Error(`sqrt(<0) at ${i} should be null, got ${res[i].s}`);
+        if (!Number.isNaN(res[i].s)) throw new Error(`sqrt(<0) at ${i} should be NaN, got ${res[i].s}`);
     }
 }
 

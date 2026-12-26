@@ -24,17 +24,18 @@ console.log("Running columnExpressions/mixins/standardExpr/log1p.test.ts...");
     const res = df.select([$df.col("val").log1p().alias("l")]).toDicts() as any[];
     if (res[0].l !== null && !Number.isNaN(res[0].l)) throw new Error(`log1p(NaN) unexpected: ${res[0].l}`);
     if (res[1].l !== null && res[1].l !== Infinity) throw new Error(`log1p(Infinity) unexpected: ${res[1].l}`);
-    if (res[2].l !== null) throw new Error(`log1p(-Infinity) should be null, got ${res[2].l}`);
+    if (!Number.isNaN(res[2].l)) throw new Error(`log1p(-Infinity) should be NaN, got ${res[2].l}`);
     if (res[3].l !== 0) throw new Error(`log1p(-0) should be 0, got ${res[3].l}`);
     if (res[4].l !== null) throw new Error(`log1p(null) should be null, got ${res[4].l}`);
 }
 
-/** 4. Domain edge cases: log1p(<= -1) -> null */
+/** 4. Domain edge cases: log1p(-1) -> -Infinity, log1p(< -1) -> NaN */
 {
     const df = $df.dataFrame({ val: [-1, -2, -100] });
     const res = df.select([$df.col("val").log1p().alias("l")]).toDicts() as any[];
-    for (let i = 0; i < res.length; i++) {
-        if (res[i].l !== null) throw new Error(`log1p(<=-1) at ${i} should be null, got ${res[i].l}`);
+    if (res[0].l !== -Infinity) throw new Error(`log1p(-1) should be -Infinity, got ${res[0].l}`);
+    for (let i = 1; i < res.length; i++) {
+        if (!Number.isNaN(res[i].l)) throw new Error(`log1p(<-1) at ${i} should be NaN, got ${res[i].l}`);
     }
 }
 

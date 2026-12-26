@@ -192,7 +192,8 @@ Docs: https://df-script.js.org/docs/$df.dataFrame
 ```typescript
 $df.dataFrame<T extends RowRecord = RowRecord>(
   data: DataFrameDataArg<T>,
-  schema?: DataFrameSchema
+  schema?: DataFrameSchema,
+  options?: StrictOptions
 ): DataFrame<T>
 ```
 
@@ -1915,25 +1916,6 @@ df.select($df.col("a").all().alias("all_true"));
 
 ---
 
-#### $df.col().allNull()
-
-Aggregation: Checks if all values in the group are null.
-
-Docs: https://df-script.js.org/docs/StandardExpr.allNull
-
-##### Signature
-```typescript
-$df.col(<column_name>).allNull(): ColumnExpr<boolean>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3] });
-df.select($df.col("a").allNull().alias("all_null"));
-```
-
----
-
 #### $df.col().and()
 
 Performs an element-wise logical AND operation between the column and another operand using Kleene 3-valued logic (true, false, null).
@@ -1973,25 +1955,6 @@ $df.col(<column_name>).any(): ColumnExpr<boolean>
 ```typescript
 const df = $df.dataFrame({ a: [true, true, false, false] });
 df.select($df.col("a").any().alias("any_true"));
-```
-
----
-
-#### $df.col().anyNull()
-
-Aggregation: Checks if any value in the group is null.
-
-Docs: https://df-script.js.org/docs/StandardExpr.anyNull
-
-##### Signature
-```typescript
-$df.col(<column_name>).anyNull(): ColumnExpr<boolean>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3] });
-df.select($df.col("a").anyNull().alias("has_null"));
 ```
 
 ---
@@ -2466,15 +2429,15 @@ df.withColumns($df.col("a").clip(2, 4).alias("clipped"));
 
 ---
 
-#### $df.col().copysign()
+#### $df.col().copySign()
 
 Returns absolute value of expr with the sign of other.
 
-Docs: https://df-script.js.org/docs/StandardExpr.copysign
+Docs: https://df-script.js.org/docs/StandardExpr.copySign
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).copysign(val: NumericArg): ColumnExpr<number>
+$df.col(<column_name>).copySign(val: NumericArg): ColumnExpr<number>
 ```
 
 ##### Parameters
@@ -2483,17 +2446,17 @@ $df.col(<column_name>).copysign(val: NumericArg): ColumnExpr<number>
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1, -2, 3], b: [-1, 1, -1] });
-df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
 ```
 
 ```typescript
 const df = $df.dataFrame({ a: [5, null, NaN, Infinity], b: [0, -1, 1, -Infinity] });
-df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
 ```
 
 ```typescript
 const df = $df.dataFrame({ a: ["", false, "5"], b: [-1, -1, "-1"] });
-df.withColumns($df.col("a").copysign($df.col("b")).alias("signed"));
+df.withColumns($df.col("a").copySign($df.col("b")).alias("signed"));
 ```
 
 ---
@@ -2592,7 +2555,7 @@ $df.col(<column_name>).cot(): ColumnExpr<number>
 ```
 
 ##### Notes
-- Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `π`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
+- Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `Ï€`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`.
 
 ##### Examples
 ```typescript
@@ -3212,15 +3175,15 @@ df.withColumns($df.col("a").floor().alias("floor_a"));
 
 ---
 
-#### $df.col().floordiv()
+#### $df.col().floorDiv()
 
 Performs integer division floor(x / y) on column values.
 
-Docs: https://df-script.js.org/docs/StandardExpr.floordiv
+Docs: https://df-script.js.org/docs/StandardExpr.floorDiv
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).floordiv(val: NumericArg): ColumnExpr<number>
+$df.col(<column_name>).floorDiv(val: NumericArg): ColumnExpr<number>
 ```
 
 ##### Parameters
@@ -3232,17 +3195,17 @@ $df.col(<column_name>).floordiv(val: NumericArg): ColumnExpr<number>
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [7, -7, 8] });
-df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+df.withColumns($df.col("a").floorDiv(2).alias("fdiv"));
 ```
 
 ```typescript
 const df = $df.dataFrame({ a: [7, null, NaN, Infinity], b: [0, 2, 2, 2] });
-df.withColumns($df.col("a").floordiv($df.col("b")).alias("fdiv"));
+df.withColumns($df.col("a").floorDiv($df.col("b")).alias("fdiv"));
 ```
 
 ```typescript
 const df = $df.dataFrame({ a: ["", false, "7", new Date("invalid")] });
-df.withColumns($df.col("a").floordiv(2).alias("fdiv"));
+df.withColumns($df.col("a").floorDiv(2).alias("fdiv"));
 ```
 
 ---
@@ -3381,25 +3344,6 @@ df.select($df.col("a").isClose(1.0));
 
 ---
 
-#### $df.col().isDuplicated()
-
-Checks if values occur more than once in the column.
-
-Docs: https://df-script.js.org/docs/StandardExpr.isDuplicated
-
-##### Signature
-```typescript
-$df.col(<column_name>).isDuplicated(): ColumnExpr<boolean>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, 2, 2, 3] });
-df.withColumns($df.col("a").isDuplicated().alias("dup"));
-```
-
----
-
 #### $df.col().isFinite()
 
 Checks if values are finite numbers (not NaN or Infinity).
@@ -3501,44 +3445,6 @@ $df.col(<column_name>).isNan(): ColumnExpr<boolean>
 ```typescript
 const df = $df.dataFrame({ a: [1, NaN, Infinity] });
 df.withColumns($df.col("a").isNan().alias("nan"));
-```
-
----
-
-#### $df.col().isNotNan()
-
-Checks if values are not NaN.
-
-Docs: https://df-script.js.org/docs/StandardExpr.isNotNan
-
-##### Signature
-```typescript
-$df.col(<column_name>).isNotNan(): ColumnExpr<boolean>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, NaN, Infinity] });
-df.withColumns($df.col("a").isNotNan().alias("not_nan"));
-```
-
----
-
-#### $df.col().isNotNull()
-
-Checks if column values are non-null and valid (not null, undefined, or missing).
-
-Docs: https://df-script.js.org/docs/StandardExpr.isNotNull
-
-##### Signature
-```typescript
-$df.col(<column_name>).isNotNull(): ColumnExpr<boolean>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3] });
-df.withColumns($df.col("a").isNotNull().alias("valid"));
 ```
 
 ---
@@ -4095,25 +4001,6 @@ df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
 
 ---
 
-#### $df.col().negate()
-
-Negates column values (-x).
-
-Docs: https://df-script.js.org/docs/StandardExpr.negate
-
-##### Signature
-```typescript
-$df.col(<column_name>).negate(): ColumnExpr<number>
-```
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
-df.withColumns($df.col("a").negate().alias("negated"));
-```
-
----
-
 #### $df.col().not()
 
 Logical negation.
@@ -4129,28 +4016,6 @@ $df.col(<column_name>).not(): ColumnExpr<boolean>
 ```typescript
 const df = $df.dataFrame({ a: [true, true, false, false] });
 df.withColumns($df.col("a").not().alias("not_a"));
-```
-
----
-
-#### $df.col().notIn()
-
-Checks if values are not elements of a specific array or set list.
-
-Docs: https://df-script.js.org/docs/StandardExpr.notIn
-
-##### Signature
-```typescript
-$df.col(<column_name>).notIn(values: ComparisonArg): ColumnExpr<boolean>
-```
-
-##### Parameters
-- `values` (ComparisonArg): An array of candidate values or a single value to match against.
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
-df.withColumns($df.col("s").notIn(["apple", "banana"]).alias("not_in"));
 ```
 
 ---
@@ -4398,32 +4263,6 @@ $df.col(<column_name>).reverse(): ColumnExpr<T>
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").reverse().alias("reversed"));
-```
-
----
-
-#### $df.col().rolling()
-
-Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function.
-
-Docs: https://df-script.js.org/docs/StandardExpr.rolling
-
-##### Signature
-```typescript
-$df.col(<column_name>).rolling<R = unknown>(
-  optionsOrWindowSize: number | RollingOptions,
-  exprOrFn: IExpr | ((vals: unknown[]) => unknown)
-): ColumnExpr<R>
-```
-
-##### Parameters
-- `optionsOrWindowSize` (number | RollingOptions): Window row count or RollingOptions configuration.
-- `exprOrFn` (IExpr | ((vals: unknown[]) => unknown)): ColumnExpression to evaluate over each window slice, or a custom reducer function.
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ val: [10, 20, 30] });
-df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 ```
 
 ---
@@ -5590,7 +5429,7 @@ $df.col(<column_name>).str.lenBytes(): ColumnExpr<number>
 
 ##### Examples
 ```typescript
-const df = $df.dataFrame({ s: ["apple", "café", "🚀"] });
+const df = $df.dataFrame({ s: ["apple", "cafÃ©", "ðŸš€"] });
 df.withColumns($df.col("s").str.lenBytes().alias("bytes"));
 ```
 
@@ -9612,7 +9451,7 @@ export interface NDJSONParseOptions {
 
 ### NumericArg
 ```typescript
-export type NumericArg = number | bigint | IExpr | null;
+export type NumericArg = NumericValue | IExpr | null;
 ```
 
 ### NumericFormatOptions
@@ -9644,6 +9483,11 @@ export interface NumericFormatOptions extends Intl.NumberFormatOptions {
 ### NumericSeriesArg
 ```typescript
 export type NumericSeriesArg = NumericArg | number[] | AnyTypedArray;
+```
+
+### NumericValue
+```typescript
+export type NumericValue = number | bigint;
 ```
 
 ### PartitionByKey
@@ -9941,16 +9785,6 @@ export interface ReplaceOptions extends RegexEngineOptions, EscapeRegexOptions {
      * @default 1
      */
     n?: number;
-}
-```
-
-### RollingOptions
-```typescript
-export interface RollingOptions {
-    /**
-     * Number of consecutive elements in the moving window.
-     */
-    windowSize: number;
 }
 ```
 
@@ -10307,6 +10141,16 @@ export interface StrftimeOptions {
 }
 ```
 
+### StrictOptions
+```typescript
+export interface StrictOptions {
+    /**
+     * When true, throw a TypeError on incompatible/mixed values instead of coercing.
+     */
+    strict?: boolean;
+}
+```
+
 ### StringArg
 ```typescript
 export type StringArg = ColumnOrExprArg<string>;
@@ -10499,6 +10343,10 @@ export type UnicodeNormalizeForm = "NFC" | "NFD" | "NFKC" | "NFKD";
 ### UniqueArrayStatsOptions
 ```typescript
 export interface UniqueArrayStatsOptions {
+    /**
+     * Whether to include null and undefined values in the unique statistics. Default: true.
+     */
+    includeNulls?: boolean;
     /**
      * Custom function to extract a unique comparison key from each element.
      */

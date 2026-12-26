@@ -2,29 +2,41 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ['{"a":1}'] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. Signature matches (jsonPath: string) => ColumnExpr<unknown> */
 {
     const fn = colExpr.str.jsonPathMatch;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.jsonPathMatch>>;
+    type _Test1 = Expect<Equal<typeof fn, (jsonPath: string) => ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type of jsonPathMatch("$.a") is ColumnExpr<unknown> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.jsonPathMatch("$.a");
+    type _Test2 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Chaining with alias() preserves ColumnExpr<unknown> */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const aliased = colExpr.str.jsonPathMatch("$.a").alias("out");
+    type _Test3 = Expect<Equal<typeof aliased, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame select() accepts chained jsonPathMatch expression */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const selected = df.select(colExpr.str.jsonPathMatch("$.a").alias("out"));
+    type _Test4 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Negative: numeric argument rejected */
+{
+    // @ts-expect-error - jsonPathMatch() requires a string path
+    colExpr.str.jsonPathMatch(123);
+}
+
+/** 6. Negative: missing required argument rejected */
+{
+    // @ts-expect-error - jsonPathMatch() requires 1 argument
+    colExpr.str.jsonPathMatch();
 }

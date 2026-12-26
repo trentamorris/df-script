@@ -119,7 +119,7 @@ test("Top-level functions (docs.functions): category, namespace, syntax, and sig
     },
     dataFrame: {
       filePath: "functions/dataFrame.ts",
-      signature: "$df.dataFrame<T extends RowRecord = RowRecord>(\n  data: DataFrameDataArg<T>,\n  schema?: DataFrameSchema\n): DataFrame<T>",
+      signature: "$df.dataFrame<T extends RowRecord = RowRecord>(\n  data: DataFrameDataArg<T>,\n  schema?: DataFrameSchema,\n  options?: StrictOptions\n): DataFrame<T>",
       returns: "DataFrame<T>"
     },
     duration: {

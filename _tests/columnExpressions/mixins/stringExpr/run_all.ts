@@ -49,5 +49,6 @@ import "./toSnakeCase.test.ts";
 import "./toTime.test.ts";
 import "./toTitleCase.test.ts";
 import "./toUpperCase.test.ts";
+import "./trim.test.ts";
 
 console.log("✓ All StringExpr tests passed successfully!");

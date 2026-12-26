@@ -35,3 +35,27 @@ const boolCol = $df.col<boolean>("b");
     // @ts-expect-error - any() takes 0 arguments
     boolCol.any(123);
 }
+
+/** 6. Works on numeric ColumnExpr (truthiness) and $df.lit() */
+{
+    const numAny = numCol.any();
+    type _Test6_Num = Expect<Equal<typeof numAny, ColumnExpr<any>>>;
+    const litAny = $df.lit(true).any();
+    type _Test6_Lit = Expect<Equal<typeof litAny, ColumnExpr<any>>>;
+}
+
+/** 7. Works with groupBy().agg() and over() */
+{
+    const grouped = df.groupBy("a").agg(boolCol.any().alias("any_b"));
+    type _Test7_Group = Expect<Equal<typeof grouped, DataFrame<RowRecord>>>;
+    const windowed = boolCol.any().over("a");
+    type _Test7_Over = Expect<Equal<typeof windowed, ColumnExpr<any>>>;
+}
+
+/** 8. Negative: unexpected boolean / object arguments */
+{
+    // @ts-expect-error - any() takes 0 arguments
+    boolCol.any(true);
+    // @ts-expect-error - any() takes 0 arguments
+    boolCol.any({});
+}

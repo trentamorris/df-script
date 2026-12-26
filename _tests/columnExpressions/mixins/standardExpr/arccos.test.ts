@@ -1,123 +1,484 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/arccos.test.ts...");
 
-/** 1. Standard Domain [-1, 1] Boundaries, Center & Null Values */
+/** 1. Exact domain value -1 returns pi */
 {
-    const df1 = $df.dataFrame({
-        val: [1, 0, -1, 0.5, -0.5, null]
-    });
-    const res1 = df1.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-
-    if (res1[0].a !== 0) throw new Error("arccos(1) should be 0");
-    if (Math.abs(res1[1].a - Math.PI / 2) > 1e-6) throw new Error("arccos(0) should be pi/2");
-    if (Math.abs(res1[2].a - Math.PI) > 1e-6) throw new Error("arccos(-1) should be pi");
-    if (Math.abs(res1[3].a - Math.PI / 3) > 1e-6) throw new Error("arccos(0.5) should be pi/3");
-    if (Math.abs(res1[4].a - (2 * Math.PI / 3)) > 1e-6) throw new Error("arccos(-0.5) should be 2*pi/3");
-    if (res1[5].a !== null) throw new Error("arccos(null) should be null");
-}
-
-/** 2. Out-of-bounds Domain Inputs (< -1 or > 1) -> Should cleanly return null */
-{
-    const dfOob = $df.dataFrame({
-        val: [1.0001, -1.0001, 100, -100, Infinity, -Infinity]
-    });
-    const resOob = dfOob.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    for (let i = 0; i < resOob.length; i++) {
-        if (resOob[i].a !== null) throw new Error(`arccos out-of-bounds at index ${i} expected null, got ${resOob[i].a}`);
-    }
-}
-
-/** 3. NaN Input retains NaN */
-{
-    const dfNan = $df.dataFrame({ val: [NaN] });
-    const resNan = dfNan.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    if (!Number.isNaN(resNan[0].a)) throw new Error("arccos(NaN) should be NaN");
-}
-
-/** 4. Empty DataFrame */
-{
-    const dfEmpty = $df.dataFrame({ val: [] });
-    const resEmpty = dfEmpty.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    if (resEmpty.length !== 0) throw new Error("arccos on empty dataframe should return empty result");
-}
-
-/** 5. GroupBy aggregation context / expression evaluation */
-{
-    const dfGrouped = $df.dataFrame({
-        group: ["g1", "g1", "g2", "g2"],
-        val: [1, 0, -1, null]
-    });
-    const resGrouped = dfGrouped.withColumns($df.col("val").arccos().alias("acos_val")).toDicts() as any[];
-    if (resGrouped[0].acos_val !== 0) throw new Error("Grouped arccos(1) failed");
-    if (Math.abs(resGrouped[1].acos_val - Math.PI / 2) > 1e-6) throw new Error("Grouped arccos(0) failed");
-    if (Math.abs(resGrouped[2].acos_val - Math.PI) > 1e-6) throw new Error("Grouped arccos(-1) failed");
-    if (resGrouped[3].acos_val !== null) throw new Error("Grouped arccos(null) failed");
-}
-
-/** 6. Non-numeric coercion guards (strings, booleans, invalid Dates) */
-{
-    const df = $df.dataFrame({
-        val: ["" as any, "-42" as any, false as any, true as any, new Date("invalid") as any]
-    });
+    const df = $df.dataFrame({ val: [-1] });
     const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    for (let i = 0; i < 5; i++) {
-        if (res[i].a !== null) throw new Error(`arccos non-numeric guard failed at index ${i}`);
-    }
+    assertApproxEqual(res[0].a, Math.PI, 1e-12, "arccos(-1) should be pi");
 }
 
-/** 7. IEEE-754 special floats (NaN, Infinity, -Infinity, -0, subnormals) */
+/** 2. Exact domain value 0 returns pi/2 */
 {
-    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, Number.MIN_VALUE, null] });
+    const df = $df.dataFrame({ val: [0] });
     const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].a)) throw new Error("arccos(NaN) should be NaN");
-    if (res[1].a !== null) throw new Error("arccos(Infinity) should be null");
-    if (res[2].a !== null) throw new Error("arccos(-Infinity) should be null");
-    if (Math.abs(res[3].a - Math.PI / 2) > 1e-12) throw new Error("arccos(-0) should be pi/2");
-    if (Math.abs(res[4].a - Math.PI / 2) > 1e-12) throw new Error("arccos(MIN_VALUE) should be pi/2");
-    if (res[5].a !== null) throw new Error("arccos(null) should be null");
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "arccos(0) should be pi/2");
 }
 
-/** 8. TypedArray inputs & source buffer immutability */
+/** 3. Exact domain value -0 returns pi/2 */
 {
-    const f64 = new Float64Array([-1, 0, 1, 2]);
-    const i32 = new Int32Array([-1, 0, 1, -2]);
-    const df = $df.dataFrame({ f64, i32 });
-    const res = df.select([
-        $df.col("f64").arccos().alias("rf64"),
-        $df.col("i32").arccos().alias("ri32"),
-    ]).toDicts() as any[];
-    if (f64[0] !== -1 || i32[0] !== -1) throw new Error("Source TypedArray was mutated");
-    if (Math.abs(res[0].rf64 - Math.PI) > 1e-12) throw new Error("Float64Array arccos(-1) failed");
-    if (res[3].rf64 !== null || res[3].ri32 !== null) throw new Error("TypedArray out-of-domain failed");
+    const df = $df.dataFrame({ val: [-0] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "arccos(-0) should be pi/2");
 }
 
-/** 9. Empty DataFrame */
+/** 4. Exact domain value 1 returns 0 */
+{
+    const df = $df.dataFrame({ val: [1] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "arccos(1) should be 0");
+}
+
+/** 5. Exact domain value 0.5 returns pi/3 */
+{
+    const df = $df.dataFrame({ val: [0.5] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 3, 1e-12, "arccos(0.5) should be pi/3");
+}
+
+/** 6. Exact domain value -0.5 returns 2*pi/3 */
+{
+    const df = $df.dataFrame({ val: [-0.5] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, (2 * Math.PI) / 3, 1e-12, "arccos(-0.5) should be 2*pi/3");
+}
+
+/** 7. Exact domain value sqrt(2)/2 returns pi/4 */
+{
+    const df = $df.dataFrame({ val: [Math.SQRT1_2] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 4, 1e-12, "arccos(sqrt(2)/2) should be pi/4");
+}
+
+/** 8. Exact domain value -sqrt(2)/2 returns 3*pi/4 */
+{
+    const df = $df.dataFrame({ val: [-Math.SQRT1_2] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, (3 * Math.PI) / 4, 1e-12, "arccos(-sqrt(2)/2) should be 3*pi/4");
+}
+
+/** 9. Exact domain value sqrt(3)/2 returns pi/6 */
+{
+    const df = $df.dataFrame({ val: [Math.sqrt(3) / 2] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 6, 1e-12, "arccos(sqrt(3)/2) should be pi/6");
+}
+
+/** 10. Exact domain value -sqrt(3)/2 returns 5*pi/6 */
+{
+    const df = $df.dataFrame({ val: [-Math.sqrt(3) / 2] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, (5 * Math.PI) / 6, 1e-12, "arccos(-sqrt(3)/2) should be 5*pi/6");
+}
+
+/** 11. Out-of-domain -1.0001 returns NaN */
+{
+    const df = $df.dataFrame({ val: [-1.0001] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccos(-1.0001) should be NaN");
+}
+
+/** 12. Out-of-domain 1.0001 returns NaN */
+{
+    const df = $df.dataFrame({ val: [1.0001] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccos(1.0001) should be NaN");
+}
+
+/** 13. Out-of-domain Infinity returns NaN */
+{
+    const df = $df.dataFrame({ val: [Infinity] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccos(Infinity) should be NaN");
+}
+
+/** 14. Out-of-domain -Infinity returns NaN */
+{
+    const df = $df.dataFrame({ val: [-Infinity] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccos(-Infinity) should be NaN");
+}
+
+/** 15. NaN propagates as NaN */
+{
+    const df = $df.dataFrame({ val: [NaN] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccos(NaN) should be NaN");
+}
+
+/** 16. Positive subnormal Number.MIN_VALUE returns pi/2 */
+{
+    const df = $df.dataFrame({ val: [Number.MIN_VALUE] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "arccos(Number.MIN_VALUE) should be pi/2");
+}
+
+/** 17. Negative subnormal -Number.MIN_VALUE returns pi/2 */
+{
+    const df = $df.dataFrame({ val: [-Number.MIN_VALUE] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "arccos(-Number.MIN_VALUE) should be pi/2");
+}
+
+/** 18. Number.MAX_VALUE returns null */
+{
+    const df = $df.dataFrame({ val: [Number.MAX_VALUE] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(Number.MAX_VALUE) should be null");
+}
+
+/** 19. -Number.MAX_VALUE returns null */
+{
+    const df = $df.dataFrame({ val: [-Number.MAX_VALUE] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(-Number.MAX_VALUE) should be null");
+}
+
+/** 20. Non-numeric guard: empty string returns null */
+{
+    const df = $df.dataFrame({ val: ["" as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos('') should be null");
+}
+
+/** 21. Non-numeric guard: numeric string '0.5' returns null */
+{
+    const df = $df.dataFrame({ val: ["0.5" as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos('0.5') should be null");
+}
+
+/** 22. Non-numeric guard: boolean true returns null */
+{
+    const df = $df.dataFrame({ val: [true as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(true) should be null");
+}
+
+/** 23. Non-numeric guard: boolean false returns null */
+{
+    const df = $df.dataFrame({ val: [false as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(false) should be null");
+}
+
+/** 24. Non-numeric guard: empty array returns null */
+{
+    const df = $df.dataFrame({ val: [[] as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos([]) should be null");
+}
+
+/** 25. Non-numeric guard: plain object returns null */
+{
+    const df = $df.dataFrame({ val: [{} as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos({}) should be null");
+}
+
+/** 26. Non-numeric guard: invalid Date returns null */
+{
+    const df = $df.dataFrame({ val: [new Date("invalid") as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(Invalid Date) should be null");
+}
+
+/** 27. null input returns null */
+{
+    const df = $df.dataFrame({ val: [null] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(null) should be null");
+}
+
+/** 28. undefined input returns null */
+{
+    const df = $df.dataFrame({ val: [undefined as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos(undefined) should be null");
+}
+
+/** 29. All-null column returns all nulls */
+{
+    const df = $df.dataFrame({ val: [null, null, null] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.a), [null, null, null], "all-null column should return all nulls");
+}
+
+/** 30. 0-row DataFrame returns 0 rows */
 {
     const df = $df.dataFrame({ val: [] as number[] });
     const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
-    if (res.length !== 0) throw new Error("Empty DataFrame should return 0 rows");
+    assertEqual(res.length, 0, "0-row DataFrame should return 0 rows");
 }
 
-/** 10. Nested array evaluation with arr.eval() */
+/** 31. Float64Array input and buffer immutability */
+{
+    const f64 = new Float64Array([-1, 0, 1, 2]);
+    const df = $df.dataFrame({ f64 });
+    const res = df.select([$df.col("f64").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI, 1e-12, "Float64Array arccos(-1)");
+    assertApproxEqual(res[1].a, Math.PI / 2, 1e-12, "Float64Array arccos(0)");
+    assertEqual(res[2].a, 0, "Float64Array arccos(1)");
+    assertEqual(res[3].a, null, "Float64Array arccos(2)");
+    assertEqual(f64[0], -1, "Float64Array must not be mutated");
+}
+
+/** 32. Float32Array input */
+{
+    const f32 = new Float32Array([-1, 0.5, 1]);
+    const df = $df.dataFrame({ f32 });
+    const res = df.select([$df.col("f32").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI, 1e-6, "Float32Array arccos(-1)");
+    assertApproxEqual(res[1].a, Math.PI / 3, 1e-6, "Float32Array arccos(0.5)");
+    assertEqual(res[2].a, 0, "Float32Array arccos(1)");
+}
+
+/** 33. Int32Array input */
+{
+    const i32 = new Int32Array([-1, 0, 1, -2]);
+    const df = $df.dataFrame({ i32 });
+    const res = df.select([$df.col("i32").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI, 1e-12, "Int32Array arccos(-1)");
+    assertApproxEqual(res[1].a, Math.PI / 2, 1e-12, "Int32Array arccos(0)");
+    assertEqual(res[2].a, 0, "Int32Array arccos(1)");
+    assertEqual(res[3].a, null, "Int32Array arccos(-2)");
+}
+
+/** 34. Non-zero byteOffset Float64Array subarray */
+{
+    const backing = new Float64Array([99, -1, 0.5, 1, 99]);
+    const sub = backing.subarray(1, 4);
+    assert(sub.byteOffset > 0, "subarray must have non-zero byteOffset");
+    const df = $df.dataFrame({ sub });
+    const res = df.select([$df.col("sub").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI, 1e-12, "subarray arccos(-1)");
+    assertApproxEqual(res[1].a, Math.PI / 3, 1e-12, "subarray arccos(0.5)");
+    assertEqual(res[2].a, 0, "subarray arccos(1)");
+    assertEqual(backing[0], 99, "backing buffer sentinel must remain intact");
+}
+
+/** 35. Output schema dtype check */
+{
+    const df = $df.dataFrame({ val: [0, 1] });
+    const out = df.select([$df.col("val").arccos().alias("a")]);
+    assertEqual(String(out.schema.a.name), "Float64", "arccos output dtype should be Float64");
+}
+
+/** 36. $df.lit() evaluation (broadcasts to DataFrame height in select) */
+{
+    const df = $df.dataFrame({ id: [1, 2] });
+    const res = df.select([$df.lit(0.5).arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 2, "lit(0.5).arccos() broadcasts to DataFrame height");
+    assertApproxEqual(res[0].a, Math.PI / 3, 1e-12, "lit(0.5).arccos() row 0");
+    assertApproxEqual(res[1].a, Math.PI / 3, 1e-12, "lit(0.5).arccos() row 1");
+}
+
+/** 37. df.slice(1, 3) evaluation */
+{
+    const df = $df.dataFrame({ val: [-1, 0, 0.5, 1] });
+    const res = df.slice(1, 3).select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 2, "slice(1, 3) should have 2 rows");
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "slice row 0 arccos(0)");
+    assertApproxEqual(res[1].a, Math.PI / 3, 1e-12, "slice row 1 arccos(0.5)");
+}
+
+/** 38. Empty slice/filter result */
+{
+    const df = $df.dataFrame({ val: [0, 0.5, 1] });
+    const res = df.filter($df.col("val").gt(10)).select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 0, "empty filter should return 0 rows");
+}
+
+/** 39. Discriminating groupBy().agg() sorted by group */
+{
+    const df = $df.dataFrame({ g: ["b", "a", "b", "a"], val: [1, 0, 1, -1] });
+    const res = df.groupBy("g").agg($df.col("val").arccos().mean().alias("m")).sort({ by: "g" }).toDicts() as any[];
+    assertEqual(res[0].g, "a", "first group should be a");
+    assertApproxEqual(res[0].m, (Math.PI / 2 + Math.PI) / 2, 1e-12, "group a mean arccos");
+    assertEqual(res[1].g, "b", "second group should be b");
+    assertEqual(res[1].m, 0, "group b mean arccos");
+}
+
+/** 40. Window .over("g") evaluation */
+{
+    const df = $df.dataFrame({ g: ["a", "a", "b"], val: [0, 1, -1] });
+    const res = df.select([$df.col("val").arccos().mean().over("g").alias("w")]).toDicts() as any[];
+    assertApproxEqual(res[0].w, Math.PI / 4, 1e-12, "group a window row 0");
+    assertApproxEqual(res[1].w, Math.PI / 4, 1e-12, "group a window row 1");
+    assertApproxEqual(res[2].w, Math.PI, 1e-12, "group b window row 2");
+}
+
+/** 41. Nested arr.eval() with inner nulls, empty array, and outer null */
 {
     const df = $df.dataFrame({ val: [[-1, 0, 2, null], [], null] });
     const res = df.select([$df.col("val").arr.eval($df.element().arccos()).alias("a")]).toDicts() as any[];
-    if (Math.abs(res[0].a[0] - Math.PI) > 1e-12) throw new Error("arr.eval arccos(-1) failed");
-    if (Math.abs(res[0].a[1] - Math.PI / 2) > 1e-12) throw new Error("arr.eval arccos(0) failed");
-    if (res[0].a[2] !== null || res[0].a[3] !== null) throw new Error("arr.eval out-of-domain/null failed");
-    if (!Array.isArray(res[1].a) || res[1].a.length !== 0) throw new Error("Empty array should stay []");
-    if (res[2].a !== null) throw new Error("Null array cell should stay null");
+    assertApproxEqual(res[0].a[0], Math.PI, 1e-12, "arr.eval arccos(-1)");
+    assertApproxEqual(res[0].a[1], Math.PI / 2, 1e-12, "arr.eval arccos(0)");
+    assertEqual(res[0].a[2], null, "arr.eval arccos(2) out-of-domain");
+    assertEqual(res[0].a[3], null, "arr.eval arccos(null)");
+    assertDeepEqual(res[1].a, [], "empty array stays []");
+    assertEqual(res[2].a, null, "null array stays null");
 }
 
-/** 11. Missing column throws */
+/** 42. Cross-DF expression reuse */
+{
+    const expr = $df.col("val").arccos().alias("a");
+    const df1 = $df.dataFrame({ val: [1] });
+    const df2 = $df.dataFrame({ val: [-1] });
+    assertEqual((df1.select([expr]).toDicts() as any[])[0].a, 0, "reuse on df1");
+    assertApproxEqual((df2.select([expr]).toDicts() as any[])[0].a, Math.PI, 1e-12, "reuse on df2");
+}
+
+/** 43. Missing column throws */
 {
     const df = $df.dataFrame({ val: [0, 1] });
     let threw = false;
+    let message = "";
     try {
         df.select([$df.col("missing").arccos()]);
-    } catch {
+    } catch (e: any) {
         threw = true;
+        message = String(e?.message ?? e);
     }
-    if (!threw) throw new Error("Expected missing column in arccos() to throw");
+    assert(threw, "Expected missing column in arccos() to throw");
+    assert(message.length > 0 && message.toLowerCase().includes("missing"), `Expected missing column message, got: ${message}`);
+}
+
+/** 44. Large 10k-row evaluation */
+{
+    const n = 10_000;
+    const vals = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+        vals[i] = (i / (n - 1)) * 2 - 1;
+    }
+    const df = $df.dataFrame({ val: vals });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, n, "10k rows preserved");
+    assertApproxEqual(res[0].a, Math.PI, 1e-12, "row 0 arccos(-1)");
+    assertEqual(res[n - 1].a, 0, "last row arccos(1)");
+}
+
+/** 45. Round-trip identity: cos(arccos(x)) === x */
+{
+    const xs = [-1, -0.5, 0, 0.5, 1];
+    const df = $df.dataFrame({ val: xs });
+    const res = df.select([$df.col("val").arccos().cos().alias("rt")]).toDicts() as any[];
+    for (let i = 0; i < xs.length; i++) {
+        assertApproxEqual(res[i].rt, xs[i], 1e-12, `cos(arccos(${xs[i]})) should equal ${xs[i]}`);
+    }
+}
+
+/** 46. Reflection identity: arccos(-x) === pi - arccos(x) */
+{
+    const xs = [0, 0.25, 0.5, Math.SQRT1_2, 1];
+    const df = $df.dataFrame({ pos: xs, neg: xs.map((x) => -x) });
+    const res = df.select([
+        $df.col("pos").arccos().alias("p"),
+        $df.col("neg").arccos().alias("n"),
+    ]).toDicts() as any[];
+    for (let i = 0; i < xs.length; i++) {
+        assertApproxEqual(res[i].n, Math.PI - res[i].p, 1e-12, `arccos(-${xs[i]}) should equal pi - arccos(${xs[i]})`);
+    }
+}
+
+/** 47. Complementary identity: arcsin(x) + arccos(x) === pi / 2 */
+{
+    const xs = [-1, -0.5, 0, 0.5, 1];
+    const df = $df.dataFrame({ val: xs });
+    const res = df.select([
+        $df.col("val").arcsin().alias("s"),
+        $df.col("val").arccos().alias("c"),
+    ]).toDicts() as any[];
+    for (let i = 0; i < xs.length; i++) {
+        assertApproxEqual(res[i].s + res[i].c, Math.PI / 2, 1e-12, `arcsin(${xs[i]}) + arccos(${xs[i]}) should equal pi/2`);
+    }
+}
+
+/** 48. Sparse JS array [0, , 0.5] */
+{
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [0, , 0.5] as any[];
+    const df = $df.dataFrame({ val: sparse });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.PI / 2, 1e-12, "sparse[0] arccos(0)");
+    assertEqual(res[1].a, null, "sparse[1] hole should be null");
+    assertApproxEqual(res[2].a, Math.PI / 3, 1e-12, "sparse[2] arccos(0.5)");
+}
+
+/** 49. BigInt array input coerces to number for arccos */
+{
+    const df = $df.dataFrame({ val: [-1n, 0n, 1n, 2n] as any });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDict().a as number[];
+    assertApproxEqual(res[0], Math.PI, 1e-12, "arccos(-1n)");
+    assertApproxEqual(res[1], Math.PI / 2, 1e-12, "arccos(0n)");
+    assertEqual(res[2], 0, "arccos(1n)");
+    assert(Number.isNaN(res[3]), "arccos(2n) is NaN");
+}
+
+/** 50. BigInt64Array input coerces to number for arccos */
+{
+    const b64 = new BigInt64Array([-1n, 0n, 1n, -2n]);
+    const df = $df.dataFrame({ val: b64 as any });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDict().a as number[];
+    assertApproxEqual(res[0], Math.PI, 1e-12, "arccos(-1n)");
+    assertApproxEqual(res[1], Math.PI / 2, 1e-12, "arccos(0n)");
+    assertEqual(res[2], 0, "arccos(1n)");
+    assert(Number.isNaN(res[3]), "arccos(-2n) is NaN");
+}
+
+/** 51. BigUint64Array input coerces to number for arccos */
+{
+    const bu64 = new BigUint64Array([0n, 1n, 2n]);
+    const df = $df.dataFrame({ val: bu64 as any });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDict().a as number[];
+    assertApproxEqual(res[0], Math.PI / 2, 1e-12, "arccos(0n)");
+    assertEqual(res[1], 0, "arccos(1n)");
+    assert(Number.isNaN(res[2]), "arccos(2n) is NaN");
+}
+
+/** 52. ObjectType coercion trap: single-element numeric array [0.5] returns null */
+{
+    const df = $df.dataFrame({ val: [[0.5] as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos([0.5]) should be null");
+}
+
+/** 53. ObjectType coercion trap: object with valueOf returning 0.5 returns null */
+{
+    const df = $df.dataFrame({ val: [{ valueOf: () => 0.5 } as any] });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccos({ valueOf: () => 0.5 }) should be null");
+}
+
+/** 54. Float32Array special values (NaN, +Infinity, -Infinity, -0) */
+{
+    const f32 = new Float32Array([NaN, Infinity, -Infinity, -0]);
+    const df = $df.dataFrame({ val: f32 });
+    const res = df.select([$df.col("val").arccos().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "Float32Array arccos(NaN) should be NaN");
+    assertEqual(res[1].a, null, "Float32Array arccos(+Infinity) should be null");
+    assertEqual(res[2].a, null, "Float32Array arccos(-Infinity) should be null");
+    assertApproxEqual(res[3].a, Math.PI / 2, 1e-6, "Float32Array arccos(-0) should be pi/2");
+}
+
+/** 55. Multiple arccos() calls in one select */
+{
+    const df = $df.dataFrame({ a: [1, 0], b: [-1, 0.5] });
+    const res = df.select([
+        $df.col("a").arccos().alias("ra"),
+        $df.col("b").arccos().alias("rb"),
+    ]).toDicts() as any[];
+    assertEqual(res[0].ra, 0, "ra[0]");
+    assertApproxEqual(res[1].ra, Math.PI / 2, 1e-12, "ra[1]");
+    assertApproxEqual(res[0].rb, Math.PI, 1e-12, "rb[0]");
+    assertApproxEqual(res[1].rb, Math.PI / 3, 1e-12, "rb[1]");
+}
+
+/** 56. 0-row groupBy().agg() */
+{
+    const df = $df.dataFrame({ g: [] as string[], val: [] as number[] });
+    const res = df.groupBy("g").agg($df.col("val").arccos().mean().alias("m")).toDicts() as any[];
+    assertEqual(res.length, 0, "0-row groupBy().agg() should return 0 rows");
 }

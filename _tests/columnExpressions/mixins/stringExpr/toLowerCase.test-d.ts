@@ -5,26 +5,26 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. toLowerCase() returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.toLowerCase;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.toLowerCase>>;
+    const res = colExpr.str.toLowerCase();
+    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Chaining toLowerCase().alias() stays ColumnExpr<string> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const aliased = colExpr.str.toLowerCase().alias("lower");
+    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts toLowerCase() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.toLowerCase().alias("out"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: toLowerCase() takes no arguments */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - toLowerCase() expects 0 arguments
+    colExpr.str.toLowerCase("en");
 }

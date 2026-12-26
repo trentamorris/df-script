@@ -643,7 +643,7 @@ const dfR = new DataFrame([
 
     // Predicate 1: Subnormal ratio and Float Sign Bit Preservation
     const p1_subnormal = $df.col("spread").div($df.col("tick")).gt(0)
-        .and($df.col("spread").isNotNull())
+        .and($df.col("spread").isNull().not())
         .and($df.col("tick").gt(0));
 
     // Predicate 2: Suffix collision predicate across virtual row
@@ -651,7 +651,7 @@ const dfR = new DataFrame([
     const p2_suffix_clash = $df.col("val_right_lhs").mul(2).eq($df.col("val_right_rhs"));
 
     // Predicate 3: Nested Struct Property Navigation & Array Bounds
-    const p3_deep_traversal = $df.col("flags").struct.field("risk_tier").isNotNull()
+    const p3_deep_traversal = $df.col("flags").struct.field("risk_tier").isNull().not()
         .and(
             $df.col("rule").struct.field("allowed_risk").arr.contains(
                 $df.col("flags").struct.field("risk_tier")

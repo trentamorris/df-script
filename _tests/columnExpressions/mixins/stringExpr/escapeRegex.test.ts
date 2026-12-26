@@ -1,353 +1,467 @@
-import { $df } from "df-script";
+import { $df, Object as ObjectType } from "df-script";
+import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/stringExpr/escapeRegex.test.ts...");
 
-/** 1. Default vs explicit mode & all regex metacharacters */
+/** 1. Plain string unchanged (tc39 default) */
 {
-    const df = $df.dataFrame([
-        { raw: "hello.world*foo+bar?baz^1$2|3(4)[5]{6}/7-8\\9" },
-        { raw: "plain text" },
-        { raw: null }
-    ]);
+    const df = $df.dataFrame({ s: ["hello world", "abc123", "plain"] });
+    const out = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e;
+    assertDeepEqual(out, ["hello world", "abc123", "plain"]);
+}
 
-    const res = df.select([
-        $df.col("raw").str.escapeRegex().alias("escaped"),
-        $df.col("raw").str.escapeRegex({}).alias("escaped_empty_opts"),
-        $df.col("raw").str.escapeRegex({ mode: undefined }).alias("escaped_undef_mode"),
-        $df.col("raw").str.escapeRegex({ mode: "tc39" }).alias("escaped_tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("escaped_ascii")
-    ]).toDicts() as any[];
+/** 2. Default mode matches explicit tc39 mode */
+{
+    const df = $df.dataFrame({ s: ["a.b c"] });
+    const def = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e;
+    const exp = df.select($df.col("s").str.escapeRegex({ mode: "tc39" }).alias("e")).toDict().e;
+    assertDeepEqual(def, exp);
+}
 
-    const expected = "hello\\.world\\*foo\\+bar\\?baz\\^1\\$2\\|3\\(4\\)\\[5\\]\\{6\\}\\/7\\-8\\\\9";
-    if (res[0].escaped !== expected) throw new Error("escapeRegex failed: " + res[0].escaped);
-    if (res[0].escaped_empty_opts !== expected) throw new Error("escapeRegex {} failed");
-    if (res[0].escaped_undef_mode !== expected) throw new Error("escapeRegex { mode: undefined } failed");
-    if (res[0].escaped_tc39 !== expected) throw new Error("escapeRegex tc39 failed");
-    if (res[1].escaped !== "plain text" || res[1].escaped_tc39 !== "plain text" || res[1].escaped_undef_mode !== "plain text") {
-        throw new Error("tc39 space should remain unescaped");
+/** 3. Empty options object uses tc39 mode */
+{
+    const df = $df.dataFrame({ s: ["a.b c"] });
+    const out = df.select($df.col("s").str.escapeRegex({}).alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\.b c"]);
+}
+
+/** 4. Explicit undefined mode uses tc39 mode */
+{
+    const df = $df.dataFrame({ s: ["a.b c"] });
+    const out = df.select($df.col("s").str.escapeRegex({ mode: undefined }).alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\.b c"]);
+}
+
+/** 5. nonAlphanumericAscii mode escapes spaces and underscores */
+{
+    const df = $df.dataFrame({ s: ["a b_c"] });
+    const out = df.select($df.col("s").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\ b\\_c"]);
+}
+
+/** 6. Escapes dot (.) */
+{
+    const df = $df.dataFrame({ s: ["a.b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\.b"]);
+}
+
+/** 7. Escapes asterisk (*) */
+{
+    const df = $df.dataFrame({ s: ["a*b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\*b"]);
+}
+
+/** 8. Escapes plus (+) */
+{
+    const df = $df.dataFrame({ s: ["a+b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\+b"]);
+}
+
+/** 9. Escapes question mark (?) */
+{
+    const df = $df.dataFrame({ s: ["a?b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\?b"]);
+}
+
+/** 10. Escapes caret (^) */
+{
+    const df = $df.dataFrame({ s: ["^a"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["\\^a"]);
+}
+
+/** 11. Escapes dollar ($) */
+{
+    const df = $df.dataFrame({ s: ["a$"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\$"]);
+}
+
+/** 12. Escapes curly braces ({ and }) */
+{
+    const df = $df.dataFrame({ s: ["a{1,2}"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\{1\\,2\\}"]);
+}
+
+/** 13. Escapes parentheses (( and )) */
+{
+    const df = $df.dataFrame({ s: ["(a)"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["\\(a\\)"]);
+}
+
+/** 14. Escapes pipe (|) */
+{
+    const df = $df.dataFrame({ s: ["a|b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\|b"]);
+}
+
+/** 15. Escapes square brackets ([ and ]) */
+{
+    const df = $df.dataFrame({ s: ["[a-z]"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["\\[a\\-z\\]"]);
+}
+
+/** 16. Escapes backslash (\) */
+{
+    const df = $df.dataFrame({ s: ["a\\b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\\\b"]);
+}
+
+/** 17. Empty string returns empty string */
+{
+    const df = $df.dataFrame({ s: [""] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, [""]);
+}
+
+/** 18. Null row returns null */
+{
+    const df = $df.dataFrame({ s: ["a.b", null, "c+d"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\.b", null, "c\\+d"]);
+}
+
+/** 19. Undefined row returns null */
+{
+    const df = $df.dataFrame({ s: ["a.b", undefined, "c+d"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["a\\.b", null, "c\\+d"]);
+}
+
+/** 20. Round-trip safety: escaped dot matches literal dot */
+{
+    const orig = "a.b";
+    const escaped = $df.dataFrame({ s: [orig] }).select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^${escaped}$`);
+    assert(re.test(orig), "Escaped dot should match original literal");
+    assert(!re.test("axb"), "Escaped dot should not match non-literal char");
+}
+
+/** 21. Round-trip safety: escaped plus matches literal plus */
+{
+    const orig = "a+b";
+    const escaped = $df.dataFrame({ s: [orig] }).select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^${escaped}$`);
+    assert(re.test(orig), "Escaped plus should match original literal");
+    assert(!re.test("aab"), "Escaped plus should not match repeated char");
+}
+
+/** 22. Round-trip safety: escaped brackets match literal brackets */
+{
+    const orig = "[a-z]";
+    const escaped = $df.dataFrame({ s: [orig] }).select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^${escaped}$`);
+    assert(re.test(orig), "Escaped brackets should match original literal");
+    assert(!re.test("m"), "Escaped brackets should not act as char class");
+}
+
+/** 23. Round-trip safety: escaped anchors match literal anchors */
+{
+    const orig = "^foo$";
+    const escaped = $df.dataFrame({ s: [orig] }).select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^${escaped}$`, "u");
+    assert(re.test(orig), "Escaped anchors should match original literal");
+    assert(!re.test("foo"), "Escaped anchors should not match unanchored text");
+}
+
+/** 24. Unicode text passes through unchanged */
+{
+    const df = $df.dataFrame({ s: ["café", "日本語", "العربية"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["café", "日本語", "العربية"]);
+}
+
+/** 25. Emoji and ZWJ sequences pass through unchanged */
+{
+    const df = $df.dataFrame({ s: ["🎉", "👨‍👩‍👧‍👦"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["🎉", "👨‍👩‍👧‍👦"]);
+}
+
+/** 26. Control characters and null byte are escaped */
+{
+    const df = $df.dataFrame({ s: ["\x00\t\n\r\x1f\x7f"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["\\x00\\t\\n\\r\\x1f\\x7f"]);
+}
+
+/** 27. Lone surrogates are escaped safely */
+{
+    const df = $df.dataFrame({ s: ["\uD800", "\uDC00"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["\\ud800", "\\udc00"]);
+}
+
+/** 28. Non-string numeric column is coerced */
+{
+    const df = $df.dataFrame({ n: [1.5, -1, 0] });
+    assertDeepEqual(df.select($df.col("n").str.escapeRegex().alias("e")).toDict().e, ["1\\.5", "\\-1", "0"]);
+}
+
+/** 29. Non-string boolean column is coerced */
+{
+    const df = $df.dataFrame({ b: [true, false] });
+    assertDeepEqual(df.select($df.col("b").str.escapeRegex().alias("e")).toDict().e, ["true", "false"]);
+}
+
+/** 30. 0-row DataFrame preserves height 0 and Utf8 dtype */
+{
+    const df = $df.dataFrame({ s: [] as string[] });
+    const res = df.select($df.col("s").str.escapeRegex().alias("e"));
+    assertEqual(res.height, 0);
+    assertEqual(res.schema.e, $df.Utf8);
+}
+
+/** 31. All-null column returns all nulls */
+{
+    const df = $df.dataFrame({ s: [null, null] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, [null, null]);
+}
+
+/** 32. All-empty column returns all empty strings */
+{
+    const df = $df.dataFrame({ s: ["", ""] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["", ""]);
+}
+
+/** 33. Sliced DataFrame df.slice(1, 3) */
+{
+    const df = $df.dataFrame({ s: ["a.b", "c+d", "e*f", "g?h"] }).slice(1, 3);
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e, ["c\\+d", "e\\*f"]);
+}
+
+/** 34. Empty filter() result preserves height 0 */
+{
+    const df = $df.dataFrame({ s: ["a.b", "c+d"] }).filter($df.col("s").eq("none"));
+    const res = df.select($df.col("s").str.escapeRegex().alias("e"));
+    assertEqual(res.height, 0);
+    assertDeepEqual(res.toDict().e, []);
+}
+
+/** 35. Empty df.slice(2, 2) preserves height 0 */
+{
+    const df = $df.dataFrame({ s: ["a.b", "c+d", "e*f"] }).slice(2, 2);
+    const res = df.select($df.col("s").str.escapeRegex().alias("e"));
+    assertEqual(res.height, 0);
+    assertDeepEqual(res.toDict().e, []);
+}
+
+/** 36. Default column name preserved without alias */
+{
+    const df = $df.dataFrame({ s: ["a.b"] });
+    assertDeepEqual(df.select($df.col("s").str.escapeRegex()).toDict().s, ["a\\.b"]);
+}
+
+/** 37. Works inside withColumns */
+{
+    const df = $df.dataFrame({ s: ["a.b", "c+d"] });
+    const res = df.withColumns($df.col("s").str.escapeRegex().alias("e")).toDict();
+    assertDeepEqual(res.s, ["a.b", "c+d"]);
+    assertDeepEqual(res.e, ["a\\.b", "c\\+d"]);
+}
+
+/** 38. Works inside filter */
+{
+    const df = $df.dataFrame({ s: ["a.b", "c+d", "plain"] });
+    const out = df.filter($df.col("s").str.escapeRegex().eq("a\\.b")).toDict().s;
+    assertDeepEqual(out, ["a.b"]);
+}
+
+/** 39. Works inside groupBy with sort */
+{
+    const df = $df.dataFrame({ g: ["B", "A", "A"], s: ["1.2", "3+4", "5*6"] });
+    const res = df.groupBy("g").agg($df.col("s").str.escapeRegex().first().alias("e")).sort({ by: "g" }).toDict();
+    assertDeepEqual(res.g, ["A", "B"]);
+    assertDeepEqual(res.e, ["3\\+4", "1\\.2"]);
+}
+
+/** 40. Works inside window .over("g") */
+{
+    const df = $df.dataFrame({ g: ["A", "B", "A"], s: ["1.2", "3+4", null] });
+    const out = df.select($df.col("s").str.escapeRegex().over("g").alias("e")).toDict().e;
+    assertDeepEqual(out, ["1\\\\\\.2", "3\\\\\\+4", null]);
+}
+
+/** 41. Works inside .arr.eval() */
+{
+    const df = $df.dataFrame({ items: [["a.b", null, "c*d"], [], null] });
+    const out = df.select($df.col("items").arr.eval($df.element().str.escapeRegex()).alias("e")).toDict().e;
+    assertDeepEqual(out, [["a\\.b", null, "c\\*d"], [], null]);
+}
+
+/** 42. Chaining with str.contains */
+{
+    const df = $df.dataFrame({ text: ["cost is $5.00", "cost is 5000"], pat: ["$5.00", "$5.00"] })
+        .withColumns($df.col("pat").str.escapeRegex().alias("ep"));
+    const ep = df.toDict().ep[0] as string;
+    const out = df.select($df.col("text").str.contains(new RegExp(ep)).alias("m")).toDict().m;
+    assertDeepEqual(out, [true, false]);
+}
+
+/** 43. Double escaping (not idempotent: escapes backslashes again) */
+{
+    const df = $df.dataFrame({ s: ["a.b"] });
+    const out = df.select($df.col("s").str.escapeRegex().str.escapeRegex().alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\\\\\.b"]);
+}
+
+/** 44. Large input stress test */
+{
+    const big = ".*+?^${}()|[]\\".repeat(800);
+    const df = $df.dataFrame({ s: [big] });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    assertEqual(escaped.length, big.length * 2);
+    assert(new RegExp(`^${escaped}$`).test(big), "Large escaped pattern should match original input");
+}
+
+/** 45. Invalid mode silently falls back to nonAlphanumericAscii */
+{
+    const df = $df.dataFrame({ s: ["a b"] });
+    const out = df.select($df.col("s").str.escapeRegex({ mode: "invalid" as any }).alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\ b"]);
+}
+
+/** 46. Forward slash '/' is escaped in tc39 mode */
+{
+    const df = $df.dataFrame({ s: ["a/b/c"] });
+    const out = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\/b\\/c"]);
+    assert(new RegExp(`^${out[0]}$`, "u").test("a/b/c"), "Escaped forward slash should match literal '/' under /u");
+}
+
+/** 47. Full printable ASCII sweep (0x20-0x7E) round-trips (non-u RegExp; some escaped punctuators throw under /u) */
+{
+    const chars: string[] = [];
+    for (let code = 0x20; code <= 0x7e; code++) {
+        chars.push(String.fromCharCode(code));
     }
-    if (res[1].escaped_ascii !== "plain\\ text") throw new Error("escapeRegex ascii failed");
-    if (res[2].escaped !== null || res[2].escaped_ascii !== null) {
-        throw new Error("escapeRegex null failed across modes");
+    const df = $df.dataFrame({ s: chars });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
+    for (let i = 0; i < chars.length; i++) {
+        const re = new RegExp(`^${escaped[i]}$`);
+        assert(re.test(chars[i]), `Printable ASCII char code 0x${chars[i].charCodeAt(0).toString(16)} should round-trip`);
     }
 }
 
-/** 2. Leading ASCII alphanumeric (letter & digit) contract */
+/** 48. Form feed, vertical tab, line separator, paragraph separator round-trip under /u */
 {
-    const df = $df.dataFrame([
-        { raw: "abc" },
-        { raw: "123" },
-        { raw: "0x1F" }
-    ]);
-
-    const res = df.select([
-        $df.col("raw").str.escapeRegex().alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    if (res[0].tc39 !== "abc" || res[0].ascii !== "abc") throw new Error("Leading letter failed");
-    if (res[1].tc39 !== "123" || res[1].ascii !== "123") throw new Error("Leading digit failed");
-    if (res[2].tc39 !== "0x1F" || res[2].ascii !== "0x1F") throw new Error("Alphanumeric mix failed");
-}
-
-/** 3. Control characters, line terminators, & Unicode whitespace */
-{
-    const df = $df.dataFrame([
-        { raw: "\x00\x01\t\n\v\f\r\x1f\x7f" },
-        { raw: "\u2028\u2029\u00A0\uFEFF\u200B" }
-    ]);
-
-    const res = df.select([
-        $df.col("raw").str.escapeRegex().alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    const expectedCtrl = "\\x00\\x01\\t\\n\\v\\f\\r\\x1f\\x7f";
-    if (res[0].tc39 !== expectedCtrl || res[0].ascii !== expectedCtrl) {
-        throw new Error("Control chars failed: " + res[0].tc39);
-    }
-    // Non-ASCII line terminators and Unicode whitespace pass through untouched
-    if (res[1].tc39 !== "\u2028\u2029\u00A0\uFEFF\u200B" || res[1].ascii !== "\u2028\u2029\u00A0\uFEFF\u200B") {
-        throw new Error("Unicode whitespace failed");
+    const samples = ["\f", "\v", "\u2028", "\u2029"];
+    const df = $df.dataFrame({ s: samples });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
+    for (let i = 0; i < samples.length; i++) {
+        const re = new RegExp(`^${escaped[i]}$`, "u");
+        assert(re.test(samples[i]), `Special whitespace char at index ${i} should round-trip under /u`);
     }
 }
 
-/** 4. Extended ASCII punctuation & nonAlphanumericAscii boundaries */
+/** 49. Escaped null byte / control char followed by digits */
 {
-    const punct = "!#%&,:;<=>@~\"'`";
-    const alnum = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    const df = $df.dataFrame([
-        { raw: punct + " _" + alnum }
-    ]);
+    const input = "\x00123\x019";
+    const df = $df.dataFrame({ s: [input] });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^${escaped}$`, "u");
+    assert(re.test(input), "Escaped control chars followed by digits should match exact input under /u");
+    assert(!re.test("\x001239"), "Escaped control chars followed by digits should not drop control char");
+}
 
-    const res = df.select([
-        $df.col("raw").str.escapeRegex({ mode: "tc39" }).alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    const escapedPunct = "\\!\\#\\%\\&\\,\\:\\;\\<\\=\\>\\@\\~\\\"\\'\\`";
-    if (res[0].tc39 !== escapedPunct + " _" + alnum) {
-        throw new Error("tc39 extended punct failed: " + res[0].tc39);
+/** 50. Safe embedding inside character class [...] under /u */
+{
+    const special = "^-[]\\";
+    const df = $df.dataFrame({ s: [special] });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    const re = new RegExp(`^[${escaped}]$`, "u");
+    for (let i = 0; i < special.length; i++) {
+        assert(re.test(special[i]), `Character class containing escaped '${special[i]}' should match it under /u`);
     }
-    if (res[0].ascii !== escapedPunct + "\\ \\_" + alnum) {
-        throw new Error("nonAlphanumericAscii boundary failed: " + res[0].ascii);
+    assert(!re.test("a"), "Character class containing escaped specials should not match 'a'");
+}
+
+/** 51. Reversed surrogate pair and lone surrogates adjacent to emoji */
+{
+    const samples = ["\uDC00\uD800", "\uD800😀\uDC00"];
+    const df = $df.dataFrame({ s: samples });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
+    for (let i = 0; i < samples.length; i++) {
+        const re = new RegExp(`^${escaped[i]}$`);
+        assert(re.test(samples[i]), `Surrogate sequence at index ${i} should match itself`);
     }
 }
 
-/** 5. Backslash traps, already-escaped strings, repeated metacharacters, & single chars */
+/** 52. Combining diacritics (NFD 'e\\u0301') pass through unchanged and match strictly */
 {
-    const df = $df.dataFrame([
-        { raw: "\\." },
-        { raw: "\\\\" },
-        { raw: "^$.*+?()[]{}|\\\\" },
-        { raw: "...." },
-        { raw: "(((())))" },
-        { raw: "" },
-        { raw: "a" },
-        { raw: "." },
-        { raw: "\\" },
-        { raw: " " }
-    ]);
-
-    const res = df.select([
-        $df.col("raw").str.escapeRegex().alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    if (res[0].tc39 !== "\\\\\\.") throw new Error("Already-escaped \\. failed: " + res[0].tc39);
-    if (res[1].tc39 !== "\\\\\\\\") throw new Error("Already-escaped \\\\ failed: " + res[1].tc39);
-    if (res[2].tc39 !== "\\^\\$\\.\\*\\+\\?\\(\\)\\[\\]\\{\\}\\|\\\\\\\\") {
-        throw new Error("Only metacharacters failed: " + res[2].tc39);
-    }
-    if (res[3].tc39 !== "\\.\\.\\.\\.") throw new Error("Repeated dots failed");
-    if (res[4].tc39 !== "\\(\\(\\(\\(\\)\\)\\)\\)") throw new Error("Repeated parens failed");
-    if (res[5].tc39 !== "" || res[5].ascii !== "") throw new Error("Empty string failed");
-    if (res[6].tc39 !== "a" || res[7].tc39 !== "\\." || res[8].tc39 !== "\\\\") {
-        throw new Error("Single char failed");
-    }
-    if (res[9].tc39 !== " " || res[9].ascii !== "\\ ") throw new Error("Single space failed");
+    const nfd = "e\u0301";
+    const nfc = "\u00e9";
+    const df = $df.dataFrame({ s: [nfd] });
+    const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e[0] as string;
+    assertEqual(escaped, nfd);
+    const re = new RegExp(`^${escaped}$`, "u");
+    assert(re.test(nfd), "NFD sequence should match NFD");
+    assert(!re.test(nfc), "NFD sequence should not match NFC");
 }
 
-/** 6. Large input stress test (10,000+ chars of metacharacters) */
+/** 53. nonAlphanumericAscii mode: empty, null, undefined, pure alphanumeric */
 {
-    const big = ".*+?^${}()|[]\\".repeat(800); // 11,200 chars
-    const df = $df.dataFrame([{ raw: big }]);
-    const res = df.select([$df.col("raw").str.escapeRegex().alias("escaped")]).toDicts() as any[];
-    if (res[0].escaped.length !== big.length * 2) {
-        throw new Error("Large input stress test length mismatch");
-    }
-    const re = new RegExp(`^${res[0].escaped}$`);
-    if (!re.test(big)) throw new Error("Large input stress test RegExp match failed");
+    const df = $df.dataFrame({ s: ["", null, undefined, "abcXYZ012"] });
+    const out = df.select($df.col("s").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("e")).toDict().e;
+    assertDeepEqual(out, ["", null, null, "abcXYZ012"]);
 }
 
-/** 7. Unicode, non-Latin scripts, astral-plane emoji, ZWJ, combining marks, & lone surrogates */
+/** 54. nonAlphanumericAscii mode round-trips punctuation and whitespace in non-u RegExp */
 {
-    const df = $df.dataFrame([
-        { raw: "café" },
-        { raw: "日本語" },
-        { raw: "العربية" },
-        { raw: "🎉" },
-        { raw: "👨‍👩‍👧‍👦" },
-        { raw: "e\u0301" },
-        { raw: "\uD800" },
-        { raw: "\uDC00" },
-        { raw: "\uD800a\uDFFF" }
-    ]);
-
-    const res = df.select([
-        $df.col("raw").str.escapeRegex().alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    if (res[0].tc39 !== "café" || res[0].ascii !== "café") throw new Error("café failed");
-    if (res[1].tc39 !== "日本語" || res[1].ascii !== "日本語") throw new Error("日本語 failed");
-    if (res[2].tc39 !== "العربية" || res[2].ascii !== "العربية") throw new Error("العربية failed");
-    if (res[3].tc39 !== "🎉" || res[4].tc39 !== "👨‍👩‍👧‍👦") throw new Error("Emoji/ZWJ failed");
-    if (res[5].tc39 !== "e\u0301") throw new Error("Combining mark failed");
-    if (res[6].tc39 !== "\\ud800" || res[7].tc39 !== "\\udc00") throw new Error("Lone surrogate failed");
-    if (res[8].tc39 !== "\\ud800a\\udfff") throw new Error("Mixed lone surrogates failed");
-
-    // Lone surrogates escaped must compile cleanly with 'u' flag
-    const reU = new RegExp(`^${res[6].tc39}$`, "u");
-    if (reU.test("a")) throw new Error("Escaped lone surrogate should not match 'a'");
-}
-
-/** 8. Round-trip RegExp verification, negative near-misses, & concatenation safety */
-{
-    const samples = [
-        "price is $19.99 (USD) [50% off]!",
-        "line1\n\tline2\r\n",
-        "path\\to\\file/*.{ts,js}",
-        "emoji 🚀 + unicode café",
-        "^foo$"
-    ];
-    const df = $df.dataFrame(samples.map(s => ({ raw: s })));
-    const res = df.select([
-        $df.col("raw").alias("raw"),
-        $df.col("raw").str.escapeRegex().alias("escaped")
-    ]).toDicts() as any[];
-
-    for (let i = 0; i < res.length; i++) {
-        const re = new RegExp(`^${res[i].escaped}$`);
-        if (!re.test(res[i].raw)) throw new Error(`Round-trip failed for sample ${i}`);
-        if (re.test(res[i].raw + "x")) throw new Error(`Round-trip matched extra char for sample ${i}`);
-
-        const concatRe = new RegExp(`prefix_${res[i].escaped}_suffix`);
-        if (!concatRe.test(`prefix_${res[i].raw}_suffix`)) {
-            throw new Error(`Concatenation safety failed for sample ${i}`);
-        }
-    }
-
-    // Unicode /u flag round-trip for standard regex metacharacters
-    const uRe = new RegExp(`^${res[4].escaped}$`, "u");
-    if (!uRe.test("^foo$") || uRe.test("foo")) {
-        throw new Error("Unicode /u flag round-trip failed for ^foo$");
-    }
-
-    // Negative / near-miss assertions
-    const negDf = $df.dataFrame([
-        { pat: "a.b", miss: "axb" },
-        { pat: "a+b", miss: "aab" },
-        { pat: "[a-z]", miss: "m" },
-        { pat: "^foo$", miss: "foo" }
-    ]);
-    const negRes = negDf.select([
-        $df.col("pat").str.escapeRegex().alias("escaped"),
-        $df.col("miss").alias("miss")
-    ]).toDicts() as any[];
-
-    for (const row of negRes) {
-        const re = new RegExp(`^${row.escaped}$`);
-        if (re.test(row.miss)) {
-            throw new Error(`Near-miss should NOT have matched: ${row.escaped} vs ${row.miss}`);
-        }
+    const samples = ["a.b+c?d*e", "hello world\t\n", "([{}])^$|\\"];
+    const df = $df.dataFrame({ s: samples });
+    const escaped = df.select($df.col("s").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("e")).toDict().e as string[];
+    for (let i = 0; i < samples.length; i++) {
+        const re = new RegExp(`^${escaped[i]}$`);
+        assert(re.test(samples[i]), `nonAlphanumericAscii sample at index ${i} should round-trip in non-u RegExp`);
     }
 }
 
-/** 9. Nulls, undefined, all-null columns, & non-string value coercion */
+/** 55. ObjectType coercion (NaN, -Infinity, -0, bigint, custom toString, null) */
 {
-    const allNullDf = $df.dataFrame([{ raw: null }, { raw: null }]);
-    const allNullSel = allNullDf.select([$df.col("raw").str.escapeRegex().alias("escaped")]);
-    if (allNullSel.schema.escaped !== $df.Null && allNullSel.schema.escaped !== $df.Utf8) {
-        throw new Error("All-null column dtype should be Null or Utf8, got: " + allNullSel.schema.escaped);
-    }
-    const allNullRes = allNullSel.toDicts() as any[];
-    if (allNullRes[0].escaped !== null || allNullRes[1].escaped !== null) {
-        throw new Error("All-null column failed");
-    }
-
-    const mixedDf = $df.dataFrame([
-        { raw: undefined },
-        { raw: 1.5 },
-        { raw: -1 },
-        { raw: NaN },
-        { raw: true },
-        { raw: false },
-        { raw: {} },
-        { raw: [1, 2] },
-        { raw: /a.b/i }
-    ]);
-    const mixedRes = mixedDf.select([
-        $df.col("raw").str.escapeRegex().alias("tc39"),
-        $df.col("raw").str.escapeRegex({ mode: "nonAlphanumericAscii" }).alias("ascii")
-    ]).toDicts() as any[];
-
-    if (mixedRes[0].tc39 !== null || mixedRes[0].ascii !== null) throw new Error("undefined failed");
-    if (mixedRes[1].tc39 !== "1\\.5") throw new Error("number 1.5 failed: " + mixedRes[1].tc39);
-    if (mixedRes[2].tc39 !== "\\-1") throw new Error("number -1 failed: " + mixedRes[2].tc39);
-    if (mixedRes[3].tc39 !== "NaN") throw new Error("NaN failed");
-    if (mixedRes[4].tc39 !== "true" || mixedRes[5].tc39 !== "false") throw new Error("boolean failed");
-    if (mixedRes[6].tc39 !== "\\[object Object\\]") throw new Error("object failed: " + mixedRes[6].tc39);
-    if (mixedRes[6].ascii !== "\\[object\\ Object\\]") throw new Error("object ascii failed: " + mixedRes[6].ascii);
-    if (mixedRes[7].tc39 !== "1\\,2") throw new Error("array failed: " + mixedRes[7].tc39);
-    if (mixedRes[8].tc39 !== "\\/a\\.b\\/i") throw new Error("RegExp value failed: " + mixedRes[8].tc39);
+    const df = $df.dataFrame(
+        { o: [NaN, -Infinity, -0, 9007199254740993n, { toString: () => "a.b+c" }, null] }
+    );
+    const out = df.select($df.col("o").str.escapeRegex().alias("e")).toDict().e;
+    assertDeepEqual(out, ["NaN", "\\-Infinity", "0", "9007199254740993", "a\\.b\\+c", null]);
 }
 
-/** 10. Empty DataFrame preserves height 0 */
+/** 56. Repeated evaluation idempotency */
 {
-    const emptyDf = $df.dataFrame({ raw: [] as string[] });
-    const emptyRes = emptyDf.select([$df.col("raw").str.escapeRegex().alias("escaped")]);
-    if (emptyRes.height !== 0) throw new Error("Empty DataFrame height should be 0");
-    if (emptyRes.schema.escaped !== $df.Utf8) throw new Error("Empty DataFrame dtype should be Utf8");
+    const df = $df.dataFrame({ s: ["a.b", "c+d", null, "e/f"] });
+    const expr = $df.col("s").str.escapeRegex().alias("e");
+    const first = df.select(expr).toDict().e;
+    const second = df.select(expr).toDict().e;
+    assertDeepEqual(first, second);
 }
 
-/** 11. End-to-end chaining with str.contains & str.replace */
+/** 57. Large row count (10,000 rows) */
 {
-    const chainDf = $df.dataFrame([
-        { text: "cost is $5.00", pat: "$5.00" },
-        { text: "cost is 5000", pat: "$5.00" }
-    ]).withColumns($df.col("pat").str.escapeRegex().alias("escaped_pat"));
-
-    const escapedPat = (chainDf.toDicts() as any[])[0].escaped_pat as string;
-    const chainRes = chainDf.select([
-        $df.col("text").str.contains(new RegExp(escapedPat)).alias("has_literal"),
-        $df.col("text").str.replace(new RegExp(escapedPat), "PRICE").alias("replaced")
-    ]).toDicts() as any[];
-
-    if (chainRes[0].has_literal !== true || chainRes[1].has_literal !== false) {
-        throw new Error("End-to-end str.contains chaining failed");
+    const rows = 10_000;
+    const values: string[] = new Array(rows);
+    for (let i = 0; i < rows; i++) {
+        values[i] = `item[${i}].val+1`;
     }
-    if (chainRes[0].replaced !== "cost is PRICE" || chainRes[1].replaced !== "cost is 5000") {
-        throw new Error("End-to-end str.replace chaining failed");
-    }
+    const df = $df.dataFrame({ s: values });
+    const out = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
+    assertEqual(out.length, rows);
+    assertEqual(out[0], "item\\[0\\]\\.val\\+1");
+    assertEqual(out[rows - 1], `item\\[${rows - 1}\\]\\.val\\+1`);
 }
 
-/** 12. arr.eval() with valid, null-element, empty, and null arrays */
+/** 58. Double-escaping escapes backslashes a second time */
 {
-    const arrDf = $df.dataFrame([
-        { items: ["a.b", null, "c*d"] },
-        { items: [] },
-        { items: null }
-    ]);
-    const arrRes = arrDf.select([
-        $df.col("items").arr.eval($df.element().str.escapeRegex()).alias("escaped_items")
-    ]).toDicts() as any[];
-
-    if (arrRes[0].escaped_items[0] !== "a\\.b" || arrRes[0].escaped_items[1] !== null || arrRes[0].escaped_items[2] !== "c\\*d") {
-        throw new Error("arr.eval failed");
-    }
-    if (arrRes[1].escaped_items.length !== 0 || arrRes[2].escaped_items !== null) {
-        throw new Error("arr.eval empty/null failed");
-    }
+    const df = $df.dataFrame({ s: ["a.b+c"] });
+    const out = df.select($df.col("s").str.escapeRegex().str.escapeRegex().alias("e")).toDict().e;
+    assertDeepEqual(out, ["a\\\\\\.b\\\\\\+c"], "Double-escape should escape inserted backslashes");
 }
 
-/** 13. Window .over("g") grouped evaluation */
+/** 59. Empty options {} and { mode: undefined } match default mode */
 {
-    const winDf = $df.dataFrame([
-        { g: "A", raw: "1.2" },
-        { g: "B", raw: "3+4" },
-        { g: "A", raw: null }
-    ]);
-    const winRes = winDf.select([
-        $df.col("raw").str.escapeRegex().over("g").alias("escaped")
-    ]).toDicts() as any[];
-
-    if (winRes[0].escaped !== "1\\\\\\.2" || winRes[1].escaped !== "3\\\\\\+4" || winRes[2].escaped !== null) {
-        throw new Error("Window .over('g') failed: " + JSON.stringify(winRes));
-    }
+    const df = $df.dataFrame({ s: ["a.b+c", null] });
+    const def = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e;
+    const empty = df.select($df.col("s").str.escapeRegex({}).alias("e")).toDict().e;
+    const undef = df.select($df.col("s").str.escapeRegex({ mode: undefined }).alias("e")).toDict().e;
+    assertDeepEqual(empty, def, "Empty options should match default");
+    assertDeepEqual(undef, def, "mode: undefined should match default");
 }
 
-/** 14. Missing column error handling */
+/** 60. Very long single string (60k chars of metacharacters) */
 {
-    const df = $df.dataFrame([{ raw: "a b" }]);
-
-    let missingThrew = false;
-    try {
-        df.select([$df.col("nonexistent").str.escapeRegex()]);
-    } catch {
-        missingThrew = true;
-    }
-    if (!missingThrew) throw new Error("Missing column should throw");
-}
-
-/** 15. Invalid mode silently falls back to nonAlphanumericAscii */
-{
-    const df = $df.dataFrame([{ raw: "a b" }]);
-    const invalidModeRes = df.select([
-        $df.col("raw").str.escapeRegex({ mode: "invalid" as any }).alias("escaped")
-    ]).toDicts() as any[];
-
-    if (invalidModeRes[0].escaped !== "a\\ b") {
-        throw new Error("Invalid mode fallback failed: " + invalidModeRes[0].escaped);
-    }
+    const input = ".*+".repeat(20_000);
+    const df = $df.dataFrame({ s: [input] });
+    const out = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
+    assertEqual(out[0].length, 120_000, "60k metacharacters should escape to 120k chars");
+    assertEqual(out[0].slice(0, 6), "\\.\\*\\+", "Escaped prefix should match");
 }

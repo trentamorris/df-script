@@ -27,7 +27,7 @@ export class StructExprNamespace {
      * df.withColumns($df.col("user").struct.field("name").alias("user_name"));
      */
     field(name: string): ColumnExpr<unknown> {
-        const derived = this._expr._deriveUnary((v: unknown) => (v != null && typeof v === "object" ? (v as Record<string, unknown>)[name] : null));
+        const derived = this._expr._deriveUnary((v: unknown) => (v != null && typeof v === "object" ? (v as Record<string, unknown>)[name] : null), { outputType: "infer" });
         derived._baseExpr = this._expr;
         derived._fieldName = name;
         return derived.alias(name);
@@ -52,7 +52,7 @@ export class StructExprNamespace {
                 newObj[newKey] = (v as Record<string, unknown>)[key];
             }
             return newObj;
-        });
+        }, { outputType: "infer" });
     }
 
     /**
@@ -107,7 +107,7 @@ export class StructExprNamespace {
                 result[i] = newObj;
             }
             return result;
-        });
+        }, { outputType: "infer" });
     }
 
     /**
@@ -117,7 +117,7 @@ export class StructExprNamespace {
      * df.select($df.col("user").struct.unnest());
      */
     unnest(): ColumnExpr<unknown> {
-        const newInst = this._expr._derive();
+        const newInst = this._expr._derive(undefined, { outputType: "infer" });
         newInst._isUnnest = true;
         newInst._baseExpr = this._expr;
         return newInst;

@@ -82,9 +82,9 @@ const colExpr = $df.col<number[]>("a");
     type _T = Expect<Equal<typeof r, ColumnExpr<unknown>>>;
 }
 
-/** 14. Chaining .isNull() / .isNotNull() */
+/** 14. Chaining .isNull() / .isNull().not() */
 {
-    const r = colExpr.arr.agg($df.element().sum()).isNotNull();
+    const r = colExpr.arr.agg($df.element().sum()).isNull().not();
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
 }
 
@@ -108,7 +108,7 @@ const colExpr = $df.col<number[]>("a");
 
 /** 18. DataFrame.filter() */
 {
-    const r = df.filter(colExpr.arr.agg($df.element().sum()).isNotNull());
+    const r = df.filter(colExpr.arr.agg($df.element().sum()).isNull().not());
     type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
 }
 

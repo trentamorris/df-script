@@ -106,9 +106,9 @@ const colExpr = $df.col<number[]>("a");
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
 }
 
-/** 18. Chaining .isNotNull() */
+/** 18. Chaining .isNull().not() */
 {
-    const r = colExpr.arr.eval($df.element().mul(2)).isNotNull();
+    const r = colExpr.arr.eval($df.element().mul(2)).isNull().not();
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
 }
 

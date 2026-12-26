@@ -873,6 +873,10 @@ export type UnicodeSurrogateType = "all" | "high" | "low";
  */
 export interface UniqueArrayStatsOptions {
     /**
+     * Whether to include null and undefined values in the unique statistics. Default: true.
+     */
+    includeNulls?: boolean;
+    /**
      * Custom function to extract a unique comparison key from each element.
      */
     keySelector?: (val: unknown) => string;

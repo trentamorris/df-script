@@ -1,4 +1,5 @@
 import type { ColumnData, ColumnDict } from "../../types";
+import type { RegisteredDataType } from "../../datatypes";
 import type { ColumnExpr } from "../columnExpr";
 import { ExprBase, isExpr } from "../exprBase";
 import { evaluateExpression, evaluateGlobalAgg } from "../utils";
@@ -28,8 +29,9 @@ import type {
     ValidScalarTypes
 } from "../../types";
 import { ELEMENT_MARKER } from "../constants";
+import { DataTypeRegistry } from "../../datatypes";
 import { ComputeError } from "../../exceptions";
-import type { ArrayArg, NumericArg, NumericSeriesArg, ToStructOptions, ShiftOptions } from "../types";
+import type { ArrayArg, DeriveOptions, NumericArg, NumericSeriesArg, ToStructOptions, ShiftOptions } from "../types";
 
 
 /**
@@ -43,17 +45,21 @@ export class ArrayExprNamespace {
         this._expr = expr;
     }
 
-    _deriveArray(fn: (arr: unknown[] | AnyTypedArray) => unknown) {
-        return this._expr._deriveUnary((v: unknown) => isArrayOrTypedArray(v) ? fn(v as unknown[] | AnyTypedArray) : null);
+    _innerType(): RegisteredDataType | "infer" {
+        return (this._expr._targetType as { inner?: RegisteredDataType } | undefined)?.inner ?? "infer";
     }
 
-    _deriveArrayBinary(other: unknown, fn: (arr: unknown[] | AnyTypedArray, val: unknown) => unknown) {
+    _deriveArray(fn: (arr: unknown[] | AnyTypedArray) => unknown, options: DeriveOptions) {
+        return this._expr._deriveUnary((v: unknown) => isArrayOrTypedArray(v) ? fn(v as unknown[] | AnyTypedArray) : null, options);
+    }
+
+    _deriveArrayBinary(other: unknown, fn: (arr: unknown[] | AnyTypedArray, val: unknown) => unknown, options: DeriveOptions) {
         if (!isExpr(other)) {
-            return this._deriveArray((arr) => fn(arr, other));
+            return this._deriveArray((arr) => fn(arr, other), options);
         }
         const result = this._expr._deriveBinary(other, (arr: unknown, val: unknown) => {
             return isArrayOrTypedArray(arr) ? fn(arr as unknown[] | AnyTypedArray, val) : null;
-        });
+        }, options);
         result._binaryMeta = undefined;
         return result;
     }
@@ -61,7 +67,8 @@ export class ArrayExprNamespace {
     _evalSubExpr(
         expr: IExpr,
         fn: (val: unknown[] | AnyTypedArray, evaluated: unknown) => unknown,
-        evaluator?: (expr: IExpr, subColumns: ColumnDict, subHeight: number) => unknown
+        evaluator?: (expr: IExpr, subColumns: ColumnDict, subHeight: number) => unknown,
+        options: DeriveOptions = { outputType: "infer" }
     ) {
         return this._expr._derive((vArray: ColumnData, columns: ColumnDict) => {
             const height = vArray.length;
@@ -90,7 +97,7 @@ export class ArrayExprNamespace {
                 result[i] = fn(val, evaluated);
             }
             return result;
-        });
+        }, options);
     }
 
     /**
@@ -101,7 +108,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.agg($df.element().sum()).alias("sum_a"));
      */
     agg(expr: IExpr): ColumnExpr<unknown> {
-        return this._evalSubExpr(expr, (_val, evaluated) => isArrayOrTypedArray(evaluated) ? evaluated[0] ?? null : evaluated);
+        return this._evalSubExpr(expr, (_val, evaluated) => isArrayOrTypedArray(evaluated) ? evaluated[0] ?? null : evaluated, undefined, { outputType: "infer" });
     }
 
     /**
@@ -111,7 +118,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.all().alias("all_true"));
      */
     all(): ColumnExpr<boolean> {
-        return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "every" }));
+        return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "every" }), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -121,7 +128,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.any().alias("any_true"));
      */
     any(): ColumnExpr<boolean> {
-        return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "some" }));
+        return this._deriveArray((arr) => isArrayOfType(arr, (x) => !!x, { mode: "some" }), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -131,7 +138,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.argMax().alias("max_idx"));
      */
     argMax(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => getArrayStats(arr).maxIdx);
+        return this._deriveArray((arr) => getArrayStats(arr).maxIdx, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -141,7 +148,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.argMin().alias("min_idx"));
      */
     argMin(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => getArrayStats(arr).minIdx);
+        return this._deriveArray((arr) => getArrayStats(arr).minIdx, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -152,7 +159,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.contains(3).alias("has_three"));
      */
     contains(item: ScalarArg): ColumnExpr<boolean> {
-        return this._deriveArrayBinary(item, (arr, val) => Array.prototype.includes.call(arr, val));
+        return this._deriveArrayBinary(item, (arr, val) => Array.prototype.includes.call(arr, val), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -166,7 +173,7 @@ export class ArrayExprNamespace {
         return this._deriveArrayBinary(items, (arr, val) => {
             if (!isArrayOrTypedArray(val)) return false;
             return isArrayOfType(val, (x) => Array.prototype.includes.call(arr, x), { mode: "every" });
-        });
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -180,7 +187,7 @@ export class ArrayExprNamespace {
         return this._deriveArrayBinary(items, (arr, val) => {
             if (!isArrayOrTypedArray(val)) return false;
             return isArrayOfType(val, (x) => Array.prototype.includes.call(arr, x), { mode: "some" });
-        });
+        }, { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -192,7 +199,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.countMatches(2).alias("twos"));
      */
     countMatches(item: ScalarArg, options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
-        return this._deriveArrayBinary(item, (arr, val) => getUniqueArrayStats(arr, options).frequencies.get(val) ?? 0);
+        return this._deriveArrayBinary(item, (arr, val) => getUniqueArrayStats(arr, options).frequencies.get(val) ?? 0, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -209,7 +216,7 @@ export class ArrayExprNamespace {
             }
             const res = evaluateExpression(subExpr, subColumns as ColumnDict, subHeight);
             return subExpr._isGlobalAgg?.() && Array.isArray(res) && res.length > 0 ? [res[0]] : res;
-        });
+        }, { outputType: "infer" });
     }
 
     /**
@@ -220,6 +227,7 @@ export class ArrayExprNamespace {
      * df.select($df.col("a").arr.explode());
      */
     explode({ emptyAsNull = true, keepNulls = true }: ExplodeOptions = {}): ColumnExpr<unknown> {
+        const outputType = this._innerType();
         return this._expr._derive((vArray: ColumnData) => {
             const height = vArray.length;
             let newHeight = 0;
@@ -274,7 +282,7 @@ export class ArrayExprNamespace {
             }
             (res as unknown as { rowMap: Int32Array }).rowMap = rowMap;
             return res;
-        });
+        }, { outputType });
     }
 
     /**
@@ -285,7 +293,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.filter($df.element().gt(2)).alias("filtered"));
      */
     filter(expr: IExpr): ColumnExpr<unknown> {
-        return this._evalSubExpr(expr, (val, mask) => filterByMask(val, mask));
+        return this._evalSubExpr(expr, (val, mask) => filterByMask(val, mask), undefined, { outputType: "same" });
     }
 
     /**
@@ -322,7 +330,7 @@ export class ArrayExprNamespace {
                 res[i] = idx == null ? null : getArrayElement(arr, Number(idx), nullOnOob);
             }
             return res;
-        });
+        }, { outputType: "same" });
     }
 
     /**
@@ -333,7 +341,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.gatherEvery({ step: 2 }).alias("ge"));
      */
     gatherEvery(options: StepSliceArrayOptions = {}): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => stepSliceArray(arr, options));
+        return this._deriveArray((arr) => stepSliceArray(arr, options), { outputType: "same" });
     }
 
     /**
@@ -354,7 +362,7 @@ export class ArrayExprNamespace {
         return this._deriveArrayBinary(index, (arr, val) => {
             if (val == null) return null;
             return getArrayElement(arr, Number(val), nullOnOob);
-        });
+        }, { outputType: this._innerType() });
     }
 
     /**
@@ -372,7 +380,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.join(" | ", { prefix: "<", suffix: ">" }).alias("joined"));
      */
     join(separator: string = ",", options: JoinArrayOptions = {}): ColumnExpr<string> {
-        return this._deriveArray((arr) => joinArray(arr, separator, options));
+        return this._deriveArray((arr) => joinArray(arr, separator, options), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -393,7 +401,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.len().alias("len_a"));
      */
     len(): ColumnExpr<number> {
-        return this._deriveArray((arr) => arr.length);
+        return this._deriveArray((arr) => arr.length, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -403,7 +411,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.max().alias("max_a"));
      */
     max(): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => getArrayStats(arr).max);
+        return this._deriveArray((arr) => getArrayStats(arr).max, { outputType: this._innerType() });
     }
 
     /**
@@ -413,7 +421,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.mean().alias("mean_a"));
      */
     mean(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => getArrayStats(arr).mean);
+        return this._deriveArray((arr) => getArrayStats(arr).mean, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -423,7 +431,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.median().alias("med"));
      */
     median(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => computeQuantile(arr, 0.5));
+        return this._deriveArray((arr) => computeQuantile(arr, 0.5), { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -433,7 +441,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.min().alias("min_a"));
      */
     min(): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => getArrayStats(arr).min);
+        return this._deriveArray((arr) => getArrayStats(arr).min, { outputType: this._innerType() });
     }
 
     /**
@@ -443,7 +451,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.mode().alias("mode_a"));
      */
     mode(): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => computeMode(arr));
+        return this._deriveArray((arr) => computeMode(arr), { outputType: this._innerType() });
     }
 
     /**
@@ -454,7 +462,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.nUnique().alias("unique_len"));
      */
     nUnique(options: UniqueArrayStatsOptions = {}): ColumnExpr<number> {
-        return this._deriveArray((arr) => getUniqueArrayStats(arr, options).count);
+        return this._deriveArray((arr) => getUniqueArrayStats(arr, options).count, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -464,7 +472,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.reverse().alias("reversed"));
      */
     reverse(): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => arr.slice().reverse());
+        return this._deriveArray((arr) => arr.slice().reverse(), { outputType: "same" });
     }
 
     /**
@@ -475,7 +483,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.shift(1).alias("shifted"));
      */
     shift(n: number = 1, options: ShiftOptions = {}): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => shiftArray(arr, n, options.fillValue));
+        return this._deriveArray((arr) => shiftArray(arr, n, options.fillValue), { outputType: "same" });
     }
 
     /**
@@ -493,7 +501,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.slice(-2).alias("tail2"));
      */
     slice(start?: number, end?: number): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => arr.slice(start, end));
+        return this._deriveArray((arr) => arr.slice(start, end), { outputType: "same" });
     }
 
     /**
@@ -504,7 +512,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.sort().alias("sorted"));
      */
     sort(options?: SortArrayOptions): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => sortArray(arr, options));
+        return this._deriveArray((arr) => sortArray(arr, options), { outputType: "same" });
     }
 
     /**
@@ -522,7 +530,7 @@ export class ArrayExprNamespace {
             const count = deleteCount !== undefined ? deleteCount : copy.length;
             copy.splice(start, count, ...items);
             return copy;
-        });
+        }, { outputType: "infer" });
     }
 
     /**
@@ -532,7 +540,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.std().alias("std_dev"));
      */
     std(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => getArrayStats(arr).std);
+        return this._deriveArray((arr) => getArrayStats(arr).std, { outputType: DataTypeRegistry.Float64 });
     }
 
     /**
@@ -542,7 +550,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.sum().alias("sum_a"));
      */
     sum(): ColumnExpr<number> {
-        return this._deriveArray((arr) => getArrayStats(arr).sum);
+        return this._deriveArray((arr) => getArrayStats(arr).sum, { outputType: "infer" });
     }
 
     /**
@@ -597,7 +605,7 @@ export class ArrayExprNamespace {
                 result[i] = obj;
             }
             return result;
-        });
+        }, { outputType: "infer" });
     }
 
     /**
@@ -608,7 +616,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.unique().alias("unique_a"));
      */
     unique(options: UniqueArrayStatsOptions = {}): ColumnExpr<unknown> {
-        return this._deriveArray((arr) => getUniqueArrayStats(arr, options).values);
+        return this._deriveArray((arr) => getUniqueArrayStats(arr, options).values, { outputType: "same" });
     }
 
     /**
@@ -618,7 +626,7 @@ export class ArrayExprNamespace {
      * df.withColumns($df.col("a").arr.variance().alias("var_a"));
      */
     variance(): ColumnExpr<number | null> {
-        return this._deriveArray((arr) => getArrayStats(arr).variance);
+        return this._deriveArray((arr) => getArrayStats(arr).variance, { outputType: DataTypeRegistry.Float64 });
     }
 }
 

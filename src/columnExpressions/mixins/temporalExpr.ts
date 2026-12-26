@@ -1,10 +1,10 @@
 import type { TimeUnit, DatetimeTimeUnit, StrftimeOptions, IsBusinessDayOptions, DayOffsetOptions, UtcOffsetOptions, ReplaceDateOptions } from "../../types";
-import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes";
+import { DataTypeRegistry } from "../../datatypes";
 import { DatetimeType, Int32, BooleanDataType } from "../../datatypes/dataTypes";
 import { InvalidArgumentError } from "../../exceptions";
 import type { ColumnExpr } from "../columnExpr";
 import { ExprBase } from "../exprBase";
-import type { NumericArg } from "../types";
+import type { DeriveOptions, NumericArg } from "../types";
 import {
     toValidDate,
     toEpoch,
@@ -44,11 +44,11 @@ export class DateTimeExprNamespace {
         return (ct instanceof DatetimeType) ? ct.timeUnit : null;
     }
 
-    _deriveDate(fn: (d: Date) => unknown, outputType?: RegisteredDataType) {
+    _deriveDate(fn: (d: Date) => unknown, options: DeriveOptions) {
         return this._expr._deriveUnary((v: unknown) => {
             const d = toValidDate(v);
             return d ? fn(d) : null;
-        }, { outputType });
+        }, options);
     }
 
 
@@ -72,7 +72,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.century().alias("century"));
      */
     century(timeZone?: string): ColumnExpr<number> {
-        return this.year(timeZone).sub(1).floordiv(100).add(1);
+        return this.year(timeZone).sub(1).floorDiv(100).add(1);
     }
 
     /**
@@ -91,10 +91,7 @@ export class DateTimeExprNamespace {
     convertTimeZone(timeZone: string): ColumnExpr<Date> {
         const colTz = this._colTz();
         if (this._expr._castType instanceof DatetimeType && colTz === null) {
-            throw new InvalidArgumentError(
-                `convertTimeZone() requires a timezone-aware Datetime column. ` +
-                `Use .dt.replace({ timeZone: "..." }) to assign a timezone first.`
-            );
+            throw new InvalidArgumentError("convertTimeZone: column must be timezone-aware; use .dt.replace({ timeZone }) first.");
         }
         return this._expr.cast(new DatetimeType(this._colTu() ?? "ms", timeZone));
     }
@@ -151,7 +148,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.isBusinessDay().alias("is_bday"));
      */
     isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean> {
-        return this._deriveDate((d) => isBusinessDay(d, options), DataTypeRegistry.Boolean);
+        return this._deriveDate((d) => isBusinessDay(d, options), { outputType: DataTypeRegistry.Boolean });
     }
 
     /**
@@ -197,7 +194,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.millennium().alias("mil"));
      */
     millennium(timeZone?: string): ColumnExpr<number> {
-        return this.year(timeZone).sub(1).floordiv(1000).add(1);
+        return this.year(timeZone).sub(1).floorDiv(1000).add(1);
     }
 
     /**
@@ -315,7 +312,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("ts").dt.replace({ year: 2030, month: 1, day: 1 }).alias("replaced"));
      */
     replace(options: ReplaceDateOptions): ColumnExpr<Date> {
-        return this._deriveDate((d) => replaceDateComponents(d, options), DataTypeRegistry.Datetime);
+        return this._deriveDate((d) => replaceDateComponents(d, options), { outputType: DataTypeRegistry.Datetime });
     }
 
     /**
@@ -360,7 +357,7 @@ export class DateTimeExprNamespace {
         const resolvedOptions = (colTz && !options.timeZone)
             ? { ...options, timeZone: colTz }
             : options;
-        return this._deriveDate((d) => strftime(d, resolvedOptions), DataTypeRegistry.Utf8);
+        return this._deriveDate((d) => strftime(d, resolvedOptions), { outputType: DataTypeRegistry.Utf8 });
     }
 
     /**
@@ -381,7 +378,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.timestamp("s").alias("ts"));
      */
     timestamp(unit: TimeUnit = "ms"): ColumnExpr<number> {
-        return this._deriveDate((d) => toEpoch(d, unit));
+        return this._deriveDate((d) => toEpoch(d, unit), { outputType: "infer" });
     }
 
     /**
@@ -467,7 +464,7 @@ export class DateTimeExprNamespace {
      * df.withColumns($df.col("d").dt.utcOffset("America/New_York").alias("offset"));
      */
     utcOffset(timeZone?: string, options: UtcOffsetOptions = {}): ColumnExpr<number | string> {
-        return this._deriveDate((d) => getTimeZoneOffset(d, timeZone, options));
+        return this._deriveDate((d) => getTimeZoneOffset(d, timeZone, options), { outputType: "infer" });
     }
 
     /**

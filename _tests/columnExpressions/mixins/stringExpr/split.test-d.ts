@@ -2,29 +2,36 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["hello,world"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. split returns ColumnExpr<string[]> */
 {
-    const fn = colExpr.str.split;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.split>>;
+    const expr = colExpr.str.split(",");
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<string[]>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. split accepts all SplitOptions */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.split(",", {
+        literal: false,
+        inclusive: true,
+        limit: 2,
+        exact: true,
+        strict: false,
+        asciiCaseInsensitive: true
+    });
+    type _Test2_Options = Expect<Equal<typeof expr, ColumnExpr<string[]>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts split expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.split(",").alias("parts"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: delimiter must be a string */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - split() delimiter must be a string
+    colExpr.str.split(123);
 }

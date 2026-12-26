@@ -2,29 +2,59 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ['{"a":1}'] });
 const colExpr = $df.col<string>("s");
+type SafeJsonParseOptions = NonNullable<Parameters<typeof colExpr.str.jsonDecode>[0]>;
 
-/** 1. Namespace method exists on str */
+/** 1. jsonDecode() with no arguments returns ColumnExpr<unknown> */
 {
-    const fn = colExpr.str.jsonDecode;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.jsonDecode>>;
+    const expr = colExpr.str.jsonDecode();
+    type _Test1 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. jsonDecode(options) returns ColumnExpr<unknown> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.jsonDecode({ fallback: null, allowPrimitives: true });
+    type _Test2 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Valid SafeJsonParseOptions shape for standard JSON */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const opts: SafeJsonParseOptions = {
+        format: "json",
+        allowPrimitives: true,
+        trimBeforeParse: true,
+        fallback: null,
+        reviver: (_k: string, v: unknown) => v,
+        guard: (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null,
+        onError: (_err: unknown) => { }
+    };
+    const expr = colExpr.str.jsonDecode(opts);
+    type _Test3 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Valid SafeJsonParseOptions shape for NDJSON */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const opts: SafeJsonParseOptions = {
+        format: "ndjson",
+        ndjson: {
+            skipInvalidLines: true,
+            skipLines: 1,
+            maxLines: 10
+        }
+    };
+    const expr = colExpr.str.jsonDecode(opts);
+    type _Test4 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
+}
+
+/** 5. DataFrame select accepts jsonDecode() expression */
+{
+    const selected = df.select(colExpr.str.jsonDecode().alias("out"));
+    type _Test5 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. jsonDecode({}) with empty options returns ColumnExpr<unknown> */
+{
+    const expr = colExpr.str.jsonDecode({});
+    type _Test6 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
 }

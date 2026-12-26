@@ -10,7 +10,7 @@ console.log("Running functions/element.test.ts...");
     });
 
     const filtered = df.select([
-        $df.col("list_col").arr.filter($df.element().isNotNull()).alias("clean_list")
+        $df.col("list_col").arr.filter($df.element().isNull().not()).alias("clean_list")
     ]).toDicts();
 
     if (filtered[0].clean_list.length !== 3 || filtered[0].clean_list.includes(null)) {
@@ -69,7 +69,7 @@ const df = $df.dataFrame({
 /** 8. Array containing null elements */
 {
     const dfWithNulls = $df.dataFrame({ arr: [[1, null, 3]] });
-    const r9 = dfWithNulls.select($df.col("arr").arr.filter($df.element().isNotNull()).alias("out")).toDicts() as any[];
+    const r9 = dfWithNulls.select($df.col("arr").arr.filter($df.element().isNull().not()).alias("out")).toDicts() as any[];
     assert(JSON.stringify(r9[0].out) === "[1,3]", "9: Filter null elements failed");
 }
 

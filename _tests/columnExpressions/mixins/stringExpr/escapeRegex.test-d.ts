@@ -5,26 +5,38 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. escapeRegex() returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.escapeRegex;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.escapeRegex>>;
+    const expr = colExpr.str.escapeRegex();
+    type _Test1 = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. escapeRegex({}) accepts empty options */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.escapeRegex({});
+    type _Test2 = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. escapeRegex({ mode: "tc39" }) returns ColumnExpr<string> */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.str.escapeRegex({ mode: "tc39" });
+    type _Test3 = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. escapeRegex({ mode: "nonAlphanumericAscii" }) returns ColumnExpr<string> */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const expr = colExpr.str.escapeRegex({ mode: "nonAlphanumericAscii" });
+    type _Test4 = Expect<Equal<typeof expr, ColumnExpr<string>>>;
+}
+
+/** 5. DataFrame select accepts escapeRegex() expression */
+{
+    const selected = df.select(colExpr.str.escapeRegex().alias("out"));
+    type _Test5 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: invalid mode option */
+{
+    // @ts-expect-error - invalid escapeRegex mode
+    colExpr.str.escapeRegex({ mode: "invalid" });
 }

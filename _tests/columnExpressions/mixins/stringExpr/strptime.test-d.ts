@@ -17,11 +17,12 @@ const colExpr = $df.col<string>("s");
     type _Test2_Return = Expect<Equal<typeof expr, ColumnExpr<Date | null>>>;
 }
 
-/** 3. strptime accepts optional strict option */
+/** 3. strptime accepts optional strict and defaultTimeZone options */
 {
     const expr = colExpr.str.strptime({
         format: "%Y-%m-%d %H:%M:%S",
-        strict: true
+        strict: true,
+        defaultTimeZone: "UTC"
     });
     type _Test3_Options = Expect<Equal<typeof expr, ColumnExpr<Date | null>>>;
 }
@@ -59,8 +60,8 @@ const colExpr = $df.col<string>("s");
     colExpr.str.strptime({ format: "%Y-%m-%d", strict: "yes" });
 }
 
-/** 9. Negative: invalid exact type */
+/** 9. Negative: invalid defaultTimeZone type */
 {
-    // @ts-expect-error - exact must be a boolean
-    colExpr.str.strptime({ format: "%Y-%m-%d", exact: 1 });
+    // @ts-expect-error - defaultTimeZone must be a string
+    colExpr.str.strptime({ format: "%Y-%m-%d", defaultTimeZone: 1 });
 }

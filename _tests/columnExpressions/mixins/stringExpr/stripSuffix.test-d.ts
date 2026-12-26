@@ -2,29 +2,29 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["hello.txt"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. stripSuffix returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.stripSuffix;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.stripSuffix>>;
+    const out = colExpr.str.stripSuffix(".txt");
+    type _Test1_Return = Expect<Equal<typeof out, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. DataFrame select accepts stripSuffix expression */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const selected = df.select(colExpr.str.stripSuffix(".txt").alias("out"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Negative: stripSuffix requires a string argument */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    // @ts-expect-error - stripSuffix() requires a string suffix
+    colExpr.str.stripSuffix(123);
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: stripSuffix requires an argument */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - stripSuffix() requires 1 argument
+    colExpr.str.stripSuffix();
 }

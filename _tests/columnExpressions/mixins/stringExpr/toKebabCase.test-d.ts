@@ -2,29 +2,29 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["hello_world"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. toKebabCase returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.toKebabCase;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.toKebabCase>>;
+    const res = colExpr.str.toKebabCase();
+    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Chaining with alias preserves expression */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const res = colExpr.str.toKebabCase().alias("kebab");
+    type _Test2_Alias = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts toKebabCase expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.toKebabCase().alias("kebab"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: toKebabCase takes no arguments */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - toKebabCase() takes 0 arguments
+    colExpr.str.toKebabCase("extra");
 }

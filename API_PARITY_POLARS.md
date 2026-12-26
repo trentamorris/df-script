@@ -1,4 +1,4 @@
-# API Parity & Cheat Sheet (Polars → df-script)
+"# API Parity & Cheat Sheet (Polars → df-script)
 
 Single source of truth for **Polars** → **df-script** API parity.
 
@@ -156,7 +156,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/DataFrame/deserialize` | JSON format available via `$df.readJson()`; binary buffer format tracked in Future Scope | |
 | ✓ | `/DataFrame/drop` | `$df.dataFrame(...).drop(cols)` | |
 |  | `/DataFrame/drop_in_place` | Deferred: requires standalone `Series` type | |
-| ✓ | `/DataFrame/drop_nans` | `$df.dataFrame(...).filter($df.all().isNotNan())` | |
+| ✓ | `/DataFrame/drop_nans` | `$df.dataFrame(...).filter($df.all().isNan().not())` | |
 | ✓ | `/DataFrame/drop_nulls` | `$df.dataFrame(...).dropNulls(<subset>)` | |
 | ✓ | `/DataFrame/dtypes` | `$df.dataFrame(...).dtypes` | |
 | ✓ | `/DataFrame/equals` | `$df.dataFrame(...).equals(other, { nullsEqual })` | |
@@ -376,8 +376,8 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/Expr/deserialize` | | |
 | ✓ | `/Expr/diff` | `.sub($df.col(...).lag(n))` | |
 | ✓ | `/Expr/dot` | `.dot(other)` | |
-| ✓ | `/Expr/drop_nans` | `.filter($df.col(...).isNotNan())` | |
-| ✓ | `/Expr/drop_nulls` | `.filter($df.col(...).isNotNull())` | |
+| ✓ | `/Expr/drop_nans` | `.filter($df.col(...).isNan().not())` | |
+| ✓ | `/Expr/drop_nulls` | `.filter($df.col(...).isNull().not())` | |
 | ✓ | `/Expr/entropy` | `.entropy()` | |
 | ✓ | `/Expr/eq` | `.eq(other)` | |
 | ✓ | `/Expr/eq_missing` | `.eqMissing(other)` | |
@@ -401,7 +401,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/Expr/first` | `.first()` | |
 |  | `/Expr/flatten` | | |
 | ✓ | `/Expr/floor` | `.floor()` | |
-| ✓ | `/Expr/floordiv` | `.floordiv(other)` | |
+| ✓ | `/Expr/floordiv` | `.floorDiv(other)` | |
 | ✓ | `/Expr/forward_fill` | `.fillNull({ strategy: "forward" })` | |
 |  | `/Expr/from_json` | | |
 |  | `/Expr/gather` | | |
@@ -420,7 +420,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/Expr/interpolate_by` | | |
 | ✓ | `/Expr/is_between` | `.between(lower, upper, closed?)` | |
 | ✓ | `/Expr/is_close` | `.isClose(other, options?)` | |
-| ✓ | `/Expr/is_duplicated` | `.isDuplicated()` | |
+| ✓ | `/Expr/is_duplicated` | `.isUnique().not()` | |
 |  | `/Expr/is_empty` | | |
 | ✓ | `/Expr/is_finite` | `.isFinite()` | |
 | ✓ | `/Expr/is_first_distinct` | `.isNDistinct(0)` | |
@@ -428,8 +428,8 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/Expr/is_infinite` | `.isInfinite()` | |
 | ✓ | `/Expr/is_last_distinct` | `.isNDistinct(-1)` | |
 | ✓ | `/Expr/is_nan` | `.isNan()` | |
-| ✓ | `/Expr/is_not_nan` | `.isNotNan()` | |
-| ✓ | `/Expr/is_not_null` | `.isNotNull()` | |
+| ✓ | `/Expr/is_not_nan` | `.isNan().not()` | |
+| ✓ | `/Expr/is_not_null` | `.isNull().not()` | |
 | ✓ | `/Expr/is_null` | `.isNull()` | |
 | ✓ | `/Expr/is_unique` | `.isUnique()` | |
 |  | `/Expr/item` | | |
@@ -469,7 +469,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/Expr/nan_min` | `.nanMin()` | |
 | ✓ | `/Expr/ne` | `.ne(other)` | |
 | ✓ | `/Expr/ne_missing` | `.neMissing(other)` | |
-| ✓ | `/Expr/neg` | `.negate()` | |
+| ✓ | `/Expr/neg` | `.mul(-1)` / `.mul(-1n)` | |
 | ✓ | `/Expr/not_` | `.not()` | |
 | ✓ | `/Expr/null_count` | `.nullCount()` | |
 | ✓ | `/Expr/or_` | `.or()` | |
@@ -593,7 +593,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/Expr/list/contains` | `.arr.contains(item)` | |
 | ✓ | `/Expr/list/count_matches` | `.arr.countMatches(item, options?)` | |
 |  | `/Expr/list/diff` | | |
-| ✓ | `/Expr/list/drop_nulls` | `.arr.eval($df.element().filter($df.element().isNotNull()))` | |
+| ✓ | `/Expr/list/drop_nulls` | `.arr.eval($df.element().filter($df.element().isNull().not()))` | |
 | ✓ | `/Expr/list/eval` | `.arr.eval(expr)` | |
 | ✓ | `/Expr/list/explode` | `.arr.explode(options?)` | |
 | ✓ | `/Expr/list/filter` | `.arr.filter(expr)` | |

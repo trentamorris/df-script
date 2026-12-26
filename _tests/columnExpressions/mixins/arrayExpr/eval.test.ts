@@ -187,7 +187,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     });
     const res = df.withColumns(
         $df.col("a").arr.unique().alias("uniq"),
-        $df.col("a").arr.eval($df.element().filter($df.element().isNotNull())).alias("no_nulls"),
+        $df.col("a").arr.eval($df.element().filter($df.element().isNull().not())).alias("no_nulls"),
         $df.col("a").arr.sort({ nullsLast: false }).alias("nulls_first"),
         $df.col("a").arr.eval($df.element().mean()).alias("mean_wrapped")
     ).toDicts() as any[];
@@ -217,7 +217,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     });
     const res = df.withColumns(
         $df.col("a")
-            .arr.eval($df.element().filter($df.element().isNotNull()))
+            .arr.eval($df.element().filter($df.element().isNull().not()))
             .arr.unique()
             .arr.eval($df.element().filter($df.element().gt(1)))
             .arr.sort({ descending: true })

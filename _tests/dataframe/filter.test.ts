@@ -113,7 +113,7 @@ const df = new DataFrame([
         { tag: "", id: 2 },
         { tag: null, id: 3 }
     ]);
-    const dfFilteredTruthy = dfTruthy.filter($df.col("tag").isNotNull());
+    const dfFilteredTruthy = dfTruthy.filter($df.col("tag").isNull().not());
     if (dfFilteredTruthy.height !== 2) {
         throw new Error("Filter with isNotNull failed");
     }
@@ -190,7 +190,7 @@ const df = new DataFrame([
         a: [1, null, 3, NaN, 5],
         b: [10, 20, null, 40, NaN]
     });
-    const dfCleanBoth = dfMixedCols.filter($df.col("a").isNotNull(), $df.col("a").isNotNan(), $df.col("b").isNotNull(), $df.col("b").isNotNan());
+    const dfCleanBoth = dfMixedCols.filter($df.col("a").isNull().not(), $df.col("a").isNan().not(), $df.col("b").isNull().not(), $df.col("b").isNan().not());
     if (dfCleanBoth.height !== 1 || dfCleanBoth.toDicts()[0].a !== 1) {
         throw new Error("15. Multi-column clean filter failed");
     }

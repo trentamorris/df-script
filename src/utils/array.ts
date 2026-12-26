@@ -377,6 +377,7 @@ export function getUniqueArrayStats(
     arr: ArrayLike<unknown>,
     {
         strict = false,
+        includeNulls = true,
         keySelector
     }: UniqueArrayStatsOptions = {}
 ): { values: unknown[]; count: number; frequencies: Map<unknown, number> } {
@@ -389,6 +390,7 @@ export function getUniqueArrayStats(
         const len = list.length;
         for (let i = 0; i < len; i++) {
             const val = list[i];
+            if (!includeNulls && val == null) continue;
             const key = selector(val);
             const entry = seen.get(key);
             if (entry === undefined) {
@@ -414,6 +416,7 @@ export function getUniqueArrayStats(
     const len = list.length;
     for (let i = 0; i < len; i++) {
         const val = list[i];
+        if (!includeNulls && val == null) continue;
         frequencies.set(val, (frequencies.get(val) ?? 0) + 1);
     }
 

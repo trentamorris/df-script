@@ -1,30 +1,35 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. replace with string pattern and string replacement returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.replace;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.replace>>;
+    const res = colExpr.str.replace("a", "b");
+    type _Test1 = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. replace with RegExp pattern and replacement function returns ColumnExpr<string> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const res = colExpr.str.replace(/a/, (match) => match.toUpperCase());
+    type _Test2 = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. replace accepts ReplaceOptions */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const res = colExpr.str.replace(".", "X", { literal: true, n: 2 });
+    type _Test3 = Expect<Equal<typeof res, ColumnExpr<string>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: missing replacement argument */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - replacement argument is required
+    colExpr.str.replace("a");
+}
+
+/** 5. Negative: invalid option type */
+{
+    // @ts-expect-error - n must be a number
+    colExpr.str.replace("a", "b", { n: "2" });
 }

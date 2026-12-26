@@ -5,26 +5,32 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. reverse() returns ColumnExpr<string> */
 {
-    const fn = colExpr.str.reverse;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.reverse>>;
+    const rev = colExpr.str.reverse();
+    type _Test1_Return = Expect<Equal<typeof rev, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Chaining reverse() preserves ColumnExpr<string> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const chained = colExpr.str.reverse().str.reverse();
+    type _Test2_Chained = Expect<Equal<typeof chained, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts reverse() expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.reverse().alias("rev"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: reverse() takes no arguments */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - reverse() accepts 0 arguments
+    colExpr.str.reverse(1);
+}
+
+/** 5. Negative: reverse() does not accept a string argument */
+{
+    // @ts-expect-error - reverse() accepts 0 arguments
+    colExpr.str.reverse("foo");
 }

@@ -1,3 +1,4 @@
+
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
@@ -5,26 +6,44 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. contains with string pattern returns ColumnExpr<boolean> */
 {
-    const fn = colExpr.str.contains;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.contains>>;
+    const expr = colExpr.str.contains("he");
+    type _Test1 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. contains with RegExp pattern returns ColumnExpr<boolean> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.contains(/he/gi);
+    type _Test2 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts contains expression */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const selected = df.select(colExpr.str.contains("he").alias("out"));
+    type _Test3 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame filter accepts contains expression */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    const filtered = df.filter(colExpr.str.contains("he"));
+    type _Test4 = Expect<Equal<typeof filtered, DataFrame<RowRecord>>>;
+}
+
+/** 5. Chained after str.toLowerCase() preserves ColumnExpr<boolean> */
+{
+    const expr = colExpr.str.toLowerCase().str.contains("he");
+    type _Test5 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
+}
+
+/** 6. Negative: number argument is rejected */
+{
+    // @ts-expect-error - contains() expects a string or RegExp pattern
+    colExpr.str.contains(123);
+}
+
+/** 7. Negative: extra options argument is rejected */
+{
+    // @ts-expect-error - contains() only accepts 1 argument
+    colExpr.str.contains("he", { literal: true });
 }

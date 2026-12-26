@@ -5,26 +5,32 @@ import type { Expect, Equal } from "../../../testTypeHelper";
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. padEnd returns ColumnExpr<string> with width and fill */
 {
-    const fn = colExpr.str.padEnd;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.padEnd>>;
+    const expr = colExpr.str.padEnd(10, "-");
+    type _Test1_ReturnType = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. padEnd returns ColumnExpr<string> with optional fill omitted */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.padEnd(10);
+    type _Test2_OptionalFill = Expect<Equal<typeof expr, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. DataFrame select accepts str.padEnd expression */
 {
-    const selected = df.select(colExpr.alias("out"));
+    const selected = df.select(colExpr.str.padEnd(10, " ").alias("out"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Negative: width must be a number */
 {
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - width must be a number
+    colExpr.str.padEnd("10");
+}
+
+/** 5. Negative: fill must be a string */
+{
+    // @ts-expect-error - fill must be a string
+    colExpr.str.padEnd(10, 0);
 }

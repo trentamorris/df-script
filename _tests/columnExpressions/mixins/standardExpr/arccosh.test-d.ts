@@ -6,32 +6,61 @@ const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
-/** 1. Returns ColumnExpr */
+/** 1. Exact method signature */
+{
+    type _Test1_Sig = Expect<Equal<typeof numCol.arccosh, () => ColumnExpr<number>>>;
+}
+
+/** 2. Returns ColumnExpr<number> */
 {
     const res = numCol.arccosh();
-    type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
+    type _Test2_Return = Expect<Equal<typeof res, ColumnExpr<number>>>;
 }
 
-/** 2. Supports chaining with alias() */
+/** 3. Supports chaining with alias() */
 {
     const aliased = numCol.arccosh().alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<number>>>;
 }
 
-/** 3. Works inside df.select() */
+/** 4. Supports chaining with add() */
+{
+    const added = numCol.arccosh().add(1);
+    type _Test4_Add = Expect<Equal<typeof added, ColumnExpr<number>>>;
+}
+
+/** 5. Works inside df.select() */
 {
     const selected = df.select(numCol.arccosh().alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: unexpected string argument */
+/** 6. Works inside df.withColumns() */
+{
+    const withCol = df.withColumns(numCol.arccosh().alias("out"));
+    type _Test6_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 7. Negative: unexpected string argument */
 {
     // @ts-expect-error - arccosh() takes 0 arguments
     numCol.arccosh("invalid");
 }
 
-/** 5. Negative: unexpected number argument */
+/** 8. Negative: unexpected number argument */
 {
     // @ts-expect-error - arccosh() takes 0 arguments
     numCol.arccosh(123);
+}
+
+/** 9. Negative: unexpected boolean argument */
+{
+    // @ts-expect-error - arccosh() takes 0 arguments
+    numCol.arccosh(true);
+}
+
+/** 10. Negative: multiple unexpected arguments */
+{
+    // @ts-expect-error - arccosh() takes 0 arguments
+    numCol.arccosh(1, 2);
 }

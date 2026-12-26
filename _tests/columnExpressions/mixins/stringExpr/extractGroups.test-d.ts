@@ -17,14 +17,56 @@ const colExpr = $df.col<string>("s");
     type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. extractGroups returns ColumnExpr<unknown> for RegExp pattern */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const out = colExpr.str.extractGroups(/(?<k>\w+)/);
+    type _Test3_RegExp = Expect<Equal<typeof out, ColumnExpr<unknown>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. extractGroups returns ColumnExpr<unknown> for string pattern */
+{
+    const out = colExpr.str.extractGroups("(?<k>\\w+)");
+    type _Test4_String = Expect<Equal<typeof out, ColumnExpr<unknown>>>;
+}
+
+/** 5. DataFrame select accepts extractGroups result */
+{
+    const selected = df.select(colExpr.str.extractGroups(/(\w+)/).alias("out"));
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: invalid alias argument */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.str.extractGroups(/(\w+)/).alias(123);
+}
+
+/** 7. options param accepts empty object */
+{
+    const out = colExpr.str.extractGroups(/(\w+)/, {});
+    type _Test7_EmptyOpts = Expect<Equal<typeof out, ColumnExpr<unknown>>>;
+}
+
+/** 8. options param accepts asciiCaseInsensitive */
+{
+    const out = colExpr.str.extractGroups("(\\w+)", { asciiCaseInsensitive: true });
+    type _Test8_AsciiCase = Expect<Equal<typeof out, ColumnExpr<unknown>>>;
+}
+
+/** 9. options param accepts global */
+{
+    const out = colExpr.str.extractGroups("(\\w+)", { global: true });
+    type _Test9_Global = Expect<Equal<typeof out, ColumnExpr<unknown>>>;
+}
+
+/** 10. Negative: invalid pattern argument */
+{
+    // @ts-expect-error - pattern must be string or RegExp
+    colExpr.str.extractGroups(123);
+}
+
+/** 11. Negative: invalid option value */
+{
+    // @ts-expect-error - asciiCaseInsensitive must be boolean
+    colExpr.str.extractGroups("(\\w+)", { asciiCaseInsensitive: "yes" });
 }

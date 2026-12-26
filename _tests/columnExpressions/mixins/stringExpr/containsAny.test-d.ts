@@ -11,20 +11,38 @@ const colExpr = $df.col<string>("s");
     type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.containsAny>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type with string array is ColumnExpr<boolean> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const expr = colExpr.str.containsAny(["a", "b"]);
+    type _Test2_ReturnBool = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Return type with RegExp array is ColumnExpr<boolean> */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const expr = colExpr.str.containsAny([/a/, /b/i]);
+    type _Test3_ReturnBoolRegex = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. Return type with mixed string and RegExp array is ColumnExpr<boolean> */
+{
+    const expr = colExpr.str.containsAny(["a", /b/]);
+    type _Test4_ReturnBoolMixed = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
+}
+
+/** 5. DataFrame select accepts containsAny expression */
+{
+    const selected = df.select(colExpr.str.containsAny(["he"]).alias("out"));
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 6. Negative: non-array argument is rejected */
+{
+    // @ts-expect-error - containsAny() requires an array of patterns
+    colExpr.str.containsAny("hello");
+}
+
+/** 7. Negative: invalid alias argument */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.str.containsAny(["a"]).alias(123);
 }

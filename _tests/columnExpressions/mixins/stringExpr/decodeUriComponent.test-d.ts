@@ -2,7 +2,7 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["hello%20world"], g: ["a"] });
 const colExpr = $df.col<string>("s");
 
 /** 1. Namespace method exists on str */
@@ -11,20 +11,50 @@ const colExpr = $df.col<string>("s");
     type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.decodeUriComponent>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. Return type is ColumnExpr<string> */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const dec = colExpr.str.decodeUriComponent();
+    type _Test2_Return = Expect<Equal<typeof dec, ColumnExpr<string>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Zero-arg signature check */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const fn = colExpr.str.decodeUriComponent;
+    type _Test3_Sig = Expect<Equal<typeof fn, () => ColumnExpr<string>>>;
 }
 
-/** 4. Negative: invalid alias argument */
+/** 4. DataFrame select accepts decodeUriComponent() */
+{
+    const selected = df.select(colExpr.str.decodeUriComponent().alias("dec"));
+    type _Test4_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. DataFrame withColumns accepts decodeUriComponent() */
+{
+    const updated = df.withColumns(colExpr.str.decodeUriComponent().alias("dec"));
+    type _Test5_WithColumns = Expect<Equal<typeof updated, DataFrame<RowRecord>>>;
+}
+
+/** 6. over() returns ColumnExpr<string> */
+{
+    const win = colExpr.str.decodeUriComponent().over("g");
+    type _Test6_Over = Expect<Equal<typeof win, ColumnExpr<string>>>;
+}
+
+/** 7. Round-trip chaining returns ColumnExpr<string> */
+{
+    const rt = colExpr.str.encodeUriComponent().str.decodeUriComponent();
+    type _Test7_Chain = Expect<Equal<typeof rt, ColumnExpr<string>>>;
+}
+
+/** 8. Negative: decodeUriComponent takes no arguments */
+{
+    // @ts-expect-error - decodeUriComponent() expects 0 arguments
+    colExpr.str.decodeUriComponent(true);
+}
+
+/** 9. Negative: invalid alias argument */
 {
     // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    colExpr.str.decodeUriComponent().alias(123);
 }

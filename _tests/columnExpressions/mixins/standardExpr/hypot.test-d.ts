@@ -1,86 +1,111 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
-const res1 = numCol.hypot(2);
-
-/** 1. Accepts number literal */
+/** 1. Signature returns ColumnExpr<number> for number literal */
 {
-    type _Test1_Number = Expect<Equal<typeof res1, ColumnExpr<any>>>;
+    const res = numCol.hypot(2);
+    type _Test1 = Expect<Equal<typeof res, ColumnExpr<number>>>;
 }
 
-/** 2. Accepts ColumnExpr */
+/** 2. Accepts ColumnExpr<number> */
 {
-    const res2 = numCol.hypot($df.col<number>("b"));
-    type _Test2_Expr = Expect<Equal<typeof res1, typeof res2>>;
+    const res = numCol.hypot($df.col<number>("b"));
+    type _Test2 = Expect<Equal<typeof res, ColumnExpr<number>>>;
 }
 
-/** 3. Supports chaining with alias() */
+/** 3. Accepts bigint */
+{
+    const res = numCol.hypot(10n);
+    type _Test3 = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}
+
+/** 4. Accepts null */
+{
+    const res = numCol.hypot(null);
+    type _Test4 = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}
+
+/** 5. Accepts $df.lit() */
+{
+    const res = numCol.hypot($df.lit(5));
+    type _Test5 = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}
+
+/** 6. Supports chaining with alias() */
 {
     const aliased = numCol.hypot(2).alias("out");
-    type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
+    type _Test6 = Expect<Equal<typeof aliased, ColumnExpr<number>>>;
 }
 
-/** 4. Negative: missing required argument */
+/** 7. Supports chaining with over() */
+{
+    const windowed = numCol.hypot(2).max().over("g");
+    type _Test7 = Expect<Equal<typeof windowed, ColumnExpr<number>>>;
+}
+
+/** 8. Supports chaining with another hypot() */
+{
+    const chained = numCol.hypot(3).hypot(4);
+    type _Test8 = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 9. Negative: missing required argument */
 {
     // @ts-expect-error - hypot() requires an argument
     numCol.hypot();
 }
 
-/** 5. Negative: invalid boolean argument */
+/** 10. Negative: invalid boolean argument */
 {
     // @ts-expect-error - hypot() does not accept boolean
     numCol.hypot(true);
 }
 
-/** 6. Accepts bigint */
-{
-    const resBi = numCol.hypot(10n);
-    type _Test6_Bi = Expect<Equal<typeof resBi, ColumnExpr<any>>>;
-}
-
-/** 7. Accepts null */
-{
-    const resNull = numCol.hypot(null);
-    type _Test7_Null = Expect<Equal<typeof resNull, ColumnExpr<any>>>;
-}
-
-/** 8. Accepts lit */
-{
-    const resLit = numCol.hypot($df.lit(5));
-    type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
-}
-
-/** 9. Negative: invalid string argument */
+/** 11. Negative: invalid string argument */
 {
     // @ts-expect-error - hypot() does not accept string
     numCol.hypot("2");
 }
 
-/** 10. Negative: invalid undefined argument */
+/** 12. Negative: invalid undefined argument */
 {
     // @ts-expect-error - hypot() does not accept undefined
     numCol.hypot(undefined);
 }
 
-/** 11. Negative: invalid Date argument */
+/** 13. Negative: invalid Date argument */
 {
     // @ts-expect-error - hypot() does not accept Date
     numCol.hypot(new Date());
 }
 
-/** 12. Negative: invalid plain object argument */
+/** 14. Negative: invalid plain object argument */
 {
     // @ts-expect-error - hypot() does not accept plain object
     numCol.hypot({});
 }
 
-/** 13. Negative: invalid raw array argument */
+/** 15. Negative: invalid raw array argument */
 {
     // @ts-expect-error - hypot() does not accept raw array
     numCol.hypot([1, 2]);
+}
+
+/** 16. Negative: too many arguments */
+{
+    // @ts-expect-error - hypot() accepts exactly one argument
+    numCol.hypot(1, 2);
+}
+
+/** 17. Current typing: hypot() accepts ColumnExpr<string> (widened IExpr) */
+{
+    numCol.hypot($df.col<string>("s"));
+}
+
+/** 18. Current typing: hypot() accepts ColumnExpr<boolean> (widened IExpr) */
+{
+    numCol.hypot($df.col<boolean>("flag"));
 }

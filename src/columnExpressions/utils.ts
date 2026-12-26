@@ -42,7 +42,15 @@ export function evalUnaryOp(
 ): unknown {
     if (v == null) return null;
     const norm = _normDate(v);
-    return numeric && !_isNumericOperand(norm) ? null : fn(norm);
+    if (numeric && !_isNumericOperand(norm)) return null;
+    try {
+        return fn(norm);
+    } catch (e) {
+        if (typeof norm === "bigint" && e instanceof TypeError) {
+            return fn(Number(norm));
+        }
+        throw e;
+    }
 }
 
 /**
@@ -58,7 +66,15 @@ export function evalBinaryOp(
     if (v == null || r == null) return null;
     const normV = _normDate(v);
     const normR = _normDate(r);
-    return numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR)) ? null : fn(normV, normR);
+    if (numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR))) return null;
+    try {
+        return fn(normV, normR);
+    } catch (e) {
+        if (typeof normV === "bigint" && typeof normR === "bigint" && e instanceof TypeError) {
+            return fn(Number(normV), Number(normR));
+        }
+        throw e;
+    }
 }
 
 export function kleeneUnary(fn: (v: unknown) => unknown, options?: KleeneOpOptions) {

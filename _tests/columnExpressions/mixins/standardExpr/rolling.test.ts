@@ -463,7 +463,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(0, $df.col("a").sum());
     } catch (e: any) {
-        if (e.message.includes("windowSize must be a positive number")) caughtZero = true;
+        if (e.message.includes("windowSize must be >= 1")) caughtZero = true;
     }
     if (!caughtZero) throw new Error("Test 51 Failed: windowSize=0 did not throw");
 
@@ -471,7 +471,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(-2, $df.col("a").sum());
     } catch (e: any) {
-        if (e.message.includes("windowSize must be a positive number")) caughtNeg = true;
+        if (e.message.includes("windowSize must be >= 1")) caughtNeg = true;
     }
     if (!caughtNeg) throw new Error("Test 51 Failed: windowSize=-2 did not throw");
 
@@ -479,7 +479,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(NaN, $df.col("a").sum());
     } catch (e: any) {
-        if (e.message.includes("windowSize must be a positive number")) caughtNaN = true;
+        if (e.message.includes("windowSize must be >= 1")) caughtNaN = true;
     }
     if (!caughtNaN) throw new Error("Test 51 Failed: windowSize=NaN did not throw");
 }
@@ -490,7 +490,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(undefined as any, $df.col("a").sum());
     } catch (e: any) {
-        if (e.message.includes("windowSize must be a positive number")) caughtEmptyObj = true;
+        if (e.message.includes("windowSize must be >= 1")) caughtEmptyObj = true;
     }
     if (!caughtEmptyObj) throw new Error("Test 52 Failed: empty options object did not throw");
 }
@@ -555,7 +555,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(2, null as any);
     } catch (e: any) {
-        if (e.message.includes("second argument must be a reducer function")) caughtNull = true;
+        if (e.message.includes("expected a reducer function or ColumnExpr")) caughtNull = true;
     }
     if (!caughtNull) throw new Error("Test 58 Failed: rolling(2, null) did not throw");
 
@@ -563,7 +563,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
     try {
         $df.col("a").rolling(2, 42 as any);
     } catch (e: any) {
-        if (e.message.includes("second argument must be a reducer function")) caughtInvalidType = true;
+        if (e.message.includes("expected a reducer function or ColumnExpr")) caughtInvalidType = true;
     }
     if (!caughtInvalidType) throw new Error("Test 58 Failed: rolling(2, 42) did not throw");
 }
@@ -760,7 +760,7 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
         try {
             $df.col("v").rolling(badInput as any, (v) => v[0]);
         } catch (e: any) {
-            if (e.message.includes("windowSize must be a positive number")) {
+            if (e.message.includes("windowSize must be >= 1")) {
                 threw = true;
             }
         }

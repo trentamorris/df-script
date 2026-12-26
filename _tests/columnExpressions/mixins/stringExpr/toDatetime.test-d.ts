@@ -2,29 +2,23 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ s: ["hello"] });
+const df = $df.dataFrame({ s: ["2026-05-25T14:30:00Z"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. Namespace method exists on str */
+/** 1. Return type of toDatetime() is ColumnExpr<Date | null> */
 {
-    const fn = colExpr.str.toDatetime;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.str.toDatetime>>;
+    const expr = colExpr.str.toDatetime();
+    type _Test1_Return = Expect<Equal<typeof expr, ColumnExpr<Date | null>>>;
 }
 
-/** 2. Namespace property is accessible on ColumnExpr */
+/** 2. DataFrame select accepts toDatetime() expression */
 {
-    const ns = colExpr.str;
-    type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.str>>;
+    const selected = df.select(colExpr.str.toDatetime().alias("out"));
+    type _Test2_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 3. DataFrame select accepts ColumnExpr */
+/** 3. Negative: toDatetime() takes no arguments */
 {
-    const selected = df.select(colExpr.alias("out"));
-    type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
-
-/** 4. Negative: invalid alias argument */
-{
-    // @ts-expect-error - alias() requires a string
-    colExpr.alias(123);
+    // @ts-expect-error - toDatetime() accepts 0 arguments
+    colExpr.str.toDatetime("extra");
 }

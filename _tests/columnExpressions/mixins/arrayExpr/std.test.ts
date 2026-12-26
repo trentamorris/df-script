@@ -600,7 +600,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/std.test.ts...");
         .agg($df.col("a").arr.std().mean().alias("meanStd"))
         .sort({ by: "g" })
         .toDict();
-    assertEqual(aggOut.meanStd[0], 0, "Direct groupBy a");
+    assertApproxEqual(aggOut.meanStd[0], Math.SQRT2 / 2, 1e-12, "Direct groupBy a");
     assertApproxEqual(aggOut.meanStd[1], 10, 1e-12, "Direct groupBy b");
 }
 
@@ -611,6 +611,6 @@ console.log("Running columnExpressions/mixins/arrayExpr/std.test.ts...");
         .withColumns($df.col("a").arr.std().mean().over("g").alias("gMeanStd"))
         .toDict();
     assertApproxEqual(winOut.gMeanStd[0], 10, 1e-12, "Direct over() b");
-    assertEqual(winOut.gMeanStd[1], 0, "Direct over() a");
-    assertEqual(winOut.gMeanStd[2], 0, "Direct over() a[2]");
+    assertApproxEqual(winOut.gMeanStd[1], Math.SQRT2 / 2, 1e-12, "Direct over() a");
+    assertApproxEqual(winOut.gMeanStd[2], Math.SQRT2 / 2, 1e-12, "Direct over() a[2]");
 }

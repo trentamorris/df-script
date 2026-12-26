@@ -1,5 +1,5 @@
 import { DataFrame } from "../dataframe/dataframe";
-import type { RowRecord, DataFrameSchema, DataFrameDataArg } from "../types";
+import type { RowRecord, DataFrameSchema, DataFrameDataArg, StrictOptions } from "../types";
 
 /**
  * Constructs a new DataFrame from an array of row records or a column dictionary.
@@ -22,7 +22,8 @@ import type { RowRecord, DataFrameSchema, DataFrameDataArg } from "../types";
  */
 export function dataFrame<T extends RowRecord = RowRecord>(
     data: DataFrameDataArg<T>,
-    schema?: DataFrameSchema
+    schema?: DataFrameSchema,
+    options?: StrictOptions
 ): DataFrame<T> {
-    return new DataFrame<T>(data, schema);
+    return new DataFrame<T>(data, schema, undefined, options);
 }

@@ -1,7 +1,8 @@
 import { $df } from "df-script";
-import type { ColumnExpr } from "df-script";
+import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
+const df = $df.dataFrame({ a: [1, 2], b: [3, 4] });
 const numCol = $df.col<number>("a");
 
 const res1 = numCol.add(2);
@@ -81,4 +82,28 @@ const res1 = numCol.add(2);
 {
     // @ts-expect-error - add() does not accept raw array
     numCol.add([1, 2]);
+}
+
+/** 14. Works in df.select(), withColumns(), and over() */
+{
+    const selected = df.select(numCol.add(1).alias("out"));
+    type _Test14_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const withCol = df.withColumns(numCol.add($df.col<number>("b")).alias("sum"));
+    type _Test14_WithCol = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+    const windowed = numCol.add(1).over("a");
+    type _Test14_Over = Expect<Equal<typeof windowed, ColumnExpr<any>>>;
+}
+
+/** 15. Works on $df.lit() and bigint ColumnExpr */
+{
+    const litAdd = $df.lit(10).add(5);
+    type _Test15_Lit = Expect<Equal<typeof litAdd, ColumnExpr<any>>>;
+    const biAdd = $df.col<bigint>("bi").add(2n);
+    type _Test15_BigInt = Expect<Equal<typeof biAdd, ColumnExpr<any>>>;
+}
+
+/** 16. Negative: extra second argument */
+{
+    // @ts-expect-error - add() accepts only 1 argument
+    numCol.add(1, 2);
 }

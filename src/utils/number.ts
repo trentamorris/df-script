@@ -1,5 +1,6 @@
 /** @internalfile */
 import { isValidDateObj, unboxPrimitiveObj } from "./object";
+import type { NumericValue } from "../types";
 import type {
     NumericValidationOptions,
     ParseNumberOptions,
@@ -459,4 +460,13 @@ export function computeExponentialWeights(length: number, alpha: number): number
 
 export function computeHalfLifeDecay(delta: number, halfLife: number): number {
     return Math.exp((-Math.LN2 * Math.max(0, delta)) / halfLife);
+}
+
+/**
+ * Safely divides two numeric values (`number` or `bigint`), returning `null` on division by `0` or `0n`.
+ */
+export function safeDiv(v: NumericValue, r: NumericValue): NumericValue | null {
+    if (r === 0 || r === 0n) return null;
+    if (typeof v === "bigint" && typeof r === "bigint") return v / r;
+    return Number(v) / Number(r);
 }

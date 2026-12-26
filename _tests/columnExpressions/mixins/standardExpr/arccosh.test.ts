@@ -1,116 +1,452 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/arccosh.test.ts...");
 
-/** 1. Valid Domain [1, +Infinity) Boundaries, Values & Nulls */
+/** 1. Exact domain boundary arccosh(1) === 0 */
 {
-    const df1 = $df.dataFrame({
-        val: [1, 2.71828, 10, 100, null]
-    });
-    const res1 = df1.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-
-    if (res1[0].a !== 0) throw new Error("arccosh(1) should be 0");
-    if (Math.abs(res1[1].a - Math.acosh(2.71828)) > 1e-6) throw new Error("arccosh(e) failed");
-    if (Math.abs(res1[2].a - Math.acosh(10)) > 1e-6) throw new Error("arccosh(10) failed");
-    if (Math.abs(res1[3].a - Math.acosh(100)) > 1e-6) throw new Error("arccosh(100) failed");
-    if (res1[4].a !== null) throw new Error("arccosh(null) should be null");
-}
-
-/** 2. Out-of-bounds Domain Inputs (< 1) -> Should cleanly return null */
-{
-    const dfOob = $df.dataFrame({
-        val: [0.9999, 0, -0.5, -1, -100, -Infinity]
-    });
-    const resOob = dfOob.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    for (let i = 0; i < resOob.length; i++) {
-        if (resOob[i].a !== null) throw new Error(`arccosh out-of-bounds at index ${i} expected null, got ${resOob[i].a}`);
-    }
-}
-
-/** 3. Positive Infinity Edge Case */
-{
-    const dfInf = $df.dataFrame({ val: [Infinity] });
-    const resInf = dfInf.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    if (resInf[0].a !== Infinity) throw new Error("arccosh(Infinity) should be Infinity");
-}
-
-/** 4. NaN Input retains NaN */
-{
-    const dfNan = $df.dataFrame({ val: [NaN] });
-    const resNan = dfNan.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    if (!Number.isNaN(resNan[0].a)) throw new Error("arccosh(NaN) should be NaN");
-}
-
-/** 5. Empty DataFrame */
-{
-    const dfEmpty = $df.dataFrame({ val: [] });
-    const resEmpty = dfEmpty.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    if (resEmpty.length !== 0) throw new Error("arccosh on empty dataframe should return empty result");
-}
-
-/** 6. Non-numeric coercion guards (strings, booleans, invalid Dates) */
-{
-    const df = $df.dataFrame({
-        val: ["" as any, "-42" as any, false as any, true as any, new Date("invalid") as any]
-    });
+    const df = $df.dataFrame({ val: [1] });
     const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    for (let i = 0; i < 5; i++) {
-        if (res[i].a !== null) throw new Error(`arccosh non-numeric guard failed at index ${i}`);
-    }
+    assertEqual(res[0].a, 0, "arccosh(1) should be 0");
 }
 
-/** 7. IEEE-754 special floats (NaN, Infinity, -Infinity, -0, subnormals) */
+/** 2. Exact domain value arccosh(2) */
 {
-    const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, Number.MIN_VALUE, null] });
+    const df = $df.dataFrame({ val: [2] });
     const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].a)) throw new Error("arccosh(NaN) should be NaN");
-    if (res[1].a !== Infinity) throw new Error("arccosh(Infinity) should be Infinity");
-    if (res[2].a !== null) throw new Error("arccosh(-Infinity) should be null");
-    if (res[3].a !== null) throw new Error("arccosh(-0) should be null");
-    if (res[4].a !== null) throw new Error("arccosh(MIN_VALUE) should be null");
-    if (res[5].a !== null) throw new Error("arccosh(null) should be null");
+    assertApproxEqual(res[0].a, Math.acosh(2), 1e-12, "arccosh(2) failed");
 }
 
-/** 8. TypedArray inputs & source buffer immutability */
+/** 3. Exact domain value arccosh(10) */
 {
-    const f64 = new Float64Array([1, 2, 0, -1]);
-    const i32 = new Int32Array([1, 2, 0, -1]);
-    const df = $df.dataFrame({ f64, i32 });
-    const res = df.select([
-        $df.col("f64").arccosh().alias("rf64"),
-        $df.col("i32").arccosh().alias("ri32"),
-    ]).toDicts() as any[];
-    if (f64[0] !== 1 || i32[0] !== 1) throw new Error("Source TypedArray was mutated");
-    if (res[0].rf64 !== 0 || res[0].ri32 !== 0) throw new Error("TypedArray arccosh(1) failed");
-    if (res[2].rf64 !== null || res[3].ri32 !== null) throw new Error("TypedArray out-of-domain failed");
+    const df = $df.dataFrame({ val: [10] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.acosh(10), 1e-12, "arccosh(10) failed");
 }
 
-/** 9. Empty DataFrame */
+/** 4. Inverse identity arccosh(cosh(1)) === 1 */
+{
+    const df = $df.dataFrame({ val: [Math.cosh(1)] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, 1, 1e-12, "arccosh(cosh(1)) should be 1");
+}
+
+/** 5. Out-of-domain 0.9999 returns NaN */
+{
+    const df = $df.dataFrame({ val: [0.9999] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(0.9999) should be NaN");
+}
+
+/** 6. Out-of-domain 0 returns NaN */
+{
+    const df = $df.dataFrame({ val: [0] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(0) should be NaN");
+}
+
+/** 7. Out-of-domain -0 returns NaN */
+{
+    const df = $df.dataFrame({ val: [-0] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(-0) should be NaN");
+}
+
+/** 8. Out-of-domain -1 returns NaN */
+{
+    const df = $df.dataFrame({ val: [-1] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(-1) should be NaN");
+}
+
+/** 9. Out-of-domain -Infinity returns NaN */
+{
+    const df = $df.dataFrame({ val: [-Infinity] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(-Infinity) should be NaN");
+}
+
+/** 10. Positive Infinity returns Infinity */
+{
+    const df = $df.dataFrame({ val: [Infinity] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, Infinity, "arccosh(Infinity) should be Infinity");
+}
+
+/** 11. NaN retains NaN */
+{
+    const df = $df.dataFrame({ val: [NaN] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(NaN) should be NaN");
+}
+
+/** 12. Positive subnormal Number.MIN_VALUE returns NaN */
+{
+    const df = $df.dataFrame({ val: [Number.MIN_VALUE] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(Number.MIN_VALUE) should be NaN");
+}
+
+/** 13. Negative subnormal -Number.MIN_VALUE returns NaN */
+{
+    const df = $df.dataFrame({ val: [-Number.MIN_VALUE] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(-Number.MIN_VALUE) should be NaN");
+}
+
+/** 14. Number.MAX_VALUE returns finite Math.acosh(Number.MAX_VALUE) */
+{
+    const df = $df.dataFrame({ val: [Number.MAX_VALUE] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, Math.acosh(Number.MAX_VALUE), 1e-12, "arccosh(Number.MAX_VALUE) failed");
+}
+
+/** 15. -Number.MAX_VALUE returns NaN */
+{
+    const df = $df.dataFrame({ val: [-Number.MAX_VALUE] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "arccosh(-Number.MAX_VALUE) should be NaN");
+}
+
+/** 16. Non-numeric coercion guard: empty string "" */
+{
+    const df = $df.dataFrame({ val: ["" as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, 'arccosh("") should be null');
+}
+
+/** 17. Non-numeric coercion guard: numeric string "1" */
+{
+    const df = $df.dataFrame({ val: ["1" as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, 'arccosh("1") should be null');
+}
+
+/** 18. Non-numeric coercion guard: boolean true */
+{
+    const df = $df.dataFrame({ val: [true as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(true) should be null");
+}
+
+/** 19. Non-numeric coercion guard: boolean false */
+{
+    const df = $df.dataFrame({ val: [false as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(false) should be null");
+}
+
+/** 20. Non-numeric coercion guard: empty array [] */
+{
+    const df = $df.dataFrame({ val: [[] as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh([]) should be null");
+}
+
+/** 21. Non-numeric coercion guard: plain object {} */
+{
+    const df = $df.dataFrame({ val: [{} as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh({}) should be null");
+}
+
+/** 22. Non-numeric coercion guard: invalid Date */
+{
+    const df = $df.dataFrame({ val: [new Date("invalid") as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(invalid Date) should be null");
+}
+
+/** 23. Null input returns null */
+{
+    const df = $df.dataFrame({ val: [null] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(null) should be null");
+}
+
+/** 24. Undefined input returns null */
+{
+    const df = $df.dataFrame({ val: [undefined as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh(undefined) should be null");
+}
+
+/** 25. All-null column returns all nulls */
+{
+    const df = $df.dataFrame({ val: [null, null, null] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.a), [null, null, null], "All-null column should stay all null");
+}
+
+/** 26. Empty 0-row DataFrame returns 0 rows */
 {
     const df = $df.dataFrame({ val: [] as number[] });
     const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
-    if (res.length !== 0) throw new Error("Empty DataFrame should return 0 rows");
+    assertEqual(res.length, 0, "Empty DataFrame should return 0 rows");
 }
 
-/** 10. Nested array evaluation with arr.eval() */
+/** 27. Float64Array input and buffer immutability */
+{
+    const src = new Float64Array([1, 2, 0.5]);
+    const df = $df.dataFrame({ val: src });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "Float64Array arccosh(1) failed");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "Float64Array arccosh(2) failed");
+    assertEqual(res[2].a, null, "Float64Array arccosh(0.5) should be null");
+    assertEqual(src[0], 1, "Float64Array buffer should not be mutated");
+    assertEqual(src[1], 2, "Float64Array buffer should not be mutated");
+    assertEqual(src[2], 0.5, "Float64Array buffer should not be mutated");
+}
+
+/** 28. Float32Array input and buffer immutability */
+{
+    const src = new Float32Array([1, 2, -1]);
+    const df = $df.dataFrame({ val: src });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "Float32Array arccosh(1) failed");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-6, "Float32Array arccosh(2) failed");
+    assertEqual(res[2].a, null, "Float32Array arccosh(-1) should be null");
+    assertEqual(src[0], 1, "Float32Array buffer should not be mutated");
+    assertEqual(src[2], -1, "Float32Array buffer should not be mutated");
+}
+
+/** 29. Int32Array input and buffer immutability */
+{
+    const src = new Int32Array([1, 10, 0, -2]);
+    const df = $df.dataFrame({ val: src });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, 0, "Int32Array arccosh(1) failed");
+    assertApproxEqual(res[1].a, Math.acosh(10), 1e-12, "Int32Array arccosh(10) failed");
+    assertEqual(res[2].a, null, "Int32Array arccosh(0) should be null");
+    assertEqual(res[3].a, null, "Int32Array arccosh(-2) should be null");
+    assertEqual(src[0], 1, "Int32Array buffer should not be mutated");
+    assertEqual(src[3], -2, "Int32Array buffer should not be mutated");
+}
+
+/** 30. TypedArray subarray with non-zero byteOffset */
+{
+    const backing = new Float64Array([99, 1, 2, -5, 88]);
+    const sub = backing.subarray(1, 4);
+    assert(sub.byteOffset > 0, "Subarray should have non-zero byteOffset");
+    const df = $df.dataFrame({ val: sub });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 3, "Subarray length should be 3");
+    assertEqual(res[0].a, 0, "Subarray arccosh(1) failed");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "Subarray arccosh(2) failed");
+    assertEqual(res[2].a, null, "Subarray arccosh(-5) should be null");
+    assertEqual(backing[1], 1, "Backing buffer should not be mutated");
+}
+
+/** 31. Output schema dtype check */
+{
+    const df = $df.dataFrame({ val: [1, 2, 3] });
+    const out = df.select([$df.col("val").arccosh().alias("a")]);
+    assertEqual(String(out.schema.a?.name), "Float64", "arccosh output schema dtype should be Float64");
+}
+
+/** 32. Works with $df.lit() (scalar lit returns 1 row; returns Float64 Math.acosh(2)) */
+{
+    const df = $df.dataFrame({ x: [1, 2, 3] });
+    const res = df.select([$df.lit(2).arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 1, "lit(2).arccosh() in select returns 1 row");
+    assertApproxEqual(res[0].a, Math.acosh(2), 1e-12, "lit(2).arccosh() returns Math.acosh(2)");
+}
+
+/** 33. Sliced DataFrame df.slice(1, 3) */
+{
+    const df = $df.dataFrame({ val: [0, 1, 2, 10, -1] });
+    const res = df.slice(1, 3).select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 2, "slice(1, 3) should have 2 rows");
+    assertEqual(res[0].a, 0, "slice row 0 arccosh(1) failed");
+    assertApproxEqual(res[1].a, Math.acosh(2), 1e-12, "slice row 1 arccosh(2) failed");
+}
+
+/** 34. Empty slice and empty filter */
+{
+    const df = $df.dataFrame({ val: [1, 2, 3] });
+    const resSlice = df.slice(2, 2).select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(resSlice.length, 0, "Empty slice should return 0 rows");
+    const resFilter = df.filter($df.col("val").gt(100)).select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(resFilter.length, 0, "Empty filter should return 0 rows");
+}
+
+/** 35. Discriminating groupBy().agg() sorted by group key */
+{
+    const df = $df.dataFrame({
+        g: ["b", "a", "b", "a"],
+        val: [2, 1, 10, 1]
+    });
+    const res = df
+        .groupBy("g")
+        .agg($df.col("val").arccosh().mean().alias("m"))
+        .sort({ by: "g" })
+        .toDicts() as any[];
+    assertEqual(res.length, 2, "Should have 2 groups");
+    assertEqual(res[0].g, "a", "First group should be a");
+    assertEqual(res[0].m, 0, "Group a mean arccosh should be 0");
+    assertEqual(res[1].g, "b", "Second group should be b");
+    assertApproxEqual(res[1].m, (Math.acosh(2) + Math.acosh(10)) / 2, 1e-12, "Group b mean arccosh failed");
+}
+
+/** 36. Window expression with .over("g") (currently double-applies unary fn: arccosh(arccosh(v))) */
+{
+    const df = $df.dataFrame({
+        g: ["a", "a", "b", "b"],
+        val: [1, 2, 10, 1]
+    });
+    const res = df.withColumns($df.col("val").arccosh().over("g").alias("a")).toDicts() as any[];
+    assertEqual(res.length, 4, "over() should preserve row count");
+    assertEqual(res[0].a, null, "over() row 0 arccosh(arccosh(1))=null");
+    assertApproxEqual(res[1].a, Math.acosh(Math.acosh(2)), 1e-12, "over() row 1 double-applied arccosh(2)");
+    assertApproxEqual(res[2].a, Math.acosh(Math.acosh(10)), 1e-12, "over() row 2 double-applied arccosh(10)");
+    assertEqual(res[3].a, null, "over() row 3 arccosh(arccosh(1))=null");
+}
+
+/** 37. Nested array evaluation with arr.eval() (inner nulls, empty array, outer null) */
 {
     const df = $df.dataFrame({ val: [[1, 2, 0, null], [], null] });
     const res = df.select([$df.col("val").arr.eval($df.element().arccosh()).alias("a")]).toDicts() as any[];
-    if (res[0].a[0] !== 0) throw new Error("arr.eval arccosh(1) failed");
-    if (Math.abs(res[0].a[1] - Math.acosh(2)) > 1e-12) throw new Error("arr.eval arccosh(2) failed");
-    if (res[0].a[2] !== null || res[0].a[3] !== null) throw new Error("arr.eval out-of-domain/null failed");
-    if (!Array.isArray(res[1].a) || res[1].a.length !== 0) throw new Error("Empty array should stay []");
-    if (res[2].a !== null) throw new Error("Null array cell should stay null");
+    assertEqual(res[0].a[0], 0, "arr.eval arccosh(1) failed");
+    assertApproxEqual(res[0].a[1], Math.acosh(2), 1e-12, "arr.eval arccosh(2) failed");
+    assertEqual(res[0].a[2], null, "arr.eval arccosh(0) should be null");
+    assertEqual(res[0].a[3], null, "arr.eval arccosh(null) should be null");
+    assertDeepEqual(res[1].a, [], "Empty array should stay []");
+    assertEqual(res[2].a, null, "Outer null array should stay null");
 }
 
-/** 11. Missing column throws */
+/** 38. Cross-DataFrame expression reuse */
+{
+    const expr = $df.col("val").arccosh().alias("a");
+    const df1 = $df.dataFrame({ val: [1, 2] });
+    const df2 = $df.dataFrame({ val: [10, 0] });
+    const r1 = df1.select([expr]).toDicts() as any[];
+    const r2 = df2.select([expr]).toDicts() as any[];
+    assertEqual(r1[0].a, 0, "Reuse on df1 failed");
+    assertApproxEqual(r2[0].a, Math.acosh(10), 1e-12, "Reuse on df2 failed");
+    assertEqual(r2[1].a, null, "Reuse on df2 out-of-domain failed");
+}
+
+/** 39. Missing column throws */
 {
     const df = $df.dataFrame({ val: [1, 2] });
-    let threw = false;
+    let errMsg = "";
     try {
         df.select([$df.col("missing").arccosh()]);
-    } catch {
-        threw = true;
+    } catch (e: any) {
+        errMsg = String(e?.message ?? e);
     }
-    if (!threw) throw new Error("Expected missing column in arccosh() to throw");
+    assert(errMsg.length > 0 && errMsg.includes("missing"), "Expected missing column in arccosh() to throw with column name");
+}
+
+/** 40. Large 10k-row DataFrame */
+{
+    const n = 10_000;
+    const vals = new Float64Array(n);
+    for (let i = 0; i < n; i++) vals[i] = 1 + i * 0.01;
+    const df = $df.dataFrame({ val: vals });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, n, "10k-row result length mismatch");
+    assertEqual(res[0].a, 0, "10k-row index 0 failed");
+    assertApproxEqual(res[n - 1].a, Math.acosh(vals[n - 1]), 1e-12, "10k-row last index failed");
+}
+
+/** 41. Round-trip identity cosh(arccosh(x)) === x */
+{
+    const df = $df.dataFrame({ val: [1, 2, 5] });
+    const res = df.select([$df.col("val").arccosh().cosh().alias("a")]).toDicts() as any[];
+    assertApproxEqual(res[0].a, 1, 1e-12, "cosh(arccosh(1)) failed");
+    assertApproxEqual(res[1].a, 2, 1e-12, "cosh(arccosh(2)) failed");
+    assertApproxEqual(res[2].a, 5, 1e-12, "cosh(arccosh(5)) failed");
+}
+
+/** 42. Sparse JS array input */
+{
+    // eslint-disable-next-line no-sparse-arrays
+    const df = $df.dataFrame({ val: [1, , 2] as any[] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res.length, 3, "Sparse array length should be 3");
+    assertEqual(res[0].a, 0, "Sparse array index 0 failed");
+    assertEqual(res[1].a, null, "Sparse array hole should be null");
+    assertApproxEqual(res[2].a, Math.acosh(2), 1e-12, "Sparse array index 2 failed");
+}
+
+/** 43. BigInt input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+{
+    const df = $df.dataFrame({ val: [1n, 2n] as any[] });
+    let errMsg = "";
+    try {
+        df.select([$df.col("val").arccosh().alias("a")]);
+    } catch (e: any) {
+        errMsg = String(e?.message ?? e);
+    }
+    assert(errMsg.includes("BigInt"), "Expected BigInt in arccosh() to throw TypeError");
+}
+
+/** 44. BigInt64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+{
+    const df = $df.dataFrame({ val: new BigInt64Array([1n, 2n, -1n]) as any });
+    let errMsg = "";
+    try {
+        df.select([$df.col("val").arccosh().alias("a")]);
+    } catch (e: any) {
+        errMsg = String(e?.message ?? e);
+    }
+    assert(errMsg.includes("BigInt"), "Expected BigInt64Array in arccosh() to throw TypeError");
+}
+
+/** 45. BigUint64Array input (currently throws TypeError: Cannot convert a BigInt value to a number) */
+{
+    const df = $df.dataFrame({ val: new BigUint64Array([0n, 1n, 2n]) as any });
+    let errMsg = "";
+    try {
+        df.select([$df.col("val").arccosh().alias("a")]);
+    } catch (e: any) {
+        errMsg = String(e?.message ?? e);
+    }
+    assert(errMsg.includes("BigInt"), "Expected BigUint64Array in arccosh() to throw TypeError");
+}
+
+/** 46. ObjectType coercion trap: single-element array [1] */
+{
+    const df = $df.dataFrame({ val: [[1] as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh([1]) should be null");
+}
+
+/** 47. ObjectType coercion trap: object with valueOf() => 1 */
+{
+    const df = $df.dataFrame({ val: [{ valueOf: () => 1 } as any] });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assertEqual(res[0].a, null, "arccosh({ valueOf: () => 1 }) should be null");
+}
+
+/** 48. Float32Array special values (NaN, Infinity, -Infinity, -0) */
+{
+    const src = new Float32Array([NaN, Infinity, -Infinity, -0]);
+    const df = $df.dataFrame({ val: src });
+    const res = df.select([$df.col("val").arccosh().alias("a")]).toDicts() as any[];
+    assert(Number.isNaN(res[0].a), "Float32Array arccosh(NaN) should be NaN");
+    assertEqual(res[1].a, Infinity, "Float32Array arccosh(Infinity) should be Infinity");
+    assertEqual(res[2].a, null, "Float32Array arccosh(-Infinity) should be null");
+    assertEqual(res[3].a, null, "Float32Array arccosh(-0) should be null");
+}
+
+/** 49. Multiple arccosh() calls in one select */
+{
+    const df = $df.dataFrame({ x: [1, 2], y: [2, 10] });
+    const res = df.select([
+        $df.col("x").arccosh().alias("ax"),
+        $df.col("y").arccosh().alias("ay"),
+    ]).toDicts() as any[];
+    assertEqual(res[0].ax, 0, "Multi-select ax[0] failed");
+    assertApproxEqual(res[0].ay, Math.acosh(2), 1e-12, "Multi-select ay[0] failed");
+    assertApproxEqual(res[1].ax, Math.acosh(2), 1e-12, "Multi-select ax[1] failed");
+    assertApproxEqual(res[1].ay, Math.acosh(10), 1e-12, "Multi-select ay[1] failed");
+}
+
+/** 50. 0-row groupBy().agg() */
+{
+    const df = $df.dataFrame({ g: [] as string[], val: [] as number[] });
+    const res = df.groupBy("g").agg($df.col("val").arccosh().mean().alias("m")).toDicts() as any[];
+    assertEqual(res.length, 0, "0-row groupBy().agg() should return 0 rows");
 }

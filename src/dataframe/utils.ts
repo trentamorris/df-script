@@ -3,7 +3,7 @@ import { DataType, DatetimeType, DurationType, ArrayType, StructType, Float64Typ
 import { isExpr } from "../columnExpressions/exprBase";
 import { isValidBigInt, isValidBinary, isArrayOfType, unboxPrimitiveObj, typedArrayTagGetter } from "../utils";
 /** @internalfile */
-import type { IExpr, ColumnData, ColumnDict, ColumnOrExprArg, DataFrameSchema, RowRecord } from "../types"
+import type { IExpr, ColumnData, ColumnDict, ColumnOrExprArg, DataFrameSchema, RowRecord, StrictOptions } from "../types"
 import type { GroupMap, JoinOptions, JoinAsofOptions, JoinWhereOptions, WritableStreamTarget, WriteFileTargetArg } from "./types"
 import { DataFrame } from "./dataframe"
 import { DataTypeRegistry, type RegisteredDataType } from "../datatypes"
@@ -114,7 +114,8 @@ export function columnsToRows<T extends RowRecord = RowRecord>(columns: ColumnDi
     return rows as T[];
 }
 
-export function inferColumnType(col: ColumnData): RegisteredDataType {
+export function inferColumnType(col: ColumnData, options?: StrictOptions): RegisteredDataType {
+    const strict = options?.strict ?? true;
     if (col.length === 0) return DataTypeRegistry.Utf8;
     let isBoolean = true;
     let fitsInInt32 = true;
@@ -157,7 +158,7 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
         }
         if (typeof val !== "number") {
             isNumeric = false;
-        } else if (fitsInInt32 && !isValidInt(val, { range: "Int32" })) {
+        } else if (fitsInInt32 && (Object.is(val, -0) || !isValidInt(val, { range: "Int32" }))) {
             fitsInInt32 = false;
         }
         if (!isDateObj && (typeof val !== "string" || isNaN(Date.parse(val)))) {
@@ -168,18 +169,20 @@ export function inferColumnType(col: ColumnData): RegisteredDataType {
         }
 
         if (!isBinary && !isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject) {
+            if (strict) throw new TypeError("Cannot infer a single column type from mixed incompatible values");
             return DataTypeRegistry.Utf8;
         }
     }
 
     if (!hasNonNull) return DataTypeRegistry.Null;
     if (isBinary) return DataTypeRegistry.Binary;
-    if (isArrayVal) return DataTypeRegistry.Array(inferColumnType(allArrayElements));
+    if (isArrayVal) return DataTypeRegistry.Array(inferColumnType(allArrayElements, { strict }));
     if (isBoolean) return DataTypeRegistry.Boolean;
     if (isBigInt) return fitsInInt64 ? DataTypeRegistry.Int64 : DataTypeRegistry.UInt64;
     if (isNumeric) return fitsInInt32 ? DataTypeRegistry.Int32 : DataTypeRegistry.Float64;
     if (isDate && hasDateObj) return DataTypeRegistry.Datetime;
     if (isObject) return DataTypeRegistry.Object;
+    if (strict) throw new TypeError("Cannot infer a single column type from mixed incompatible values");
     return DataTypeRegistry.Utf8;
 }
 
@@ -894,16 +897,15 @@ export function resolveExprOutputType(
     colSample?: ColumnData | unknown[]
 ): RegisteredDataType | undefined {
     if (!expr) return undefined;
-
-    // 1. Direct explicit overrides
     if (expr._castType) return expr._castType;
-    if ((expr as ColumnExprInternal)._targetType instanceof DataType) return (expr as unknown as { _targetType: RegisteredDataType })._targetType;
 
-    const colName = expr._colName;
-    const baseType = colName ? schema[colName] : undefined;
-    const isBareCol = (!expr._ops || expr._ops.length === 0) && !expr._aggFn && !expr._evaluateWindow;
+    const target = (expr as ColumnExprInternal)._targetType;
+    if (target instanceof DataType) return target as RegisteredDataType;
 
-    if (baseType && isBareCol && !expr._isUnnest) return baseType;
+    const baseType = expr._colName ? schema[expr._colName] : undefined;
+    const isBareCol = !expr._ops?.length && !expr._aggFn && !expr._evaluateWindow && !expr._isUnnest;
+    const preserveEmpty = (expr as { _preserveType?: boolean })._preserveType && !colSample?.length;
+    if (baseType && (isBareCol || (preserveEmpty && baseType.name !== "Null"))) return baseType;
 
     // 3. Literals
     if (expr._isLiteral && expr._literalValue !== undefined) {

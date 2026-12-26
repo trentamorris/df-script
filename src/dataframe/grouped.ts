@@ -102,19 +102,30 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
             const targetKey = e._outputName || e._colName || ALL_COLUMNS_MARKER;
 
             let evaluated: ColumnDict[string];
-            if (!e._aggFn) {
+            const isKeyExpr = !e._aggFn && e._colName != null && (e._colName in newColumns) && !e._ops?.length;
+            if (isKeyExpr) {
                 evaluated = e._evaluate(newColumns, numGroups);
             } else {
                 const pre = e._evaluatePre(e._groupingOpsIndex, this._parentColumns, this._parentHeight);
-                const aggregated = new Array(numGroups);
+                const grouped = new Array(numGroups);
                 for (let g = 0; g < numGroups; g++) {
                     const indices = groupIndicesList[g];
-                    aggregated[g] = e._aggFn(gatherColumnByIndices(pre, indices) as unknown[]);
+                    const slice = gatherColumnByIndices(pre, indices) as unknown[];
+                    if (e._aggFn) {
+                        grouped[g] = e._aggFn(slice);
+                    } else if (e._evaluateWindow) {
+                        const winLen = slice.length;
+                        const winOut = new Array(winLen);
+                        for (let k = 0; k < winLen; k++) winOut[k] = e._evaluateWindow(slice, indices, k);
+                        grouped[g] = winOut;
+                    } else {
+                        grouped[g] = slice;
+                    }
                 }
-                evaluated = e._evaluatePost(e._groupingOpsIndex, aggregated, newColumns);
+                evaluated = e._aggFn ? e._evaluatePost(e._groupingOpsIndex, grouped, newColumns) : grouped;
             }
 
-            const type = resolveExprOutputType(e, this._parentSchema, evaluated)
+            const type = (e._aggFn || isKeyExpr ? resolveExprOutputType(e, this._parentSchema, evaluated) : undefined)
                 || inferColumnType(evaluated)
                 || this._parentSchema[targetKey]
                 || DataTypeRegistry.Utf8;
