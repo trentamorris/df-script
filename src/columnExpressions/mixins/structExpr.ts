@@ -11,14 +11,12 @@ import { createDelegatingProxy } from "../utils";
  * @syntax $df.col(<column_name>).struct.{symbol}(...)
  */
 
-const STRUCT_METHODS = new Set(["field", "renameFields", "withFields", "unnest"]);
-
 export class StructExprNamespace {
     _expr: ColumnExpr<unknown>;
 
     constructor(expr: ColumnExpr<unknown>) {
         this._expr = expr;
-        return createDelegatingProxy(this, (prop, target) => STRUCT_METHODS.has(prop) ? undefined : target.field(prop));
+        return createDelegatingProxy(this, (prop, target) => prop in Object.getPrototypeOf(target) ? undefined : target.field(prop));
     }
 
     /**
