@@ -63,8 +63,13 @@ export function isObj(v: unknown): v is Record<PropertyKey, unknown> {
     return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-export function isSafeObjPropertyKey(key: unknown): key is string {
-    return typeof key === "string" && !(DANGEROUS_OBJ_PROPERTIES as readonly string[]).includes(key);
+export function isSafeObjPropertyKey(
+    key: unknown,
+    options: { allowConstructor?: boolean } = {}
+): key is string {
+    if (typeof key !== "string") return false;
+    if (options.allowConstructor && key === "constructor") return true;
+    return !(DANGEROUS_OBJ_PROPERTIES as readonly string[]).includes(key);
 }
 
 export function isPlainObj(v: unknown): v is Record<PropertyKey, unknown> {

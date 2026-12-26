@@ -5,7 +5,7 @@ import { createSafeJsonReplacer } from "../utils/json"
 import type { IExpr, ColumnData, ColumnDict, ColumnKeyArg, ColumnOrExprArg, ConcatOptions, DataFrameDataArg, RenameMappingArg, RowRecord, DataFrameSchema, ExplodeOptions, IntoExpr, IntoExprArg, FillOptions, FillTarget, SortArrayOptions, CastOptions, StrictOptions } from "../types"
 import type { CastTargetArg, DataFrameColumns, DataFrameShape, DynamicIndexColumnArg, EqualsOptions, FilterPredicateArg, GroupByDynamicOptions, InsertColumnArg, IterRowResult, IterRowsOptions, JoinAsofOptions, JoinMaintainOrder, JoinOptions, JoinWhereArg, JoinWhereOptions, LimitOptions, PartitionByKey, PartitionByOptions, PartitionByResult, PivotOptions, Rename, RowPredicateFn, SelectArg, SortOptions, TransposeOptions, UnpivotOptions, UnstackOptions, WritableStreamTarget, WriteFileTargetArg, WriteJSONOptions } from "./types"
 import { DataTypeRegistry, DataType, type RegisteredDataType } from "../datatypes"
-import { isArrayOrTypedArray, toValidArray, toArrayOfType, isObj, isRegExp, clamp, stringifyCSV, compareScalarValues, filterByMask, toDuration, toValidDate, toValidNumber, isValidNumber, binarySearch, addCalendarDuration, parseDurationInterval, createUTCDate, type WriteCSVOptions } from "../utils"
+import { isArrayOrTypedArray, toValidArray, toArrayOfType, isObj, isRegExp, isSafeObjPropertyKey, clamp, stringifyCSV, compareScalarValues, filterByMask, toDuration, toValidDate, toValidNumber, isValidNumber, binarySearch, addCalendarDuration, parseDurationInterval, createUTCDate, type WriteCSVOptions } from "../utils"
 import { assertColumnExists, assertHeight, DataFrameError, ShapeError, InvalidArgumentError, IOStreamError } from "../exceptions"
 import { concat } from "../functions/concat"
 import {
@@ -1514,7 +1514,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
         for (let i = 0; i < numExprs; i++) {
             const targetKey = targetKeys[i];
-            if (targetKey === "__proto__") continue;
+            if (!isSafeObjPropertyKey(targetKey, { allowConstructor: true })) continue;
             let col = evaluatedCols[i];
             const hasRowMap = col && (col as { rowMap?: Int32Array }).rowMap;
 
@@ -1538,7 +1538,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
         for (let i = 0; i < numExprs; i++) {
             const expr = expandedExprs[i];
             const targetKey = targetKeys[i];
-            if (targetKey === "__proto__") continue;
+            if (!isSafeObjPropertyKey(targetKey, { allowConstructor: true })) continue;
             const col = evaluatedCols[i];
 
             if (this._isPlainCol(expr) && !activeRowMap && !shouldCollapse) {
