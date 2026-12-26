@@ -1159,8 +1159,8 @@
       "getters": [
         "struct"
       ],
-      "lineEnd": 148,
-      "lineStart": 135,
+      "lineEnd": 150,
+      "lineStart": 137,
       "name": "StructExpr",
       "visibility": "public"
     },
@@ -1170,8 +1170,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "lineEnd": 125,
-      "lineStart": 14,
+      "lineEnd": 127,
+      "lineStart": 16,
       "methods": [
         "field",
         "renameFields",
@@ -1181,9 +1181,9 @@
       "name": "StructExprNamespace",
       "properties": [
         {
-          "name": "_expr",
+          "name": "[_STRUCT_EXPR]",
           "type": "ColumnExpr<unknown>",
-          "visibility": "internal"
+          "visibility": "public"
         }
       ],
       "visibility": "public"
@@ -2373,6 +2373,15 @@
       "name": "ZONE_OFFSET_REGEX",
       "value": "new RegExp(`(?:Z|${_SIGN_PATTERN}\\\\d{2}(?::?\\\\d{2})?)$`, \"i\")",
       "visibility": "public"
+    },
+    "columnExpressions/mixins/structExpr.ts:_STRUCT_EXPR": {
+      "exported": false,
+      "filePath": "columnExpressions/mixins/structExpr.ts",
+      "lineEnd": 14,
+      "lineStart": 14,
+      "name": "_STRUCT_EXPR",
+      "value": "Symbol()",
+      "visibility": "internal"
     },
     "columnExpressions/utils.ts:_isNumericOperand": {
       "exported": false,
@@ -33781,7 +33790,7 @@
             "/** 48. Form feed, vertical tab, line separator, paragraph separator round-trip under /u */\n{\n    const samples = [\"\\f\", \"\\v\", \"\\u2028\", \"\\u2029\"];\n    const df = $df.dataFrame({ s: samples });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e as string[];\n    for (let i = 0; i < samples.length; i++) {\n        const re = new RegExp(`^${escaped[i]}$`, \"u\");\n        assert(re.test(samples[i]), `Special whitespace char at index ${i} should round-trip under /u`);\n    }\n}",
             "/** 49. Escaped null byte / control char followed by digits */\n{\n    const input = \"\\x00123\\x019\";\n    const df = $df.dataFrame({ s: [input] });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e[0] as string;\n    const re = new RegExp(`^${escaped}$`, \"u\");\n    assert(re.test(input), \"Escaped control chars followed by digits should match exact input under /u\");\n    assert(!re.test(\"\\x001239\"), \"Escaped control chars followed by digits should not drop control char\");\n}",
             "/** 50. Safe embedding inside character class [...] under /u */\n{\n    const special = \"^-[]\\\\\";\n    const df = $df.dataFrame({ s: [special] });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e[0] as string;\n    const re = new RegExp(`^[${escaped}]$`, \"u\");\n    for (let i = 0; i < special.length; i++) {\n        assert(re.test(special[i]), `Character class containing escaped '${special[i]}' should match it under /u`);\n    }\n    assert(!re.test(\"a\"), \"Character class containing escaped specials should not match 'a'\");\n}",
-            "/** 51. Reversed surrogate pair and lone surrogates adjacent to emoji */\n{\n    const samples = [\"\\uDC00\\uD800\", \"\\uD800😀\\uDC00\"];\n    const df = $df.dataFrame({ s: samples });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e as string[];\n    for (let i = 0; i < samples.length; i++) {\n        const re = new RegExp(`^${escaped[i]}$`);\n        assert(re.test(samples[i]), `Surrogate sequence at index ${i} should match itself`);\n    }\n}",
+            "/** 51. Reversed surrogate pair and lone surrogates adjacent to emoji */\n{\n    const samples = [\"\\uDC00\\uD800\", \"\\uD800\\uD83D\\uDE00\\uDC00\"];\n    const df = $df.dataFrame({ s: samples });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e as string[];\n    for (let i = 0; i < samples.length; i++) {\n        const re = new RegExp(`^${escaped[i]}$`);\n        assert(re.test(samples[i]), `Surrogate sequence at index ${i} should match itself`);\n    }\n}",
             "/** 52. Combining diacritics (NFD 'e\\\\u0301') pass through unchanged and match strictly */\n{\n    const nfd = \"e\\u0301\";\n    const nfc = \"\\u00e9\";\n    const df = $df.dataFrame({ s: [nfd] });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex().alias(\"e\")).toDict().e[0] as string;\n    assertEqual(escaped, nfd);\n    const re = new RegExp(`^${escaped}$`, \"u\");\n    assert(re.test(nfd), \"NFD sequence should match NFD\");\n    assert(!re.test(nfc), \"NFD sequence should not match NFC\");\n}",
             "/** 53. nonAlphanumericAscii mode: empty, null, undefined, pure alphanumeric */\n{\n    const df = $df.dataFrame({ s: [\"\", null, undefined, \"abcXYZ012\"] });\n    const out = df.select($df.col(\"s\").str.escapeRegex({ mode: \"nonAlphanumericAscii\" }).alias(\"e\")).toDict().e;\n    assertDeepEqual(out, [\"\", null, null, \"abcXYZ012\"]);\n}",
             "/** 54. nonAlphanumericAscii mode round-trips punctuation and whitespace in non-u RegExp */\n{\n    const samples = [\"a.b+c?d*e\", \"hello world\\t\\n\", \"([{}])^$|\\\\\"];\n    const df = $df.dataFrame({ s: samples });\n    const escaped = df.select($df.col(\"s\").str.escapeRegex({ mode: \"nonAlphanumericAscii\" }).alias(\"e\")).toDict().e as string[];\n    for (let i = 0; i < samples.length; i++) {\n        const re = new RegExp(`^${escaped[i]}$`);\n        assert(re.test(samples[i]), `nonAlphanumericAscii sample at index ${i} should round-trip in non-u RegExp`);\n    }\n}",
@@ -38824,13 +38833,13 @@
             "/** 34. 9-digit fractional seconds truncates to milliseconds */\n{\n    const df = $df.dataFrame({ s: [\"14:30:15.123456789\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"14:30:15.123\", \"9-digit fractional seconds\");\n}",
             "/** 35. Midnight-wrapping positive timezone offset */\n{\n    const df = $df.dataFrame({ s: [\"01:00:00+02:00\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"23:00:00.000\", \"01:00:00+02:00 wraps to 23:00:00.000\");\n}",
             "/** 36. Midnight-wrapping negative timezone offset */\n{\n    const df = $df.dataFrame({ s: [\"23:30:00-02:00\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"01:30:00.000\", \"23:30:00-02:00 wraps to 01:30:00.000\");\n}",
-            "/** 37. Second 60 rolls over (current behavior) */\n{\n    const df = $df.dataFrame({ s: [\"23:59:60\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"05:59:00.000\", \"Second 60 current rollover behavior\");\n}",
+            "/** 37. Second 60 rolls over (current behavior) */\n{\n    const df = $df.dataFrame({ s: [\"23:59:60\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    const offsetHours = Math.round(new Date().getTimezoneOffset() / 60);\n    const expectedHour = String(((23 + offsetHours) % 24 + 24) % 24).padStart(2, \"0\");\n    assertEqual(res[0].t, `${expectedHour}:59:00.000`, \"Second 60 current rollover behavior\");\n}",
             "/** 38. 24:00:00 wraps to 00:00:00.000 (current behavior) */\n{\n    const df = $df.dataFrame({ s: [\"24:00:00\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"00:00:00.000\", \"24:00:00 wraps to 00:00:00.000\");\n}",
             "/** 39. HH:MM without seconds pads seconds and ms */\n{\n    const df = $df.dataFrame({ s: [\"09:45\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"09:45:00.000\", \"HH:MM without seconds\");\n}",
             "/** 40. ISO datetime with non-UTC offset converts to UTC */\n{\n    const df = $df.dataFrame({ s: [\"2026-05-25T14:30:15+02:00\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"12:30:15.000\", \"ISO datetime with +02:00 offset\");\n}",
             "/** 41. Positive half-hour timezone offset (+05:30) */\n{\n    const df = $df.dataFrame({ s: [\"14:30:00+05:30\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"09:00:00.000\", \"+05:30 offset converts to UTC\");\n}",
             "/** 42. Negative half-hour timezone offset (-03:30) */\n{\n    const df = $df.dataFrame({ s: [\"14:30:00-03:30\"] });\n    const res = df.select($df.col(\"s\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"18:00:00.000\", \"-03:30 offset converts to UTC\");\n}",
-            "/** 43. Non-string fallback (Date, number, boolean) */\n{\n    const d = new Date(\"2026-05-25T14:30:15.123Z\");\n    const df = $df.dataFrame({ v: [d, 12345, true] as any[] });\n    const res = df.select($df.col(\"v\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"14:30:15.000\", \"Date fallback extracts UTC HH:MM:SS.000\");\n    assertEqual(res[1].t, \"06:00:00.000\", \"number fallback parsed as time string\");\n    assertEqual(res[2].t, null, \"boolean fallback returns null\");\n}"
+            "/** 43. Non-string fallback (Date, number, boolean) */\n{\n    const d = new Date(\"2026-05-25T14:30:15.123Z\");\n    const df = $df.dataFrame({ v: [d, 12345, true] as any[] });\n    const res = df.select($df.col(\"v\").str.toTime().alias(\"t\")).toDicts() as any[];\n    assertEqual(res[0].t, \"14:30:15.000\", \"Date fallback extracts UTC HH:MM:SS.000\");\n    const expectedNumHour = String(((0 + Math.round(new Date().getTimezoneOffset() / 60)) % 24 + 24) % 24).padStart(2, \"0\");\n    assertEqual(res[1].t, `${expectedNumHour}:00:00.000`, \"number fallback parsed as time string\");\n    assertEqual(res[2].t, null, \"boolean fallback returns null\");\n}"
           ],
           "count": 43,
           "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/columnExpressions/mixins/stringExpr/toTime.test.ts"
@@ -39334,10 +39343,13 @@
     "StructExpr.field": {
       "accessor": "struct",
       "callExpression": ".struct.field()",
-      "code": "field(name: string): ColumnExpr<unknown> {\n        const derived = this._expr._deriveUnary((v: unknown) => (v != null && typeof v === \"object\" && Object.prototype.hasOwnProperty.call(v, name) ? (v as Record<string, unknown>)[name] : null), { outputType: \"infer\" });\n        derived._baseExpr = this._expr;\n        derived._fieldName = name;\n        return derived.alias(name);\n    }",
+      "code": "field(name: string): ColumnExpr<unknown> {\n        const derived = this[_STRUCT_EXPR]._deriveUnary((v: unknown) => (v != null && typeof v === \"object\" && Object.prototype.hasOwnProperty.call(v, name) ? (v as Record<string, unknown>)[name] : null), { outputType: \"infer\" });\n        derived._baseExpr = this[_STRUCT_EXPR];\n        derived._fieldName = name;\n        return derived.alias(name);\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
+        ],
+        "constants": [
+          "_STRUCT_EXPR"
         ],
         "functions": [
           "alias"
@@ -39363,9 +39375,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L29-L34",
-      "lineEnd": 34,
-      "lineStart": 29,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L31-L36",
+      "lineEnd": 36,
+      "lineStart": 31,
       "namespace": "$df.col",
       "params": [
         {
@@ -39423,10 +39435,13 @@
     "StructExpr.renameFields": {
       "accessor": "struct",
       "callExpression": ".struct.renameFields()",
-      "code": "renameFields(mapping: RenameMappingArg): ColumnExpr<unknown> {\n        return this._expr._deriveUnary((v: unknown) => {\n            if (v == null || typeof v !== \"object\") return null;\n            const newObj: Record<string, unknown> = {};\n            const origKeys = Object.keys(v);\n            const origLen = origKeys.length;\n            for (let k = 0; k < origLen; k++) {\n                const key = origKeys[k];\n                const newKey = mapping[key] !== undefined ? mapping[key] : key;\n                newObj[newKey] = (v as Record<string, unknown>)[key];\n            }\n            return newObj;\n        }, { outputType: \"infer\" });\n    }",
+      "code": "renameFields(mapping: RenameMappingArg): ColumnExpr<unknown> {\n        return this[_STRUCT_EXPR]._deriveUnary((v: unknown) => {\n            if (v == null || typeof v !== \"object\") return null;\n            const newObj: Record<string, unknown> = {};\n            const origKeys = Object.keys(v);\n            const origLen = origKeys.length;\n            for (let k = 0; k < origLen; k++) {\n                const key = origKeys[k];\n                const newKey = mapping[key] !== undefined ? mapping[key] : key;\n                newObj[newKey] = (v as Record<string, unknown>)[key];\n            }\n            return newObj;\n        }, { outputType: \"infer\" });\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
+        ],
+        "constants": [
+          "_STRUCT_EXPR"
         ],
         "types": [
           "ColumnExpr",
@@ -39450,9 +39465,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L43-L56",
-      "lineEnd": 56,
-      "lineStart": 43,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L45-L58",
+      "lineEnd": 58,
+      "lineStart": 45,
       "namespace": "$df.col",
       "params": [
         {
@@ -39507,10 +39522,13 @@
     "StructExpr.unnest": {
       "accessor": "struct",
       "callExpression": ".struct.unnest()",
-      "code": "unnest(): ColumnExpr<unknown> {\n        const newInst = this._expr._derive(undefined, { outputType: \"infer\" });\n        newInst._isUnnest = true;\n        newInst._baseExpr = this._expr;\n        return newInst;\n    }",
+      "code": "unnest(): ColumnExpr<unknown> {\n        const newInst = this[_STRUCT_EXPR]._derive(undefined, { outputType: \"infer\" });\n        newInst._isUnnest = true;\n        newInst._baseExpr = this[_STRUCT_EXPR];\n        return newInst;\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
+        ],
+        "constants": [
+          "_STRUCT_EXPR"
         ],
         "functions": [
           "_derive"
@@ -39536,9 +39554,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L119-L124",
-      "lineEnd": 124,
-      "lineStart": 119,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L121-L126",
+      "lineEnd": 126,
+      "lineStart": 121,
       "namespace": "$df.col",
       "propertyAccess": "unnest",
       "returns": "ColumnExpr<unknown>",
@@ -39577,14 +39595,15 @@
     "StructExpr.withFields": {
       "accessor": "struct",
       "callExpression": ".struct.withFields()",
-      "code": "withFields(fields: StructFieldsArg): ColumnExpr<unknown> {\n        return this._expr._derive((vArray: ColumnData, columns: unknown) => {\n            const height = vArray.length;\n            const result = new Array(height);\n            const resolved: { name: string; expr: unknown }[] = [];\n\n            if (Array.isArray(fields)) {\n                for (let j = 0; j < fields.length; j++) {\n                    const expr = this._expr._toColExpr(fields[j]) as ColumnExpr<unknown>;\n                    const name = (expr._outputName && expr._outputName !== LITERAL_MARKER)\n                        ? expr._outputName\n                        : (expr._colName !== LITERAL_MARKER ? expr._colName : \"\");\n                    if (!name) {\n                        throw new InvalidArgumentError(\"Expressions passed to struct.withFields must have a name/alias.\");\n                    }\n                    resolved.push({ name, expr });\n                }\n            } else {\n                const keys = Object.keys(fields);\n                for (let j = 0; j < keys.length; j++) {\n                    resolved.push({ name: keys[j], expr: this._expr._toColExpr(fields[keys[j]]) });\n                }\n            }\n\n            const len = resolved.length;\n            const fieldValues = new Array(len);\n            for (let j = 0; j < len; j++) {\n                fieldValues[j] = (resolved[j].expr as ColumnExpr<unknown>)._evaluate(columns as ColumnDict, height);\n            }\n\n            for (let i = 0; i < height; i++) {\n                const v = vArray[i];\n                if (v == null || typeof v !== \"object\") {\n                    result[i] = null;\n                    continue;\n                }\n\n                const newObj: Record<string, unknown> = { ...v };\n                for (let j = 0; j < len; j++) {\n                    newObj[resolved[j].name] = fieldValues[j][i];\n                }\n                result[i] = newObj;\n            }\n            return result;\n        }, { outputType: \"infer\" });\n    }",
+      "code": "withFields(fields: StructFieldsArg): ColumnExpr<unknown> {\n        return this[_STRUCT_EXPR]._derive((vArray: ColumnData, columns: unknown) => {\n            const height = vArray.length;\n            const result = new Array(height);\n            const resolved: { name: string; expr: unknown }[] = [];\n\n            if (Array.isArray(fields)) {\n                for (let j = 0; j < fields.length; j++) {\n                    const expr = this[_STRUCT_EXPR]._toColExpr(fields[j]) as ColumnExpr<unknown>;\n                    const name = (expr._outputName && expr._outputName !== LITERAL_MARKER)\n                        ? expr._outputName\n                        : (expr._colName !== LITERAL_MARKER ? expr._colName : \"\");\n                    if (!name) {\n                        throw new InvalidArgumentError(\"Expressions passed to struct.withFields must have a name/alias.\");\n                    }\n                    resolved.push({ name, expr });\n                }\n            } else {\n                const keys = Object.keys(fields);\n                for (let j = 0; j < keys.length; j++) {\n                    resolved.push({ name: keys[j], expr: this[_STRUCT_EXPR]._toColExpr(fields[keys[j]]) });\n                }\n            }\n\n            const len = resolved.length;\n            const fieldValues = new Array(len);\n            for (let j = 0; j < len; j++) {\n                fieldValues[j] = (resolved[j].expr as ColumnExpr<unknown>)._evaluate(columns as ColumnDict, height);\n            }\n\n            for (let i = 0; i < height; i++) {\n                const v = vArray[i];\n                if (v == null || typeof v !== \"object\") {\n                    result[i] = null;\n                    continue;\n                }\n\n                const newObj: Record<string, unknown> = { ...v };\n                for (let j = 0; j < len; j++) {\n                    newObj[resolved[j].name] = fieldValues[j][i];\n                }\n                result[i] = newObj;\n            }\n            return result;\n        }, { outputType: \"infer\" });\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr",
           "InvalidArgumentError"
         ],
         "constants": [
-          "LITERAL_MARKER"
+          "LITERAL_MARKER",
+          "_STRUCT_EXPR"
         ],
         "functions": [
           "InvalidArgumentError",
@@ -39614,9 +39633,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L66-L111",
-      "lineEnd": 111,
-      "lineStart": 66,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/structExpr.ts#L68-L113",
+      "lineEnd": 113,
+      "lineStart": 68,
       "namespace": "$df.col",
       "params": [
         {
@@ -43637,7 +43656,7 @@
       "visibility": "internal"
     },
     "_resolveGroupRecord": {
-      "code": "function _resolveGroupRecord(\n    record: Record<string, string | null>,\n    groupIndex: number | string\n): string | null {\n    if (typeof groupIndex === \"string\") return record[groupIndex] ?? null;\n\n    const num = Number(groupIndex);\n    if (Number.isNaN(num)) return null;\n\n    const index = Math.trunc(num);\n    if (index >= 0) return record[String(index)] ?? null;\n\n    const count = (record as { _length?: number })._length ?? 0;\n    const targetIndex = count + index;\n    return targetIndex >= 1 ? (record[String(targetIndex)] ?? null) : null;\n}",
+      "code": "function _resolveGroupRecord(\n    record: Record<string, string | null>,\n    groupIndex: number | string\n): string | null {\n    if (typeof groupIndex === \"string\") return record[groupIndex] ?? null;\n\n    const num = Number(groupIndex);\n    if (Number.isNaN(num)) return null;\n\n    const index = Math.trunc(num);\n    if (index >= 0) return record[String(index)] ?? null;\n\n    const count = ((record as Record<string, unknown>)[\"_length\"] as number | undefined) ?? 0;\n    const targetIndex = count + index;\n    return targetIndex >= 1 ? (record[String(targetIndex)] ?? null) : null;\n}",
       "dependencies": {
         "functions": [
           "trunc"
@@ -55852,8 +55871,8 @@
       "desc": "Dynamic index signature allowing direct property access on `struct` expressions (delegating to `.struct.field(key)`).",
       "exported": true,
       "filePath": "columnExpressions/mixins/structExpr.ts",
-      "lineEnd": 133,
-      "lineStart": 130,
+      "lineEnd": 135,
+      "lineStart": 132,
       "properties": {
         "field": {
           "desc": "Extracts a sub-field property value from nested objects/struct columns.",
