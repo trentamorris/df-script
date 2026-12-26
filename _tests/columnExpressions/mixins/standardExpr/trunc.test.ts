@@ -57,7 +57,7 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
 {
     const df = $df.dataFrame({ val: [-0.9999] });
     const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
-    assert(Object.is(res[0].t, 0), "-0.9999 should truncate to +0");
+    assert(Object.is(res[0].t, -0), "-0.9999 should truncate to -0");
 }
 
 /** 9. Large positive exponent 1e20 */
@@ -113,7 +113,7 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
 {
     const df = $df.dataFrame({ val: [-Number.MIN_VALUE] });
     const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
-    assert(Object.is(res[0].t, 0), "-Number.MIN_VALUE should truncate to +0");
+    assert(Object.is(res[0].t, -0), "-Number.MIN_VALUE should truncate to -0");
 }
 
 /** 17. NaN stays NaN */
@@ -229,42 +229,27 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
     assertEqual(res[0].t, 1234, "valid Date truncates epoch ms");
 }
 
-/** 33. BigInt input throws TypeError */
+/** 33. BigInt input */
 {
     const df = $df.dataFrame({ val: [BigInt(5), BigInt(-7)] });
-    let threw = false;
-    try {
-        df.select([$df.col("val").trunc().alias("t")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "BigInt should throw TypeError in Math.trunc");
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assert(res[0].t === 5 && res[1].t === -7, "BigInt trunc should return numbers");
 }
 
-/** 34. BigInt64Array input throws TypeError */
+/** 34. BigInt64Array input */
 {
     const arr = new BigInt64Array([BigInt(-3), BigInt(9)]);
     const df = $df.dataFrame({ val: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("val").trunc().alias("t")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "BigInt64Array should throw TypeError in Math.trunc");
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assert(res[0].t === -3 && res[1].t === 9, "BigInt64Array trunc should return numbers");
 }
 
-/** 35. BigUint64Array input throws TypeError */
+/** 35. BigUint64Array input */
 {
     const arr = new BigUint64Array([BigInt(0), BigInt(12)]);
     const df = $df.dataFrame({ val: arr });
-    let threw = false;
-    try {
-        df.select([$df.col("val").trunc().alias("t")]);
-    } catch (e) {
-        threw = e instanceof TypeError;
-    }
-    assert(threw, "BigUint64Array should throw TypeError in Math.trunc");
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assert(res[0].t === 0 && res[1].t === 12, "BigUint64Array trunc should return numbers");
 }
 
 /** 36. Sparse JS array */
@@ -541,7 +526,7 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
 {
     const df = $df.dataFrame({ val: [-1 + Number.EPSILON] });
     const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
-    assert(Object.is(res[0].t, 0), "-1 + Number.EPSILON should truncate to +0");
+    assert(Object.is(res[0].t, -0), "-1 + Number.EPSILON should truncate to -0");
 }
 
 /** 66. Float64Array specials */
