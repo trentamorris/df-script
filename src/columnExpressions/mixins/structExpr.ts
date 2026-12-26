@@ -11,13 +11,13 @@ import { createDelegatingProxy } from "../utils";
  * @syntax $df.col(<column_name>).struct.{symbol}(...)
  */
 
-const STRUCT_EXPR = Symbol();
+const _STRUCT_EXPR = Symbol();
 
 export class StructExprNamespace {
-    [STRUCT_EXPR]: ColumnExpr<unknown>;
+    [_STRUCT_EXPR]: ColumnExpr<unknown>;
 
     constructor(expr: ColumnExpr<unknown>) {
-        this[STRUCT_EXPR] = expr;
+        this[_STRUCT_EXPR] = expr;
         return createDelegatingProxy(this, (prop, target) => prop in target ? undefined : target.field(prop));
     }
 
@@ -29,8 +29,8 @@ export class StructExprNamespace {
      * df.withColumns($df.col("user").struct.field("name").alias("user_name"));
      */
     field(name: string): ColumnExpr<unknown> {
-        const derived = this[STRUCT_EXPR]._deriveUnary((v: unknown) => (v != null && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, name) ? (v as Record<string, unknown>)[name] : null), { outputType: "infer" });
-        derived._baseExpr = this[STRUCT_EXPR];
+        const derived = this[_STRUCT_EXPR]._deriveUnary((v: unknown) => (v != null && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, name) ? (v as Record<string, unknown>)[name] : null), { outputType: "infer" });
+        derived._baseExpr = this[_STRUCT_EXPR];
         derived._fieldName = name;
         return derived.alias(name);
     }
@@ -43,7 +43,7 @@ export class StructExprNamespace {
      * df.withColumns($df.col("user").struct.renameFields({ name: "first_name" }).alias("user_renamed"));
      */
     renameFields(mapping: RenameMappingArg): ColumnExpr<unknown> {
-        return this[STRUCT_EXPR]._deriveUnary((v: unknown) => {
+        return this[_STRUCT_EXPR]._deriveUnary((v: unknown) => {
             if (v == null || typeof v !== "object") return null;
             const newObj: Record<string, unknown> = {};
             const origKeys = Object.keys(v);
@@ -66,14 +66,14 @@ export class StructExprNamespace {
      * df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).alias("updated_user"));
      */
     withFields(fields: StructFieldsArg): ColumnExpr<unknown> {
-        return this[STRUCT_EXPR]._derive((vArray: ColumnData, columns: unknown) => {
+        return this[_STRUCT_EXPR]._derive((vArray: ColumnData, columns: unknown) => {
             const height = vArray.length;
             const result = new Array(height);
             const resolved: { name: string; expr: unknown }[] = [];
 
             if (Array.isArray(fields)) {
                 for (let j = 0; j < fields.length; j++) {
-                    const expr = this[STRUCT_EXPR]._toColExpr(fields[j]) as ColumnExpr<unknown>;
+                    const expr = this[_STRUCT_EXPR]._toColExpr(fields[j]) as ColumnExpr<unknown>;
                     const name = (expr._outputName && expr._outputName !== LITERAL_MARKER)
                         ? expr._outputName
                         : (expr._colName !== LITERAL_MARKER ? expr._colName : "");
@@ -85,7 +85,7 @@ export class StructExprNamespace {
             } else {
                 const keys = Object.keys(fields);
                 for (let j = 0; j < keys.length; j++) {
-                    resolved.push({ name: keys[j], expr: this[STRUCT_EXPR]._toColExpr(fields[keys[j]]) });
+                    resolved.push({ name: keys[j], expr: this[_STRUCT_EXPR]._toColExpr(fields[keys[j]]) });
                 }
             }
 
@@ -119,7 +119,7 @@ export class StructExprNamespace {
      * df.select($df.col("user").struct.unnest());
      */
     unnest(): ColumnExpr<unknown> {
-        const newInst = this[STRUCT_EXPR]._derive(undefined, { outputType: "infer" });
+        const newInst = this[_STRUCT_EXPR]._derive(undefined, { outputType: "infer" });
         newInst._isUnnest = true;
         newInst._baseExpr = this._expr;
         return newInst;
