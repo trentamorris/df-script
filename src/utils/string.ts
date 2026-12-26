@@ -499,7 +499,7 @@ function _resolveGroupRecord(
     const index = Math.trunc(num);
     if (index >= 0) return record[String(index)] ?? null;
 
-    const count = (record as { _length?: number })._length ?? 0;
+    const count = ((record as Record<string, unknown>)["_length"] as number | undefined) ?? 0;
     const targetIndex = count + index;
     return targetIndex >= 1 ? (record[String(targetIndex)] ?? null) : null;
 }
