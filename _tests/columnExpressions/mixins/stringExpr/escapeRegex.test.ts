@@ -369,7 +369,7 @@ console.log("Running columnExpressions/mixins/stringExpr/escapeRegex.test.ts..."
 
 /** 51. Reversed surrogate pair and lone surrogates adjacent to emoji */
 {
-    const samples = ["\uDC00\uD800", "\uD800\uD83D\uDE00\uDC00"];
+    const samples = ["\uDC00\uD800", String.fromCodePoint(0xD800, 0x1F600, 0xDC00)];
     const df = $df.dataFrame({ s: samples });
     const escaped = df.select($df.col("s").str.escapeRegex().alias("e")).toDict().e as string[];
     for (let i = 0; i < samples.length; i++) {
