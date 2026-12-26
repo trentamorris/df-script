@@ -273,7 +273,7 @@ console.log("Running columnExpressions/mixins/stringExpr/lenBytes.test.ts...");
 
 /** 36. Surrogate boundary sequences: trailing high, double-high + low, valid pair + trailing low */
 {
-    const df = $df.dataFrame({ s: ["a\uD800", "\uD83D\uD83D\uDE00", "\uD83D\uDE00\uDE00"] });
+    const df = $df.dataFrame({ s: ["a\uD800", String.fromCodePoint(0xD83D, 0x1F600), String.fromCodePoint(0x1F600, 0xDE00)] });
     const res = df.select([$df.col("s").str.lenBytes().alias("lb")]).toDict().lb;
     assertDeepEqual(res, [4, 7, 7], "Surrogate boundary sequences should compute exact UTF-8 byte lengths");
 }

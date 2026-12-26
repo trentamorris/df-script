@@ -240,7 +240,7 @@ console.log("Running columnExpressions/mixins/stringExpr/lenChars.test.ts...");
 
 /** 33. High surrogate at end of string, lone low surrogate, and double-high + low surrogate */
 {
-    const df = $df.dataFrame({ s: ["a\uD800", "\uDFFF", "\uD83D\uD83D\uDE00", "\uD83D\uDE00\uDE00"] });
+    const df = $df.dataFrame({ s: ["a\uD800", "\uDFFF", String.fromCodePoint(0xD83D, 0x1F600), String.fromCodePoint(0x1F600, 0xDE00)] });
     const res = df.select($df.col("s").str.lenChars().alias("out")).toDict()["out"];
     assertDeepEqual(res, [2, 1, 2, 2], "surrogate boundary sequences should count exact code points");
 }
