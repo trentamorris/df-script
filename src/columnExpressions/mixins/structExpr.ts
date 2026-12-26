@@ -121,7 +121,7 @@ export class StructExprNamespace {
     unnest(): ColumnExpr<unknown> {
         const newInst = this[_STRUCT_EXPR]._derive(undefined, { outputType: "infer" });
         newInst._isUnnest = true;
-        newInst._baseExpr = this._expr;
+        newInst._baseExpr = this[_STRUCT_EXPR];
         return newInst;
     }
 }
