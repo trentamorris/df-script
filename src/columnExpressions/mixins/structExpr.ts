@@ -16,7 +16,7 @@ export class StructExprNamespace {
 
     constructor(expr: ColumnExpr<unknown>) {
         this._expr = expr;
-        return createDelegatingProxy(this, (prop, target) => prop in Object.getPrototypeOf(target) ? undefined : target.field(prop));
+        return createDelegatingProxy(this, (prop, target) => prop === "_expr" || prop in Object.getPrototypeOf(target) ? undefined : target.field(prop));
     }
 
     /**
