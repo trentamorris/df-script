@@ -232,7 +232,7 @@
         "shape",
         "width"
       ],
-      "lineEnd": 2055,
+      "lineEnd": 2057,
       "lineStart": 34,
       "methods": [
         "_createDirect",
@@ -2690,8 +2690,8 @@
     "utils/object.ts:_CLASS_DECL_REGEX": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 112,
-      "lineStart": 112,
+      "lineEnd": 117,
+      "lineStart": 117,
       "name": "_CLASS_DECL_REGEX",
       "value": "/^(?:@[\\w$.]+(?:\\([^)]*\\))?\\s+)*class\\b/",
       "visibility": "internal"
@@ -2699,8 +2699,8 @@
     "utils/object.ts:_LEADING_JS_COMMENTS_REGEX": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 111,
-      "lineStart": 111,
+      "lineEnd": 116,
+      "lineStart": 116,
       "name": "_LEADING_JS_COMMENTS_REGEX",
       "value": "/^(?:\\s+|\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\r\\n]*)+/",
       "visibility": "internal"
@@ -2708,8 +2708,8 @@
     "utils/object.ts:_PRIMITIVE_VALUE_OFS": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 290,
-      "lineStart": 290,
+      "lineEnd": 295,
+      "lineStart": 295,
       "name": "_PRIMITIVE_VALUE_OFS",
       "value": "[_numberValueOf, _stringValueOf, _booleanValueOf, _bigIntValueOf, _symbolValueOf]",
       "visibility": "internal"
@@ -2969,8 +2969,8 @@
     "utils/object.ts:_dummyArrayBuffer": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 103,
-      "lineStart": 103,
+      "lineEnd": 108,
+      "lineStart": 108,
       "name": "_dummyArrayBuffer",
       "value": "typeof ArrayBuffer === \"function\" ? new ArrayBuffer(0) : undefined",
       "visibility": "internal"
@@ -2978,8 +2978,8 @@
     "utils/object.ts:_dummyConstructProbes": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 109,
-      "lineStart": 104,
+      "lineEnd": 114,
+      "lineStart": 109,
       "name": "_dummyConstructProbes",
       "type": "readonly unknown[][]",
       "value": "[\n    [],\n    [_dummyProxyTarget],\n    [_dummyArrayBuffer],\n    [{}]\n]",
@@ -2988,8 +2988,8 @@
     "utils/object.ts:_dummyProxy": {
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 102,
-      "lineStart": 102,
+      "lineEnd": 107,
+      "lineStart": 107,
       "name": "_dummyProxy",
       "value": "new Proxy(_dummyProxyTarget, { construct() { return this; } })",
       "visibility": "internal"
@@ -13427,7 +13427,7 @@
     },
     "DataFrame.select": {
       "callExpression": ".select()",
-      "code": "select<U extends RowRecord = RowRecord>(\n        ...args: SelectArg[]\n    ): DataFrame<U> {\n        const exprs = DataFrame._normalizeArgs(args);\n        const allKeys = Object.keys(this._columns);\n        const expandedExprs = resolveColumnSelectors(exprs, allKeys, undefined, this._schema, this._columns);\n\n        const numExprs = expandedExprs.length;\n        if (numExprs === 0) {\n            return DataFrame._createDirect<U>({}, {}, this._height);\n        }\n\n        const newColumns: ColumnDict = {};\n        const outSchema: DataFrameSchema = {};\n\n        const evaluatedCols = new Array(numExprs);\n        const targetKeys = new Array(numExprs);\n        const selectedKeys = new Set<string>();\n        let activeRowMap: Int32Array | null = null;\n        let shouldCollapse = true;\n\n        for (let i = 0; i < numExprs; i++) {\n            const expr = expandedExprs[i];\n            const targetKey = expr._outputName || expr._colName || ALL_COLUMNS_MARKER;\n\n            if (selectedKeys.has(targetKey)) {\n                throw new DataFrameError(`Duplicate column selection: \"${targetKey}\"`);\n            }\n            selectedKeys.add(targetKey);\n\n            if (shouldCollapse) {\n                const isGlobalAgg = expr._aggFn != null && (!expr._partitionBy || expr._partitionBy.length === 0);\n                if (!isGlobalAgg && !expr._isLiteral) shouldCollapse = false;\n            }\n\n            const col = evaluateExpression(expr, this._columns, this._height);\n            evaluatedCols[i] = col;\n            targetKeys[i] = targetKey;\n\n            const rowMap = col && (col as { rowMap?: Int32Array }).rowMap;\n            if (!rowMap) continue;\n\n            if (!activeRowMap) {\n                activeRowMap = rowMap;\n                continue;\n            }\n\n            const len = rowMap.length;\n            if (len !== activeRowMap.length) {\n                throw new ShapeError(`Mismatched explode heights for \"${targetKey}\": ${len} !== ${activeRowMap.length}`);\n            }\n            for (let j = 0; j < len; j++) {\n                if (rowMap[j] !== activeRowMap[j]) {\n                    throw new ShapeError(`Mismatched explode row map for \"${targetKey}\"`);\n                }\n            }\n        }\n\n        let targetHeight = activeRowMap ? activeRowMap.length : this._height;\n\n        for (let i = 0; i < numExprs; i++) {\n            const targetKey = targetKeys[i];\n            let col = evaluatedCols[i];\n            const hasRowMap = col && (col as { rowMap?: Int32Array }).rowMap;\n\n            const len = isArrayOrTypedArray(col) ? col.length : 0;\n            const expectedLen = (activeRowMap && !hasRowMap) ? this._height : targetHeight;\n            if (len !== expectedLen) {\n                throw new ShapeError(`Column height mismatch: Column \"${targetKey}\" has length ${len}, expected ${expectedLen}`);\n            }\n\n            if (activeRowMap && !hasRowMap) {\n                col = gatherColumnByIndices(col, activeRowMap as unknown as (number | null)[]);\n            }\n\n            evaluatedCols[i] = col;\n        }\n\n        if (shouldCollapse) {\n            targetHeight = 1;\n        }\n\n        for (let i = 0; i < numExprs; i++) {\n            const expr = expandedExprs[i];\n            const targetKey = targetKeys[i];\n            const col = evaluatedCols[i];\n\n            if (this._isPlainCol(expr) && !activeRowMap && !shouldCollapse) {\n                outSchema[targetKey] = this._schema[expr._colName!];\n                newColumns[targetKey] = Array.isArray(col) ? col.slice() : (col as { slice(): ColumnData }).slice();\n                continue;\n            }\n            const type = resolveExprOutputType(expr, this._schema, col) || inferColumnType(col);\n\n            outSchema[targetKey] = type;\n            newColumns[targetKey] = coerceColumn(col, type, targetHeight);\n        }\n\n        return DataFrame._createDirect<U>(newColumns, outSchema, targetHeight);\n    }",
+      "code": "select<U extends RowRecord = RowRecord>(\n        ...args: SelectArg[]\n    ): DataFrame<U> {\n        const exprs = DataFrame._normalizeArgs(args);\n        const allKeys = Object.keys(this._columns);\n        const expandedExprs = resolveColumnSelectors(exprs, allKeys, undefined, this._schema, this._columns);\n\n        const numExprs = expandedExprs.length;\n        if (numExprs === 0) {\n            return DataFrame._createDirect<U>({}, {}, this._height);\n        }\n\n        const newColumns: ColumnDict = {};\n        const outSchema: DataFrameSchema = {};\n\n        const evaluatedCols = new Array(numExprs);\n        const targetKeys = new Array(numExprs);\n        const selectedKeys = new Set<string>();\n        let activeRowMap: Int32Array | null = null;\n        let shouldCollapse = true;\n\n        for (let i = 0; i < numExprs; i++) {\n            const expr = expandedExprs[i];\n            const targetKey = expr._outputName || expr._colName || ALL_COLUMNS_MARKER;\n\n            if (selectedKeys.has(targetKey)) {\n                throw new DataFrameError(`Duplicate column selection: \"${targetKey}\"`);\n            }\n            selectedKeys.add(targetKey);\n\n            if (shouldCollapse) {\n                const isGlobalAgg = expr._aggFn != null && (!expr._partitionBy || expr._partitionBy.length === 0);\n                if (!isGlobalAgg && !expr._isLiteral) shouldCollapse = false;\n            }\n\n            const col = evaluateExpression(expr, this._columns, this._height);\n            evaluatedCols[i] = col;\n            targetKeys[i] = targetKey;\n\n            const rowMap = col && (col as { rowMap?: Int32Array }).rowMap;\n            if (!rowMap) continue;\n\n            if (!activeRowMap) {\n                activeRowMap = rowMap;\n                continue;\n            }\n\n            const len = rowMap.length;\n            if (len !== activeRowMap.length) {\n                throw new ShapeError(`Mismatched explode heights for \"${targetKey}\": ${len} !== ${activeRowMap.length}`);\n            }\n            for (let j = 0; j < len; j++) {\n                if (rowMap[j] !== activeRowMap[j]) {\n                    throw new ShapeError(`Mismatched explode row map for \"${targetKey}\"`);\n                }\n            }\n        }\n\n        let targetHeight = activeRowMap ? activeRowMap.length : this._height;\n\n        for (let i = 0; i < numExprs; i++) {\n            const targetKey = targetKeys[i];\n            if (!isSafeObjPropertyKey(targetKey, { allowConstructor: true })) continue;\n            let col = evaluatedCols[i];\n            const hasRowMap = col && (col as { rowMap?: Int32Array }).rowMap;\n\n            const len = isArrayOrTypedArray(col) ? col.length : 0;\n            const expectedLen = (activeRowMap && !hasRowMap) ? this._height : targetHeight;\n            if (len !== expectedLen) {\n                throw new ShapeError(`Column height mismatch: Column \"${targetKey}\" has length ${len}, expected ${expectedLen}`);\n            }\n\n            if (activeRowMap && !hasRowMap) {\n                col = gatherColumnByIndices(col, activeRowMap as unknown as (number | null)[]);\n            }\n\n            evaluatedCols[i] = col;\n        }\n\n        if (shouldCollapse) {\n            targetHeight = 1;\n        }\n\n        for (let i = 0; i < numExprs; i++) {\n            const expr = expandedExprs[i];\n            const targetKey = targetKeys[i];\n            if (!isSafeObjPropertyKey(targetKey, { allowConstructor: true })) continue;\n            const col = evaluatedCols[i];\n\n            if (this._isPlainCol(expr) && !activeRowMap && !shouldCollapse) {\n                outSchema[targetKey] = this._schema[expr._colName!];\n                newColumns[targetKey] = Array.isArray(col) ? col.slice() : (col as { slice(): ColumnData }).slice();\n                continue;\n            }\n            const type = resolveExprOutputType(expr, this._schema, col) || inferColumnType(col);\n\n            outSchema[targetKey] = type;\n            newColumns[targetKey] = coerceColumn(col, type, targetHeight);\n        }\n\n        return DataFrame._createDirect<U>(newColumns, outSchema, targetHeight);\n    }",
       "dependencies": {
         "classes": [
           "DataFrame",
@@ -13446,6 +13446,7 @@
           "gatherColumnByIndices",
           "inferColumnType",
           "isArrayOrTypedArray",
+          "isSafeObjPropertyKey",
           "resolveColumnSelectors",
           "resolveExprOutputType",
           "slice"
@@ -13487,8 +13488,8 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1455-L1554",
-      "lineEnd": 1554,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1455-L1556",
+      "lineEnd": 1556,
       "lineStart": 1455,
       "namespace": "df",
       "params": [
@@ -13636,9 +13637,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1562-L1564",
-      "lineEnd": 1564,
-      "lineStart": 1562,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1564-L1566",
+      "lineEnd": 1566,
+      "lineStart": 1564,
       "namespace": "df",
       "propertyAccess": "shape",
       "returns": "DataFrameShape",
@@ -13707,9 +13708,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1580-L1589",
-      "lineEnd": 1589,
-      "lineStart": 1580,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1582-L1591",
+      "lineEnd": 1591,
+      "lineStart": 1582,
       "namespace": "df",
       "params": [
         {
@@ -13828,9 +13829,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1608-L1643",
-      "lineEnd": 1643,
-      "lineStart": 1608,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1610-L1645",
+      "lineEnd": 1645,
+      "lineStart": 1610,
       "namespace": "df",
       "params": [
         {
@@ -13957,9 +13958,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1652-L1654",
-      "lineEnd": 1654,
-      "lineStart": 1652,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1654-L1656",
+      "lineEnd": 1656,
+      "lineStart": 1654,
       "namespace": "df",
       "params": [
         {
@@ -14042,9 +14043,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1662-L1664",
-      "lineEnd": 1664,
-      "lineStart": 1662,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1664-L1666",
+      "lineEnd": 1666,
+      "lineStart": 1664,
       "namespace": "df",
       "propertyAccess": "toDict",
       "returns": "DataFrameColumns<T>",
@@ -14096,9 +14097,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1672-L1674",
-      "lineEnd": 1674,
-      "lineStart": 1672,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1674-L1676",
+      "lineEnd": 1676,
+      "lineStart": 1674,
       "namespace": "df",
       "propertyAccess": "toDicts",
       "returns": "T[]",
@@ -14174,9 +14175,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1683-L1739",
-      "lineEnd": 1739,
-      "lineStart": 1683,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1685-L1741",
+      "lineEnd": 1741,
+      "lineStart": 1685,
       "namespace": "df",
       "params": [
         {
@@ -14316,9 +14317,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1753-L1756",
-      "lineEnd": 1756,
-      "lineStart": 1753,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1755-L1758",
+      "lineEnd": 1758,
+      "lineStart": 1755,
       "namespace": "df",
       "params": [
         {
@@ -14426,9 +14427,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1770-L1820",
-      "lineEnd": 1820,
-      "lineStart": 1770,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1772-L1822",
+      "lineEnd": 1822,
+      "lineStart": 1772,
       "namespace": "df",
       "params": [
         {
@@ -14547,9 +14548,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1832-L1888",
-      "lineEnd": 1888,
-      "lineStart": 1832,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1834-L1890",
+      "lineEnd": 1890,
+      "lineStart": 1834,
       "namespace": "df",
       "params": [
         {
@@ -14663,9 +14664,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1896-L1898",
-      "lineEnd": 1898,
-      "lineStart": 1896,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1898-L1900",
+      "lineEnd": 1900,
+      "lineStart": 1898,
       "namespace": "df",
       "propertyAccess": "width",
       "returns": "number",
@@ -14747,9 +14748,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1915-L1946",
-      "lineEnd": 1946,
-      "lineStart": 1915,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1917-L1948",
+      "lineEnd": 1948,
+      "lineStart": 1917,
       "namespace": "df",
       "params": [
         {
@@ -14860,9 +14861,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1956-L1966",
-      "lineEnd": 1966,
-      "lineStart": 1956,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1958-L1968",
+      "lineEnd": 1968,
+      "lineStart": 1958,
       "namespace": "df",
       "params": [
         {
@@ -14960,9 +14961,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1978-L2015",
-      "lineEnd": 2015,
-      "lineStart": 1978,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1980-L2017",
+      "lineEnd": 2017,
+      "lineStart": 1980,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -15372,9 +15373,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L2027-L2054",
-      "lineEnd": 2054,
-      "lineStart": 2027,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L2029-L2056",
+      "lineEnd": 2056,
+      "lineStart": 2029,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -42853,8 +42854,8 @@
       },
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 170,
-      "lineStart": 147,
+      "lineEnd": 175,
+      "lineStart": 152,
       "returns": "boolean",
       "signature": "_checkNativeSlot(v: unknown, tag: string, getterOrMethod: Function | undefined, expectedReturn?: unknown): boolean",
       "visibility": "internal"
@@ -43095,8 +43096,8 @@
       "code": "function _dummyProxyTarget() { }",
       "exported": false,
       "filePath": "utils/object.ts",
-      "lineEnd": 101,
-      "lineStart": 101,
+      "lineEnd": 106,
+      "lineStart": 106,
       "returns": "unknown",
       "signature": "_dummyProxyTarget(): unknown",
       "visibility": "internal"
@@ -45958,8 +45959,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 272,
-      "lineStart": 270,
+      "lineEnd": 277,
+      "lineStart": 275,
       "returns": "v is ArrayBuffer",
       "signature": "isArrayBuffer(v: unknown): v is ArrayBuffer",
       "tests": {
@@ -46068,8 +46069,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 244,
-      "lineStart": 242,
+      "lineEnd": 249,
+      "lineStart": 247,
       "returns": "v is Object",
       "signature": "isBigIntObj(v: unknown): v is Object",
       "tests": {
@@ -46154,8 +46155,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 240,
-      "lineStart": 238,
+      "lineEnd": 245,
+      "lineStart": 243,
       "returns": "v is Boolean",
       "signature": "isBooleanObj(v: unknown): v is Boolean",
       "tests": {
@@ -46222,8 +46223,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 141,
-      "lineStart": 114,
+      "lineEnd": 146,
+      "lineStart": 119,
       "returns": "v is new (...args: unknown[]) => unknown",
       "signature": "isClass(v: unknown): v is new (...args: unknown[]) => unknown",
       "tests": {
@@ -46276,8 +46277,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 280,
-      "lineStart": 278,
+      "lineEnd": 285,
+      "lineStart": 283,
       "returns": "v is DataView",
       "signature": "isDataView(v: unknown): v is DataView",
       "tests": {
@@ -46305,8 +46306,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 268,
-      "lineStart": 250,
+      "lineEnd": 273,
+      "lineStart": 255,
       "returns": "boolean",
       "signature": "isDetachedBuffer(v: unknown): boolean",
       "tests": {
@@ -46332,8 +46333,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 228,
-      "lineStart": 210,
+      "lineEnd": 233,
+      "lineStart": 215,
       "returns": "v is Error",
       "signature": "isError(v: unknown): v is Error",
       "tests": {
@@ -46431,8 +46432,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 195,
-      "lineStart": 193,
+      "lineEnd": 200,
+      "lineStart": 198,
       "returns": "v is Map<unknown, unknown>",
       "signature": "isMap(v: unknown): v is Map<unknown, unknown>",
       "tests": {
@@ -46459,8 +46460,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 236,
-      "lineStart": 234,
+      "lineEnd": 241,
+      "lineStart": 239,
       "returns": "v is Number",
       "signature": "isNumberObj(v: unknown): v is Number",
       "tests": {
@@ -46509,8 +46510,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 99,
-      "lineStart": 70,
+      "lineEnd": 104,
+      "lineStart": 75,
       "returns": "v is Record<PropertyKey, unknown>",
       "signature": "isPlainObj(v: unknown): v is Record<PropertyKey, unknown>",
       "tests": {
@@ -46540,8 +46541,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 187,
-      "lineStart": 185,
+      "lineEnd": 192,
+      "lineStart": 190,
       "returns": "v is RegExp",
       "signature": "isRegExp(v: unknown): v is RegExp",
       "tests": {
@@ -46556,18 +46557,21 @@
       "visibility": "internal"
     },
     "isSafeObjPropertyKey": {
-      "code": "export function isSafeObjPropertyKey(key: unknown): key is string {\n    return typeof key === \"string\" && !(DANGEROUS_OBJ_PROPERTIES as readonly string[]).includes(key);\n}",
+      "code": "export function isSafeObjPropertyKey(\n    key: unknown,\n    options: SafeObjPropertyKeyOptions = {}\n): key is string {\n    if (typeof key !== \"string\") return false;\n    if (options.allowConstructor && key === \"constructor\") return true;\n    return !(DANGEROUS_OBJ_PROPERTIES as readonly string[]).includes(key);\n}",
       "dependencies": {
         "constants": [
           "DANGEROUS_OBJ_PROPERTIES"
+        ],
+        "types": [
+          "SafeObjPropertyKeyOptions"
         ]
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 68,
+      "lineEnd": 73,
       "lineStart": 66,
       "returns": "key is string",
-      "signature": "isSafeObjPropertyKey(key: unknown): key is string",
+      "signature": "isSafeObjPropertyKey(key: unknown, options: SafeObjPropertyKeyOptions = {}): key is string",
       "tests": {
         "test": {
           "cases": [
@@ -46604,8 +46608,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 191,
-      "lineStart": 189,
+      "lineEnd": 196,
+      "lineStart": 194,
       "returns": "v is Set<unknown>",
       "signature": "isSet(v: unknown): v is Set<unknown>",
       "tests": {
@@ -46632,8 +46636,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 276,
-      "lineStart": 274,
+      "lineEnd": 281,
+      "lineStart": 279,
       "returns": "v is SharedArrayBuffer",
       "signature": "isSharedArrayBuffer(v: unknown): v is SharedArrayBuffer",
       "tests": {
@@ -46660,8 +46664,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 232,
-      "lineStart": 230,
+      "lineEnd": 237,
+      "lineStart": 235,
       "returns": "v is String",
       "signature": "isStringObj(v: unknown): v is String",
       "tests": {
@@ -46688,8 +46692,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 248,
-      "lineStart": 246,
+      "lineEnd": 253,
+      "lineStart": 251,
       "returns": "v is Object",
       "signature": "isSymbolObj(v: unknown): v is Object",
       "tests": {
@@ -46746,8 +46750,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 145,
-      "lineStart": 143,
+      "lineEnd": 150,
+      "lineStart": 148,
       "returns": "v is TypedArrayConstructor",
       "signature": "isTypedArrayConstructor(v: unknown): v is TypedArrayConstructor",
       "tests": {
@@ -46782,8 +46786,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 208,
-      "lineStart": 197,
+      "lineEnd": 213,
+      "lineStart": 202,
       "returns": "v is URLSearchParams",
       "signature": "isURLSearchParams(v: unknown): v is URLSearchParams",
       "tests": {
@@ -46810,8 +46814,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 284,
-      "lineStart": 282,
+      "lineEnd": 289,
+      "lineStart": 287,
       "returns": "v is Uint8Array",
       "signature": "isUint8Array(v: unknown): v is Uint8Array",
       "tests": {
@@ -46838,8 +46842,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 288,
-      "lineStart": 286,
+      "lineEnd": 293,
+      "lineStart": 291,
       "returns": "v is Uint8ClampedArray",
       "signature": "isUint8ClampedArray(v: unknown): v is Uint8ClampedArray",
       "tests": {
@@ -46933,8 +46937,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 183,
-      "lineStart": 172,
+      "lineEnd": 188,
+      "lineStart": 177,
       "returns": "v is Date",
       "signature": "isValidDateObj(v: unknown): v is Date",
       "tests": {
@@ -49189,8 +49193,8 @@
       },
       "exported": true,
       "filePath": "utils/object.ts",
-      "lineEnd": 304,
-      "lineStart": 292,
+      "lineEnd": 309,
+      "lineStart": 297,
       "returns": "unknown",
       "signature": "unboxPrimitiveObj(v: unknown): unknown",
       "tests": {
@@ -49275,8 +49279,8 @@
       "desc": "Quantifier mode for array element type checking.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 8,
-      "lineStart": 8,
+      "lineEnd": 19,
+      "lineStart": 19,
       "signature": "export type ArrayCheckMode = \"every\" | \"some\";",
       "visibility": "public"
     },
@@ -49284,8 +49288,8 @@
       "desc": "Target item type descriptor or predicate for `isArrayOfType()` and `toArrayOfType()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 29,
-      "lineStart": 13,
+      "lineEnd": 40,
+      "lineStart": 24,
       "signature": "export type ArrayItemType =\n    | \"string\"\n    | \"number\"\n    | \"int\"\n    | \"boolean\"\n    | \"bigint\"\n    | \"object\"\n    | \"plainObject\"\n    | \"date\"\n    | \"regexp\"\n    | \"array\"\n    | \"any\"\n    | \"null\"\n    | \"undefined\"\n    | \"nullish\"\n    | (new (...args: unknown[]) => unknown)\n    | ((v: unknown) => unknown);",
       "visibility": "public"
     },
@@ -49320,8 +49324,8 @@
       "desc": "BigInt bounds specification: either a predefined `BigIntRangeType` name or an explicit `{ min, max }` object.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 41,
-      "lineStart": 34,
+      "lineEnd": 52,
+      "lineStart": 45,
       "properties": {
         "max": {
           "desc": "Maximum inclusive BigInt value.",
@@ -49341,8 +49345,8 @@
       "desc": "Predefined 64-bit BigInt range identifier (`\"Int64\"` or `\"UInt64\"`).",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 46,
-      "lineStart": 46,
+      "lineEnd": 57,
+      "lineStart": 57,
       "signature": "export type BigIntRangeType = keyof typeof BIGINT_RANGES;",
       "visibility": "public"
     },
@@ -49364,8 +49368,8 @@
       "desc": "Configuration options for `binarySearch()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 61,
-      "lineStart": 51,
+      "lineEnd": 72,
+      "lineStart": 62,
       "properties": {
         "getValue": {
           "desc": "Optional accessor function `(index, item) => number` for indirect searching.",
@@ -49386,8 +49390,8 @@
       "desc": "Search boundary side for `binarySearch()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 66,
-      "lineStart": 66,
+      "lineEnd": 77,
+      "lineStart": 77,
       "signature": "export type BinarySearchSide = \"left\" | \"right\";",
       "visibility": "public"
     },
@@ -49395,8 +49399,8 @@
       "desc": "Configuration options for binary buffer validation utilities.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 77,
-      "lineStart": 71,
+      "lineEnd": 88,
+      "lineStart": 82,
       "properties": {
         "strict": {
           "default": "false",
@@ -49437,8 +49441,8 @@
       "exported": true,
       "filePath": "utils/types.ts",
       "internal": true,
-      "lineEnd": 92,
-      "lineStart": 83,
+      "lineEnd": 103,
+      "lineStart": 94,
       "signature": "export interface CandidateMatch<T = unknown> {\n    /** Match end offset (exclusive) in the input string. */\n    _end: number;\n    /** Pattern index in the input pattern array. */\n    _i: number;\n    /** Extracted payload associated with the match. */\n    _payload: T;\n    /** Match start offset (inclusive) in the input string. */\n    _start: number;\n}",
       "visibility": "public"
     },
@@ -49557,8 +49561,8 @@
       "desc": "Configuration options for `changeCase()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 102,
-      "lineStart": 97,
+      "lineEnd": 113,
+      "lineStart": 108,
       "properties": {
         "format": {
           "desc": "Target casing format: `\"camel\"`, `\"kebab\"`, `\"pascal\"`, `\"snake\"`, or `\"title\"`.",
@@ -50537,8 +50541,8 @@
       "desc": "Callback context passed to cumulative step functions in `fillSequence()` and `$df.seqRange()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 118,
-      "lineStart": 107,
+      "lineEnd": 129,
+      "lineStart": 118,
       "properties": {
         "absoluteIndex": {
           "desc": "The absolute index of the current element in the parent array.",
@@ -50632,8 +50636,8 @@
       "exported": true,
       "filePath": "utils/types.ts",
       "internal": true,
-      "lineEnd": 133,
-      "lineStart": 124,
+      "lineEnd": 144,
+      "lineStart": 135,
       "signature": "export interface DateDirective {\n    /** Formats a `Date` and decomposed `DateTimeParts` into the directive's string representation. */\n    _format: (d: Date, locale: string, timeZone: string, parts: import(\"../types\").DateTimeParts) => string;\n    /** Target date/time component field populated when this directive is parsed. */\n    _parseField?: \"year\" | \"month\" | \"day\" | \"hour\" | \"minute\" | \"second\" | \"ms\" | \"ampm\" | \"offset\";\n    /** Optional normalizer converting the matched substring into a numeric or string component value. */\n    _parseNormalize?: (valStr: string) => number | string;\n    /** Regular expression pattern source used to match the directive during `strptime()`. */\n    _parseRegex?: string;\n}",
       "visibility": "public"
     },
@@ -50740,8 +50744,8 @@
       "desc": "Configuration options for fixed-point decimal validation and coercion (`isValidDecimal()`, `toValidDecimal()`).",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 149,
-      "lineStart": 138,
+      "lineEnd": 160,
+      "lineStart": 149,
       "properties": {
         "precision": {
           "default": "38",
@@ -50894,8 +50898,8 @@
       "desc": "Parsed calendar/clock/index duration interval components returned by `parseDurationInterval()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 167,
-      "lineStart": 154,
+      "lineEnd": 178,
+      "lineStart": 165,
       "properties": {
         "days": {
           "desc": "Number of calendar days (`d`, `w`).",
@@ -50991,8 +50995,8 @@
       "desc": "Duration conversion target unit for `parseDurationString()` and `toDuration()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 172,
-      "lineStart": 172,
+      "lineEnd": 183,
+      "lineStart": 183,
       "signature": "export type DurationUnit = \"ns\" | \"us\" | \"ms\" | \"s\" | \"m\" | \"h\" | \"d\" | \"w\" | \"mo\" | \"q\" | \"y\" | \"i\";",
       "visibility": "public"
     },
@@ -51711,8 +51715,8 @@
       "desc": "Base configuration options for `fillSequence()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 200,
-      "lineStart": 177,
+      "lineEnd": 211,
+      "lineStart": 188,
       "properties": {
         "coerce": {
           "desc": "Type coercion helper applied to each generated value before writing.",
@@ -51756,8 +51760,8 @@
       "desc": "Configuration options for `fillSequence()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 238,
-      "lineStart": 205,
+      "lineEnd": 249,
+      "lineStart": 216,
       "properties": {
         "coerce": {
           "desc": "Type coercion helper applied to each generated value before writing.",
@@ -51820,8 +51824,8 @@
       "desc": "Configuration options for `filterByMask()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 249,
-      "lineStart": 243,
+      "lineEnd": 260,
+      "lineStart": 254,
       "properties": {
         "nullify": {
           "default": "false",
@@ -51985,8 +51989,8 @@
       "desc": "Configuration options for `isValidFloat()` and `toValidFloat()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 279,
-      "lineStart": 254,
+      "lineEnd": 290,
+      "lineStart": 265,
       "properties": {
         "allowNaN": {
           "default": "false",
@@ -52025,8 +52029,8 @@
       "desc": "Floating-point bit precision target.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 284,
-      "lineStart": 284,
+      "lineEnd": 295,
+      "lineStart": 295,
       "signature": "export type FloatPrecision = \"Float32\" | \"Float64\";",
       "visibility": "public"
     },
@@ -52040,8 +52044,8 @@
       "desc": "Configuration options for `formatCSVValue()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 315,
-      "lineStart": 289,
+      "lineEnd": 326,
+      "lineStart": 300,
       "properties": {
         "dateFormat": {
           "desc": "Custom `strftime` format string for `Date` values (e.g. `\"%Y-%m-%d\"`).",
@@ -53333,8 +53337,8 @@
       "desc": "Callback context passed to independent step functions in `fillSequence()` and `$df.seqRange()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 331,
-      "lineStart": 320,
+      "lineEnd": 342,
+      "lineStart": 331,
       "properties": {
         "absoluteIndex": {
           "desc": "The absolute index of the current element in the parent array.",
@@ -53383,8 +53387,8 @@
       "desc": "Rounding strategy for coercing floating-point numbers to integers.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 336,
-      "lineStart": 336,
+      "lineEnd": 347,
+      "lineStart": 347,
       "signature": "export type IntCoerceType = \"round\" | \"floor\" | \"ceil\" | \"truncate\";",
       "visibility": "public"
     },
@@ -53398,8 +53402,8 @@
       "desc": "Configuration options for `isValidInt()` and `toValidInt()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 350,
-      "lineStart": 341,
+      "lineEnd": 361,
+      "lineStart": 352,
       "properties": {
         "coerce": {
           "desc": "Rounding strategy used by `toValidInt()` when coercing fractional numbers.",
@@ -53436,8 +53440,8 @@
       "desc": "Integer bounds specification: either a predefined `IntRangeType` name or an explicit `{ min, max }` object.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 362,
-      "lineStart": 355,
+      "lineEnd": 373,
+      "lineStart": 366,
       "properties": {
         "max": {
           "desc": "Maximum inclusive integer value.",
@@ -53457,8 +53461,8 @@
       "desc": "Predefined integer range identifier (`\"Int8\"`, `\"Int16\"`, `\"Int32\"`, `\"UInt8\"`, `\"UInt16\"`, `\"UInt32\"`).",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 367,
-      "lineStart": 367,
+      "lineEnd": 378,
+      "lineStart": 378,
       "signature": "export type IntRangeType = keyof typeof INT_RANGES;",
       "visibility": "public"
     },
@@ -53515,8 +53519,8 @@
       "desc": "Configuration options for `isArrayOfType()` and `toArrayOfType()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 392,
-      "lineStart": 372,
+      "lineEnd": 403,
+      "lineStart": 383,
       "properties": {
         "allowEmpty": {
           "default": "true",
@@ -53622,8 +53626,8 @@
       "desc": "Configuration options for `_isUnicodeSurrogate()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 403,
-      "lineStart": 397,
+      "lineEnd": 414,
+      "lineStart": 408,
       "properties": {
         "type": {
           "default": "\"all\"",
@@ -53644,8 +53648,8 @@
       "desc": "Configuration options for `isValidBigInt()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 414,
-      "lineStart": 408,
+      "lineEnd": 425,
+      "lineStart": 419,
       "properties": {
         "range": {
           "default": "\"Int64\"",
@@ -53719,8 +53723,8 @@
       "desc": "Configuration options for JSON and NDJSON parsing.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 482,
-      "lineStart": 458,
+      "lineEnd": 493,
+      "lineStart": 469,
       "properties": {
         "allowPrimitives": {
           "default": "false",
@@ -53777,8 +53781,8 @@
       "desc": "Configuration options for `joinArray()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 453,
-      "lineStart": 419,
+      "lineEnd": 464,
+      "lineStart": 430,
       "properties": {
         "ignoreNulls": {
           "default": "false",
@@ -54073,8 +54077,8 @@
       "exported": true,
       "filePath": "utils/types.ts",
       "internal": true,
-      "lineEnd": 501,
-      "lineStart": 488,
+      "lineEnd": 512,
+      "lineStart": 499,
       "properties": {
         "end": {
           "desc": "Ending array index (exclusive). Used by `\"slice\"` tokens.",
@@ -54114,8 +54118,8 @@
       "desc": "JSONPath AST token operation kind.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 516,
-      "lineStart": 506,
+      "lineEnd": 527,
+      "lineStart": 517,
       "signature": "export type JsonTokenType =\n    /** Selects an object property by name (e.g., `.foo` or `['foo']`). */\n    | \"prop\"\n    /** Selects a zero-based or negative array index (e.g., `[0]` or `[-1]`). */\n    | \"idx\"\n    /** Selects a range or stepped slice of an array (e.g., `[1:5:2]`). */\n    | \"slice\"\n    /** Selects all immediate properties of an object or elements of an array (e.g., `.*` or `[*]`). */\n    | \"wildcard\"\n    /** Recursively searches and collects matching keys down the hierarchy (e.g., `..foo`). */\n    | \"rec\";",
       "visibility": "public"
     },
@@ -54231,8 +54235,8 @@
       "desc": "Configuration options for NDJSON (Newline Delimited JSON) parsing.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 536,
-      "lineStart": 521,
+      "lineEnd": 547,
+      "lineStart": 532,
       "properties": {
         "maxLines": {
           "desc": "Maximum number of non-empty lines to validate or parse.",
@@ -54274,8 +54278,8 @@
       "desc": "Configuration options for `formatNumber()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 562,
-      "lineStart": 541,
+      "lineEnd": 573,
+      "lineStart": 552,
       "properties": {
         "accountingNegatives": {
           "default": "false",
@@ -54409,8 +54413,8 @@
       "desc": "Configuration options for `isValidNumber()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 578,
-      "lineStart": 567,
+      "lineEnd": 589,
+      "lineStart": 578,
       "properties": {
         "allowNaN": {
           "default": "false",
@@ -54461,8 +54465,8 @@
       "desc": "Configuration options for `parseDurationString()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 589,
-      "lineStart": 583,
+      "lineEnd": 600,
+      "lineStart": 594,
       "properties": {
         "to": {
           "default": "\"ms\"",
@@ -54483,8 +54487,8 @@
       "desc": "Configuration options for `toValidNumber()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 615,
-      "lineStart": 594,
+      "lineEnd": 626,
+      "lineStart": 605,
       "properties": {
         "allowNaN": {
           "default": "false",
@@ -55112,8 +55116,8 @@
       "desc": "Configuration options for `safeJsonParse()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 656,
-      "lineStart": 620,
+      "lineEnd": 667,
+      "lineStart": 631,
       "properties": {
         "allowPrimitives": {
           "default": "false",
@@ -55185,8 +55189,8 @@
       "desc": "Configuration options for `createSafeJsonReplacer()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 726,
-      "lineStart": 661,
+      "lineEnd": 737,
+      "lineStart": 672,
       "properties": {
         "bigintStrategy": {
           "default": "\"string\"",
@@ -55298,6 +55302,29 @@
         }
       },
       "signature": "export interface SafeJsonReplacerOptions {\n    /**\n     * Strategy for serializing `BigInt` values: `\"string\"` or `\"number\"`.\n     * @default \"string\"\n     */\n    bigintStrategy?: \"string\" | \"number\";\n    /** Custom formatter function for `Date` objects (ignored if `onDate` is specified). */\n    formatDate?: (v: Date) => string;\n    /**\n     * If `true`, replaces circular references instead of throwing.\n     * @default false\n     */\n    handleCircular?: boolean;\n    /** Custom serialization override for `BigInt` values. */\n    onBigInt?: (v: bigint) => unknown;\n    /** Custom callback invoked when a circular reference is encountered. */\n    onCircular?: (this: unknown, k: string, v: unknown) => unknown;\n    /** Catch-all serialization override for custom types, executed after native type checks. */\n    onCustom?: (this: unknown, k: string, v: unknown) => unknown;\n    /** Custom serialization override for `Date` objects (takes precedence over `formatDate`). */\n    onDate?: (v: Date) => unknown;\n    /** Custom serialization override for `Error` objects. */\n    onError?: (v: Error) => unknown;\n    /** Custom serialization override for `Map` objects. */\n    onMap?: (v: Map<unknown, unknown>) => unknown;\n    /** Custom serialization override for `RegExp` objects. */\n    onRegExp?: (v: RegExp) => unknown;\n    /** Custom serialization override for `Set` objects. */\n    onSet?: (v: Set<unknown>) => unknown;\n    /** Custom serialization override for `TypedArray` values. */\n    onTypedArray?: (v: unknown) => unknown;\n    /** Custom serialization override for `URLSearchParams` objects. */\n    onURLSearchParams?: (v: URLSearchParams) => unknown;\n    /** Custom `JSON.stringify` replacer function or property whitelist array applied first. */\n    replacer?: ((this: unknown, k: string, v: unknown) => unknown) | (string | number)[] | null;\n    /**\n     * If `true`, disables default safe serialization for `BigInt` values.\n     * @default false\n     */\n    voidBigIntReplacement?: boolean;\n    /**\n     * If `true`, disables default safe serialization for `Date` objects.\n     * @default false\n     */\n    voidDateReplacement?: boolean;\n    /**\n     * If `true`, disables default safe serialization for `Map` objects.\n     * @default false\n     */\n    voidMapReplacement?: boolean;\n    /**\n     * If `true`, disables default safe serialization for `RegExp` objects.\n     * @default false\n     */\n    voidRegExpReplacement?: boolean;\n    /**\n     * If `true`, disables default safe serialization for `Set` objects.\n     * @default false\n     */\n    voidSetReplacement?: boolean;\n    /**\n     * If `true`, disables default safe serialization for `TypedArray` values.\n     * @default false\n     */\n    voidTypedArrayReplacement?: boolean;\n}",
+      "visibility": "public"
+    },
+    "SafeObjPropertyKeyOptions": {
+      "dependencies": {
+        "types": [
+          "__proto__",
+          "constructor"
+        ]
+      },
+      "desc": "Configuration options for `isSafeObjPropertyKey()`.",
+      "exported": true,
+      "filePath": "utils/types.ts",
+      "lineEnd": 14,
+      "lineStart": 8,
+      "properties": {
+        "allowConstructor": {
+          "default": "false",
+          "desc": "When `true`, allows `\"constructor\"` as a valid key while still rejecting `\"__proto__\"` and `\"prototype\"`.",
+          "optional": true,
+          "type": "boolean | undefined"
+        }
+      },
+      "signature": "export interface SafeObjPropertyKeyOptions {\n    /**\n     * When `true`, allows `\"constructor\"` as a valid key while still rejecting `\"__proto__\"` and `\"prototype\"`.\n     * @default false\n     */\n    allowConstructor?: boolean;\n}",
       "visibility": "public"
     },
     "ScalarArg": {
@@ -55603,8 +55630,8 @@
       "desc": "Configuration options for `stepSliceArray()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 755,
-      "lineStart": 731,
+      "lineEnd": 766,
+      "lineStart": 742,
       "properties": {
         "maxItemsGathered": {
           "desc": "Maximum number of items to gather in the sliced result array.",
@@ -55814,8 +55841,8 @@
       "desc": "Boundary side for `stripChars()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 760,
-      "lineStart": 760,
+      "lineEnd": 771,
+      "lineStart": 771,
       "signature": "export type StripMode = \"both\" | \"start\" | \"end\";",
       "visibility": "public"
     },
@@ -55932,8 +55959,8 @@
       "desc": "Configuration options for `toDuration()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 775,
-      "lineStart": 765,
+      "lineEnd": 786,
+      "lineStart": 776,
       "properties": {
         "fallback": {
           "desc": "Fallback numeric value returned when the input cannot be parsed as a valid duration.",
@@ -55975,8 +56002,8 @@
       "desc": "Configuration options for `toValidArray()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 791,
-      "lineStart": 780,
+      "lineEnd": 802,
+      "lineStart": 791,
       "properties": {
         "clone": {
           "default": "true",
@@ -56004,8 +56031,8 @@
       "desc": "Configuration options for `toValidBigInt()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 807,
-      "lineStart": 796,
+      "lineEnd": 818,
+      "lineStart": 807,
       "properties": {
         "range": {
           "default": "\"Int64\"",
@@ -56086,8 +56113,8 @@
       "desc": "Configuration options for `trim()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 859,
-      "lineStart": 812,
+      "lineEnd": 870,
+      "lineStart": 823,
       "properties": {
         "maxMatchesEnd": {
           "desc": "Maximum number of non-contiguous matching blocks allowed to be stripped from the end (`-1` or `null` strips all).",
@@ -56159,8 +56186,8 @@
       "desc": "Constructor signature for a JavaScript TypedArray.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 864,
-      "lineStart": 864,
+      "lineEnd": 875,
+      "lineStart": 875,
       "signature": "export type TypedArrayConstructor<T extends AnyTypedArray = AnyTypedArray> = new (length: number) => T;",
       "visibility": "public"
     },
@@ -56177,8 +56204,8 @@
       "desc": "Surrogate half selector for `_isUnicodeSurrogate()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 869,
-      "lineStart": 869,
+      "lineEnd": 880,
+      "lineStart": 880,
       "signature": "export type UnicodeSurrogateType = \"all\" | \"high\" | \"low\";",
       "visibility": "public"
     },
@@ -56186,8 +56213,8 @@
       "desc": "Configuration options for `getUniqueArrayStats()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 888,
-      "lineStart": 874,
+      "lineEnd": 899,
+      "lineStart": 885,
       "properties": {
         "includeNulls": {
           "desc": "Whether to include null and undefined values in the unique statistics. Default: true.",
@@ -56402,8 +56429,8 @@
       "desc": "Configuration options for `writeCSV()` and `df.writeCsv()`.",
       "exported": true,
       "filePath": "utils/types.ts",
-      "lineEnd": 949,
-      "lineStart": 893,
+      "lineEnd": 960,
+      "lineStart": 904,
       "properties": {
         "dateFormat": {
           "desc": "Custom `strftime` format string for `Date` values (e.g. `\"%Y-%m-%d\"`).",

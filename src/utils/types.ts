@@ -3,6 +3,17 @@ import type { AnyTypedArray, JSONFormat } from "../types";
 import type { INT_RANGES, BIGINT_RANGES } from "./number";
 
 /**
+ * Configuration options for `isSafeObjPropertyKey()`.
+ */
+export interface SafeObjPropertyKeyOptions {
+    /**
+     * When `true`, allows `"constructor"` as a valid key while still rejecting `"__proto__"` and `"prototype"`.
+     * @default false
+     */
+    allowConstructor?: boolean;
+}
+
+/**
  * Quantifier mode for array element type checking.
  */
 export type ArrayCheckMode = "every" | "some";

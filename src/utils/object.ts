@@ -1,6 +1,6 @@
 /** @internalfile */
 import { DANGEROUS_OBJ_PROPERTIES } from "../constants";
-import type { TypedArrayConstructor } from "./types";
+import type { SafeObjPropertyKeyOptions, TypedArrayConstructor } from "./types";
 const _TAG_DATE = "[object Date]";
 const _TAG_REGEXP = "[object RegExp]";
 const _TAG_SET = "[object Set]";
@@ -65,7 +65,7 @@ export function isObj(v: unknown): v is Record<PropertyKey, unknown> {
 
 export function isSafeObjPropertyKey(
     key: unknown,
-    options: { allowConstructor?: boolean } = {}
+    options: SafeObjPropertyKeyOptions = {}
 ): key is string {
     if (typeof key !== "string") return false;
     if (options.allowConstructor && key === "constructor") return true;
