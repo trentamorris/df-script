@@ -1,6 +1,6 @@
 /** @internalfile */
 import type { ColumnExpr } from "./columnExpr"
-import type { BinaryMeta, DeriveNumericOptions, DeriveOptions, DeriveOutputType } from "./types"
+import type { BinaryMeta, DeriveBinaryOptions, DeriveNumericOptions, DeriveOptions, DeriveOutputType } from "./types"
 import type { IExpr, OpFn, AggFn, ColumnData, ColumnDict, ColumnExprInternal } from "../types"
 import type { RegisteredDataType } from "../datatypes"
 import { ALL_COLUMNS_MARKER } from "./constants"
@@ -91,7 +91,7 @@ export class ExprBase implements IExpr {
         return _derive(this, op, options.outputType) as unknown as R;
     }
 
-    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out, options: DeriveNumericOptions): Res {
+    _deriveBinary<L = number, R = number, Out = unknown, Res = ColumnExpr<unknown>>(other: unknown, fn: (v: L, r: R) => Out, options: DeriveBinaryOptions): Res {
         return _derive(this, kleeneBinary(this, other, fn as (v: unknown, r: unknown) => unknown, options), options.outputType) as unknown as Res;
     }
 

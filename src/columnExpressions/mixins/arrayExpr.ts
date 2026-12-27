@@ -527,8 +527,7 @@ export class ArrayExprNamespace {
     splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]): ColumnExpr<unknown> {
         return this._deriveArray((arr) => {
             const copy = Array.from(arr);
-            const count = deleteCount !== undefined ? deleteCount : copy.length;
-            copy.splice(start, count, ...items);
+            copy.splice(start, deleteCount ?? copy.length, ...items);
             return copy;
         }, { outputType: "infer" });
     }

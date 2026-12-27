@@ -2,9 +2,9 @@
  * @internalfile
  */
 import type { IExpr, ColumnData, ColumnDict } from "../types";
-import type { BinaryMeta, KleeneOpOptions, ProxyPropertyResolver } from "./types";
+import type { BinaryMeta, KleeneBinaryOpOptions, KleeneOpOptions, ProxyPropertyResolver } from "./types";
 import { isExpr } from "./exprBase";
-import { isArrayOrTypedArray, isScalarEqual, sortArray, toCanonicalString } from "../utils";
+import { isArrayOrTypedArray, sortArray, toCanonicalString } from "../utils";
 import { isValidDateObj } from "../utils/object";
 import { resolveWindowExpr } from "../dataframe/utils";
 
@@ -61,9 +61,10 @@ export function evalBinaryOp(
     v: unknown,
     r: unknown,
     fn: (a: unknown, b: unknown) => unknown,
-    numeric: boolean = false
+    numeric: boolean = false,
+    propagateNulls: boolean = true
 ): unknown {
-    if (v == null || r == null) return null;
+    if (propagateNulls && (v == null || r == null)) return null;
     const normV = _normDate(v);
     const normR = _normDate(r);
     if (numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR))) return null;
@@ -89,8 +90,9 @@ export function kleeneUnary(fn: (v: unknown) => unknown, options?: KleeneOpOptio
     };
 }
 
-export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneOpOptions) {
+export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneBinaryOpOptions) {
     const numeric = options?.numeric ?? false;
+    const propagateNulls = options?.propagateNulls ?? true;
     const op = (vArray: ColumnData, columns: ColumnDict) => {
         const height = vArray.length;
         const rResolved = expr._resolve(other, columns, height);
@@ -101,16 +103,16 @@ export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: un
                 const rLen = rResolved.length;
                 const broadcast = new Array(rLen);
                 for (let i = 0; i < rLen; i++) {
-                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric);
+                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric, propagateNulls);
                 }
                 return broadcast;
             }
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric);
+                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric, propagateNulls);
             }
         } else {
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric);
+                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric, propagateNulls);
             }
         }
         return result;
@@ -215,22 +217,6 @@ export function computeIsIn(vArray: ArrayLike<unknown>, columns: unknown, values
         }
         const set = staticSet ?? buildCanonicalSet(resolved![i]);
         result[i] = set.has(toCanonicalString(v));
-    }
-    return result;
-}
-
-export function compareMissing(vArray: ArrayLike<unknown>, rResolved: unknown): boolean[] {
-    const height = vArray.length;
-    const isRArray = isArrayOrTypedArray(rResolved);
-    const result = new Array(height);
-    for (let i = 0; i < height; i++) {
-        const v = vArray[i];
-        const r = isRArray ? rResolved[i] : rResolved;
-        if (v == null || r == null) {
-            result[i] = v == null && r == null;
-        } else {
-            result[i] = isScalarEqual(v, r);
-        }
     }
     return result;
 }

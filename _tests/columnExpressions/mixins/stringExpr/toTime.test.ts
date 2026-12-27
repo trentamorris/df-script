@@ -296,13 +296,11 @@ console.log("Running columnExpressions/mixins/stringExpr/toTime.test.ts...");
     assertEqual(res[0].t, "01:30:00.000", "23:30:00-02:00 wraps to 01:30:00.000");
 }
 
-/** 37. Second 60 rolls over (current behavior) */
+/** 37. Second 60 is invalid and returns null */
 {
     const df = $df.dataFrame({ s: ["23:59:60"] });
     const res = df.select($df.col("s").str.toTime().alias("t")).toDicts() as any[];
-    const offsetHours = Math.round(new Date().getTimezoneOffset() / 60);
-    const expectedHour = String(((23 + offsetHours) % 24 + 24) % 24).padStart(2, "0");
-    assertEqual(res[0].t, `${expectedHour}:59:00.000`, "Second 60 current rollover behavior");
+    assertEqual(res[0].t, null, "Second 60 returns null");
 }
 
 /** 38. 24:00:00 wraps to 00:00:00.000 (current behavior) */

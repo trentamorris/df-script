@@ -143,6 +143,14 @@ function _getTimeZoneOffsetMinutes(d: Date, resolvedTz: string): number {
     return Math.round((targetMs - d.getTime()) / MS_PER_MINUTE);
 }
 
+function _isValidIsoTime(s: string): boolean {
+    if (!TIME_PREFIX_REGEX.test(s)) return true;
+    const hh = Number(s.slice(0, 2));
+    const mm = Number(s.slice(3, 5));
+    const ss = s[5] === ":" ? parseInt(s.slice(6, 8), 10) : 0;
+    return hh <= 24 && mm <= 59 && ss <= 59;
+}
+
 export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): Date | null {
     const cleanInput = unboxPrimitiveObj(input);
     if (cleanInput == null) return null;
@@ -155,6 +163,8 @@ export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): D
     } else if (typeof cleanInput === "string") {
         const s = cleanInput.trim();
         if (s.length === 0) return null;
+        const tIdx = s.indexOf("T");
+        if (tIdx !== -1 && !_isValidIsoTime(s.slice(tIdx + 1))) return null;
         d = new Date(s);
     }
 
@@ -177,6 +187,7 @@ export function toValidTime(val: unknown): string | null {
         if (TIME_PREFIX_REGEX.test(trimmed)) {
             const hasZone = ZONE_OFFSET_REGEX.test(trimmed);
             d = toValidDate(`1970-01-01T${trimmed}${hasZone ? "" : "Z"}`);
+            if (!d) return null;
         }
     }
 

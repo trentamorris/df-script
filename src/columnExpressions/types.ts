@@ -101,9 +101,9 @@ export interface DeriveOptions {
 /**
  * Options for Kleene-logic derived column expressions.
  */
-export interface DeriveNumericOptions extends DeriveOptions {
-    numeric?: boolean;
-}
+export interface DeriveBinaryOptions extends DeriveNumericOptions, KleeneBinaryOpOptions {}
+
+export interface DeriveNumericOptions extends DeriveOptions, KleeneOpOptions {}
 
 /**
  * Configuration options for exponentially weighted moving kurtosis (`$df.col().ewmKurt()`).
@@ -118,6 +118,15 @@ export type EwmMeanOptions = Omit<EwmOptions, "bias" | "fisher">;
 /**
  * Options for Kleene-logic unary and binary column expression operations.
  */
+export interface KleeneBinaryOpOptions extends KleeneOpOptions {
+    /**
+     * When `true`, any `null`/`undefined` operand short-circuits the result to `null`.
+     * Set to `false` for three-valued boolean ops (e.g., `false && null === false`).
+     * @default true
+     */
+    propagateNulls?: boolean;
+}
+
 export interface KleeneOpOptions {
     /**
      * When `true`, non-numeric operands (after Date normalization) evaluate to `null`.

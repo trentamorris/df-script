@@ -1,4 +1,5 @@
-﻿export {};
+import { TEST_RESULTS, resetTestResults, runSuiteList } from "./testHelper";
+
 declare const process: any;
 declare const require: any;
 
@@ -13,82 +14,83 @@ const _require = typeof require !== "undefined"
         }
     })());
 
-console.log("=========================================");
-console.log("RUNNING ALL DFSCRIPT PROJECT TESTS...");
-console.log("=========================================");
+resetTestResults();
 
-const _failedSuites: string[] = [];
-let _currentSuiteName = "";
 const _realExit = process.exit;
+const _exitFailures: string[] = [];
+let _currentSuiteName = "";
 (process as any).exit = (code?: number) => {
     if (code && code !== 0) {
-        _failedSuites.push(`${_currentSuiteName} (exited with code ${code})`);
+        _exitFailures.push(`${_currentSuiteName} (exited with code ${code})`);
     }
 };
 
-const _runSuite = (name: string, fn: () => void) => {
-    _currentSuiteName = name;
-    try {
-        fn();
-    } catch (err: any) {
-        console.error(`âŒ Suite failed: ${name}`, err);
-        _failedSuites.push(`${name}: ${err?.message || err}`);
-    }
-};
+const _suites: Array<[string, string]> = [
+    // 1. ColumnExpressions
+    ["arrayExpr", "./columnExpressions/mixins/arrayExpr/run_all.ts"],
+    ["standardExpr", "./columnExpressions/mixins/standardExpr/run_all.ts"],
+    ["stringExpr", "./columnExpressions/mixins/stringExpr/run_all.ts"],
+    ["structExpr", "./columnExpressions/mixins/structExpr/run_all.ts"],
+    ["temporalExpr", "./columnExpressions/mixins/temporalExpr/run_all.ts"],
+    ["typeSelector.test", "./columnExpressions/typeSelector.test.ts"],
+    ["typeInference.test", "./columnExpressions/typeInference.test.ts"],
+    // 2. DataFrames
+    ["dataframe", "./dataframe/run_all.ts"],
+    // 3. Functions
+    ["all.test", "./functions/all.test.ts"],
+    ["coalesce.test", "./functions/coalesce.test.ts"],
+    ["col.test", "./functions/col.test.ts"],
+    ["concat.test", "./functions/concat.test.ts"],
+    ["data.test", "./functions/data.test.ts"],
+    ["duration.test", "./functions/duration.test.ts"],
+    ["element.test", "./functions/element.test.ts"],
+    ["exclude.test", "./functions/exclude.test.ts"],
+    ["horizontal.test", "./functions/horizontal.test.ts"],
+    ["implode.test", "./functions/implode.test.ts"],
+    ["lit.test", "./functions/lit.test.ts"],
+    ["readCsv.test", "./functions/readCsv.test.ts"],
+    ["readJson.test", "./functions/readJson.test.ts"],
+    ["seqRange.test", "./functions/seqRange.test.ts"],
+    ["struct.test", "./functions/struct.test.ts"],
+    ["when.test", "./functions/when.test.ts"],
+    // 4. DataTypes
+    ["dataTypes.test", "./datatypes/dataTypes.test.ts"],
+    ["exceptions", "./exceptions/run_all.ts"],
+    // 5. Utils
+    ["utils/array", "./utils/array/run_all.ts"],
+    ["utils/binary", "./utils/binary/run_all.ts"],
+    ["utils/csv", "./utils/csv/run_all.ts"],
+    ["utils/date", "./utils/date/run_all.ts"],
+    ["utils/duration", "./utils/duration/run_all.ts"],
+    ["utils/json", "./utils/json/run_all.ts"],
+    ["utils/number", "./utils/number/run_all.ts"],
+    ["utils/object", "./utils/object/run_all.ts"],
+    ["utils/string", "./utils/string/run_all.ts"],
+];
 
-// 1. ColumnExpressions
-_runSuite("arrayExpr", () => { _require("./columnExpressions/mixins/arrayExpr/run_all.ts"); });
-_runSuite("standardExpr", () => { _require("./columnExpressions/mixins/standardExpr/run_all.ts"); });
-_runSuite("stringExpr", () => { _require("./columnExpressions/mixins/stringExpr/run_all.ts"); });
-_runSuite("structExpr", () => { _require("./columnExpressions/mixins/structExpr/run_all.ts"); });
-_runSuite("temporalExpr", () => { _require("./columnExpressions/mixins/temporalExpr/run_all.ts"); });
-_runSuite("typeSelector.test", () => { _require("./columnExpressions/typeSelector.test.ts"); });
-_runSuite("typeInference.test", () => { _require("./columnExpressions/typeInference.test.ts"); });
-
-// 2. DataFrames
-_runSuite("dataframe", () => { _require("./dataframe/run_all.ts"); });
-
-// 3. Functions
-_runSuite("all.test", () => { _require("./functions/all.test.ts"); });
-_runSuite("coalesce.test", () => { _require("./functions/coalesce.test.ts"); });
-_runSuite("col.test", () => { _require("./functions/col.test.ts"); });
-_runSuite("concat.test", () => { _require("./functions/concat.test.ts"); });
-_runSuite("data.test", () => { _require("./functions/data.test.ts"); });
-_runSuite("duration.test", () => { _require("./functions/duration.test.ts"); });
-_runSuite("element.test", () => { _require("./functions/element.test.ts"); });
-_runSuite("exclude.test", () => { _require("./functions/exclude.test.ts"); });
-_runSuite("horizontal.test", () => { _require("./functions/horizontal.test.ts"); });
-_runSuite("implode.test", () => { _require("./functions/implode.test.ts"); });
-_runSuite("lit.test", () => { _require("./functions/lit.test.ts"); });
-_runSuite("readCsv.test", () => { _require("./functions/readCsv.test.ts"); });
-_runSuite("readJson.test", () => { _require("./functions/readJson.test.ts"); });
-_runSuite("seqRange.test", () => { _require("./functions/seqRange.test.ts"); });
-_runSuite("struct.test", () => { _require("./functions/struct.test.ts"); });
-_runSuite("when.test", () => { _require("./functions/when.test.ts"); });
-
-// 4. DataTypes
-_runSuite("dataTypes.test", () => { _require("./datatypes/dataTypes.test.ts"); });
-_runSuite("exceptions", () => { _require("./exceptions/run_all.ts"); });
-
-// 5. Utils
-_runSuite("utils/array", () => { _require("./utils/array/run_all.ts"); });
-_runSuite("utils/binary", () => { _require("./utils/binary/run_all.ts"); });
-_runSuite("utils/csv", () => { _require("./utils/csv/run_all.ts"); });
-_runSuite("utils/date", () => { _require("./utils/date/run_all.ts"); });
-_runSuite("utils/duration", () => { _require("./utils/duration/run_all.ts"); });
-_runSuite("utils/json", () => { _require("./utils/json/run_all.ts"); });
-_runSuite("utils/number", () => { _require("./utils/number/run_all.ts"); });
-_runSuite("utils/object", () => { _require("./utils/object/run_all.ts"); });
-_runSuite("utils/string", () => { _require("./utils/string/run_all.ts"); });
+const _failedSuites = [
+    ...runSuiteList("RUNNING ALL DFSCRIPT PROJECT TESTS...", _suites, (path) => {
+        _currentSuiteName = path;
+        _require(path);
+    }),
+    ..._exitFailures,
+];
 
 console.log("=========================================");
-if (_failedSuites.length > 0) {
-    console.error(`âŒ TEST SUITE FAILED: ${_failedSuites.length} failure(s) encountered:`);
+const _errorKeys = Object.keys(TEST_RESULTS.errors);
+if (TEST_RESULTS.passed > 0 || TEST_RESULTS.failed > 0) {
+    console.log(`Tracked cases: ${TEST_RESULTS.passed} passed, ${TEST_RESULTS.failed} failed`);
+}
+if (_failedSuites.length > 0 || _errorKeys.length > 0) {
+    console.error(`TEST SUITE FAILED: ${_failedSuites.length + _errorKeys.length} failure(s):`);
     for (const f of _failedSuites) {
         console.error(`  - ${f}`);
     }
+    for (const k of _errorKeys) {
+        console.error(`  - ${k}: ${TEST_RESULTS.errors[k]}`);
+    }
     _realExit(1);
 } else {
-    console.log("ðŸŽ‰ ALL TESTS IN THE PROJECT PASSED SUCCESSFULLY!");
+    console.log("ALL TESTS IN THE PROJECT PASSED SUCCESSFULLY!");
     _realExit(0);
 }

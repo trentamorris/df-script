@@ -212,6 +212,7 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
   lines.push("- **Interactive Documentation**: [https://df-script.js.org](https://df-script.js.org)");
   lines.push("- **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)");
   lines.push("- **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)");
+  lines.push("- **Tests Base URL**: https://github.com/trentamorris/df-script/blob/main/ *(prefix relative `_tests/...` paths below)*");
   lines.push("- **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)");
   lines.push("- **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json) *(includes full TypeScript source, internal utilities, and tests)*");
   lines.push("");
@@ -262,9 +263,27 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
       lines.push(op.desc);
       lines.push("");
     }
-    if (op.url) {
-      lines.push(`Docs: ${op.url}`);
-      lines.push("");
+    if (op.url || op.tests?.test || op.tests?.["test-d"] || op.tests?.bench) {
+      const linkLines = [];
+      if (op.url) linkLines.push(`- Docs: ${op.url}`);
+      const githubPrefix = "https://github.com/trentamorris/df-script/blob/main/";
+      if (op.tests?.test) {
+        const rel = op.tests.test.githubUrl.replace(githubPrefix, "");
+        linkLines.push(`- Tests (${op.tests.test.count}): \`${rel}\``);
+      }
+      if (op.tests?.["test-d"]) {
+        const rel = op.tests["test-d"].githubUrl.replace(githubPrefix, "");
+        linkLines.push(`- Type Tests (${op.tests["test-d"].count}): \`${rel}\``);
+      }
+      if (op.tests?.bench) {
+        const rel = op.tests.bench.githubUrl.replace(githubPrefix, "");
+        linkLines.push(`- Benchmarks (${op.tests.bench.count}): \`${rel}\``);
+      }
+      if (linkLines.length > 0) {
+        lines.push(`${subHeading} Links`);
+        lines.push(...linkLines);
+        lines.push("");
+      }
     }
     if (op.signature || op.signatureDetailed) {
       let sig = (op.signature || op.signatureDetailed).trim();

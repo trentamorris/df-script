@@ -15,7 +15,7 @@ import { DataTypeRegistry, type RegisteredDataType } from "../../datatypes"
 import type { DeriveOptions, RandomOptions, NumericArg, NumericSeriesArg, BooleanArg, ComparisonArg, IsCloseOptions, BetweenOptions, CountOptions, RankOptions, IsNDistinctOptions, RollingOptions, ShiftOptions, EwmOptions, EwmKurtOptions, EwmMeanOptions, EwmSkewOptions, EwmStdOptions, EwmSumOptions, EwmVarianceOptions } from "../types"
 import { ExprBase } from "../exprBase"
 import { ELEMENT_MARKER } from "../constants"
-import { computeIsIn, compareMissing, computeRank, evaluateExpression, evaluateArg } from "../utils"
+import { computeIsIn, computeRank, evaluateExpression, evaluateArg } from "../utils"
 import { ComputeError, InvalidArgumentError } from "../../exceptions"
 import {
     clamp,
@@ -322,20 +322,11 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").and($df.col("b")).alias("and_res"));
      */
     and(other: BooleanArg): ColumnExpr<boolean> {
-        return this._derive((vArray, columns) => {
-            const height = vArray.length;
-            const otherVal = this._resolve(other, columns, height);
-            const isOtherArray = isArrayOrTypedArray(otherVal);
-            const result = new Array(height);
-            for (let i = 0; i < height; i++) {
-                const v = vArray[i];
-                const w = isOtherArray ? otherVal[i] : otherVal;
-                if (v === false || w === false) result[i] = false;
-                else if (v == null || w == null) result[i] = null;
-                else result[i] = true;
-            }
-            return result;
-        }, { outputType: DataTypeRegistry.Boolean });
+        return this._deriveBinary<unknown, unknown, boolean | null, ColumnExpr<boolean>>(
+            other,
+            (v, w) => (v === false || w === false) ? false : (v == null || w == null) ? null : true,
+            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }
+        );
     }
 
     /**
@@ -907,10 +898,11 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").eqMissing(null).alias("is_missing"));
      */
     eqMissing(val: ComparisonArg): ColumnExpr<boolean> {
-        return this._derive((vArray, columns) => {
-            const rResolved = this._resolve(val, columns, vArray.length);
-            return compareMissing(vArray, rResolved);
-        }, { outputType: DataTypeRegistry.Boolean });
+        return this._deriveBinary<unknown, unknown, boolean, ColumnExpr<boolean>>(
+            val,
+            (v, r) => (v == null || r == null) ? (v == null && r == null) : isScalarEqual(v, r),
+            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }
+        );
     }
 
     /**
@@ -1658,20 +1650,11 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.withColumns($df.col("a").or($df.col("b")).alias("or_res"));
      */
     or(other: BooleanArg): ColumnExpr<boolean> {
-        return this._derive((vArray, columns) => {
-            const height = vArray.length;
-            const otherVal = this._resolve(other, columns, height);
-            const isOtherArray = isArrayOrTypedArray(otherVal);
-            const result = new Array(height);
-            for (let i = 0; i < height; i++) {
-                const v = vArray[i];
-                const w = isOtherArray ? otherVal[i] : otherVal;
-                if (v === true || w === true) result[i] = true;
-                else if (v == null || w == null) result[i] = null;
-                else result[i] = false;
-            }
-            return result;
-        }, { outputType: DataTypeRegistry.Boolean });
+        return this._deriveBinary<unknown, unknown, boolean | null, ColumnExpr<boolean>>(
+            other,
+            (v, w) => (v === true || w === true) ? true : (v == null || w == null) ? null : false,
+            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }
+        );
     }
 
     /**
