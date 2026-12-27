@@ -35,3 +35,9 @@ const boolCol = $df.col<boolean>("b");
     // @ts-expect-error - decimals must be number
     numCol.round(false);
 }
+
+/** 6. Returns ColumnExpr<number> explicitly */
+{
+    const res = numCol.round();
+    type _Test6_Default = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}

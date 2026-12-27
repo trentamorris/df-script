@@ -1,63 +1,99 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/sign.test.ts...");
 
-/** 1. sign basic behavior */
+// 1. sign basic behavior
 {
     const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: 0 }, { val: null }]);
     const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
-    if (res[0].s !== -1 || res[1].s !== 1 || res[2].s !== 0 || res[3].s !== null) throw new Error("sign failed");
+    assertDeepEqual(res.map(r => r.s), [-1, 1, 0, null], "sign basic behavior");
 }
 
-/** 2. Non-numeric coercion guards */
+// 2. Non-numeric coercion guards
 {
     const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid")] });
     const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
-    for (let i = 0; i < res.length; i++) {
-        if (res[i].s !== null) throw new Error(`sign non-numeric ${i} should be null, got ${res[i].s}`);
-    }
+    assertDeepEqual(res.map(r => r.s), [null, null, null, null, null], "sign non-numeric coerces to null");
 }
 
-/** 3. IEEE-754 special floats */
+// 3. IEEE-754 special floats
 {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
     const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].s) || res[1].s !== 1 || res[2].s !== -1 || res[3].s !== 0 || res[4].s !== null) {
-        throw new Error(`sign IEEE-754 special floats failed: ${JSON.stringify(res)}`);
-    }
+    assert(Number.isNaN(res[0].s), "sign(NaN) should be NaN");
+    assertEqual(res[1].s, 1, "sign(Infinity) should be 1");
+    assertEqual(res[2].s, -1, "sign(-Infinity) should be -1");
+    assertEqual(res[3].s, -0, "sign(-0) should be -0");
+    assertEqual(res[4].s, null, "sign(null) should be null");
 }
 
-/** 4. TypedArray inputs and source buffer immutability */
+// 4. Extreme finite magnitudes and subnormals
 {
-    const f64 = new Float64Array([1.8, -3.2]);
-    const i32 = new Int32Array([4, -5]);
+    const df = $df.dataFrame({
+        val: [Number.MAX_VALUE, -Number.MAX_VALUE, Number.MIN_VALUE, -Number.MIN_VALUE, Number.EPSILON, -Number.EPSILON]
+    });
+    const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.s), [1, -1, 1, -1, 1, -1], "sign extreme finite and subnormal values");
+}
+
+// 5. TypedArray inputs and source buffer immutability
+{
+    const f64 = new Float64Array([1.8, -3.2, 0]);
+    const i32 = new Int32Array([4, -5, 0]);
     const df = $df.dataFrame({ f64, i32 });
     const res = df.select([$df.col("f64").sign().alias("f"), $df.col("i32").sign().alias("i")]).toDicts() as any[];
-    if (res[0].f !== 1 || res[1].f !== -1 || res[0].i !== 1 || res[1].i !== -1) {
-        throw new Error("sign TypedArray failed");
-    }
-    if (f64[0] !== 1.8 || f64[1] !== -3.2 || i32[0] !== 4 || i32[1] !== -5) {
-        throw new Error("sign mutated TypedArray source buffer");
-    }
+    assertDeepEqual(res.map(r => r.f), [1, -1, 0], "sign Float64Array");
+    assertDeepEqual(res.map(r => r.i), [1, -1, 0], "sign Int32Array");
+    assert(f64[0] === 1.8 && f64[1] === -3.2 && i32[0] === 4 && i32[1] === -5, "sign must not mutate TypedArray source");
 }
 
-/** 5. Empty DataFrame */
+// 6. Empty DataFrame
 {
     const df = $df.dataFrame([{ val: 1.5 }]).filter($df.col("val").eq(999));
     const res = df.select([$df.col("val").sign().alias("s")]).toDicts();
-    if (res.length !== 0) throw new Error("sign empty DataFrame failed");
+    assertEqual(res.length, 0, "sign empty DataFrame");
 }
 
-/** 6. Nested array evaluation with arr.eval() */
+// 7. Single row DataFrame
+{
+    const df = $df.dataFrame([{ val: -0.0001 }]);
+    const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
+    assertEqual(res[0].s, -1, "sign single row negative");
+}
+
+// 8. All nulls column
+{
+    const df = $df.dataFrame({ val: [null, null, null] });
+    const res = df.select([$df.col("val").sign().alias("s")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.s), [null, null, null], "sign all nulls");
+}
+
+// 9. Nested array evaluation with arr.eval()
 {
     const df = $df.dataFrame({ a: [[1.8, -3.2, 0], [], null] });
     const res = df.select([$df.col("a").arr.eval($df.element().sign()).alias("s")]).toDicts() as any[];
-    if (res[0].s[0] !== 1 || res[0].s[1] !== -1 || res[0].s[2] !== 0 || res[1].s.length !== 0 || res[2].s !== null) {
-        throw new Error("sign arr.eval failed");
-    }
+    assertDeepEqual(res[0].s, [1, -1, 0], "sign arr.eval values");
+    assertDeepEqual(res[1].s, [], "sign arr.eval empty array");
+    assertEqual(res[2].s, null, "sign arr.eval null");
 }
 
-/** 7. Missing column throws */
+// 10. Chaining with alias() and arithmetic
+{
+    const df = $df.dataFrame({ val: [-10, 0, 10] });
+    const res = df.select([$df.col("val").sign().add(1).alias("s")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.s), [0, 1, 2], "sign chained with add(1)");
+}
+
+// 11. Window partition (.over) and groupBy compatibility
+{
+    const df = $df.dataFrame({ g: ["A", "A", "B"], val: [-2, 3, 0] });
+    const res = df.withColumns($df.col("val").sign().alias("s")).groupBy("g").agg($df.col("s").sum().alias("sum_s")).toDicts() as any[];
+    assertEqual(res.find(r => r.g === "A").sum_s, 0, "sign group A sum");
+    assertEqual(res.find(r => r.g === "B").sum_s, 0, "sign group B sum");
+}
+
+// 12. Missing column throws
 {
     const df = $df.dataFrame({ val: [1, 2] });
     let threw = false;
@@ -66,5 +102,5 @@ console.log("Running columnExpressions/mixins/standardExpr/sign.test.ts...");
     } catch {
         threw = true;
     }
-    if (!threw) throw new Error("sign missing column should throw");
+    assert(threw, "sign missing column should throw");
 }

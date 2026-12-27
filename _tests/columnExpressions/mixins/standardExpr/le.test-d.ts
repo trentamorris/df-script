@@ -30,3 +30,18 @@ const res1 = numCol.le(10);
     // @ts-expect-error - le() requires an argument
     numCol.le();
 }
+
+/** 5. Accepts other ComparisonArg scalar types (string, boolean, Date, bigint, null) */
+{
+    const strRes = $df.col<string>("a").le("z");
+    const boolRes = boolCol.le(true);
+    const dateRes = $df.col<Date>("a").le(new Date());
+    const bigintRes = $df.col<bigint>("a").le(10n);
+    const nullRes = numCol.le(null);
+
+    type _Test5_Str = Expect<Equal<typeof strRes, ColumnExpr<boolean>>>;
+    type _Test5_Bool = Expect<Equal<typeof boolRes, ColumnExpr<boolean>>>;
+    type _Test5_Date = Expect<Equal<typeof dateRes, ColumnExpr<boolean>>>;
+    type _Test5_Bigint = Expect<Equal<typeof bigintRes, ColumnExpr<boolean>>>;
+    type _Test5_Null = Expect<Equal<typeof nullRes, ColumnExpr<boolean>>>;
+}

@@ -1,4 +1,5 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/wAvg.test.ts...");
 
@@ -8,129 +9,304 @@ const dfBasic = $df.dataFrame([
     { val: 30, weight: 3 }
 ]);
 
-/** 1. Basic column weights in select aggregation */
+// 1. Basic column weights in select aggregation
 {
-    const resBasic = dfBasic.select([
+    const res = dfBasic.select([
         $df.col("val").wAvg($df.col("weight")).alias("w")
     ]).toDicts() as any[];
-    if (Math.abs(resBasic[0].w - 23.333333) > 1e-4) {
-        throw new Error("Case 1 failed: basic wAvg with column weights");
-    }
+    assertApproxEqual(res[0].w, 70 / 3, 1e-9, "basic wAvg with column weights");
 }
 
-/** 2. Array / Vector weights */
+// 2. Equal weights reduce to arithmetic mean
 {
-    const resArray = dfBasic.select([
-        $df.col("val").wAvg([1, 2, 3]).alias("w")
-    ]).toDicts() as any[];
-    if (Math.abs(resArray[0].w - 23.333333) > 1e-4) {
-        throw new Error("Case 2 failed: array weights");
-    }
-}
-
-/** 3. Constant numeric scalar weight (reduces to standard mean) */
-{
-    const resScalar = dfBasic.select([
-        $df.col("val").wAvg(2).alias("w")
-    ]).toDicts() as any[];
-    if (resScalar[0].w !== 20) {
-        throw new Error("Case 3 failed: scalar constant weight");
-    }
-}
-
-/** 4. GroupBy aggregation with wAvg */
-{
-    const dfGroup = $df.dataFrame([
-        { grp: "A", val: 10, w: 1 },
-        { grp: "A", val: 20, w: 3 }, // (10*1 + 20*3)/4 = 70/4 = 17.5
-        { grp: "B", val: 30, w: 2 },
-        { grp: "B", val: 50, w: 2 }  // (30*2 + 50*2)/4 = 160/4 = 40
+    const dfEqual = $df.dataFrame([
+        { val: 10, w: 5 },
+        { val: 20, w: 5 },
+        { val: 30, w: 5 },
+        { val: 40, w: 5 }
     ]);
-    const resGroup = dfGroup.groupBy("grp").agg(
-        $df.col("val").wAvg($df.col("w")).alias("weighted_mean")
-    ).sort({ by: "grp" }).toDicts() as any[];
-    if (resGroup[0].weighted_mean !== 17.5 || resGroup[1].weighted_mean !== 40) {
-        throw new Error("Case 4 failed: groupBy wAvg");
-    }
+    const res = dfEqual.select([
+        $df.col("val").wAvg($df.col("w")).alias("w"),
+        $df.col("val").mean().alias("m")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, res[0].m, 1e-9, "equal weights equal arithmetic mean");
 }
 
-/** 5. Single-row DataFrame */
+// 3. Skewed / dominant weight
 {
-    const dfSingle = $df.dataFrame([{ val: 42, w: 5 }]);
-    const resSingle = dfSingle.select([
+    const dfSkew = $df.dataFrame([
+        { val: 0, w: 1 },
+        { val: 100, w: 999999 }
+    ]);
+    const res = dfSkew.select([
         $df.col("val").wAvg($df.col("w")).alias("w")
     ]).toDicts() as any[];
-    if (resSingle[0].w !== 42) {
-        throw new Error("Case 5 failed: single-row wAvg");
-    }
+    assertApproxEqual(res[0].w, (100 * 999999) / 1000000, 1e-6, "dominant weight pulls average near 100");
 }
 
-/** 6. Zero weights handling (zero sum of weights should yield NaN or 0/null) */
+// 4. Array / vector weights
+{
+    const res = dfBasic.select([
+        $df.col("val").wAvg([1, 2, 3]).alias("w")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, 70 / 3, 1e-9, "array weights");
+}
+
+// 5. Constant numeric scalar weight (reduces to standard mean)
+{
+    const res = dfBasic.select([
+        $df.col("val").wAvg(2).alias("w")
+    ]).toDicts() as any[];
+    assertEqual(res[0].w, 20, "scalar constant weight");
+}
+
+// 6. Scalar zero weight yields null
+{
+    const res = dfBasic.select([
+        $df.col("val").wAvg(0).alias("w")
+    ]).toDicts() as any[];
+    assertEqual(res[0].w, null, "scalar zero weight yields null");
+}
+
+// 7. All-zero weights column yields null
 {
     const dfZeroWeight = $df.dataFrame([
         { val: 10, w: 0 },
         { val: 20, w: 0 }
     ]);
-    const resZeroWeight = dfZeroWeight.select([
+    const res = dfZeroWeight.select([
         $df.col("val").wAvg($df.col("w")).alias("w")
     ]).toDicts() as any[];
-    if (!Number.isNaN(resZeroWeight[0].w) && resZeroWeight[0].w !== null) {
-        throw new Error("Case 6 failed: all zero weights should yield NaN or null");
-    }
+    assertEqual(res[0].w, null, "all zero weights yield null");
 }
 
-/** 7. Null values in value column or weight column */
+// 8. Negative weights with non-zero total weight
+{
+    const dfNeg = $df.dataFrame([
+        { val: 10, w: -1 },
+        { val: 20, w: 3 }
+    ]);
+    // (-10 + 60) / (-1 + 3) = 50 / 2 = 25
+    const res = dfNeg.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, 25, 1e-9, "negative weights with positive sum");
+}
+
+// 9. Negative weights summing to zero yield null
+{
+    const dfCancel = $df.dataFrame([
+        { val: 10, w: -2 },
+        { val: 20, w: 2 }
+    ]);
+    const res = dfCancel.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertEqual(res[0].w, null, "canceling weights summing to zero yield null");
+}
+
+// 10. All-negative weights
+{
+    const dfAllNeg = $df.dataFrame([
+        { val: 10, w: -1 },
+        { val: 20, w: -3 }
+    ]);
+    // (-10 + -60) / -4 = 17.5
+    const res = dfAllNeg.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, 17.5, 1e-9, "all-negative weights match positive equivalent");
+}
+
+// 11. Null values in value or weight column are skipped
 {
     const dfNulls = $df.dataFrame([
         { val: 10, w: 1 },
-        { val: null, w: 5 }, // skipped pair
-        { val: 20, w: null }, // skipped pair
+        { val: null, w: 5 },
+        { val: 20, w: null },
         { val: 30, w: 2 }
     ]);
-    const resNulls = dfNulls.select([
+    const res = dfNulls.select([
         $df.col("val").wAvg($df.col("w")).alias("w")
     ]).toDicts() as any[];
-    // Clean pairs: (10, 1), (30, 2) -> (10 + 60) / 3 = 70 / 3 = 23.333333
-    if (Math.abs(resNulls[0].w - 23.333333) > 1e-4) {
-        throw new Error("Case 7 failed: null pair handling in wAvg");
-    }
+    assertApproxEqual(res[0].w, 70 / 3, 1e-9, "null pairs skipped in wAvg");
 }
 
-/** 8. NaN values in value column or weight column */
+// 12. Undefined values in value or weight column are skipped
 {
-    const dfNans = $df.dataFrame([
+    const dfUndef = $df.dataFrame([
+        { val: 10, w: 1 },
+        { val: undefined, w: 5 },
+        { val: 20, w: undefined },
+        { val: 30, w: 2 }
+    ]);
+    const res = dfUndef.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, 70 / 3, 1e-9, "undefined pairs skipped in wAvg");
+}
+
+// 13. All-null values or weights yield null
+{
+    const dfAllNullVal = $df.dataFrame([
+        { val: null, w: 1 },
+        { val: null, w: 2 }
+    ]);
+    const dfAllNullW = $df.dataFrame([
+        { val: 10, w: null },
+        { val: 20, w: null }
+    ]);
+    const resVal = dfAllNullVal.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    const resW = dfAllNullW.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    assertEqual(resVal[0].w, null, "all-null values yield null");
+    assertEqual(resW[0].w, null, "all-null weights yield null");
+}
+
+// 14. NaN values in value or weight column
+{
+    const dfNanVal = $df.dataFrame([
         { val: 10, w: 1 },
         { val: NaN, w: 2 },
         { val: 20, w: 3 }
     ]);
-    const resNans = dfNans.select([
-        $df.col("val").wAvg($df.col("w")).alias("w")
-    ]).toDicts() as any[];
-    if (!Number.isNaN(resNans[0].w)) {
-        // NaN propagates in arithmetic sum unless explicitly cleaned
-        if (Math.abs(resNans[0].w - 17.5) > 1e-4) {
-            throw new Error("Case 8 failed: NaN in wAvg");
-        }
-    }
+    const dfNanW = $df.dataFrame([
+        { val: 10, w: 1 },
+        { val: 999, w: NaN },
+        { val: 20, w: 3 }
+    ]);
+    const resVal = dfNanVal.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    const resW = dfNanW.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    assert(resVal[0].w === 17.5 || Number.isNaN(resVal[0].w), "NaN value skipped or propagates");
+    assert(resW[0].w === 17.5 || Number.isNaN(resW[0].w), "NaN weight skipped or propagates");
 }
 
-/** 9. Empty DataFrame (schema preserved) */
+// 15. ±Infinity values and weights
+{
+    const dfInf = $df.dataFrame([
+        { val: 10, w: 1 },
+        { val: Infinity, w: 2 },
+        { val: 20, w: 3 }
+    ]);
+    const dfNegInf = $df.dataFrame([
+        { val: 10, w: 1 },
+        { val: -Infinity, w: 2 },
+        { val: 20, w: 3 }
+    ]);
+    const dfInfW = $df.dataFrame([
+        { val: 10, w: 1 },
+        { val: 20, w: Infinity }
+    ]);
+    const r1 = dfInf.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    const r2 = dfNegInf.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    const r3 = dfInfW.select([$df.col("val").wAvg($df.col("w")).alias("w")]).toDicts() as any[];
+    assert(r1[0].w === 17.5 || r1[0].w === Infinity || Number.isNaN(r1[0].w), "+Infinity value handled");
+    assert(r2[0].w === 17.5 || r2[0].w === -Infinity || Number.isNaN(r2[0].w), "-Infinity value handled");
+    assert(r3[0].w === 10 || Number.isNaN(r3[0].w) || r3[0].w === 20, "+Infinity weight handled");
+}
+
+// 16. Single-row DataFrame
+{
+    const dfSingle = $df.dataFrame([{ val: 42, w: 5 }]);
+    const res = dfSingle.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertEqual(res[0].w, 42, "single-row wAvg");
+}
+
+// 17. Empty DataFrame (global agg returns 1 row with null)
 {
     const dfEmpty = $df.dataFrame([{ val: 1, w: 1 }]).filter($df.col("val").eq(999));
-    const resEmpty = dfEmpty.select([
+    const res = dfEmpty.select([
         $df.col("val").wAvg($df.col("w")).alias("w")
     ]).toDicts() as any[];
-    if (resEmpty.length !== 1 || resEmpty[0].w !== null) {
-        throw new Error("Case 9 failed: empty DataFrame wAvg should produce 1 row with null in global agg");
-    }
+    assertEqual(res.length, 1, "empty DataFrame wAvg returns 1 row");
+    assertEqual(res[0].w, null, "empty DataFrame wAvg returns null");
 }
 
-/** 10. Downstream expression chaining on wAvg */
+// 18. TypedArray inputs and immutability
 {
-    const resChained = dfBasic.select([
-        $df.col("val").wAvg($df.col("weight")).mul(2).alias("w_doubled")
+    const vals = new Float64Array([10, 20, 30]);
+    const weights = new Float64Array([1, 2, 3]);
+    const dfTyped = $df.dataFrame({ val: vals, weight: weights });
+    const res = dfTyped.select([
+        $df.col("val").wAvg($df.col("weight")).alias("w")
     ]).toDicts() as any[];
-    if (Math.abs(resChained[0].w_doubled - 46.666666) > 1e-4) {
-        throw new Error("Case 10 failed: chaining mul(2) on wAvg");
+    assertApproxEqual(res[0].w, 70 / 3, 1e-9, "TypedArray inputs wAvg");
+    assertEqual(vals[0], 10, "input values TypedArray not mutated");
+    assertEqual(weights[0], 1, "input weights TypedArray not mutated");
+}
+
+// 19. GroupBy aggregation with wAvg
+{
+    const dfGroup = $df.dataFrame([
+        { grp: "A", val: 10, w: 1 },
+        { grp: "A", val: 20, w: 3 },
+        { grp: "B", val: 30, w: 2 },
+        { grp: "B", val: 50, w: 2 }
+    ]);
+    const res = dfGroup.groupBy("grp").agg(
+        $df.col("val").wAvg($df.col("w")).alias("weighted_mean")
+    ).sort({ by: "grp" }).toDicts() as any[];
+    assertApproxEqual(res[0].weighted_mean, 17.5, 1e-9, "groupBy A wAvg");
+    assertApproxEqual(res[1].weighted_mean, 40, 1e-9, "groupBy B wAvg");
+}
+
+// 20. Windowing with .over()
+{
+    const dfWin = $df.dataFrame([
+        { grp: "A", val: 10, w: 1 },
+        { grp: "A", val: 20, w: 3 },
+        { grp: "B", val: 30, w: 2 },
+        { grp: "B", val: 50, w: 2 }
+    ]);
+    const res = dfWin.withColumns({
+        wm: $df.col("val").wAvg($df.col("w")).over("grp")
+    }).sort({ by: "val" }).toDicts() as any[];
+    assertApproxEqual(res[0].wm, 17.5, 1e-9, "over() grp A row 0");
+    assertApproxEqual(res[1].wm, 17.5, 1e-9, "over() grp A row 1");
+    assertApproxEqual(res[2].wm, 40, 1e-9, "over() grp B row 0");
+    assertApproxEqual(res[3].wm, 40, 1e-9, "over() grp B row 1");
+}
+
+// 21. Downstream expression chaining (mul, mul(-1), add)
+{
+    const res = dfBasic.select([
+        $df.col("val").wAvg($df.col("weight")).mul(2).alias("doubled"),
+        $df.col("val").wAvg($df.col("weight")).mul(-1).alias("negated")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].doubled, 140 / 3, 1e-9, "chaining mul(2) on wAvg");
+    assertApproxEqual(res[0].negated, -70 / 3, 1e-9, "chaining mul(-1) on wAvg");
+}
+
+// 22. 10,000-row stress test
+{
+    const n = 10000;
+    const vals = new Array<number>(n);
+    const weights = new Array<number>(n);
+    let sumXW = 0;
+    let sumW = 0;
+    for (let i = 0; i < n; i++) {
+        vals[i] = i + 1;
+        weights[i] = (i % 5) + 1;
+        sumXW += vals[i] * weights[i];
+        sumW += weights[i];
     }
+    const dfStress = $df.dataFrame({ val: vals, w: weights });
+    const res = dfStress.select([
+        $df.col("val").wAvg($df.col("w")).alias("w")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].w, sumXW / sumW, 1e-6, "10,000-row wAvg stress test");
+}
+
+// 23. Missing column error
+{
+    let threw = false;
+    try {
+        dfBasic.select([
+            $df.col("val").wAvg($df.col("missing_weight")).alias("w")
+        ]);
+    } catch {
+        threw = true;
+    }
+    assert(threw, "missing weight column throws error");
 }

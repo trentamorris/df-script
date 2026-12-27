@@ -2,12 +2,35 @@ import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
+const df = $df.dataFrame({ a: [1, 2, 3] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
 
 /** 1. Method exists on ColumnExpr */
 {
     const fn = numCol.rollingStd;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.rollingStd>>;
+    type _Test1_Exists = Expect<Equal<typeof fn, (windowSize: number) => ColumnExpr<number>>>;
+}
+
+/** 2. Return type is ColumnExpr<number> */
+{
+    const expr = numCol.rollingStd(2);
+    type _Test2_Return = Expect<Equal<typeof expr, ColumnExpr<number>>>;
+}
+
+/** 3. Usable in select */
+{
+    const res = df.select([numCol.rollingStd(2).alias("s")]);
+    type _Test3_Select = Expect<Equal<typeof res, DataFrame<RowRecord>>>;
+}
+
+/** 4. Usable in withColumns */
+{
+    const res = df.withColumns(numCol.rollingStd(3).alias("s"));
+    type _Test4_WithColumns = Expect<Equal<typeof res, DataFrame<RowRecord>>>;
+}
+
+/** 5. Invalid windowSize type is rejected */
+{
+    // @ts-expect-error windowSize must be a number
+    numCol.rollingStd("2");
 }

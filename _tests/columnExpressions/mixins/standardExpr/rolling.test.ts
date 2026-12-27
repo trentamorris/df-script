@@ -1,4 +1,5 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
 
@@ -766,4 +767,180 @@ console.log("Running columnExpressions/mixins/standardExpr/rolling.test.ts...");
         }
         if (!threw) throw new Error(`Test 76 Failed: input ${badInput} did not throw InvalidArgumentError`);
     }
+}
+
+/** 77. Rolling with RollingOptions object { windowSize } */
+{
+    const df = $df.dataFrame({ a: [2, 4, 6, 8] });
+    const res = df.select($df.col("a").rolling({ windowSize: 3 }, $df.col("a").mean()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [2, 3, 4, 6], "Test 77 Failed");
+}
+
+/** 78. Rolling with fractional windowSize inside RollingOptions */
+{
+    const df = $df.dataFrame({ a: [10, 20, 30] });
+    const res = df.select($df.col("a").rolling({ windowSize: 2.9 }, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 30, 50], "Test 78 Failed");
+}
+
+/** 79. Rolling with empty RollingOptions object throws InvalidArgumentError */
+{
+    let threw = false;
+    try {
+        $df.col("a").rolling({} as any, $df.col("a").sum());
+    } catch (e: any) {
+        threw = e.message.includes("windowSize must be >= 1");
+    }
+    assert(threw, "Test 79 Failed: empty RollingOptions did not throw");
+}
+
+/** 80. Rolling with RollingOptions invalid windowSize (0) throws InvalidArgumentError */
+{
+    let threw = false;
+    try {
+        $df.col("a").rolling({ windowSize: 0 }, $df.col("a").sum());
+    } catch (e: any) {
+        threw = e.message.includes("windowSize must be >= 1");
+    }
+    assert(threw, "Test 80 Failed: RollingOptions windowSize=0 did not throw");
+}
+
+/** 81. Rolling with RollingOptions invalid windowSize (-1) throws InvalidArgumentError */
+{
+    let threw = false;
+    try {
+        $df.col("a").rolling({ windowSize: -1 }, $df.col("a").sum());
+    } catch (e: any) {
+        threw = e.message.includes("windowSize must be >= 1");
+    }
+    assert(threw, "Test 81 Failed: RollingOptions windowSize=-1 did not throw");
+}
+
+/** 82. Rolling with Infinity windowSize acts as expanding window */
+{
+    const df = $df.dataFrame({ a: [1, 2, 3, 4] });
+    const res = df.select($df.col("a").rolling(Infinity, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 3, 6, 10], "Test 82 Failed");
+}
+
+/** 83. Rolling after df.sort({ by }) evaluates in sorted order */
+{
+    const df = $df.dataFrame({ k: [3, 1, 2], v: [30, 10, 20] });
+    const res = df.sort({ by: "k" }).withColumns($df.col("v").rolling(2, $df.col("v").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 30, 50], "Test 83 Failed");
+}
+
+/** 84. Rolling with interleaved partition groups under .over() */
+{
+    const df = $df.dataFrame({
+        g: ["A", "B", "A", "B", "A"],
+        v: [1, 10, 2, 20, 3]
+    });
+    const res = df.select([
+        $df.col("g"),
+        $df.col("v").rolling(2, $df.col("v").sum()).over("g").alias("r")
+    ]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 10, 3, 30, 5], "Test 84 Failed");
+}
+
+/** 85. Rolling preserves TypedArray input immutability */
+{
+    const raw = new Float64Array([10, 20, 30, 40]);
+    const snapshot = Array.from(raw);
+    const df = $df.dataFrame({ a: raw });
+    const res = df.select($df.col("a").rolling(2, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 30, 50, 70], "Test 85 Failed result");
+    assertDeepEqual(Array.from(raw), snapshot, "Test 85 Failed: input TypedArray was mutated");
+}
+
+/** 86. Rolling on TypedArray subarray() with non-zero byteOffset */
+{
+    const backing = new Float64Array([999, 1, 2, 3, 4, 888]);
+    const sub = backing.subarray(1, 5);
+    assert(sub.byteOffset > 0, "Test 86 Setup Failed: expected non-zero byteOffset");
+    const df = $df.dataFrame({ a: sub });
+    const res = df.select($df.col("a").rolling(2, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 3, 5, 7], "Test 86 Failed");
+}
+
+/** 87. Rolling after slice() and filter() */
+{
+    const df = $df.dataFrame({ a: [10, 1, 20, 2, 30, 3] });
+    const res = df.slice(1, 5).filter($df.col("a").lt(10)).select($df.col("a").rolling(2, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 3], "Test 87 Failed");
+}
+
+/** 88. Rolling with null partition keys and multi-column .over() */
+{
+    const df = $df.dataFrame({
+        g1: ["A", null, "A", null, "A"],
+        g2: [1, 1, 2, 1, 1],
+        v: [10, 100, 5, 200, 20]
+    });
+    const res = df.select($df.col("v").rolling(2, $df.col("v").sum()).over(["g1", "g2"]).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [10, 100, 5, 300, 30], "Test 88 Failed");
+}
+
+/** 89. Rolling with -0 and +0 preserving signed zero semantics */
+{
+    const df = $df.dataFrame({ a: [-0, +0, -0] });
+    const res = df.select($df.col("a").rolling(1, (v) => v[0]).alias("r")).toDicts() as any[];
+    assert(Object.is(res[0].r, -0), "Test 89 Failed: expected -0 at index 0");
+    assert(Object.is(res[1].r, +0), "Test 89 Failed: expected +0 at index 1");
+    assert(Object.is(res[2].r, -0), "Test 89 Failed: expected -0 at index 2");
+}
+
+/** 90. Rolling with Number.MAX_VALUE and Number.MIN_VALUE */
+{
+    const df = $df.dataFrame({ a: [Number.MIN_VALUE, Number.MAX_VALUE, Number.MIN_VALUE] });
+    const res = df.select($df.col("a").rolling(2, $df.col("a").max()).alias("r")).toDicts() as any[];
+    assertEqual(res[0].r, Number.MIN_VALUE, "Test 90 Failed index 0");
+    assertEqual(res[1].r, Number.MAX_VALUE, "Test 90 Failed index 1");
+    assertEqual(res[2].r, Number.MAX_VALUE, "Test 90 Failed index 2");
+}
+
+/** 91. Rolling Expr reuse across DataFrames of different sizes and idempotency */
+{
+    const expr = $df.col("a").rolling(2, $df.col("a").sum()).alias("r");
+    const dfSmall = $df.dataFrame({ a: [1, 2] });
+    const dfLarge = $df.dataFrame({ a: [10, 20, 30, 40, 50] });
+    const resSmall1 = dfSmall.select(expr).toDicts() as any[];
+    const resLarge = dfLarge.select(expr).toDicts() as any[];
+    const resSmall2 = dfSmall.select(expr).toDicts() as any[];
+    assertDeepEqual(resSmall1.map(r => r.r), [1, 3], "Test 91 Failed small first");
+    assertDeepEqual(resLarge.map(r => r.r), [10, 30, 50, 70, 90], "Test 91 Failed large");
+    assertDeepEqual(resSmall2.map(r => r.r), [1, 3], "Test 91 Failed idempotency");
+}
+
+/** 92. Rolling with special column names (spaces, dots, unicode) */
+{
+    const colName = "user.val (α)";
+    const df = $df.dataFrame({ [colName]: [2, 4, 6] });
+    const res = df.select($df.col(colName).rolling(2, $df.col(colName).sum()).alias("r")).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [2, 6, 10], "Test 92 Failed");
+}
+
+/** 93. Rolling on missing column throws descriptive error */
+{
+    const df = $df.dataFrame({ a: [1, 2, 3] });
+    let errMsg = "";
+    try {
+        df.select($df.col("missing_col").rolling(2, $df.col("missing_col").sum()).alias("r"));
+    } catch (e: any) {
+        errMsg = e?.message ?? String(e);
+    }
+    assert(errMsg.includes("missing_col"), `Test 93 Failed: unexpected error message "${errMsg}"`);
+}
+
+/** 94. Rolling on 10,000-row dataset */
+{
+    const n = 10000;
+    const data = new Float64Array(n);
+    for (let i = 0; i < n; i++) data[i] = 1;
+    const df = $df.dataFrame({ a: data });
+    const res = df.select($df.col("a").rolling(5, $df.col("a").sum()).alias("r")).toDicts() as any[];
+    assertEqual(res.length, n, "Test 94 Failed length");
+    assertEqual(res[0].r, 1, "Test 94 Failed index 0");
+    assertEqual(res[4].r, 5, "Test 94 Failed index 4");
+    assertEqual(res[n - 1].r, 5, "Test 94 Failed last index");
 }

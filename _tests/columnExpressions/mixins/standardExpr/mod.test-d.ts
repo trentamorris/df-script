@@ -84,3 +84,45 @@ const res1 = numCol.mod(2);
     // @ts-expect-error - mod() does not accept raw array
     numCol.mod([1, 2]);
 }
+
+/** 14. Works in select() */
+{
+    const selected = df.select([numCol.mod(2).alias("m")]);
+    type _Test14_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 15. Works in withColumns() */
+{
+    const withCol = df.withColumns([numCol.mod(2).alias("m")]);
+    type _Test15_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 16. Works in filter() */
+{
+    const filtered = df.filter(numCol.mod(2).eq(0));
+    type _Test16_Filter = Expect<Equal<typeof filtered, DataFrame<RowRecord>>>;
+}
+
+/** 17. Supports .over() */
+{
+    const windowed = numCol.mod(2).over("b").alias("m");
+    type _Test17_Over = Expect<Equal<typeof windowed, ColumnExpr<any>>>;
+}
+
+/** 18. Supports chaining with arithmetic and comparison expressions */
+{
+    const chained = numCol.mod(3).add(1).eq(2);
+    type _Test18_Chaining = Expect<Equal<typeof chained, ColumnExpr<any>>>;
+}
+
+/** 19. Boolean column passed as mod() argument (allowed by runtime coercion) */
+{
+    const res = numCol.mod(boolCol);
+    type _Test19_BoolCol = Expect<Equal<typeof res, ColumnExpr<number>>>;
+}
+
+/** 20. Negative: symbol argument */
+{
+    // @ts-expect-error - mod() does not accept symbol
+    numCol.mod(Symbol("x"));
+}

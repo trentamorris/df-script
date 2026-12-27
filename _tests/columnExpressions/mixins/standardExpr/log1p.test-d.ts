@@ -35,3 +35,21 @@ const boolCol = $df.col<boolean>("b");
     // @ts-expect-error - log1p() takes 0 arguments
     numCol.log1p(123);
 }
+
+/** 6. Works inside df.withColumns(), filter(), and over() */
+{
+    const wc = df.withColumns(numCol.log1p().alias("out"));
+    type _Test6_WithColumns = Expect<Equal<typeof wc, DataFrame<RowRecord>>>;
+
+    const flt = df.filter(numCol.log1p().gt(0));
+    type _Test6_Filter = Expect<Equal<typeof flt, DataFrame<RowRecord>>>;
+
+    const ov = numCol.log1p().over("a");
+    type _Test6_Over = Expect<Equal<typeof ov, ColumnExpr<any>>>;
+}
+
+/** 7. Chaining with expm1() and sum() */
+{
+    const chained = numCol.log1p().expm1().sum();
+    type _Test7_Chain = Expect<Equal<typeof chained, ColumnExpr<any>>>;
+}

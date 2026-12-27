@@ -92,13 +92,13 @@ console.log("Running columnExpressions/mixins/arrayExpr/unique.test.ts...");
     assertDeepEqual(res, [[{ id: 1, name: "a" }, { id: 2, name: "c" }]], "strict: true keySelector");
 }
 
-/** 13. keySelector is ignored when strict is false */
+/** 13. keySelector applies even when strict is false */
 {
     const df = $df.dataFrame({ a: [[1, 2, 3]] });
     const res = df.select(
         $df.col("a").arr.unique({ strict: false, keySelector: () => "same" }).alias("u")
     ).toDict().u;
-    assertDeepEqual(res, [[1, 2, 3]], "keySelector ignored when strict: false");
+    assertDeepEqual(res, [[1]], "keySelector deduplicates by extracted key when strict: false");
 }
 
 /** 14. Mixed-type non-collision */
@@ -499,7 +499,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/unique.test.ts...");
 
 /** 57. Array subclass and Proxy-wrapped Array */
 {
-    class MyArray extends Array<number> {}
+    class MyArray extends Array<number> { }
     const sub = new MyArray(1, 2, 1, 3);
     const proxied = new Proxy([4, 5, 4, 6], {});
     const df = $df.dataFrame({ a: [sub, proxied] }, { a: ObjectType });

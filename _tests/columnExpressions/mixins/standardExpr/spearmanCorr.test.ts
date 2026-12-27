@@ -1,4 +1,5 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/spearmanCorr.test.ts...");
 
@@ -8,140 +9,196 @@ const dfPerfPos = $df.dataFrame([
     { a: 3, b: 200 }
 ]);
 
-/** 1. Perfect positive monotonic correlation (+1.0) */
+// 1. Perfect positive monotonic correlation (+1.0)
 {
-    const resPerfPos = dfPerfPos.select([
+    const res = dfPerfPos.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    if (Math.abs(resPerfPos[0].c - 1) > 1e-6) {
-        throw new Error("Case 1 failed: perfect positive monotonic correlation");
-    }
+    assertApproxEqual(res[0].c, 1, 1e-6, "perfect positive monotonic correlation");
 }
 
-/** 2. Perfect negative monotonic correlation (-1.0) */
+// 2. Perfect negative monotonic correlation (-1.0)
 {
-    const dfPerfNeg = $df.dataFrame([
+    const df = $df.dataFrame([
         { a: 1, b: 100 },
         { a: 2, b: 50 },
         { a: 3, b: 10 }
     ]);
-    const resPerfNeg = dfPerfNeg.select([
+    const res = df.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    if (Math.abs(resPerfNeg[0].c - (-1)) > 1e-6) {
-        throw new Error("Case 2 failed: perfect negative monotonic correlation");
-    }
+    assertApproxEqual(res[0].c, -1, 1e-6, "perfect negative monotonic correlation");
 }
 
-/** 3. Numeric raw array / vector argument */
+// 3. Numeric raw array / vector argument
 {
-    const resArray = dfPerfPos.select([
+    const res = dfPerfPos.select([
         $df.col("a").spearmanCorr([100, 50, 10]).alias("c")
     ]).toDicts() as any[];
-    if (Math.abs(resArray[0].c - (-1)) > 1e-6) {
-        throw new Error("Case 3 failed: vector array spearmanCorr");
-    }
+    assertApproxEqual(res[0].c, -1, 1e-6, "vector array spearmanCorr");
 }
 
-/** 4. Tied ranks (fractional rank assignment) */
+// 4. Tied ranks (fractional rank assignment)
 {
-    const dfTies = $df.dataFrame([
+    const df = $df.dataFrame([
         { a: 1, b: 10 },
         { a: 2, b: 20 },
         { a: 2, b: 20 },
         { a: 3, b: 30 }
     ]);
-    const resTies = dfTies.select([
+    const res = df.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    if (Math.abs(resTies[0].c - 1) > 1e-6) {
-        throw new Error("Case 4 failed: tied ranks correlation");
-    }
+    assertApproxEqual(res[0].c, 1, 1e-6, "tied ranks correlation");
 }
 
-/** 5. Zero variance (constant column yields null) */
+// 5. All values tied / zero variance (constant column yields null)
 {
-    const dfConst = $df.dataFrame([
+    const df = $df.dataFrame([
         { a: 5, b: 10 },
         { a: 5, b: 20 },
         { a: 5, b: 30 }
     ]);
-    const resConst = dfConst.select([
-        $df.col("a").spearmanCorr($df.col("b")).alias("c")
+    const res = df.select([
+        $df.col("a").spearmanCorr($df.col("b")).alias("c"),
+        $df.col("a").spearmanCorr($df.col("a")).alias("self_const")
     ]).toDicts() as any[];
-    if (resConst[0].c !== null) {
-        throw new Error("Case 5 failed: zero variance should yield null");
-    }
+    assertEqual(res[0].c, null, "constant a yields null");
+    assertEqual(res[0].self_const, null, "both constant yields null");
 }
 
-/** 6. Null values dropped via pairwise deletion */
+// 6. Null values dropped via pairwise deletion
 {
-    const dfNulls = $df.dataFrame([
+    const df = $df.dataFrame([
         { a: 1, b: 10 },
-        { a: null, b: 50 }, // dropped
-        { a: 2, b: null }, // dropped
+        { a: null, b: 50 },
+        { a: 2, b: null },
         { a: 3, b: 30 },
         { a: 4, b: 40 }
     ]);
-    const resNulls = dfNulls.select([
+    const res = df.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    // Clean pairs: (1,10), (3,30), (4,40) -> rank correlation = 1.0
-    if (Math.abs(resNulls[0].c - 1) > 1e-6) {
-        throw new Error("Case 6 failed: null pair deletion in spearmanCorr");
-    }
+    assertApproxEqual(res[0].c, 1, 1e-6, "null pair deletion in spearmanCorr");
 }
 
-/** 7. Fewer than 2 valid pairs yields null */
+// 7. All nulls yields null
 {
-    const dfInsufficient = $df.dataFrame([
+    const df = $df.dataFrame([
+        { a: null, b: null },
+        { a: null, b: null },
+        { a: null, b: null }
+    ]);
+    const res = df.select([
+        $df.col("a").spearmanCorr($df.col("b")).alias("c")
+    ]).toDicts() as any[];
+    assertEqual(res[0].c, null, "all nulls yield null");
+}
+
+// 8. Fewer than 2 valid pairs (single row, 1 valid pair) yields null
+{
+    const dfSingle = $df.dataFrame([{ a: 1, b: 10 }]);
+    const resSingle = dfSingle.select([
+        $df.col("a").spearmanCorr($df.col("b")).alias("c")
+    ]).toDicts() as any[];
+    assertEqual(resSingle[0].c, null, "single row yields null");
+
+    const dfOneValid = $df.dataFrame([
         { a: 1, b: 10 },
         { a: null, b: 20 }
     ]);
-    const resInsufficient = dfInsufficient.select([
+    const resOneValid = dfOneValid.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    if (resInsufficient[0].c !== null) {
-        throw new Error("Case 7 failed: fewer than 2 valid pairs should return null");
-    }
+    assertEqual(resOneValid[0].c, null, "fewer than 2 valid pairs yields null");
 }
 
-/** 8. GroupBy aggregation with spearmanCorr */
+// 9. Exactly 2 distinct valid pairs yields +1 or -1
 {
-    const dfGroup = $df.dataFrame([
+    const dfPos = $df.dataFrame([{ a: 1, b: 10 }, { a: 2, b: 20 }]);
+    const resPos = dfPos.select([$df.col("a").spearmanCorr($df.col("b")).alias("c")]).toDicts() as any[];
+    assertApproxEqual(resPos[0].c, 1, 1e-6, "2 pairs ascending -> +1");
+
+    const dfNeg = $df.dataFrame([{ a: 1, b: 20 }, { a: 2, b: 10 }]);
+    const resNeg = dfNeg.select([$df.col("a").spearmanCorr($df.col("b")).alias("c")]).toDicts() as any[];
+    assertApproxEqual(resNeg[0].c, -1, 1e-6, "2 pairs descending -> -1");
+}
+
+// 10. NaN and +/-Infinity pairs dropped via pairwise deletion
+{
+    const df = $df.dataFrame([
+        { a: 1, b: 10 },
+        { a: NaN, b: 20 },
+        { a: 2, b: Infinity },
+        { a: -Infinity, b: 30 },
+        { a: 3, b: 30 },
+        { a: 4, b: 40 }
+    ]);
+    const res = df.select([
+        $df.col("a").spearmanCorr($df.col("b")).alias("c")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].c, 1, 1e-6, "NaN and +/-Infinity pairs dropped");
+}
+
+// 11. Zero correlation (symmetric non-monotonic)
+{
+    const df = $df.dataFrame({
+        a: [-2, -1, 0, 1, 2],
+        b: [4, 1, 0, 1, 4]
+    });
+    const res = df.select([
+        $df.col("a").spearmanCorr($df.col("b")).alias("c")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].c, 0, 1e-12, "symmetric non-monotonic yields 0");
+}
+
+// 12. GroupBy aggregation with spearmanCorr
+{
+    const df = $df.dataFrame([
         { grp: "pos", a: 1, b: 10 },
         { grp: "pos", a: 2, b: 20 },
         { grp: "pos", a: 3, b: 30 },
         { grp: "neg", a: 1, b: 30 },
         { grp: "neg", a: 2, b: 20 },
-        { grp: "neg", a: 3, b: 10 }
+        { grp: "neg", a: 3, b: 10 },
+        { grp: "const", a: 1, b: 5 },
+        { grp: "const", a: 2, b: 5 }
     ]);
-    const resGroup = dfGroup.groupBy("grp").agg(
+    const res = df.groupBy("grp").agg(
         $df.col("a").spearmanCorr($df.col("b")).alias("corr")
     ).sort({ by: "grp" }).toDicts() as any[];
-    // grp: "neg" -> -1.0, grp: "pos" -> +1.0
-    if (Math.abs(resGroup[0].corr - (-1)) > 1e-6 || Math.abs(resGroup[1].corr - 1) > 1e-6) {
-        throw new Error("Case 8 failed: groupBy spearmanCorr");
-    }
+    assertDeepEqual(res.map(r => r.grp), ["const", "neg", "pos"], "group keys");
+    assertEqual(res[0].corr, null, "const group corr is null");
+    assertApproxEqual(res[1].corr, -1, 1e-6, "neg group corr is -1");
+    assertApproxEqual(res[2].corr, 1, 1e-6, "pos group corr is +1");
 }
 
-/** 9. Empty DataFrame with schema preserved */
+// 13. Empty DataFrame with schema preserved
 {
     const dfEmpty = $df.dataFrame([{ a: 1, b: 1 }]).filter($df.col("a").eq(999));
-    const resEmpty = dfEmpty.select([
+    const res = dfEmpty.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
-    if (resEmpty.length !== 1 || resEmpty[0].c !== null) {
-        throw new Error("Case 9 failed: empty DataFrame spearmanCorr should yield null");
-    }
+    assertEqual(res.length, 1, "empty agg returns 1 row");
+    assertEqual(res[0].c, null, "empty DataFrame spearmanCorr yields null");
 }
 
-/** 10. Downstream expression chaining after spearmanCorr */
+// 14. Downstream expression chaining and over() window usage
 {
     const resChained = dfPerfPos.select([
         $df.col("a").spearmanCorr($df.col("b")).mul(100).round().alias("c_pct")
     ]).toDicts() as any[];
-    if (resChained[0].c_pct !== 100) {
-        throw new Error("Case 10 failed: chaining after spearmanCorr");
-    }
+    assertEqual(resChained[0].c_pct, 100, "chaining after spearmanCorr");
+
+    const dfWin = $df.dataFrame([
+        { g: "p", a: 1, b: 10 },
+        { g: "p", a: 2, b: 20 },
+        { g: "n", a: 1, b: 20 },
+        { g: "n", a: 2, b: 10 }
+    ]);
+    const resWin = dfWin.select([
+        $df.col("a").spearmanCorr($df.col("b")).over("g").alias("corr_over")
+    ]).toDicts() as any[];
+    assertApproxEqual(resWin[0].corr_over, 1, 1e-6, "over group p is +1");
+    assertApproxEqual(resWin[2].corr_over, -1, 1e-6, "over group n is -1");
 }

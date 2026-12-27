@@ -53,14 +53,14 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
     const cDefault = (df.select($df.col("val").count().alias("c")).toDicts() as any[])[0].c as number;
     const cAll = (df.select($df.col("val").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c as number;
     assertEqual(cAll, 5, "includeNulls: true counts NaN/Infinity/null");
-    assertEqual(cDefault, 1, "default count excludes NaN, Infinity, -Infinity, and null");
+    assertEqual(cDefault, 3, "default count excludes NaN and null");
 }
 
-/** 8. Empty strings — BUG: getArrayStats(v).count only counts valid finite numbers, returns 0 */
+/** 8. Empty strings are counted as non-null */
 {
     const df = $df.dataFrame({ val: ["", "a", null, ""] });
     const res = df.select($df.col("val").count().alias("c")).toDicts() as any[];
-    assertEqual(res[0].c, 0, "current behavior: count() on strings returns 0 via getArrayStats");
+    assertEqual(res[0].c, 3, "empty strings are non-null");
 }
 
 /** 9. Boolean values (true and false) are counted as non-null */
@@ -84,11 +84,11 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
     assertEqual(res[0].c, 3, "BigInt values including 0n are non-null");
 }
 
-/** 12. Object values — BUG: getArrayStats(v).count only counts valid finite numbers, returns 0 */
+/** 12. Object values are counted as non-null */
 {
     const df = $df.dataFrame({ val: [{ a: 1 }, null, {}, { b: 2 }] });
     const res = df.select($df.col("val").count().alias("c")).toDicts() as any[];
-    assertEqual(res[0].c, 0, "current behavior: count() on objects returns 0 via getArrayStats");
+    assertEqual(res[0].c, 3, "objects are non-null");
 }
 
 /** 13. Sparse array handling */
@@ -260,12 +260,12 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
     assertEqual(res[0].c, 6, "0, -0, subnormals, and MAX_VALUE must all be counted");
 }
 
-/** 30. Float64Array default count excludes NaN and +-Infinity */
+/** 30. Float64Array default count excludes NaN */
 {
     const df = $df.dataFrame({ val: new Float64Array([1.5, NaN, Infinity, -Infinity, -0, 4.5]) });
     const cDef = (df.select($df.col("val").count().alias("c")).toDicts() as any[])[0].c;
     const cAll = (df.select($df.col("val").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c;
-    assertEqual(cDef, 3, "Float64Array default count keeps 1.5, -0, 4.5");
+    assertEqual(cDef, 5, "Float64Array default count excludes NaN");
     assertEqual(cAll, 6, "Float64Array includeNulls: true keeps all 6");
 }
 
@@ -274,7 +274,7 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
     const df = $df.dataFrame({ val: new Float32Array([0, -0, 2.5, NaN, Infinity, -Infinity]) });
     const cDef = (df.select($df.col("val").count().alias("c")).toDicts() as any[])[0].c;
     const cAll = (df.select($df.col("val").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c;
-    assertEqual(cDef, 3, "Float32Array default count keeps 0, -0, 2.5");
+    assertEqual(cDef, 5, "Float32Array default count excludes NaN");
     assertEqual(cAll, 6, "Float32Array includeNulls: true keeps all 6");
 }
 
@@ -343,7 +343,7 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
     assertEqual(($df.dataFrame({ v: [undefined] }).select($df.col("v").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c, 1, "[undefined] includeNulls");
     assertEqual(($df.dataFrame({ v: [NaN] }).select($df.col("v").count().alias("c")).toDicts() as any[])[0].c, 0, "[NaN] default");
     assertEqual(($df.dataFrame({ v: [NaN] }).select($df.col("v").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c, 1, "[NaN] includeNulls");
-    assertEqual(($df.dataFrame({ v: [Infinity] }).select($df.col("v").count().alias("c")).toDicts() as any[])[0].c, 0, "[Infinity] default");
+    assertEqual(($df.dataFrame({ v: [Infinity] }).select($df.col("v").count().alias("c")).toDicts() as any[])[0].c, 1, "[Infinity] default");
     assertEqual(($df.dataFrame({ v: [Infinity] }).select($df.col("v").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c, 1, "[Infinity] includeNulls");
 }
 
@@ -555,7 +555,7 @@ console.log("Running columnExpressions/mixins/standardExpr/count.test.ts...");
         vals[i] = m === 0 ? NaN : m === 1 ? Infinity : m === 2 ? -Infinity : -0;
     }
     const df = $df.dataFrame({ val: vals });
-    assertEqual((df.select($df.col("val").count().alias("c")).toDicts() as any[])[0].c, 2_500, "10k Float64Array counts only -0");
+    assertEqual((df.select($df.col("val").count().alias("c")).toDicts() as any[])[0].c, 7_500, "10k Float64Array excludes NaN");
     assertEqual(
         (df.select($df.col("val").count({ includeNulls: true }).alias("c")).toDicts() as any[])[0].c,
         10_000,

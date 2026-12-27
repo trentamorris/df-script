@@ -407,7 +407,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/nUnique.test.ts...");
 {
     const df = $df.dataFrame({ a: [[{ id: 1, v: "x" }, { id: 1, v: "y" }, { id: 2, v: "z" }]] }, { a: ObjectType });
     const res = df.select($df.col("a").arr.nUnique({ keySelector: (x: any) => x.id }).alias("nu")).toDict().nu;
-    assertEqual(res[0], 3, "keySelector is ignored when strict is false/omitted");
+    assertEqual(res[0], 2, "keySelector deduplicates by extracted key even when strict is false/omitted");
 }
 
 /** 55. keySelector error propagation */

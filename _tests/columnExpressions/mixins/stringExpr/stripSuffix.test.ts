@@ -213,7 +213,7 @@ console.log("Running columnExpressions/mixins/stringExpr/stripSuffix.test.ts..."
 {
     const df = $df.dataFrame({ s: ["keep.x", "drop.y", "stay.x"] });
     const res = df
-        .filter($df.col("s").str.stripSuffix(".x").ne($df.col("s")))
+        .filter($df.col("s").str.stripSuffix(".x").eq($df.col("s")).not())
         .select($df.col("s").str.stripSuffix(".x").alias("out"))
         .toDicts() as any[];
     assertDeepEqual(res.map((r) => r.out), ["keep", "stay"], "filter dropped non-matching row");

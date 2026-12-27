@@ -467,8 +467,8 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/Expr/name/to_uppercase` | | |
 | ✓ | `/Expr/nan_max` | `.nanMax()` | |
 | ✓ | `/Expr/nan_min` | `.nanMin()` | |
-| ✓ | `/Expr/ne` | `.ne(other)` | |
-| ✓ | `/Expr/ne_missing` | `.neMissing(other)` | |
+| ✓ | `/Expr/ne` | `.eq(other).not()` | |
+| ✓ | `/Expr/ne_missing` | `.eqMissing(other).not()` | |
 | ✓ | `/Expr/neg` | `.mul(-1)` / `.mul(-1n)` | |
 | ✓ | `/Expr/not_` | `.not()` | |
 | ✓ | `/Expr/null_count` | `.nullCount()` | |
@@ -492,7 +492,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 |  | `/Expr/reshape` | | |
 | ✓ | `/Expr/reverse` | `.reverse()` | |
 |  | `/Expr/rle` | | |
-| ✓ | `/Expr/rle_id` | `.ne($df.col(...).lag(1)).cumSum()` | |
+| ✓ | `/Expr/rle_id` | `.eq($df.col(...).lag(1)).not().cumSum()` | |
 | ✓ | `/Expr/rolling` | `.rolling(w, exprOrFn)` | |
 |  | `/Expr/rolling_kurtosis` | | |
 |  | `/Expr/rolling_map` | | |

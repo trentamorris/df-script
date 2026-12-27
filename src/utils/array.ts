@@ -7,6 +7,7 @@ import type {
     TypedArrayConstructor,
     ToValidArrayOptions,
     ArrayItemType,
+    ArrayStats,
     IsArrayOfTypeOptionsParams,
     UniqueArrayStatsOptions,
     StepSliceArrayOptions,
@@ -268,27 +269,9 @@ export function sortArray(
     return res.sort((a, b) => compareScalarValues(a, b, { descending, nullsLast, customComp }));
 }
 
-const DEFAULT_STATS = { sum: null, product: null, count: 0, min: null, max: null, nanMin: null, nanMax: null, minIdx: null, maxIdx: null, mean: null, variance: 0, std: 0, nullCount: 0, nanCount: 0, len: 0, hasNulls: false, isNumeric: false };
+const DEFAULT_STATS: ArrayStats = { sum: null, product: null, count: 0, min: null, max: null, nanMin: null, nanMax: null, minIdx: null, maxIdx: null, mean: null, variance: 0, std: 0, nullCount: 0, nanCount: 0, nonNullCount: 0, len: 0, hasNulls: false, isNumeric: false };
 
-export function getArrayStats(arr: unknown): {
-    sum: number | null;
-    product: number | null;
-    count: number;
-    min: unknown;
-    max: unknown;
-    nanMin: unknown;
-    nanMax: unknown;
-    minIdx: number | null;
-    maxIdx: number | null;
-    mean: number | null;
-    variance: number;
-    std: number;
-    nullCount: number;
-    nanCount: number;
-    len: number;
-    hasNulls: boolean;
-    isNumeric: boolean;
-} {
+export function getArrayStats(arr: unknown): ArrayStats {
     if (!isArrayOrTypedArray(arr)) {
         return DEFAULT_STATS;
     }
@@ -357,6 +340,7 @@ export function getArrayStats(arr: unknown): {
 
     const variance = count > 1 ? M2 / (count - 1) : 0;
     const hasNaN = nanCount > 0;
+    const nonNullCount = len - nullCount;
 
     return {
         sum: count > 0 ? total + sumCompensation : null,
@@ -373,9 +357,10 @@ export function getArrayStats(arr: unknown): {
         std: Math.sqrt(variance),
         nullCount,
         nanCount,
+        nonNullCount,
         len,
         hasNulls: nullCount > 0,
-        isNumeric: count > 0 && count === (len - nullCount)
+        isNumeric: count > 0 && count === nonNullCount
     };
 }
 
@@ -391,14 +376,14 @@ export function getUniqueArrayStats(
     const list = Array.from(arr);
     const frequencies = new Map<unknown, number>();
 
-    if (strict) {
-        const selector = keySelector ?? toCanonicalString;
-        const seen = new Map<string, { val: unknown; count: number }>();
+    if (strict || keySelector) {
+        const seen = new Map<unknown, { val: unknown; count: number }>();
         const len = list.length;
         for (let i = 0; i < len; i++) {
             const val = list[i];
             if (!includeNulls && val == null) continue;
-            const key = selector(val);
+            const extracted = keySelector ? keySelector(val) : val;
+            const key = strict ? toCanonicalString(extracted) : extracted;
             const entry = seen.get(key);
             if (entry === undefined) {
                 seen.set(key, { val, count: 1 });
@@ -634,7 +619,8 @@ export function computeQuantile(values: ArrayLike<unknown>, q: number): number |
     const low = Math.floor(idx);
     const high = Math.ceil(idx);
     if (low === high) return validNums[low];
-    return validNums[low] + (idx - low) * (validNums[high] - validNums[low]);
+    const t = idx - low;
+    return (1 - t) * validNums[low] + t * validNums[high];
 }
 
 export function computeMode(values: ArrayLike<unknown>): unknown[] | null {
@@ -910,6 +896,19 @@ export function getCentralMoments(
     if (!weights) {
         const stats = getArrayStats(arr);
         if (stats.count < minSamples || stats.mean === null) return null;
+        if (stats.min === stats.max) {
+            return {
+                count: stats.count,
+                sumW: stats.count,
+                weightedSum: stats.sum ?? 0,
+                mean: stats.mean,
+                m2Sum: 0,
+                m3Sum: 0,
+                m4Sum: 0,
+                variance: 0,
+                std: 0
+            };
+        }
         count = stats.count;
         sumW = count;
         total = stats.sum ?? 0;

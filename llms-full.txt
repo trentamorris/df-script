@@ -3957,50 +3957,6 @@ df.select($df.col("val").nanMin().alias("nan_min_val"));
 
 ---
 
-#### $df.col().ne()
-
-Boolean comparison: Returns true if values do not match.
-
-Docs: https://df-script.js.org/docs/StandardExpr.ne
-
-##### Signature
-```typescript
-$df.col(<column_name>).ne(val: ComparisonArg): ColumnExpr<boolean>
-```
-
-##### Parameters
-- `val` (ComparisonArg): The value or column expression to compare against.
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, 2, 3] });
-df.withColumns($df.col("a").ne(2).alias("not_two"));
-```
-
----
-
-#### $df.col().neMissing()
-
-Difference check that treats null values as equal to each other.
-
-Docs: https://df-script.js.org/docs/StandardExpr.neMissing
-
-##### Signature
-```typescript
-$df.col(<column_name>).neMissing(val: ComparisonArg): ColumnExpr<boolean>
-```
-
-##### Parameters
-- `val` (ComparisonArg): The value or column expression to compare against.
-
-##### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3] });
-df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
-```
-
----
-
 #### $df.col().not()
 
 Logical negation.
@@ -4263,6 +4219,32 @@ $df.col(<column_name>).reverse(): ColumnExpr<T>
 ```typescript
 const df = $df.dataFrame({ a: [1, 2, 3] });
 df.withColumns($df.col("a").reverse().alias("reversed"));
+```
+
+---
+
+#### $df.col().rolling()
+
+Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function.
+
+Docs: https://df-script.js.org/docs/StandardExpr.rolling
+
+##### Signature
+```typescript
+$df.col(<column_name>).rolling<R = unknown>(
+  optionsOrWindowSize: number | RollingOptions,
+  exprOrFn: IExpr | ((vals: any[]) => unknown)
+): ColumnExpr<R>
+```
+
+##### Parameters
+- `optionsOrWindowSize` (number | RollingOptions): Window row count or RollingOptions configuration.
+- `exprOrFn` (IExpr | ((vals: any[]) => unknown)): ColumnExpression to evaluate over each window slice, or a custom reducer function.
+
+##### Examples
+```typescript
+const df = $df.dataFrame({ val: [10, 20, 30] });
+df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
 ```
 
 ---
@@ -9785,6 +9767,16 @@ export interface ReplaceOptions extends RegexEngineOptions, EscapeRegexOptions {
      * @default 1
      */
     n?: number;
+}
+```
+
+### RollingOptions
+```typescript
+export interface RollingOptions {
+    /**
+     * Number of consecutive elements in the moving window.
+     */
+    windowSize: number;
 }
 ```
 

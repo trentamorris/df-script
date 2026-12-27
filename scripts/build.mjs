@@ -55,3 +55,6 @@ console.log("Build complete! Mangle cache entries:", Object.keys(sharedMangleCac
 // Persist the property-mangle map (unpublished) so scripts/test-dist.mjs can compile _tests with identical names
 fs.mkdirSync("build", { recursive: true });
 fs.writeFileSync("build/mangle-cache.json", JSON.stringify(sharedMangleCache, null, 2));
+
+// dist/utils.js (bundle) shadows dist/utils/index.d.ts for relative "../utils" imports in emitted declarations (resolving them to any).
+fs.writeFileSync("dist/utils.d.ts", "export * from './utils/index';\n");

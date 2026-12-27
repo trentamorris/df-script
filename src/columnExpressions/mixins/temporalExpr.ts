@@ -160,7 +160,7 @@ export class DateTimeExprNamespace {
      */
     isLeapYear(timeZone?: string): ColumnExpr<boolean> {
         const y = this.year(timeZone);
-        return y.mod(4).eq(0).and(y.mod(100).ne(0)).or(y.mod(400).eq(0)).cast(BooleanDataType);
+        return y.mod(4).eq(0).and(y.mod(100).eq(0).not()).or(y.mod(400).eq(0)).cast(BooleanDataType);
     }
 
 

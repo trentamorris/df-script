@@ -88,8 +88,6 @@ import "./mul.test.ts";
 import "./nUnique.test.ts";
 import "./nanMax.test.ts";
 import "./nanMin.test.ts";
-import "./ne.test.ts";
-import "./neMissing.test.ts";
 import "./not.test.ts";
 import "./nullCount.test.ts";
 import "./or.test.ts";

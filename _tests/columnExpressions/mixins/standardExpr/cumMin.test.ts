@@ -433,7 +433,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMin.test.ts...");
 {
     const df = $df.dataFrame({ val: [5, 2, 8, 1, 3] });
     const res1 = df.select([$df.col("val").cumMin().cumMax().alias("c")]).toDicts() as any[];
-    assertDeepEqual(res1.map((r) => r.c), [5, 5, 8, 8, 8], "cumMin().cumMax() current runtime output");
+    assertDeepEqual(res1.map((r) => r.c), [5, 5, 5, 5, 5], "cumMin().cumMax() composes both window steps");
 
     const res2 = df.select([$df.col("val").cumMin().add(1).alias("c")]).toDicts() as any[];
     assertDeepEqual(res2.map((r) => r.c), [6, 3, 3, 2, 2], "cumMin().add(1)");

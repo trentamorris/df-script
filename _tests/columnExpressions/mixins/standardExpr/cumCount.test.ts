@@ -611,7 +611,7 @@ const _colVals = (df: any, name: string): any[] => {
         $df.col("val").isNull().cumCount().alias("in_c"),
         $df.col("val").gt(10).cumCount().alias("gt_c"),
     ]);
-    assertDeepEqual(_colVals(res, "cc"), [1, 1, 2, 3], "cumCount().cumCount() currently matches single cumCount()");
+    assertDeepEqual(_colVals(res, "cc"), [1, 2, 3, 4], "cumCount().cumCount() composes both window steps");
     assertDeepEqual(_colVals(res, "in_c"), [1, 2, 3, 4], "isNull().cumCount() counts all boolean results");
     assertDeepEqual(_colVals(res, "gt_c"), [1, 1, 2, 3], "gt(10).cumCount() skips null from null comparison");
 }

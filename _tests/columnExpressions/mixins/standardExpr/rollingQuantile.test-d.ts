@@ -1,13 +1,30 @@
 import { $df } from "df-script";
-import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
+import type { ColumnExpr } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
-const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
-const boolCol = $df.col<boolean>("b");
+const strCol = $df.col<string>("s");
 
-/** 1. Method exists on ColumnExpr */
+// 1. Method exists on ColumnExpr with expected signature
 {
     const fn = numCol.rollingQuantile;
-    type _Test1_Exists = Expect<Equal<typeof fn, typeof numCol.rollingQuantile>>;
+    type _Test1_Exists = Expect<Equal<typeof fn, (quantile: number, windowSize: number) => ColumnExpr<number>>>;
+}
+
+// 2. Returns ColumnExpr<number> for number column
+{
+    const expr = numCol.rollingQuantile(0.5, 2);
+    type _Test2_Number = Expect<Equal<typeof expr, ColumnExpr<number>>>;
+}
+
+// 3. Returns ColumnExpr<number> regardless of source generic type
+{
+    const expr = strCol.rollingQuantile(0.25, 3);
+    type _Test3_AlwaysNumber = Expect<Equal<typeof expr, ColumnExpr<number>>>;
+}
+
+// 4. Chainable with alias and over
+{
+    const expr = numCol.rollingQuantile(0.9, 4).over("grp").alias("r_q");
+    type _Test4_Chain = Expect<Equal<typeof expr, ColumnExpr<number>>>;
 }

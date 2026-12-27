@@ -59,11 +59,19 @@ import {
 export class StandardExpr<T = unknown> extends ExprBase {
 
     _deriveAgg<R = ColumnExpr<unknown>>(fn: AggFn<unknown>, options: DeriveOptions): R {
-        const prevAgg = this._aggFn;
-        const newInst = this._derive<this>(undefined, options);
+        const isNested = this._partitionBy !== null;
+        const prevAgg = isNested ? null : this._aggFn;
+        const newInst = this._derive<this>(
+            isNested ? (vals, cols) => evaluateExpression(this, cols, vals.length) : undefined,
+            options
+        );
         newInst._aggFn = prevAgg ? (vals) => fn([prevAgg(vals)]) : fn;
-        newInst._groupingOpsIndex = this._ops.length;
-        newInst._partitionOpsIndex = this._ops.length;
+        newInst._groupingOpsIndex = newInst._ops.length;
+        newInst._partitionOpsIndex = newInst._ops.length;
+        if (isNested) {
+            newInst._partitionBy = null;
+            newInst._evaluateWindow = undefined;
+        }
         return newInst as unknown as R;
     }
 
@@ -77,11 +85,47 @@ export class StandardExpr<T = unknown> extends ExprBase {
         return this._partitionBy !== null || this._evaluateWindow !== undefined || this._aggFn !== null;
     }
 
+    _rolling<R = unknown>(
+        optionsOrWindowSize: number | RollingOptions,
+        exprOrFn: IExpr | ((vals: any[]) => unknown),
+        deriveOptions: DeriveOptions
+    ): ColumnExpr<R> {
+        const win = Math.floor(typeof optionsOrWindowSize === "number" ? optionsOrWindowSize : optionsOrWindowSize?.windowSize);
+        if (!(win >= 1)) {
+            throw new InvalidArgumentError("rolling: windowSize must be >= 1");
+        }
+        if (typeof exprOrFn !== "function" && typeof (exprOrFn as IExpr)?._evaluate !== "function") {
+            throw new InvalidArgumentError("rolling: expected a reducer function or ColumnExpr");
+        }
+
+        const col = (exprOrFn as IExpr)._colName || (this as unknown as IExpr)._colName || "val";
+        const reducer: (vals: unknown[]) => unknown = typeof exprOrFn === "function"
+            ? exprOrFn
+            : (exprOrFn as IExpr)._aggFn ?? ((vals) => {
+                const res = evaluateExpression(exprOrFn, { [col]: vals }, vals.length);
+                return Array.isArray(res) ? res[res.length - 1] : res;
+            });
+
+        return this._window((vals, _, currIdx) => reducer(vals.slice(Math.max(0, currIdx - win + 1), currIdx + 1)), deriveOptions);
+    }
+
     _window<R = ColumnExpr<unknown>>(evaluateWindow: (groupPreValues: unknown[], partitionIndices: number[], currentIndex: number) => unknown, options: DeriveOptions): R {
         const newInst = this._derive<this>(undefined, options);
         newInst._partitionOpsIndex = this._ops.length;
         newInst._groupingOpsIndex = this._ops.length;
-        newInst._evaluateWindow = evaluateWindow;
+        const prevWindow = this._evaluateWindow;
+        if (!prevWindow) {
+            newInst._evaluateWindow = evaluateWindow;
+            return newInst as unknown as R;
+        }
+        newInst._evaluateWindow = (groupPreValues, partitionIndices, currentIndex) => {
+            const len = groupPreValues.length;
+            const intermediate = new Array(len);
+            for (let i = 0; i < len; i++) {
+                intermediate[i] = prevWindow(groupPreValues, partitionIndices, i);
+            }
+            return evaluateWindow(intermediate, partitionIndices, currentIndex);
+        };
         return newInst as unknown as R;
     }
 
@@ -696,7 +740,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.groupBy("group").agg($df.col("val").count().alias("cnt"));
      */
     count(options: CountOptions = {}): ColumnExpr<number> {
-        return this._deriveAgg(v => options.includeNulls ? v.length : getArrayStats(v).count, { outputType: DataTypeRegistry.Int32 });
+        return this._deriveAgg(v => options.includeNulls ? v.length : getArrayStats(v).nonNullCount, { outputType: DataTypeRegistry.Int32 });
     }
 
     /**
@@ -1530,7 +1574,9 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * df.select($df.col("group").mode().alias("mode_group"));
      */
     mode(): ColumnExpr<T> {
-        return this._deriveAgg(v => computeMode(v), { outputType: "same" });
+        const res = this._deriveAgg<this>(v => computeMode(v), { outputType: "same" });
+        res._binaryMeta = undefined;
+        return res as unknown as ColumnExpr<T>;
     }
 
     /**
@@ -1571,28 +1617,6 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     nanMin(): ColumnExpr<number | null> {
         return this._deriveAgg(v => getArrayStats(v).nanMin, { outputType: "same" });
-    }
-
-    /**
-     * Boolean comparison: Returns true if values do not match.
-     * @param val The value or column expression to compare against.
-     * @example
-     * const df = $df.dataFrame({ a: [1, 2, 3] });
-     * df.withColumns($df.col("a").ne(2).alias("not_two"));
-     */
-    ne(val: ComparisonArg): ColumnExpr<boolean> {
-        return this.eq(val).not();
-    }
-
-    /**
-     * Difference check that treats null values as equal to each other.
-     * @param val The value or column expression to compare against.
-     * @example
-     * const df = $df.dataFrame({ a: [1, null, 3] });
-     * df.withColumns($df.col("a").neMissing(null).alias("not_missing"));
-     */
-    neMissing(val: ComparisonArg): ColumnExpr<boolean> {
-        return this.eqMissing(val).not();
     }
 
     /**
@@ -1792,30 +1816,6 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * const df = $df.dataFrame({ val: [10, 20, 30] });
      * df.withColumns($df.col("val").rolling(2, $df.col("val").sum()).alias("r_sum"));
      */
-    _rolling<R = unknown>(
-        optionsOrWindowSize: number | RollingOptions,
-        exprOrFn: IExpr | ((vals: any[]) => unknown),
-        deriveOptions: DeriveOptions
-    ): ColumnExpr<R> {
-        const win = Math.floor(typeof optionsOrWindowSize === "number" ? optionsOrWindowSize : optionsOrWindowSize?.windowSize);
-        if (!(win >= 1)) {
-            throw new InvalidArgumentError("rolling: windowSize must be >= 1");
-        }
-        if (typeof exprOrFn !== "function" && typeof (exprOrFn as IExpr)?._evaluate !== "function") {
-            throw new InvalidArgumentError("rolling: expected a reducer function or ColumnExpr");
-        }
-
-        const col = (exprOrFn as IExpr)._colName || (this as unknown as IExpr)._colName || "val";
-        const reducer: (vals: unknown[]) => unknown = typeof exprOrFn === "function"
-            ? exprOrFn
-            : (exprOrFn as IExpr)._aggFn ?? ((vals) => {
-                const res = evaluateExpression(exprOrFn, { [col]: vals }, vals.length);
-                return Array.isArray(res) ? res[res.length - 1] : res;
-            });
-
-        return this._window((vals, _, currIdx) => reducer(vals.slice(Math.max(0, currIdx - win + 1), currIdx + 1)), deriveOptions);
-    }
-
     rolling<R = unknown>(
         optionsOrWindowSize: number | RollingOptions,
         exprOrFn: IExpr | ((vals: any[]) => unknown)

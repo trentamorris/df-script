@@ -30,3 +30,20 @@ const res1 = numCol.lt(10);
     // @ts-expect-error - lt() requires an argument
     numCol.lt();
 }
+
+/** 5. Accepts string, boolean, Date, BigInt, null, and lit() arguments */
+{
+    const strRes = $df.col<string>("s").lt("z");
+    const boolRes = boolCol.lt(true);
+    const dateRes = $df.col<Date>("d").lt(new Date());
+    const bigintRes = $df.col<bigint>("bi").lt(10n);
+    const nullRes = numCol.lt(null);
+    const litRes = numCol.lt($df.lit(5));
+
+    type _Test5_Str = Expect<Equal<typeof strRes, ColumnExpr<boolean>>>;
+    type _Test5_Bool = Expect<Equal<typeof boolRes, ColumnExpr<boolean>>>;
+    type _Test5_Date = Expect<Equal<typeof dateRes, ColumnExpr<boolean>>>;
+    type _Test5_BigInt = Expect<Equal<typeof bigintRes, ColumnExpr<boolean>>>;
+    type _Test5_Null = Expect<Equal<typeof nullRes, ColumnExpr<boolean>>>;
+    type _Test5_Lit = Expect<Equal<typeof litRes, ColumnExpr<boolean>>>;
+}

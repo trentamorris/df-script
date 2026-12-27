@@ -1,4 +1,5 @@
 import { $df } from "df-script";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/round.test.ts...");
 
@@ -15,9 +16,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const res0 = dfBasic.select([
         $df.col("val").round().alias("r0")
     ]).toDicts() as any[];
-    if (res0[0].r0 !== 4 || res0[1].r0 !== 5 || res0[2].r0 !== -5 || res0[3].r0 !== -5) {
-        throw new Error("Case 1 failed: default round(0)");
-    }
+    assertDeepEqual(res0.map(r => r.r0), [4, 5, -5, -5], "Case 1 failed: default round(0)");
 }
 
 /** 2. Positive decimal places */
@@ -25,9 +24,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resPos = dfBasic.select([
         $df.col("val").round(1).alias("r1")
     ]).toDicts() as any[];
-    if (resPos[0].r1 !== 4.2 || resPos[1].r1 !== 4.9 || resPos[2].r1 !== -5.5) {
-        throw new Error("Case 2 failed: round(1)");
-    }
+    assertDeepEqual(resPos.map(r => r.r1), [4.2, 4.9, -5.5, -5.2], "Case 2 failed: round(1)");
 }
 
 /** 3. Negative decimal places */
@@ -41,13 +38,8 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
         $df.col("val").round(-1).alias("r_tens"),
         $df.col("val").round(-2).alias("r_hundreds")
     ]).toDicts() as any[];
-    // 1234.56 -> 1230, 1289.10 -> 1290, 55 -> 60
-    if (resNeg[0].r_tens !== 1230 || resNeg[1].r_tens !== 1290 || resNeg[2].r_tens !== 60) {
-        throw new Error("Case 3 failed: round(-1) tens");
-    }
-    if (resNeg[0].r_hundreds !== 1200 || resNeg[1].r_hundreds !== 1300 || resNeg[2].r_hundreds !== 100) {
-        throw new Error("Case 3 failed: round(-2) hundreds");
-    }
+    assertDeepEqual(resNeg.map(r => r.r_tens), [1230, 1290, 60], "Case 3 failed: round(-1) tens");
+    assertDeepEqual(resNeg.map(r => r.r_hundreds), [1200, 1300, 100], "Case 3 failed: round(-2) hundreds");
 }
 
 /** 4. Null and NaN preservation */
@@ -59,8 +51,8 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resMissing = dfMissing.select([
         $df.col("val").round(2).alias("r")
     ]).toDicts() as any[];
-    if (resMissing[0].r !== null) throw new Error("Case 4 failed: round on null should return null");
-    if (!Number.isNaN(resMissing[1].r)) throw new Error("Case 4 failed: round on NaN should return NaN");
+    assertEqual(resMissing[0].r, null, "Case 4 failed: round on null should return null");
+    assert(Number.isNaN(resMissing[1].r), "Case 4 failed: round on NaN should return NaN");
 }
 
 /** 5. Signed zero and zero preservation */
@@ -73,9 +65,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resZeros = dfZeros.select([
         $df.col("val").round(2).alias("r")
     ]).toDicts() as any[];
-    if (resZeros[0].r !== 0 || resZeros[1].r !== 0 || resZeros[2].r !== 0) {
-        throw new Error("Case 5 failed: zero handling");
-    }
+    assertDeepEqual(resZeros.map(r => r.r), [0, 0, 0], "Case 5 failed: zero handling");
 }
 
 /** 6. Precision edge cases with floating point representation */
@@ -87,9 +77,8 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resFloat = dfFloat.select([
         $df.col("val").round(2).alias("r")
     ]).toDicts() as any[];
-    if (Math.abs(resFloat[0].r - 1.01) > 1e-6 || Math.abs(resFloat[1].r - 2.18) > 1e-6) {
-        throw new Error("Case 6 failed: floating point precision rounding");
-    }
+    assertApproxEqual(resFloat[0].r, 1.01, 1e-6, "Case 6 row 0");
+    assertApproxEqual(resFloat[1].r, 2.18, 1e-6, "Case 6 row 1");
 }
 
 /** 7. Multi-column projection */
@@ -101,9 +90,10 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resMulti = dfMulti.select([
         $df.col(["a", "b"]).round(1)
     ]).toDicts() as any[];
-    if (resMulti[0].a !== 1.3 || resMulti[0].b !== 9.8 || resMulti[1].a !== 3.4 || resMulti[1].b !== 5.7) {
-        throw new Error("Case 7 failed: multi-column projection round");
-    }
+    assertEqual(resMulti[0].a, 1.3, "row 0 a");
+    assertEqual(resMulti[0].b, 9.8, "row 0 b");
+    assertEqual(resMulti[1].a, 3.4, "row 1 a");
+    assertEqual(resMulti[1].b, 5.7, "row 1 b");
 }
 
 /** 8. Single-row DataFrame */
@@ -111,9 +101,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resSingle = dfSingle.select([
         $df.col("val").round(4).alias("pi")
     ]).toDicts() as any[];
-    if (resSingle[0].pi !== 3.1416) {
-        throw new Error("Case 8 failed: single row round");
-    }
+    assertEqual(resSingle[0].pi, 3.1416, "Case 8 failed: single row round");
 }
 
 /** 9. Empty DataFrame with schema preserved */
@@ -122,9 +110,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resEmpty = dfEmpty.select([
         $df.col("val").round(2).alias("r")
     ]).toDicts();
-    if (resEmpty.length !== 0) {
-        throw new Error("Case 9 failed: empty DataFrame round");
-    }
+    assertEqual(resEmpty.length, 0, "Case 9 failed: empty DataFrame round");
 }
 
 /** 10. Downstream expression chaining */
@@ -132,10 +118,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const resChain = dfSingle.select([
         $df.col("val").round(2).mul(10).add(1).alias("calc")
     ]).toDicts() as any[];
-    // 3.14 * 10 + 1 = 32.4
-    if (Math.abs(resChain[0].calc - 32.4) > 1e-6) {
-        throw new Error("Case 10 failed: downstream expression chaining after round");
-    }
+    assertApproxEqual(resChain[0].calc, 32.4, 1e-6, "Case 10 failed: downstream expression chaining after round");
 }
 
 /** 11. Non-numeric coercion guards */
@@ -143,7 +126,7 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid")] });
     const res = df.select([$df.col("val").round(2).alias("r")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
-        if (res[i].r !== null) throw new Error(`round non-numeric ${i} should be null, got ${res[i].r}`);
+        assertEqual(res[i].r, null, `round non-numeric ${i} should be null`);
     }
 }
 
@@ -151,9 +134,11 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
 {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
     const res = df.select([$df.col("val").round(2).alias("r")]).toDicts() as any[];
-    if (!Number.isNaN(res[0].r) || res[1].r !== Infinity || res[2].r !== -Infinity || res[3].r !== 0 || res[4].r !== null) {
-        throw new Error(`round IEEE-754 special floats failed: ${JSON.stringify(res)}`);
-    }
+    assert(Number.isNaN(res[0].r), "NaN preserved");
+    assertEqual(res[1].r, Infinity, "Infinity preserved");
+    assertEqual(res[2].r, -Infinity, "-Infinity preserved");
+    assertEqual(res[3].r, 0, "-0 normalized to 0");
+    assertEqual(res[4].r, null, "null preserved");
 }
 
 /** 13. TypedArray inputs and source buffer immutability */
@@ -162,21 +147,23 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     const i32 = new Int32Array([4, -5]);
     const df = $df.dataFrame({ f64, i32 });
     const res = df.select([$df.col("f64").round(2).alias("f"), $df.col("i32").round(2).alias("i")]).toDicts() as any[];
-    if (res[0].f !== 1.23 || res[1].f !== -3.79 || res[0].i !== 4 || res[1].i !== -5) {
-        throw new Error("round TypedArray failed");
-    }
-    if (f64[0] !== 1.234 || f64[1] !== -3.789 || i32[0] !== 4 || i32[1] !== -5) {
-        throw new Error("round mutated TypedArray source buffer");
-    }
+    assertEqual(res[0].f, 1.23, "f64 row 0");
+    assertEqual(res[1].f, -3.79, "f64 row 1");
+    assertEqual(res[0].i, 4, "i32 row 0");
+    assertEqual(res[1].i, -5, "i32 row 1");
+    assertEqual(f64[0], 1.234, "f64 immutability 0");
+    assertEqual(f64[1], -3.789, "f64 immutability 1");
+    assertEqual(i32[0], 4, "i32 immutability 0");
+    assertEqual(i32[1], -5, "i32 immutability 1");
 }
 
 /** 14. Nested array evaluation with arr.eval() */
 {
     const df = $df.dataFrame({ a: [[1.234, -3.789], [], null] });
     const res = df.select([$df.col("a").arr.eval($df.element().round(2)).alias("r")]).toDicts() as any[];
-    if (res[0].r[0] !== 1.23 || res[0].r[1] !== -3.79 || res[1].r.length !== 0 || res[2].r !== null) {
-        throw new Error("round arr.eval failed");
-    }
+    assertDeepEqual(res[0].r, [1.23, -3.79], "arr.eval row 0");
+    assertDeepEqual(res[1].r, [], "arr.eval empty array");
+    assertEqual(res[2].r, null, "arr.eval null");
 }
 
 /** 15. Missing column throws */
@@ -188,5 +175,127 @@ const dfSingle = $df.dataFrame([{ val: 3.14159 }]);
     } catch {
         threw = true;
     }
-    if (!threw) throw new Error("round missing column should throw");
+    assert(threw, "round missing column should throw");
+}
+
+/** 16. Scientific notation inputs */
+{
+    const df = $df.dataFrame({ val: [1.234e-7, 1.234e5] });
+    const res = df.select([
+        $df.col("val").round(8).alias("small"),
+        $df.col("val").round(-3).alias("large")
+    ]).toDicts() as any[];
+    assertApproxEqual(res[0].small, 1.2e-7, 1e-12, "scientific small");
+    assertEqual(res[1].large, 123000, "scientific large");
+}
+
+/** 17. Rounding with sort ordering */
+{
+    const df = $df.dataFrame({ k: [2, 1], val: [3.6, 1.4] });
+    const res = df.sort({ by: "k" }).select([$df.col("val").round(0).alias("r")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 4], "round after sort");
+}
+
+/** 18. Large negative scale reduces values to 0 */
+{
+    const df = $df.dataFrame({ val: [499, 500, -499] });
+    const res = df.select([$df.col("val").round(-4).alias("r")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [0, 0, 0], "round(-4) small magnitudes");
+}
+
+/** 19. Boundary half values (JS Math.round semantics: half toward +Infinity) */
+{
+    const df = $df.dataFrame({ val: [0.5, 1.5, 2.5, -0.5, -1.5, -2.5] });
+    const res = df.select([$df.col("val").round(0).alias("r")]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r), [1, 2, 3, 0, -1, -2], "half boundary values");
+}
+
+/** 20. Negative decimal places with negative values and half boundaries */
+{
+    const df = $df.dataFrame({ val: [-1234.56, -55, -150, -49] });
+    const res = df.select([
+        $df.col("val").round(-1).alias("r1"),
+        $df.col("val").round(-2).alias("r2")
+    ]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.r1), [-1230, -50, -150, -50], "negative round(-1)");
+    assertDeepEqual(res.map(r => r.r2), [-1200, -100, -100, 0], "negative round(-2)");
+}
+
+/** 21. Extreme finite values (Number.MAX_VALUE and Number.MIN_VALUE) */
+{
+    const df = $df.dataFrame({ val: [Number.MAX_VALUE, -Number.MAX_VALUE, Number.MIN_VALUE, -Number.MIN_VALUE] });
+    const res = df.select([$df.col("val").round(0).alias("r")]).toDicts() as any[];
+    assertEqual(res[0].r, Number.MAX_VALUE, "MAX_VALUE round(0)");
+    assertEqual(res[1].r, -Number.MAX_VALUE, "-MAX_VALUE round(0)");
+    assertEqual(res[2].r, 0, "MIN_VALUE round(0)");
+    assertEqual(res[3].r, -0, "-MIN_VALUE round(0)");
+}
+
+/** 22. round after slice() and filter() */
+{
+    const df = $df.dataFrame({ val: [1.11, 2.26, 3.34, 4.49, 5.55] });
+    const sliced = df.slice(1, 3).select([$df.col("val").round(1).alias("r")]).toDicts() as any[];
+    assertDeepEqual(sliced.map(r => r.r), [2.3, 3.3], "round after slice");
+    const filtered = df.filter($df.col("val").gt(3)).select([$df.col("val").round(1).alias("r")]).toDicts() as any[];
+    assertDeepEqual(filtered.map(r => r.r), [3.3, 4.5, 5.6], "round after filter");
+}
+
+/** 23. round with interleaved, null-key, and multi-column .over() */
+{
+    const df = $df.dataFrame({
+        g1: ["a", "b", "a", null, "b", null],
+        g2: [1, 1, 2, 1, 1, 2],
+        val: [1.24, 2.76, 3.45, 4.55, 5.12, 6.89]
+    });
+    const res = df.select([
+        $df.col("val").round(1).over("g1").alias("byG1"),
+        $df.col("val").round(1).over(["g1", "g2"]).alias("byBoth")
+    ]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.byG1), [1.2, 2.8, 3.5, 4.6, 5.1, 6.9], "round over single col with null key");
+    assertDeepEqual(res.map(r => r.byBoth), [1.2, 2.8, 3.5, 4.6, 5.1, 6.9], "round over multi col with null key");
+}
+
+/** 24. Expr reuse across DataFrames of different sizes */
+{
+    const expr = $df.col("val").round(1).alias("r");
+    const dfSmall = $df.dataFrame({ val: [1.26, 2.34] });
+    const dfLarge = $df.dataFrame({ val: [3.45, 4.55, 5.64, 6.76] });
+    assertDeepEqual((dfSmall.select([expr]).toDicts() as any[]).map(r => r.r), [1.3, 2.3], "reused expr small df");
+    assertDeepEqual((dfLarge.select([expr]).toDicts() as any[]).map(r => r.r), [3.5, 4.6, 5.6, 6.8], "reused expr large df");
+}
+
+/** 25. round idempotency and special column names */
+{
+    const colName = "price.usd (net)";
+    const df = $df.dataFrame({ [colName]: [1.234, 5.678, -9.876] });
+    const res = df.select([
+        $df.col(colName).round(2).round(2).alias("idem"),
+        $df.col(colName).round(2).alias("once")
+    ]).toDicts() as any[];
+    assertDeepEqual(res.map(r => r.idem), [1.23, 5.68, -9.88], "round(2) idempotent");
+    assertDeepEqual(res.map(r => r.once), [1.23, 5.68, -9.88], "round(2) special column name");
+}
+
+/** 26. Missing column throws with descriptive error message */
+{
+    const df = $df.dataFrame({ val: [1, 2] });
+    let message = "";
+    try {
+        df.select([$df.col("nonexistent_col").round(2)]);
+    } catch (err: any) {
+        message = String(err?.message ?? err);
+    }
+    assert(message.length > 0 && /nonexistent_col|not found|missing/i.test(message), `unexpected error message: ${message}`);
+}
+
+/** 27. Large 10k-row dataset correctness */
+{
+    const n = 10_000;
+    const vals = new Float64Array(n);
+    for (let i = 0; i < n; i++) vals[i] = i + 0.256;
+    const df = $df.dataFrame({ val: vals });
+    const res = df.select([$df.col("val").round(2).alias("r")]).toDicts() as any[];
+    assertEqual(res.length, n, "10k row count");
+    assertEqual(res[0].r, 0.26, "10k row 0");
+    assertEqual(res[n - 1].r, n - 1 + 0.26, "10k last row");
 }

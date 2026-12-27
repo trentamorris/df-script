@@ -563,3 +563,55 @@ console.log("Running columnExpressions/mixins/standardExpr/trunc.test.ts...");
     const res = df.groupBy("g").agg([$df.col("val").trunc().sum().alias("s")]).toDicts();
     assertEqual(res.length, 0, "empty groupBy().agg()");
 }
+
+/** 70. +0.5 truncates to +0 */
+{
+    const df = $df.dataFrame({ val: [0.5] });
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assert(Object.is(res[0].t, 0), "+0.5 should truncate to +0");
+}
+
+/** 71. Int16Array input */
+{
+    const i16 = new Int16Array([-32768, 0, 32767]);
+    const df = $df.dataFrame({ val: i16 });
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.t), [-32768, 0, 32767], "Int16Array");
+}
+
+/** 72. Uint8Array input */
+{
+    const u8 = new Uint8Array([0, 42, 255]);
+    const df = $df.dataFrame({ val: u8 });
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.t), [0, 42, 255], "Uint8Array");
+}
+
+/** 73. Uint32Array input */
+{
+    const u32 = new Uint32Array([0, 1000, 4294967295]);
+    const df = $df.dataFrame({ val: u32 });
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.t), [0, 1000, 4294967295], "Uint32Array");
+}
+
+/** 74. withColumns() preserves other columns */
+{
+    const df = $df.dataFrame({ id: [1, 2, 3], val: [1.9, -2.8, null] });
+    const res = df.withColumns({ t: $df.col("val").trunc() }).toDicts() as any[];
+    assertDeepEqual(res.map((r) => r.id), [1, 2, 3], "withColumns id preserved");
+    assertDeepEqual(res.map((r) => r.t), [1, -2, null], "withColumns trunc result");
+}
+
+/** 75. Mixed valid, null, undefined, NaN, and Infinity DataFrame */
+{
+    const df = $df.dataFrame({ val: [3.9, null, undefined, -4.1, NaN, Infinity, -Infinity] });
+    const res = df.select([$df.col("val").trunc().alias("t")]).toDicts() as any[];
+    assertEqual(res[0].t, 3, "mixed [0]");
+    assertEqual(res[1].t, null, "mixed [1] null");
+    assertEqual(res[2].t, null, "mixed [2] undefined");
+    assertEqual(res[3].t, -4, "mixed [3]");
+    assert(Number.isNaN(res[4].t), "mixed [4] NaN");
+    assertEqual(res[5].t, Infinity, "mixed [5] Infinity");
+    assertEqual(res[6].t, -Infinity, "mixed [6] -Infinity");
+}

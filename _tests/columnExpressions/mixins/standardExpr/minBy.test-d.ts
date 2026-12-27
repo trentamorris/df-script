@@ -1,24 +1,94 @@
-import { $df } from "df-script";
+import { $df, ColumnExpr, DataFrame, type RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
 
 const numCol = $df.col<number>("a");
+const strCol = $df.col<string>("name");
 
 const res1 = numCol.minBy(2);
 
-/** 1. Accepts number or ColumnExpr */
+/** 1. Return type is ColumnExpr */
+{
+    type _Test1_IsColumnExpr = Expect<Equal<typeof res1, ColumnExpr<any>>>;
+}
+
+/** 2. Accepts number, array literal, or ColumnExpr */
 {
     const res2 = numCol.minBy($df.col<number>("b"));
-    type _Test1_SameReturn = Expect<Equal<typeof res1, typeof res2>>;
+    const res3 = numCol.minBy([10, 20, 5]);
+    const res4 = strCol.minBy($df.col<number>("score"));
+    type _Test2a_SameReturn = Expect<Equal<typeof res1, typeof res2>>;
+    type _Test2b_ArrayReturn = Expect<Equal<typeof res1, typeof res3>>;
+    type _Test2c_StrReturn = Expect<Equal<typeof res1, typeof res4>>;
 }
 
-/** 2. Supports chaining with alias() */
+/** 3. Supports chaining with alias() */
 {
     const aliased = numCol.minBy(2).alias("out");
-    type _Test2_Alias = Expect<Equal<typeof aliased, typeof res1>>;
+    type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
 }
 
-/** 3. Negative: missing required argument */
+/** 4. Works in df.select() */
+{
+    const df = $df.dataFrame([
+        { name: "Alice", score: 80 },
+        { name: "Bob", score: 95 }
+    ]);
+    const selected = df.select([$df.col("name").minBy($df.col("score")).alias("lowest")]);
+    type _Test4_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+}
+
+/** 5. Works in df.withColumns() */
+{
+    const df = $df.dataFrame([
+        { name: "Alice", score: 80 },
+        { name: "Bob", score: 95 }
+    ]);
+    const withCol = df.withColumns($df.col("name").minBy($df.col("score")).alias("lowest"));
+    type _Test5_WithColumns = Expect<Equal<typeof withCol extends DataFrame<RowRecord> ? true : false, true>>;
+}
+
+/** 6. Works in df.groupBy().agg() */
+{
+    const df = $df.dataFrame([
+        { dept: "Eng", name: "Alice", score: 80 },
+        { dept: "Eng", name: "Bob", score: 95 }
+    ]);
+    const grouped = df.groupBy("dept").agg([
+        $df.col("name").minBy($df.col("score")).alias("lowest")
+    ]);
+    type _Test6_GroupByAgg = Expect<Equal<typeof grouped, DataFrame<RowRecord>>>;
+}
+
+/** 7. Supports .over() windowing (single and multiple partition columns) */
+{
+    const winSingle = strCol.minBy($df.col("score")).over("dept").alias("win_min");
+    const winMulti = strCol.minBy($df.col("score")).over(["dept", "team"]).alias("win_min_multi");
+    type _Test7a_OverSingle = Expect<Equal<typeof winSingle, ColumnExpr<any>>>;
+    type _Test7b_OverMulti = Expect<Equal<typeof winMulti, ColumnExpr<any>>>;
+}
+
+/** 8. Supports chaining with downstream ColumnExpr methods */
+{
+    const chained = strCol
+        .minBy($df.col("score"))
+        .alias("lowest_non_null");
+    type _Test8_Chained = Expect<Equal<typeof chained, ColumnExpr<any>>>;
+}
+
+/** 9. Negative: missing required argument */
 {
     // @ts-expect-error - minBy() requires an argument
     numCol.minBy();
+}
+
+/** 10. Negative: too many arguments */
+{
+    // @ts-expect-error - minBy() accepts only one argument
+    numCol.minBy($df.col("b"), $df.col("c"));
+}
+
+/** 11. Negative: alias() requires a string name */
+{
+    // @ts-expect-error - alias() expects a string
+    numCol.minBy($df.col("b")).alias(123);
 }

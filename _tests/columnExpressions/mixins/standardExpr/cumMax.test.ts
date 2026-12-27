@@ -161,10 +161,10 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMax.test.ts...");
 
 /** 20. 0-row DataFrame schema check */
 {
-    const df = $df.dataFrame({ val: [] as number[] }, { schema: { val: DataTypeRegistry.Float64 } });
+    const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMax().alias("c")]);
     assertEqual(res.height, 0, "0-row result has height 0");
-    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Utf8.name, "0-row result currently yields Utf8 schema");
+    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row result preserves Float64 schema");
 }
 
 /** 21. 1-row DataFrame */
@@ -359,10 +359,10 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMax.test.ts...");
 
 /** 40. reverse: true on 0-row DataFrame */
 {
-    const df = $df.dataFrame({ val: [] as number[] }, { schema: { val: DataTypeRegistry.Float64 } });
+    const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMax(true).alias("c")]);
     assertEqual(res.height, 0, "0-row reverse result has height 0");
-    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Utf8.name, "0-row reverse result schema");
+    assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row reverse result preserves Float64 schema");
 }
 
 /** 41. reverse: true on 1-row DataFrame */
@@ -434,7 +434,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cumMax.test.ts...");
 {
     const df = $df.dataFrame({ val: [2, 5, 3, 8, 1] });
     const res1 = df.select([$df.col("val").cumMax().cumMin().alias("c")]).toDicts() as any[];
-    assertDeepEqual(res1.map((r) => r.c), [2, 2, 2, 2, 1], "cumMax().cumMin() current runtime output");
+    assertDeepEqual(res1.map((r) => r.c), [2, 2, 2, 2, 2], "cumMax().cumMin() composes both window steps");
 
     const res2 = df.select([$df.col("val").cumMax().add(1).alias("c")]).toDicts() as any[];
     assertDeepEqual(res2.map((r) => r.c), [3, 6, 6, 9, 9], "cumMax().add(1)");

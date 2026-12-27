@@ -25,16 +25,18 @@ const res1 = numCol.sub(2);
     type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
 }
 
-/** 4. Negative: missing required argument */
+/** 4. Supports chaining multiple sub() calls */
 {
-    // @ts-expect-error - sub() requires an argument
-    numCol.sub();
+    const chained = numCol.sub(2).sub(1).alias("out");
+    type _Test4_Chained = Expect<Equal<typeof chained, ColumnExpr<any>>>;
 }
 
-/** 5. Negative: invalid boolean argument */
+/** 5. Works inside df.select() and df.withColumns() */
 {
-    // @ts-expect-error - sub() does not accept boolean
-    numCol.sub(true);
+    const selected = df.select([numCol.sub(2).alias("out")]);
+    type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
+    const withCols = df.withColumns({ out: numCol.sub(2) });
+    type _Test5_WithColumns = Expect<Equal<typeof withCols, DataFrame<RowRecord>>>;
 }
 
 /** 6. Accepts bigint */
@@ -55,32 +57,74 @@ const res1 = numCol.sub(2);
     type _Test8_Lit = Expect<Equal<typeof resLit, ColumnExpr<any>>>;
 }
 
-/** 9. Negative: invalid string argument */
+/** 9. Accepts lit(null) */
+{
+    const resLitNull = numCol.sub($df.lit(null));
+    type _Test9_LitNull = Expect<Equal<typeof resLitNull, ColumnExpr<any>>>;
+}
+
+/** 10. Supports chaining with abs(), round(), mul(), add() */
+{
+    const chainedMath = numCol.sub(2).abs().round(1).mul(3).add(1);
+    type _Test10_ChainedMath = Expect<Equal<typeof chainedMath, ColumnExpr<any>>>;
+}
+
+/** 11. Supports windowing .over() */
+{
+    const windowed = numCol.sub(numCol.mean().over("g")).alias("demeaned");
+    type _Test11_Windowed = Expect<Equal<typeof windowed, ColumnExpr<any>>>;
+}
+
+/** 12. Supports df.filter() condition via comparison */
+{
+    const filtered = df.filter(numCol.sub(1).gt(0));
+    type _Test12_Filtered = Expect<Equal<typeof filtered, DataFrame<RowRecord>>>;
+}
+
+/** 13. Negative: missing required argument */
+{
+    // @ts-expect-error - sub() requires an argument
+    numCol.sub();
+}
+
+/** 14. Negative: invalid boolean argument */
+{
+    // @ts-expect-error - sub() does not accept boolean
+    numCol.sub(true);
+}
+
+/** 15. Negative: invalid string argument */
 {
     // @ts-expect-error - sub() does not accept string
     numCol.sub("2");
 }
 
-/** 10. Negative: invalid undefined argument */
+/** 16. Negative: invalid undefined argument */
 {
     // @ts-expect-error - sub() does not accept undefined
     numCol.sub(undefined);
 }
 
-/** 11. Negative: invalid Date argument */
+/** 17. Negative: invalid Date argument */
 {
     // @ts-expect-error - sub() does not accept Date
     numCol.sub(new Date());
 }
 
-/** 12. Negative: invalid plain object argument */
+/** 18. Negative: invalid plain object argument */
 {
     // @ts-expect-error - sub() does not accept plain object
     numCol.sub({});
 }
 
-/** 13. Negative: invalid raw array argument */
+/** 19. Negative: invalid raw array argument */
 {
     // @ts-expect-error - sub() does not accept raw array
     numCol.sub([1, 2]);
+}
+
+/** 20. Negative: invalid symbol argument */
+{
+    // @ts-expect-error - sub() does not accept symbol
+    numCol.sub(Symbol("s"));
 }

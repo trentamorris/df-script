@@ -231,7 +231,7 @@ const df = new DataFrame([
 {
     const dfSingleRow = new DataFrame([{ x: 42, y: "single" }]);
     if (dfSingleRow.filter($df.col("x").eq(42)).height !== 1) throw new Error("19. Single row match failed");
-    if (dfSingleRow.filter($df.col("x").ne(42)).height !== 0) throw new Error("19. Single row mismatch failed");
+    if (dfSingleRow.filter($df.col("x").eq(42).not()).height !== 0) throw new Error("19. Single row mismatch failed");
 }
 
 /** 22. Edge Case: Large scale 10,000 row DataFrame filtering */
@@ -263,7 +263,7 @@ const df = new DataFrame([
 {
     const dfNestedFilter = df.filter([
         $df.col("age").gt(20),
-        $df.col("name").ne("Bob")
+        $df.col("name").eq("Bob").not()
     ]);
     if (dfNestedFilter.height !== 2) {
         throw new Error("22. Nested array of filter expressions failed");
@@ -334,7 +334,7 @@ const df = new DataFrame([
 {
     const dfDeepNested = df.filter([
         $df.col("age").ge(20),
-        $df.col("name").ne("Bob")
+        $df.col("name").eq("Bob").not()
     ]);
     if (dfDeepNested.height !== 2) {
         throw new Error("29. Array of filter expressions failed");
@@ -500,8 +500,8 @@ const df = new DataFrame([
 {
     const dfDeeplyNested = df.filter([
         [$df.col("age").ge(25)],
-        [[row => row.name !== "Alice"]]
-    ]);
+        [[(row: any) => row.name !== "Alice"]]
+    ] as any);
     if (dfDeeplyNested.height !== 1 || dfDeeplyNested.toDicts()[0].name !== "Charlie") {
         throw new Error("37. Deeply nested predicate array failed");
     }

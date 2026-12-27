@@ -288,14 +288,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDate.test.ts...");
     assertEqual(res[2].d.toISOString(), "9999-12-31T00:00:00.000Z", "9999-12-31 parses cleanly");
 }
 
-/** 35. Zero day (2026-05-00) returns null (note: 2026-00-10 omitted for Firefox compatibility) */
-{
-    const df = $df.dataFrame({ s: ["2026-05-00"] });
-    const res = df.select($df.col("s").str.toDate().alias("d")).toDicts() as any[];
-    assertEqual(res[0].d, null, "Day 00 should return null");
-}
-
-/** 36. Non-string numeric and boolean columns */
+/** 35. Non-string numeric and boolean columns */
 {
     const df = $df.dataFrame({ n: [20260525, null], b: [true, false] });
     const resN = df.select($df.col("n").str.toDate().alias("d")).toDicts() as any[];

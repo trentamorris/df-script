@@ -24,14 +24,46 @@ const boolCol = $df.col<boolean>("b");
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
 }
 
-/** 4. Negative: unexpected string argument */
+/** 4. Works inside df.withColumns() */
+{
+    const withCol = df.withColumns({ out: numCol.tan() });
+    type _Test4_WithColumns = Expect<Equal<typeof withCol, DataFrame<RowRecord>>>;
+}
+
+/** 5. Works inside df.filter() and .over() */
+{
+    const filtered = df.filter(numCol.tan().gt(0));
+    type _Test5_Filter = Expect<Equal<typeof filtered, DataFrame<RowRecord>>>;
+    const windowed = numCol.tan().sum().over("b");
+    type _Test5_Over = Expect<Equal<typeof windowed, ColumnExpr<number>>>;
+}
+
+/** 6. Chaining arithmetic after tan() */
+{
+    const chained = numCol.tan().add(1).mul(2).alias("calc");
+    type _Test6_Chained = Expect<Equal<typeof chained, ColumnExpr<number>>>;
+}
+
+/** 7. Works with $df.element().tan() inside arr.eval() */
+{
+    const elemExpr = $df.element().tan();
+    type _Test7_Elem = Expect<Equal<typeof elemExpr, ColumnExpr<any>>>;
+}
+
+/** 8. Negative: unexpected string argument */
 {
     // @ts-expect-error - tan() takes 0 arguments
     numCol.tan("invalid");
 }
 
-/** 5. Negative: unexpected number argument */
+/** 9. Negative: unexpected number argument */
 {
     // @ts-expect-error - tan() takes 0 arguments
     numCol.tan(123);
+}
+
+/** 10. Negative: unexpected options object */
+{
+    // @ts-expect-error - tan() takes 0 arguments
+    numCol.tan({});
 }

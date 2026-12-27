@@ -1,6 +1,6 @@
 # df-script
 
-> A ~43 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
+> A ~44 kB, zero-dependency, vectorized TypeScript/JavaScript DataFrame engine with 350+ Polars-inspired operations.
 
 [![Documentation](https://img.shields.io/badge/Documentation-df--script.js.org-6366f1?style=flat-square&logo=googledocs&logoColor=white)](https://df-script.js.org)
 [![Interactive Notebook](https://img.shields.io/badge/Interactive-Notebook-38bdf8?style=flat-square&logo=jupyter&logoColor=white)](https://df-script.js.org/notebook)
@@ -23,7 +23,7 @@
 
 ## Introduction
 
-**df-script** is a ~43 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
+**df-script** is a ~44 kB, **zero-dependency**, **vectorized** DataFrame engine with 350+ operations for **TypeScript** and **JavaScript**.
 
 Heavily inspired by modern columnar engines like **Polars** and **Pandas**, `df-script` brings declarative, high-performance data transformations directly to modern JavaScript and TypeScript environments. Easily execute complex multi-column groupings, relational joins, windowed rolling statistics, string parsing, temporal conversions, and nested structs with a fluent, expressive API and zero external dependencies.
 
@@ -57,7 +57,7 @@ That leaves the rest of us with what previously felt like the only viable altern
 - **Numeric Integrity**: Eliminating silent precision loss from floating-point drift, `NaN` contagion, `-0` vs `+0`, integer overflows, and `BigInt` cross-type operations.
 - **Date & String Edge Cases**: Handling timezone offsets across client environments, ISO/RFC parsing variations, regex escaping, and Unicode surrogate pairs.
 
-**`df-script` changes this equation entirely.** It introduces a ~43 kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
+**`df-script` changes this equation entirely.** It introduces a ~44 kB, zero-dependency, vectorized, column-oriented DataFrame engine constructed specifically to enable complex chained data transformations directly in the browser with zero network latency and no server maintenance. By avoiding high-level array iterators like `.map()` and `.reduce()` in favor of contiguous columnar loops, `df-script` drastically cuts intermediate object allocations to reduce garbage collection pressure. Every function is backed by a dedicated 1:1 test suite covering hundreds of extreme edge cases, so you never have to hand-roll fragile data logic again.
 
 
 ---
@@ -451,7 +451,7 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 ### Standard Expressions
 
 <details>
-<summary><strong>View all <code>StandardExpr</code> methods</strong> (126)</summary>
+<summary><strong>View all <code>StandardExpr</code> methods</strong> (125)</summary>
 
 | Method | Description |
 | :--- | :--- |
@@ -540,8 +540,6 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.mul`**](https://df-script.js.org/docs/StandardExpr.mul) | Multiplies column values by a scalar or another column expression. |
 | [**`.nanMax`**](https://df-script.js.org/docs/StandardExpr.nanMax) | Aggregation: Finds the maximum value in the group, taking NaN values into account (NaN propagates). |
 | [**`.nanMin`**](https://df-script.js.org/docs/StandardExpr.nanMin) | Aggregation: Finds the minimum value in the group, taking NaN values into account (NaN propagates). |
-| [**`.ne`**](https://df-script.js.org/docs/StandardExpr.ne) | Boolean comparison: Returns true if values do not match. |
-| [**`.neMissing`**](https://df-script.js.org/docs/StandardExpr.neMissing) | Difference check that treats null values as equal to each other. |
 | [**`.not`**](https://df-script.js.org/docs/StandardExpr.not) | Logical negation. |
 | [**`.nullCount`**](https://df-script.js.org/docs/StandardExpr.nullCount) | Aggregation: Counts the number of null or missing records. |
 | [**`.nUnique`**](https://df-script.js.org/docs/StandardExpr.nUnique) | Aggregation: Computes number of unique elements. |
@@ -554,6 +552,7 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.rand`**](https://df-script.js.org/docs/StandardExpr.rand) | Fills sequence with pseudo-random generated floats or integers. |
 | [**`.rank`**](https://df-script.js.org/docs/StandardExpr.rank) | Window: Computes rank within group partition. |
 | [**`.reverse`**](https://df-script.js.org/docs/StandardExpr.reverse) | Reverses the order of values in the column. |
+| [**`.rolling`**](https://df-script.js.org/docs/StandardExpr.rolling) | Window: Computes a rolling window reduction using a ColumnExpression or a custom callback function. |
 | [**`.rollingMax`**](https://df-script.js.org/docs/StandardExpr.rollingMax) | Window: Computes rolling window maximum value. |
 | [**`.rollingMean`**](https://df-script.js.org/docs/StandardExpr.rollingMean) | Window: Computes rolling window mean average. |
 | [**`.rollingMedian`**](https://df-script.js.org/docs/StandardExpr.rollingMedian) | Window: Computes rolling window median value. |

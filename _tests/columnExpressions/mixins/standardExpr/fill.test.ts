@@ -266,7 +266,7 @@ const df = $df.dataFrame([
     if (resStats[2].max !== 30) throw new Error(`Statistical max failed: expected 30, got ${resStats[2].max}`);
 }
 
-/** 16. Expression as Target with Directional Forward-Fill ($df.col("a").ne($df.col("b"))) */
+/** 16. Expression as Target with Directional Forward-Fill ($df.col("a").eq($df.col("b")).not()) */
 {
     // When a !== b, forward fill 'a' with the last row where a === b!
     const diffDf = $df.dataFrame([
@@ -277,7 +277,7 @@ const df = $df.dataFrame([
         { a: 77, b: 50 }  // mismatch! fill with 40
     ]);
     const resDiffExpr = diffDf.select([
-        $df.col("a").fill($df.col("a").ne($df.col("b")), { strategy: "forward" }).alias("synced")
+        $df.col("a").fill($df.col("a").eq($df.col("b")).not(), { strategy: "forward" }).alias("synced")
     ]).toDicts() as any[];
     if (resDiffExpr[0].synced !== 10) throw new Error("Expression target row 0 failed");
     if (resDiffExpr[1].synced !== 10) throw new Error("Expression target row 1 forward fill failed");

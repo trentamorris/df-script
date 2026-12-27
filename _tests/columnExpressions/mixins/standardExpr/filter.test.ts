@@ -245,7 +245,7 @@ const dfMulti = $df.dataFrame({ a: [1, 2, 3, 4, 5], b: [10, 20, 30, 40, 50] });
 {
     const dfCum = $df.dataFrame({ val: [10, 20, 30, 40] });
     const resCum = dfCum.withColumns(
-        $df.col("val").filter($df.col("val").ne(20)).cumSum().alias("cum_sum_no_20")
+        $df.col("val").filter($df.col("val").eq(20).not()).cumSum().alias("cum_sum_no_20")
     ).toDicts() as any[];
     if (resCum[0].cum_sum_no_20 !== 10 || resCum[1].cum_sum_no_20 !== 10 || resCum[2].cum_sum_no_20 !== 40 || resCum[3].cum_sum_no_20 !== 80) {
         throw new Error(`22. Filtered cumSum failed: ${JSON.stringify(resCum)}`);

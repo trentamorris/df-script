@@ -880,6 +880,30 @@ export type TypedArrayConstructor<T extends AnyTypedArray = AnyTypedArray> = new
 export type UnicodeSurrogateType = "all" | "high" | "low";
 
 /**
+ * Statistical summary returned by `getArrayStats()`.
+ */
+export interface ArrayStats {
+    sum: number | null;
+    product: number | null;
+    count: number;
+    min: unknown;
+    max: unknown;
+    nanMin: unknown;
+    nanMax: unknown;
+    minIdx: number | null;
+    maxIdx: number | null;
+    mean: number | null;
+    variance: number;
+    std: number;
+    nullCount: number;
+    nanCount: number;
+    nonNullCount: number;
+    len: number;
+    hasNulls: boolean;
+    isNumeric: boolean;
+}
+
+/**
  * Configuration options for `getUniqueArrayStats()`.
  */
 export interface UniqueArrayStatsOptions {
