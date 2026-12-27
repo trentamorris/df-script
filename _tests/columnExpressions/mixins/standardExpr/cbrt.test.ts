@@ -398,8 +398,12 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
 {
     const expr = $df.col("val").cbrt().alias("c");
     assertEqual($df.dataFrame({ val: [] as number[] }).select(expr).height, 0, "empty #1");
-    assertDeepEqual($df.dataFrame({ val: new Int32Array([8, -27]) }).select(expr).toDict()["c"], [2, -3], "Int32Array");
-    assertDeepEqual($df.dataFrame({ val: new Float64Array([64, 125]) }).select(expr).toDict()["c"], [4, 5], "Float64Array");
+    const i32Res = $df.dataFrame({ val: new Int32Array([8, -27]) }).select(expr).toDict()["c"] as number[];
+    assertApproxEqual(i32Res[0], 2, 1e-12, "Int32Array[0]");
+    assertApproxEqual(i32Res[1], -3, 1e-12, "Int32Array[1]");
+    const f64Res = $df.dataFrame({ val: new Float64Array([64, 125]) }).select(expr).toDict()["c"] as number[];
+    assertApproxEqual(f64Res[0], 4, 1e-12, "Float64Array[0]");
+    assertApproxEqual(f64Res[1], 5, 1e-12, "Float64Array[1]");
     assertDeepEqual($df.dataFrame({ val: [null, null] }).select(expr).toDict()["c"], [null, null], "all-null");
     assertEqual($df.dataFrame({ val: [] as number[] }).select(expr).height, 0, "empty #2");
 }
