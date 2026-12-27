@@ -727,31 +727,6 @@ df.drop("b");
 
 ---
 
-### df.dropNulls()
-
-Drops rows with null or undefined values.
-
-#### Links
-- Docs: https://df-script.js.org/docs/DataFrame.dropNulls
-- Tests (5): `_tests/dataframe/dropNulls.test.ts`
-- Type Tests (3): `_tests/dataframe/dropNulls.test-d.ts`
-
-#### Signature
-```typescript
-df.dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T>
-```
-
-#### Parameters
-- `[subset]` (ColumnKeyArg<string>): Column name or array of column names to check for nulls.
-
-#### Examples
-```typescript
-const df = $df.dataFrame({ a: [1, null, 3] });
-df.dropNulls("a");
-```
-
----
-
 ### df.dtypes
 
 Gets array of registered column DataTypes matching current schema order.
@@ -6872,7 +6847,7 @@ Extracts the Date object component from a Datetime column, truncating time to 00
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.date(): ColumnExpr<Date>
+$df.col(<column_name>).dt.date(): ColumnExpr < Date >
 ```
 
 ##### Examples
@@ -6894,7 +6869,7 @@ Extracts the calendar day component (1-31) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.day(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.day(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -6919,7 +6894,7 @@ Extracts the total number of days in the month (28-31) for each Datetime value.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.daysInMonth(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.daysInMonth(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -6944,7 +6919,7 @@ Extracts the local hour component (0-23) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.hour(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.hour(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -6969,7 +6944,7 @@ Evaluates whether each Datetime value falls on a business day. Supports custom w
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean>
+$df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr < boolean >
 ```
 
 ##### Parameters
@@ -6994,7 +6969,7 @@ Checks if the calendar year of a Datetime value is a leap year (366 days).
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.isLeapYear(timeZone?: string): ColumnExpr<boolean>
+$df.col(<column_name>).dt.isLeapYear(timeZone ?: string): ColumnExpr < boolean >
 ```
 
 ##### Parameters
@@ -7019,7 +6994,7 @@ Extracts the ISO 8601 week-numbering year from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.isoYear(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.isoYear(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7044,7 +7019,7 @@ Extracts the microsecond component (0-999,000) scaled from Datetime millisecond 
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.microsecond(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.microsecond(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7069,7 +7044,7 @@ Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) fro
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.millennium(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.millennium(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7094,7 +7069,7 @@ Extracts the millisecond component (0-999) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.millisecond(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.millisecond(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7119,7 +7094,7 @@ Extracts the minute component (0-59) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.minute(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.minute(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7144,7 +7119,7 @@ Extracts the calendar month component (1-12) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.month(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.month(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7169,7 +7144,7 @@ Returns a Datetime column shifted to the last calendar day of the month at 00:00
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.monthEnd(): ColumnExpr<Date>
+$df.col(<column_name>).dt.monthEnd(): ColumnExpr < Date >
 ```
 
 ##### Examples
@@ -7191,7 +7166,7 @@ Returns a Datetime column shifted to the first calendar day of the month at 00:0
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.monthStart(): ColumnExpr<Date>
+$df.col(<column_name>).dt.monthStart(): ColumnExpr < Date >
 ```
 
 ##### Examples
@@ -7213,7 +7188,7 @@ Extracts the nanosecond component (0-999,000,000) scaled from Datetime milliseco
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.nanosecond(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.nanosecond(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7241,7 +7216,7 @@ Offsets a Datetime column by N calendar days (numeric constant, column reference
 $df.col(<column_name>).dt.offsetDay(
   n: NumericArg,
   options: DayOffsetOptions = {}
-): ColumnExpr<Date>
+): ColumnExpr < Date >
 ```
 
 ##### Parameters
@@ -7267,7 +7242,7 @@ Extracts the day of the year (1-366) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.ordinalDay(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.ordinalDay(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7292,7 +7267,7 @@ Extracts the calendar quarter of the year (1-4) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.quarter(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.quarter(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7317,7 +7292,7 @@ Replaces specific date and time components (`year`, `month`, `day`, `hour`, `min
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.replace(options: ReplaceDateOptions): ColumnExpr<Date>
+$df.col(<column_name>).dt.replace(options: ReplaceDateOptions): ColumnExpr < Date >
 ```
 
 ##### Parameters
@@ -7342,7 +7317,7 @@ Extracts the second component (0-59) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.second(): ColumnExpr<number>
+$df.col(<column_name>).dt.second(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7364,7 +7339,7 @@ Formats Datetime values into custom formatted strings using strftime directive p
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr<string>
+$df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr < string >
 ```
 
 ##### Parameters
@@ -7412,7 +7387,7 @@ Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime 
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.time(): ColumnExpr<string>
+$df.col(<column_name>).dt.time(): ColumnExpr < string >
 ```
 
 ##### Examples
@@ -7434,7 +7409,7 @@ Returns the epoch duration timestamp offset in the specified time resolution uni
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.timestamp(unit: TimeUnit = "ms"): ColumnExpr<number>
+$df.col(<column_name>).dt.timestamp(unit: TimeUnit = "ms"): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7459,7 +7434,7 @@ Converts a Duration value (in milliseconds) to total days count.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalDays(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalDays(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7481,7 +7456,7 @@ Converts a Duration value (in milliseconds) to total hours count.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalHours(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalHours(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7503,7 +7478,7 @@ Converts Duration to microsecond count.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7525,7 +7500,7 @@ Converts Duration to millisecond count.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7547,7 +7522,7 @@ Converts Duration to floating point minutes.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalMinutes(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalMinutes(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7569,7 +7544,7 @@ Converts Duration to nanosecond count.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7591,7 +7566,7 @@ Converts Duration to floating point seconds.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.totalSeconds(): ColumnExpr<number>
+$df.col(<column_name>).dt.totalSeconds(): ColumnExpr < number >
 ```
 
 ##### Examples
@@ -7614,9 +7589,9 @@ Returns the UTC offset of a timezone for a given Datetime value. Supports return
 ##### Signature
 ```typescript
 $df.col(<column_name>).dt.utcOffset(
-  timeZone?: string,
+  timeZone ?: string,
   options: UtcOffsetOptions = {}
-): ColumnExpr<number | string>
+): ColumnExpr < number | string >
 ```
 
 ##### Parameters
@@ -7642,7 +7617,7 @@ Extracts the ISO 8601 week number (1-53) from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.week(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.week(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7667,7 +7642,7 @@ Extracts weekday component (1=Monday, 7=Sunday).
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.weekday(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.weekday(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters
@@ -7692,7 +7667,7 @@ Extracts the year component from a Datetime column.
 
 ##### Signature
 ```typescript
-$df.col(<column_name>).dt.year(timeZone?: string): ColumnExpr<number>
+$df.col(<column_name>).dt.year(timeZone ?: string): ColumnExpr < number >
 ```
 
 ##### Parameters

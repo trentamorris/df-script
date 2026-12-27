@@ -6,8 +6,8 @@
       "getters": [
         "arr"
       ],
-      "lineEnd": 646,
-      "lineStart": 633,
+      "lineEnd": 645,
+      "lineStart": 632,
       "name": "ArrayExpr",
       "visibility": "public"
     },
@@ -17,7 +17,7 @@
       },
       "exported": true,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "lineEnd": 631,
+      "lineEnd": 630,
       "lineStart": 41,
       "methods": [
         "_innerType",
@@ -232,7 +232,7 @@
         "shape",
         "width"
       ],
-      "lineEnd": 2057,
+      "lineEnd": 2046,
       "lineStart": 34,
       "methods": [
         "_createDirect",
@@ -245,7 +245,6 @@
         "clone",
         "concat",
         "drop",
-        "dropNulls",
         "equals",
         "explode",
         "fill",
@@ -931,7 +930,7 @@
       "getters": [
         "_isWindow"
       ],
-      "lineEnd": 2211,
+      "lineEnd": 2194,
       "lineStart": 59,
       "methods": [
         "_deriveAgg",
@@ -9009,7 +9008,7 @@
     "ArrayExpr.splice": {
       "accessor": "arr",
       "callExpression": ".arr.splice()",
-      "code": "splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]): ColumnExpr<unknown> {\n        return this._deriveArray((arr) => {\n            const copy = Array.from(arr);\n            const count = deleteCount !== undefined ? deleteCount : copy.length;\n            copy.splice(start, count, ...items);\n            return copy;\n        }, { outputType: \"infer\" });\n    }",
+      "code": "splice(start: number, deleteCount?: number, ...items: ValidScalarTypes[]): ColumnExpr<unknown> {\n        return this._deriveArray((arr) => {\n            const copy = Array.from(arr);\n            copy.splice(start, deleteCount ?? copy.length, ...items);\n            return copy;\n        }, { outputType: \"infer\" });\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -9036,8 +9035,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L527-L534",
-      "lineEnd": 534,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L527-L533",
+      "lineEnd": 533,
       "lineStart": 527,
       "namespace": "$df.col",
       "params": [
@@ -9201,9 +9200,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L542-L544",
-      "lineEnd": 544,
-      "lineStart": 542,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L541-L543",
+      "lineEnd": 543,
+      "lineStart": 541,
       "namespace": "$df.col",
       "propertyAccess": "std",
       "returns": "ColumnExpr<number | null>",
@@ -9335,9 +9334,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L552-L554",
-      "lineEnd": 554,
-      "lineStart": 552,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L551-L553",
+      "lineEnd": 553,
+      "lineStart": 551,
       "namespace": "$df.col",
       "propertyAccess": "sum",
       "returns": "ColumnExpr<number>",
@@ -9472,9 +9471,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L563-L609",
-      "lineEnd": 609,
-      "lineStart": 563,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L562-L608",
+      "lineEnd": 608,
+      "lineStart": 562,
       "namespace": "$df.col",
       "params": [
         {
@@ -9627,9 +9626,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L618-L620",
-      "lineEnd": 620,
-      "lineStart": 618,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L617-L619",
+      "lineEnd": 619,
+      "lineStart": 617,
       "namespace": "$df.col",
       "params": [
         {
@@ -9792,9 +9791,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/arrayExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L628-L630",
-      "lineEnd": 630,
-      "lineStart": 628,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/arrayExpr.ts#L627-L629",
+      "lineEnd": 629,
+      "lineStart": 627,
       "namespace": "$df.col",
       "propertyAccess": "variance",
       "returns": "ColumnExpr<number | null>",
@@ -10415,90 +10414,6 @@
       "url": "https://df-script.js.org/docs/DataFrame.drop",
       "visibility": "public"
     },
-    "DataFrame.dropNulls": {
-      "callExpression": ".dropNulls()",
-      "code": "dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T> {\n        return this.filter(subset ? new ColumnExpr(subset).isNull().not() : all().isNull().not());\n    }",
-      "dependencies": {
-        "classes": [
-          "ColumnExpr",
-          "DataFrame"
-        ],
-        "functions": [
-          "all",
-          "filter",
-          "isNull",
-          "not"
-        ],
-        "types": [
-          "ColumnExpr",
-          "ColumnKeyArg"
-        ]
-      },
-      "desc": "Drops rows with null or undefined values.",
-      "examples": [
-        [
-          {
-            "code": "const df = $df.dataFrame({ a: [1, null, 3] });",
-            "output": "shape: (3, 1)\n+------+\n| a    |\n+------+\n| 1    |\n| null |\n| 3    |\n+------+",
-            "rawOutput": "{\"a\":[1,null,3]}"
-          },
-          {
-            "code": "df.dropNulls(\"a\");",
-            "output": "shape: (2, 1)\n+---+\n| a |\n+---+\n| 1 |\n| 3 |\n+---+",
-            "rawOutput": "{\"a\":[1,3]}"
-          }
-        ]
-      ],
-      "exported": false,
-      "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L275-L277",
-      "lineEnd": 277,
-      "lineStart": 275,
-      "namespace": "df",
-      "params": [
-        {
-          "desc": "Column name or array of column names to check for nulls.",
-          "name": "[subset]",
-          "type": "ColumnKeyArg<string>"
-        }
-      ],
-      "propertyAccess": "dropNulls",
-      "returns": "DataFrame<T>",
-      "signature": "df.dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T>",
-      "signatureDetailed": "df.dropNulls(subset?: ColumnKeyArg<string> | undefined): DataFrame<T>",
-      "tests": {
-        "test": {
-          "cases": [
-            "/** 1. Global dropNulls (drops any row with null in a, b, or c) */\n{\n    // Only row 0 (1, \"x\", true) has no nulls.\n    const resGlobal = df.dropNulls();\n    if (resGlobal.height !== 1) throw new Error(`Expected height 1, got ${resGlobal.height}`);\n    if (resGlobal.item(0, \"a\") !== 1) throw new Error(\"Expected 1\");\n}",
-            "/** 2. Subset dropNulls for \"a\" (drops row 1) */\n{\n    const resA = df.dropNulls(\"a\");\n    if (resA.height !== 3) throw new Error(`Expected height 3, got ${resA.height}`);\n    if (resA.item(0, \"a\") !== 1 || resA.item(1, \"a\") !== 3 || resA.item(2, \"a\") !== 4) {\n        throw new Error(\"Expected remaining rows to match subset\");\n    }\n}",
-            "/** 3. Subset dropNulls for \"a\" and \"b\" (drops row 1 and row 2) */\n{\n    const resAB = df.dropNulls([\"a\", \"b\"]);\n    if (resAB.height !== 2) throw new Error(`Expected height 2, got ${resAB.height}`);\n    if (resAB.item(0, \"a\") !== 1 || resAB.item(1, \"a\") !== 4) {\n        throw new Error(\"Expected remaining rows to match subset a & b\");\n    }\n}",
-            "/** 4. Non-existent column error checking */\n{\n    assertThrows(() => {\n        df.dropNulls(\"non_existent\");\n    }, \"does not exist\");\n}",
-            "/** 5. Empty DataFrame case */\n{\n    const emptyDf = new DataFrame({ a: [] });\n    const resEmpty = emptyDf.dropNulls();\n    if (resEmpty.height !== 0) throw new Error(\"Expected empty DataFrame height to be 0\");\n}"
-          ],
-          "count": 5,
-          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dropNulls.test.ts"
-        },
-        "test-d": {
-          "cases": [
-            "/** 1. DataFrame instance type check */\n{\n    type _Test1_DataFrame = Expect<Equal<typeof df, DataFrame<RowRecord>>>;\n}",
-            "/** 2. Method/property exists on DataFrame */\n{\n    const prop = (df as DataFrame<RowRecord>)[\"dropNulls\" as keyof DataFrame<RowRecord>];\n    type _Test2_Exists = Expect<Equal<typeof prop, typeof prop>>;\n}",
-            "/** 3. Negative: invalid select argument */\n{\n    // @ts-expect-error - select() does not accept boolean\n    df.select(true);\n}"
-          ],
-          "count": 3,
-          "githubUrl": "https://github.com/trentamorris/df-script/blob/main/_tests/dataframe/dropNulls.test-d.ts"
-        }
-      },
-      "typeTree": {
-        "subset": {
-          "desc": "Column name or array of column names to check for nulls.",
-          "optional": true,
-          "resolvedType": "ColumnKeyArg<string> | undefined",
-          "type": "ColumnKeyArg<string>"
-        }
-      },
-      "url": "https://df-script.js.org/docs/DataFrame.dropNulls",
-      "visibility": "public"
-    },
     "DataFrame.dtypes": {
       "callExpression": ".dtypes",
       "code": "get dtypes(): RegisteredDataType[] {\n        const keys = Object.keys(this._columns);\n        const len = keys.length;\n        const result = new Array(len);\n        for (let i = 0; i < len; i++) {\n            result[i] = this._schema[keys[i]];\n        }\n        return result;\n    }",
@@ -10524,9 +10439,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L285-L293",
-      "lineEnd": 293,
-      "lineStart": 285,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L274-L282",
+      "lineEnd": 282,
+      "lineStart": 274,
       "namespace": "df",
       "propertyAccess": "dtypes",
       "returns": "RegisteredDataType[]",
@@ -10604,9 +10519,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L310-L352",
-      "lineEnd": 352,
-      "lineStart": 310,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L299-L341",
+      "lineEnd": 341,
+      "lineStart": 299,
       "namespace": "df",
       "params": [
         {
@@ -10751,9 +10666,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L366-L385",
-      "lineEnd": 385,
-      "lineStart": 366,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L355-L374",
+      "lineEnd": 374,
+      "lineStart": 355,
       "namespace": "df",
       "params": [
         {
@@ -10917,9 +10832,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L407-L413",
-      "lineEnd": 413,
-      "lineStart": 407,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L396-L402",
+      "lineEnd": 402,
+      "lineStart": 396,
       "namespace": "df",
       "params": [
         {
@@ -11080,9 +10995,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L436-L514",
-      "lineEnd": 514,
-      "lineStart": 436,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L425-L503",
+      "lineEnd": 503,
+      "lineStart": 425,
       "namespace": "df",
       "params": [
         {
@@ -11250,9 +11165,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L536-L586",
-      "lineEnd": 586,
-      "lineStart": 536,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L525-L575",
+      "lineEnd": 575,
+      "lineStart": 525,
       "namespace": "df",
       "params": [
         {
@@ -11433,9 +11348,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L610-L821",
-      "lineEnd": 821,
-      "lineStart": 610,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L599-L810",
+      "lineEnd": 810,
+      "lineStart": 599,
       "namespace": "df",
       "params": [
         {
@@ -11701,9 +11616,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L830-L832",
-      "lineEnd": 832,
-      "lineStart": 830,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L819-L821",
+      "lineEnd": 821,
+      "lineStart": 819,
       "namespace": "df",
       "propertyAccess": "height",
       "returns": "number",
@@ -11781,9 +11696,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L843-L864",
-      "lineEnd": 864,
-      "lineStart": 843,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L832-L853",
+      "lineEnd": 853,
+      "lineStart": 832,
       "namespace": "df",
       "params": [
         {
@@ -11902,9 +11817,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L876-L894",
-      "lineEnd": 894,
-      "lineStart": 876,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L865-L883",
+      "lineEnd": 883,
+      "lineStart": 865,
       "namespace": "df",
       "params": [
         {
@@ -11996,9 +11911,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L902-L906",
-      "lineEnd": 906,
-      "lineStart": 902,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L891-L895",
+      "lineEnd": 895,
+      "lineStart": 891,
       "namespace": "df",
       "propertyAccess": "iterColumns",
       "returns": "Generator<ColumnData>",
@@ -12057,9 +11972,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L915-L937",
-      "lineEnd": 937,
-      "lineStart": 915,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L904-L926",
+      "lineEnd": 926,
+      "lineStart": 904,
       "namespace": "df",
       "params": [
         {
@@ -12241,9 +12156,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L979-L1061",
-      "lineEnd": 1061,
-      "lineStart": 979,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L968-L1050",
+      "lineEnd": 1050,
+      "lineStart": 968,
       "namespace": "df",
       "params": [
         {
@@ -12535,9 +12450,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1091-L1170",
-      "lineEnd": 1170,
-      "lineStart": 1091,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1080-L1159",
+      "lineEnd": 1159,
+      "lineStart": 1080,
       "namespace": "df",
       "params": [
         {
@@ -12746,9 +12661,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1210-L1263",
-      "lineEnd": 1263,
-      "lineStart": 1210,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1199-L1252",
+      "lineEnd": 1252,
+      "lineStart": 1199,
       "namespace": "df",
       "params": [
         {
@@ -12901,9 +12816,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1284-L1303",
-      "lineEnd": 1303,
-      "lineStart": 1284,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1273-L1292",
+      "lineEnd": 1292,
+      "lineStart": 1273,
       "namespace": "df",
       "params": [
         {
@@ -13018,9 +12933,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1314-L1331",
-      "lineEnd": 1331,
-      "lineStart": 1314,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1303-L1320",
+      "lineEnd": 1320,
+      "lineStart": 1303,
       "namespace": "df",
       "params": [
         {
@@ -13146,9 +13061,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1345-L1399",
-      "lineEnd": 1399,
-      "lineStart": 1345,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1334-L1388",
+      "lineEnd": 1388,
+      "lineStart": 1334,
       "namespace": "df",
       "params": [
         {
@@ -13256,9 +13171,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1408-L1420",
-      "lineEnd": 1420,
-      "lineStart": 1408,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1397-L1409",
+      "lineEnd": 1409,
+      "lineStart": 1397,
       "namespace": "df",
       "params": [
         {
@@ -13334,9 +13249,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1428-L1430",
-      "lineEnd": 1430,
-      "lineStart": 1428,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1417-L1419",
+      "lineEnd": 1419,
+      "lineStart": 1417,
       "namespace": "df",
       "propertyAccess": "reverse",
       "returns": "DataFrame<T>",
@@ -13390,9 +13305,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1438-L1440",
-      "lineEnd": 1440,
-      "lineStart": 1438,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1427-L1429",
+      "lineEnd": 1429,
+      "lineStart": 1427,
       "namespace": "df",
       "propertyAccess": "schema",
       "returns": "DataFrameSchema",
@@ -13487,9 +13402,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1455-L1556",
-      "lineEnd": 1556,
-      "lineStart": 1455,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1444-L1545",
+      "lineEnd": 1545,
+      "lineStart": 1444,
       "namespace": "df",
       "params": [
         {
@@ -13636,9 +13551,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1564-L1566",
-      "lineEnd": 1566,
-      "lineStart": 1564,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1553-L1555",
+      "lineEnd": 1555,
+      "lineStart": 1553,
       "namespace": "df",
       "propertyAccess": "shape",
       "returns": "DataFrameShape",
@@ -13707,9 +13622,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1582-L1591",
-      "lineEnd": 1591,
-      "lineStart": 1582,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1571-L1580",
+      "lineEnd": 1580,
+      "lineStart": 1571,
       "namespace": "df",
       "params": [
         {
@@ -13828,9 +13743,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1610-L1645",
-      "lineEnd": 1645,
-      "lineStart": 1610,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1599-L1634",
+      "lineEnd": 1634,
+      "lineStart": 1599,
       "namespace": "df",
       "params": [
         {
@@ -13957,9 +13872,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1654-L1656",
-      "lineEnd": 1656,
-      "lineStart": 1654,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1643-L1645",
+      "lineEnd": 1645,
+      "lineStart": 1643,
       "namespace": "df",
       "params": [
         {
@@ -14042,9 +13957,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1664-L1666",
-      "lineEnd": 1666,
-      "lineStart": 1664,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1653-L1655",
+      "lineEnd": 1655,
+      "lineStart": 1653,
       "namespace": "df",
       "propertyAccess": "toDict",
       "returns": "DataFrameColumns<T>",
@@ -14096,9 +14011,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1674-L1676",
-      "lineEnd": 1676,
-      "lineStart": 1674,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1663-L1665",
+      "lineEnd": 1665,
+      "lineStart": 1663,
       "namespace": "df",
       "propertyAccess": "toDicts",
       "returns": "T[]",
@@ -14174,9 +14089,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1685-L1741",
-      "lineEnd": 1741,
-      "lineStart": 1685,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1674-L1730",
+      "lineEnd": 1730,
+      "lineStart": 1674,
       "namespace": "df",
       "params": [
         {
@@ -14316,9 +14231,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1755-L1758",
-      "lineEnd": 1758,
-      "lineStart": 1755,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1744-L1747",
+      "lineEnd": 1747,
+      "lineStart": 1744,
       "namespace": "df",
       "params": [
         {
@@ -14426,9 +14341,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1772-L1822",
-      "lineEnd": 1822,
-      "lineStart": 1772,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1761-L1811",
+      "lineEnd": 1811,
+      "lineStart": 1761,
       "namespace": "df",
       "params": [
         {
@@ -14547,9 +14462,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1834-L1890",
-      "lineEnd": 1890,
-      "lineStart": 1834,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1823-L1879",
+      "lineEnd": 1879,
+      "lineStart": 1823,
       "namespace": "df",
       "params": [
         {
@@ -14663,9 +14578,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1898-L1900",
-      "lineEnd": 1900,
-      "lineStart": 1898,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1887-L1889",
+      "lineEnd": 1889,
+      "lineStart": 1887,
       "namespace": "df",
       "propertyAccess": "width",
       "returns": "number",
@@ -14747,9 +14662,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1917-L1948",
-      "lineEnd": 1948,
-      "lineStart": 1917,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1906-L1937",
+      "lineEnd": 1937,
+      "lineStart": 1906,
       "namespace": "df",
       "params": [
         {
@@ -14860,9 +14775,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1958-L1968",
-      "lineEnd": 1968,
-      "lineStart": 1958,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1947-L1957",
+      "lineEnd": 1957,
+      "lineStart": 1947,
       "namespace": "df",
       "params": [
         {
@@ -14960,9 +14875,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1980-L2017",
-      "lineEnd": 2017,
-      "lineStart": 1980,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L1969-L2006",
+      "lineEnd": 2006,
+      "lineStart": 1969,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -15372,9 +15287,9 @@
       ],
       "exported": false,
       "filePath": "dataframe/dataframe.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L2029-L2056",
-      "lineEnd": 2056,
-      "lineStart": 2029,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/dataframe/dataframe.ts#L2018-L2045",
+      "lineEnd": 2045,
+      "lineStart": 2018,
       "namespace": "df",
       "notes": [
         "[Environment]: When `file` is provided as a string file path, execution requires a Node.js-compatible environment with `fs` access. In browser environments, omit `file` to receive a string or supply a custom writable stream object."
@@ -18724,17 +18639,13 @@
     },
     "StandardExpr.and": {
       "callExpression": ".and()",
-      "code": "and(other: BooleanArg): ColumnExpr<boolean> {\n        return this._derive((vArray, columns) => {\n            const height = vArray.length;\n            const otherVal = this._resolve(other, columns, height);\n            const isOtherArray = isArrayOrTypedArray(otherVal);\n            const result = new Array(height);\n            for (let i = 0; i < height; i++) {\n                const v = vArray[i];\n                const w = isOtherArray ? otherVal[i] : otherVal;\n                if (v === false || w === false) result[i] = false;\n                else if (v == null || w == null) result[i] = null;\n                else result[i] = true;\n            }\n            return result;\n        }, { outputType: DataTypeRegistry.Boolean });\n    }",
+      "code": "and(other: BooleanArg): ColumnExpr<boolean> {\n        return this._deriveBinary<unknown, unknown, boolean | null, ColumnExpr<boolean>>(\n            other,\n            (v, w) => (v === false || w === false) ? false : (v == null || w == null) ? null : true,\n            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }\n        );\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
         ],
         "constants": [
           "DataTypeRegistry"
-        ],
-        "functions": [
-          "_derive",
-          "isArrayOrTypedArray"
         ],
         "types": [
           "BooleanArg",
@@ -18758,8 +18669,8 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L324-L339",
-      "lineEnd": 339,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L324-L330",
+      "lineEnd": 330,
       "lineStart": 324,
       "namespace": "$df.col",
       "params": [
@@ -18895,9 +18806,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L347-L349",
-      "lineEnd": 349,
-      "lineStart": 347,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L338-L340",
+      "lineEnd": 340,
+      "lineStart": 338,
       "namespace": "$df.col",
       "propertyAccess": "any",
       "returns": "ColumnExpr<boolean>",
@@ -19043,9 +18954,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L367-L369",
-      "lineEnd": 369,
-      "lineStart": 367,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L358-L360",
+      "lineEnd": 360,
+      "lineStart": 358,
       "namespace": "$df.col",
       "notes": [
         "Values outside `[-1, 1]` and non-numeric values evaluate to `null`."
@@ -19195,9 +19106,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L387-L389",
-      "lineEnd": 389,
-      "lineStart": 387,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L378-L380",
+      "lineEnd": 380,
+      "lineStart": 378,
       "namespace": "$df.col",
       "notes": [
         "Values `< 1` and non-numeric values evaluate to `null`."
@@ -19339,9 +19250,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L407-L409",
-      "lineEnd": 409,
-      "lineStart": 407,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L398-L400",
+      "lineEnd": 400,
+      "lineStart": 398,
       "namespace": "$df.col",
       "notes": [
         "Values outside `[-1, 1]` and non-numeric values evaluate to `null`."
@@ -19491,9 +19402,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L427-L429",
-      "lineEnd": 429,
-      "lineStart": 427,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L418-L420",
+      "lineEnd": 420,
+      "lineStart": 418,
       "namespace": "$df.col",
       "notes": [
         "Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`."
@@ -19633,9 +19544,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L447-L449",
-      "lineEnd": 449,
-      "lineStart": 447,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L438-L440",
+      "lineEnd": 440,
+      "lineStart": 438,
       "namespace": "$df.col",
       "notes": [
         "Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`."
@@ -19781,9 +19692,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L468-L470",
-      "lineEnd": 470,
-      "lineStart": 468,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L459-L461",
+      "lineEnd": 461,
+      "lineStart": 459,
       "namespace": "$df.col",
       "notes": [
         "Non-numeric values on either side evaluate to `null`."
@@ -19955,9 +19866,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L488-L490",
-      "lineEnd": 490,
-      "lineStart": 488,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L479-L481",
+      "lineEnd": 481,
+      "lineStart": 479,
       "namespace": "$df.col",
       "notes": [
         "Values with `|x| >= 1` and non-numeric values evaluate to `null`."
@@ -20081,9 +19992,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L498-L500",
-      "lineEnd": 500,
-      "lineStart": 498,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L489-L491",
+      "lineEnd": 491,
+      "lineStart": 489,
       "namespace": "$df.col",
       "propertyAccess": "argMax",
       "returns": "ColumnExpr<number | null>",
@@ -20179,9 +20090,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L508-L510",
-      "lineEnd": 510,
-      "lineStart": 508,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L499-L501",
+      "lineEnd": 501,
+      "lineStart": 499,
       "namespace": "$df.col",
       "propertyAccess": "argMin",
       "returns": "ColumnExpr<number | null>",
@@ -20279,9 +20190,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L522-L528",
-      "lineEnd": 528,
-      "lineStart": 522,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L513-L519",
+      "lineEnd": 519,
+      "lineStart": 513,
       "namespace": "$df.col",
       "params": [
         {
@@ -20432,9 +20343,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L536-L538",
-      "lineEnd": 538,
-      "lineStart": 536,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L527-L529",
+      "lineEnd": 529,
+      "lineStart": 527,
       "namespace": "$df.col",
       "propertyAccess": "bitwiseAnd",
       "returns": "ColumnExpr<number>",
@@ -20532,9 +20443,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L546-L548",
-      "lineEnd": 548,
-      "lineStart": 546,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L537-L539",
+      "lineEnd": 539,
+      "lineStart": 537,
       "namespace": "$df.col",
       "propertyAccess": "bitwiseOr",
       "returns": "ColumnExpr<number>",
@@ -20632,9 +20543,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L556-L558",
-      "lineEnd": 558,
-      "lineStart": 556,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L547-L549",
+      "lineEnd": 549,
+      "lineStart": 547,
       "namespace": "$df.col",
       "propertyAccess": "bitwiseXor",
       "returns": "ColumnExpr<number>",
@@ -20730,9 +20641,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L569-L576",
-      "lineEnd": 576,
-      "lineStart": 569,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L560-L567",
+      "lineEnd": 567,
+      "lineStart": 560,
       "namespace": "$df.col",
       "params": [
         {
@@ -20922,9 +20833,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L593-L595",
-      "lineEnd": 595,
-      "lineStart": 593,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L584-L586",
+      "lineEnd": 586,
+      "lineStart": 584,
       "namespace": "$df.col",
       "propertyAccess": "cbrt",
       "returns": "ColumnExpr<number>",
@@ -20933,8 +20844,8 @@
       "tests": {
         "test": {
           "cases": [
-            "/** 1. Positive perfect cubes (exact) */\n{\n    const df = $df.dataFrame({ val: [1, 8, 27, 64, 125, 1000] });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    assertEqual(res[0].c, 1, \"cbrt(1)\");\n    assertEqual(res[1].c, 2, \"cbrt(8)\");\n    assertEqual(res[2].c, 3, \"cbrt(27)\");\n    assertEqual(res[3].c, 4, \"cbrt(64)\");\n    assertEqual(res[4].c, 5, \"cbrt(125)\");\n    assertEqual(res[5].c, 10, \"cbrt(1000)\");\n}",
-            "/** 2. Negative perfect cubes (exact) */\n{\n    const df = $df.dataFrame({ val: [-1, -8, -27, -64, -125, -1000] });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    assertEqual(res[0].c, -1, \"cbrt(-1)\");\n    assertEqual(res[1].c, -2, \"cbrt(-8)\");\n    assertEqual(res[2].c, -3, \"cbrt(-27)\");\n    assertEqual(res[3].c, -4, \"cbrt(-64)\");\n    assertEqual(res[4].c, -5, \"cbrt(-125)\");\n    assertEqual(res[5].c, -10, \"cbrt(-1000)\");\n}",
+            "/** 1. Positive perfect cubes */\n{\n    const df = $df.dataFrame({ val: [1, 8, 27, 64, 125, 1000] });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    assertApproxEqual(res[0].c, 1, 1e-12, \"cbrt(1)\");\n    assertApproxEqual(res[1].c, 2, 1e-12, \"cbrt(8)\");\n    assertApproxEqual(res[2].c, 3, 1e-12, \"cbrt(27)\");\n    assertApproxEqual(res[3].c, 4, 1e-12, \"cbrt(64)\");\n    assertApproxEqual(res[4].c, 5, 1e-12, \"cbrt(125)\");\n    assertApproxEqual(res[5].c, 10, 1e-12, \"cbrt(1000)\");\n}",
+            "/** 2. Negative perfect cubes */\n{\n    const df = $df.dataFrame({ val: [-1, -8, -27, -64, -125, -1000] });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    assertApproxEqual(res[0].c, -1, 1e-12, \"cbrt(-1)\");\n    assertApproxEqual(res[1].c, -2, 1e-12, \"cbrt(-8)\");\n    assertApproxEqual(res[2].c, -3, 1e-12, \"cbrt(-27)\");\n    assertApproxEqual(res[3].c, -4, 1e-12, \"cbrt(-64)\");\n    assertEqual(res[4].c, -5, \"cbrt(-125)\");\n    assertEqual(res[5].c, -10, \"cbrt(-1000)\");\n}",
             "/** 3. Non-perfect cubes */\n{\n    const vals = [2, 10, 144, -9, -50];\n    const df = $df.dataFrame({ val: vals });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    for (let i = 0; i < vals.length; i++) {\n        assertApproxEqual(res[i].c, Math.cbrt(vals[i]), 1e-12, `cbrt(${vals[i]})`);\n    }\n}",
             "/** 4. Fractional values */\n{\n    const vals = [0.125, -0.008, 1 / 27, -1 / 64, 0.5];\n    const df = $df.dataFrame({ val: vals });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    for (let i = 0; i < vals.length; i++) {\n        assertApproxEqual(res[i].c, Math.cbrt(vals[i]), 1e-12, `cbrt(${vals[i]})`);\n    }\n}",
             "/** 5. Positive zero preserves +0 sign via Object.is */\n{\n    const df = $df.dataFrame({ val: [0] });\n    const res = df.select([$df.col(\"val\").cbrt().alias(\"c\")]).toDicts() as any[];\n    assert(Object.is(res[0].c, 0), `cbrt(0) should be +0, got ${Object.is(res[0].c, -0) ? \"-0\" : String(res[0].c)}`);\n}",
@@ -21053,9 +20964,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L612-L614",
-      "lineEnd": 614,
-      "lineStart": 612,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L603-L605",
+      "lineEnd": 605,
+      "lineStart": 603,
       "namespace": "$df.col",
       "propertyAccess": "ceil",
       "returns": "ColumnExpr<number>",
@@ -21215,9 +21126,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L633-L635",
-      "lineEnd": 635,
-      "lineStart": 633,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L624-L626",
+      "lineEnd": 626,
+      "lineStart": 624,
       "namespace": "$df.col",
       "params": [
         {
@@ -21383,9 +21294,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L653-L655",
-      "lineEnd": 655,
-      "lineStart": 653,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L644-L646",
+      "lineEnd": 646,
+      "lineStart": 644,
       "namespace": "$df.col",
       "params": [
         {
@@ -21518,9 +21429,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L669-L671",
-      "lineEnd": 671,
-      "lineStart": 669,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L660-L662",
+      "lineEnd": 662,
+      "lineStart": 660,
       "namespace": "$df.col",
       "params": [
         {
@@ -21682,9 +21593,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L688-L690",
-      "lineEnd": 690,
-      "lineStart": 688,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L679-L681",
+      "lineEnd": 681,
+      "lineStart": 679,
       "namespace": "$df.col",
       "propertyAccess": "cos",
       "returns": "ColumnExpr<number>",
@@ -21808,9 +21719,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L707-L709",
-      "lineEnd": 709,
-      "lineStart": 707,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L698-L700",
+      "lineEnd": 700,
+      "lineStart": 698,
       "namespace": "$df.col",
       "propertyAccess": "cosh",
       "returns": "ColumnExpr<number>",
@@ -21942,9 +21853,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L727-L733",
-      "lineEnd": 733,
-      "lineStart": 727,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L718-L724",
+      "lineEnd": 724,
+      "lineStart": 718,
       "namespace": "$df.col",
       "notes": [
         "Returns `null` when `tan(x) === 0` (e.g., at `0` or multiples of `Ï€`) or for non-finite `Infinity` / `-Infinity`; returns `NaN` for `NaN`."
@@ -22061,9 +21972,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L742-L744",
-      "lineEnd": 744,
-      "lineStart": 742,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L733-L735",
+      "lineEnd": 735,
+      "lineStart": 733,
       "namespace": "$df.col",
       "params": [
         {
@@ -22207,9 +22118,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L758-L760",
-      "lineEnd": 760,
-      "lineStart": 758,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L749-L751",
+      "lineEnd": 751,
+      "lineStart": 749,
       "namespace": "$df.col",
       "params": [
         {
@@ -22329,9 +22240,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L769-L771",
-      "lineEnd": 771,
-      "lineStart": 769,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L760-L762",
+      "lineEnd": 762,
+      "lineStart": 760,
       "namespace": "$df.col",
       "params": [
         {
@@ -22471,9 +22382,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L780-L782",
-      "lineEnd": 782,
-      "lineStart": 780,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L771-L773",
+      "lineEnd": 773,
+      "lineStart": 771,
       "namespace": "$df.col",
       "params": [
         {
@@ -22611,9 +22522,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L791-L793",
-      "lineEnd": 793,
-      "lineStart": 791,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L782-L784",
+      "lineEnd": 784,
+      "lineStart": 782,
       "namespace": "$df.col",
       "params": [
         {
@@ -22751,9 +22662,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L802-L804",
-      "lineEnd": 804,
-      "lineStart": 802,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L793-L795",
+      "lineEnd": 795,
+      "lineStart": 793,
       "namespace": "$df.col",
       "params": [
         {
@@ -22881,9 +22792,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L813-L815",
-      "lineEnd": 815,
-      "lineStart": 813,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L804-L806",
+      "lineEnd": 806,
+      "lineStart": 804,
       "namespace": "$df.col",
       "params": [
         {
@@ -23027,9 +22938,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L832-L834",
-      "lineEnd": 834,
-      "lineStart": 832,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L823-L825",
+      "lineEnd": 825,
+      "lineStart": 823,
       "namespace": "$df.col",
       "propertyAccess": "degrees",
       "returns": "ColumnExpr<number>",
@@ -23172,9 +23083,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L853-L855",
-      "lineEnd": 855,
-      "lineStart": 853,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L844-L846",
+      "lineEnd": 846,
+      "lineStart": 844,
       "namespace": "$df.col",
       "notes": [
         "Division by `0` returns `null` rather than `Infinity` or `NaN`."
@@ -23321,9 +23232,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L868-L870",
-      "lineEnd": 870,
-      "lineStart": 868,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L859-L861",
+      "lineEnd": 861,
+      "lineStart": 859,
       "namespace": "$df.col",
       "params": [
         {
@@ -23448,9 +23359,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L879-L881",
-      "lineEnd": 881,
-      "lineStart": 879,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L870-L872",
+      "lineEnd": 872,
+      "lineStart": 870,
       "namespace": "$df.col",
       "params": [
         {
@@ -23577,9 +23488,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L894-L896",
-      "lineEnd": 896,
-      "lineStart": 894,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L885-L887",
+      "lineEnd": 887,
+      "lineStart": 885,
       "namespace": "$df.col",
       "params": [
         {
@@ -23700,7 +23611,7 @@
     },
     "StandardExpr.eqMissing": {
       "callExpression": ".eqMissing()",
-      "code": "eqMissing(val: ComparisonArg): ColumnExpr<boolean> {\n        return this._derive((vArray, columns) => {\n            const rResolved = this._resolve(val, columns, vArray.length);\n            return compareMissing(vArray, rResolved);\n        }, { outputType: DataTypeRegistry.Boolean });\n    }",
+      "code": "eqMissing(val: ComparisonArg): ColumnExpr<boolean> {\n        return this._deriveBinary<unknown, unknown, boolean, ColumnExpr<boolean>>(\n            val,\n            (v, r) => (v == null || r == null) ? (v == null && r == null) : isScalarEqual(v, r),\n            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }\n        );\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -23709,8 +23620,7 @@
           "DataTypeRegistry"
         ],
         "functions": [
-          "_derive",
-          "compareMissing"
+          "isScalarEqual"
         ],
         "types": [
           "ColumnExpr",
@@ -23734,9 +23644,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L909-L914",
-      "lineEnd": 914,
-      "lineStart": 909,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L900-L906",
+      "lineEnd": 906,
+      "lineStart": 900,
       "namespace": "$df.col",
       "params": [
         {
@@ -23891,9 +23801,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L923-L931",
-      "lineEnd": 931,
-      "lineStart": 923,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L915-L923",
+      "lineEnd": 923,
+      "lineStart": 915,
       "namespace": "$df.col",
       "params": [
         {
@@ -24065,9 +23975,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L940-L942",
-      "lineEnd": 942,
-      "lineStart": 940,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L932-L934",
+      "lineEnd": 934,
+      "lineStart": 932,
       "namespace": "$df.col",
       "params": [
         {
@@ -24227,9 +24137,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L951-L959",
-      "lineEnd": 959,
-      "lineStart": 951,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L943-L951",
+      "lineEnd": 951,
+      "lineStart": 943,
       "namespace": "$df.col",
       "params": [
         {
@@ -24395,9 +24305,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L968-L970",
-      "lineEnd": 970,
-      "lineStart": 968,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L960-L962",
+      "lineEnd": 962,
+      "lineStart": 960,
       "namespace": "$df.col",
       "params": [
         {
@@ -24552,9 +24462,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L979-L981",
-      "lineEnd": 981,
-      "lineStart": 979,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L971-L973",
+      "lineEnd": 973,
+      "lineStart": 971,
       "namespace": "$df.col",
       "params": [
         {
@@ -24703,9 +24613,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L990-L992",
-      "lineEnd": 992,
-      "lineStart": 990,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L982-L984",
+      "lineEnd": 984,
+      "lineStart": 982,
       "namespace": "$df.col",
       "params": [
         {
@@ -24883,9 +24793,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1009-L1011",
-      "lineEnd": 1011,
-      "lineStart": 1009,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1001-L1003",
+      "lineEnd": 1003,
+      "lineStart": 1001,
       "namespace": "$df.col",
       "propertyAccess": "exp",
       "returns": "ColumnExpr<number>",
@@ -25009,9 +24919,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1028-L1030",
-      "lineEnd": 1030,
-      "lineStart": 1028,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1020-L1022",
+      "lineEnd": 1022,
+      "lineStart": 1020,
       "namespace": "$df.col",
       "propertyAccess": "expm1",
       "returns": "ColumnExpr<number>",
@@ -25118,9 +25028,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1040-L1108",
-      "lineEnd": 1108,
-      "lineStart": 1040,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1032-L1100",
+      "lineEnd": 1100,
+      "lineStart": 1032,
       "namespace": "$df.col",
       "params": [
         {
@@ -25296,9 +25206,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1117-L1122",
-      "lineEnd": 1122,
-      "lineStart": 1117,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1109-L1114",
+      "lineEnd": 1114,
+      "lineStart": 1109,
       "namespace": "$df.col",
       "params": [
         {
@@ -25424,9 +25334,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1130-L1132",
-      "lineEnd": 1132,
-      "lineStart": 1130,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1122-L1124",
+      "lineEnd": 1124,
+      "lineStart": 1122,
       "namespace": "$df.col",
       "propertyAccess": "first",
       "returns": "ColumnExpr<T>",
@@ -25561,9 +25471,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1149-L1151",
-      "lineEnd": 1151,
-      "lineStart": 1149,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1141-L1143",
+      "lineEnd": 1143,
+      "lineStart": 1141,
       "namespace": "$df.col",
       "propertyAccess": "floor",
       "returns": "ColumnExpr<number>",
@@ -25721,9 +25631,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1170-L1182",
-      "lineEnd": 1182,
-      "lineStart": 1170,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1162-L1174",
+      "lineEnd": 1174,
+      "lineStart": 1162,
       "namespace": "$df.col",
       "notes": [
         "Division by `0` returns `null` rather than `Infinity` or `NaN`."
@@ -25884,9 +25794,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1191-L1193",
-      "lineEnd": 1193,
-      "lineStart": 1191,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1183-L1185",
+      "lineEnd": 1185,
+      "lineStart": 1183,
       "namespace": "$df.col",
       "params": [
         {
@@ -26029,9 +25939,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1202-L1204",
-      "lineEnd": 1204,
-      "lineStart": 1202,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1194-L1196",
+      "lineEnd": 1196,
+      "lineStart": 1194,
       "namespace": "$df.col",
       "params": [
         {
@@ -26200,9 +26110,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1222-L1224",
-      "lineEnd": 1224,
-      "lineStart": 1222,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1214-L1216",
+      "lineEnd": 1216,
+      "lineStart": 1214,
       "namespace": "$df.col",
       "params": [
         {
@@ -26346,9 +26256,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1232-L1235",
-      "lineEnd": 1235,
-      "lineStart": 1232,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1224-L1227",
+      "lineEnd": 1227,
+      "lineStart": 1224,
       "namespace": "$df.col",
       "propertyAccess": "implode",
       "returns": "ColumnExpr<T[]>",
@@ -26499,9 +26409,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1255-L1272",
-      "lineEnd": 1272,
-      "lineStart": 1255,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1247-L1264",
+      "lineEnd": 1264,
+      "lineStart": 1247,
       "namespace": "$df.col",
       "notes": [
         "Non-numeric values (strings, booleans, invalid Dates) evaluate to `null`."
@@ -26654,9 +26564,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1280-L1282",
-      "lineEnd": 1282,
-      "lineStart": 1280,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1272-L1274",
+      "lineEnd": 1274,
+      "lineStart": 1272,
       "namespace": "$df.col",
       "propertyAccess": "isFinite",
       "returns": "ColumnExpr<boolean>",
@@ -26747,9 +26657,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1291-L1293",
-      "lineEnd": 1293,
-      "lineStart": 1291,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1283-L1285",
+      "lineEnd": 1285,
+      "lineStart": 1283,
       "namespace": "$df.col",
       "params": [
         {
@@ -26855,9 +26765,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1301-L1303",
-      "lineEnd": 1303,
-      "lineStart": 1301,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1293-L1295",
+      "lineEnd": 1295,
+      "lineStart": 1293,
       "namespace": "$df.col",
       "propertyAccess": "isInfinite",
       "returns": "ColumnExpr<boolean>",
@@ -26959,9 +26869,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1323-L1337",
-      "lineEnd": 1337,
-      "lineStart": 1323,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1315-L1329",
+      "lineEnd": 1329,
+      "lineStart": 1315,
       "namespace": "$df.col",
       "params": [
         {
@@ -27102,9 +27012,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1311-L1313",
-      "lineEnd": 1313,
-      "lineStart": 1311,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1303-L1305",
+      "lineEnd": 1305,
+      "lineStart": 1303,
       "namespace": "$df.col",
       "propertyAccess": "isNan",
       "returns": "ColumnExpr<boolean>",
@@ -27201,9 +27111,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1345-L1347",
-      "lineEnd": 1347,
-      "lineStart": 1345,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1337-L1339",
+      "lineEnd": 1339,
+      "lineStart": 1337,
       "namespace": "$df.col",
       "propertyAccess": "isNull",
       "returns": "ColumnExpr<boolean>",
@@ -27315,9 +27225,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1355-L1365",
-      "lineEnd": 1365,
-      "lineStart": 1355,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1347-L1357",
+      "lineEnd": 1357,
+      "lineStart": 1347,
       "namespace": "$df.col",
       "propertyAccess": "isUnique",
       "returns": "ColumnExpr<boolean>",
@@ -27421,9 +27331,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1374-L1376",
-      "lineEnd": 1376,
-      "lineStart": 1374,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1366-L1368",
+      "lineEnd": 1368,
+      "lineStart": 1366,
       "namespace": "$df.col",
       "params": [
         {
@@ -27567,9 +27477,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1386-L1397",
-      "lineEnd": 1397,
-      "lineStart": 1386,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1378-L1389",
+      "lineEnd": 1389,
+      "lineStart": 1378,
       "namespace": "$df.col",
       "params": [
         {
@@ -27717,9 +27627,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1405-L1407",
-      "lineEnd": 1407,
-      "lineStart": 1405,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1397-L1399",
+      "lineEnd": 1399,
+      "lineStart": 1397,
       "namespace": "$df.col",
       "propertyAccess": "last",
       "returns": "ColumnExpr<T>",
@@ -27827,9 +27737,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1416-L1418",
-      "lineEnd": 1418,
-      "lineStart": 1416,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1408-L1410",
+      "lineEnd": 1410,
+      "lineStart": 1408,
       "namespace": "$df.col",
       "params": [
         {
@@ -27961,9 +27871,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1428-L1430",
-      "lineEnd": 1430,
-      "lineStart": 1428,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1420-L1422",
+      "lineEnd": 1422,
+      "lineStart": 1420,
       "namespace": "$df.col",
       "params": [
         {
@@ -28136,9 +28046,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1449-L1454",
-      "lineEnd": 1454,
-      "lineStart": 1449,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1441-L1446",
+      "lineEnd": 1446,
+      "lineStart": 1441,
       "namespace": "$df.col",
       "notes": [
         "Returns `null` for values `<= 0`."
@@ -28320,9 +28230,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1472-L1474",
-      "lineEnd": 1474,
-      "lineStart": 1472,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1464-L1466",
+      "lineEnd": 1466,
+      "lineStart": 1464,
       "namespace": "$df.col",
       "notes": [
         "Returns `null` for values `<= -1`."
@@ -28439,9 +28349,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1483-L1485",
-      "lineEnd": 1485,
-      "lineStart": 1483,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1475-L1477",
+      "lineEnd": 1477,
+      "lineStart": 1475,
       "namespace": "$df.col",
       "params": [
         {
@@ -28569,9 +28479,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1493-L1495",
-      "lineEnd": 1495,
-      "lineStart": 1493,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1485-L1487",
+      "lineEnd": 1487,
+      "lineStart": 1485,
       "namespace": "$df.col",
       "propertyAccess": "max",
       "returns": "ColumnExpr<T>",
@@ -28688,9 +28598,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1504-L1506",
-      "lineEnd": 1506,
-      "lineStart": 1504,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1496-L1498",
+      "lineEnd": 1498,
+      "lineStart": 1496,
       "namespace": "$df.col",
       "params": [
         {
@@ -28810,9 +28720,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1514-L1516",
-      "lineEnd": 1516,
-      "lineStart": 1514,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1506-L1508",
+      "lineEnd": 1508,
+      "lineStart": 1506,
       "namespace": "$df.col",
       "propertyAccess": "mean",
       "returns": "ColumnExpr<number | null>",
@@ -28917,9 +28827,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1524-L1526",
-      "lineEnd": 1526,
-      "lineStart": 1524,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1516-L1518",
+      "lineEnd": 1518,
+      "lineStart": 1516,
       "namespace": "$df.col",
       "propertyAccess": "median",
       "returns": "ColumnExpr<number | null>",
@@ -29023,9 +28933,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1534-L1536",
-      "lineEnd": 1536,
-      "lineStart": 1534,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1526-L1528",
+      "lineEnd": 1528,
+      "lineStart": 1526,
       "namespace": "$df.col",
       "propertyAccess": "min",
       "returns": "ColumnExpr<T>",
@@ -29133,9 +29043,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1545-L1547",
-      "lineEnd": 1547,
-      "lineStart": 1545,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1537-L1539",
+      "lineEnd": 1539,
+      "lineStart": 1537,
       "namespace": "$df.col",
       "params": [
         {
@@ -29275,9 +29185,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1566-L1568",
-      "lineEnd": 1568,
-      "lineStart": 1566,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1558-L1560",
+      "lineEnd": 1560,
+      "lineStart": 1558,
       "namespace": "$df.col",
       "notes": [
         "Division by `0` returns `null` rather than `NaN`."
@@ -29410,9 +29320,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1576-L1580",
-      "lineEnd": 1580,
-      "lineStart": 1576,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1568-L1572",
+      "lineEnd": 1572,
+      "lineStart": 1568,
       "namespace": "$df.col",
       "propertyAccess": "mode",
       "returns": "ColumnExpr<T>",
@@ -29543,9 +29453,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1598-L1600",
-      "lineEnd": 1600,
-      "lineStart": 1598,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1590-L1592",
+      "lineEnd": 1592,
+      "lineStart": 1590,
       "namespace": "$df.col",
       "params": [
         {
@@ -29684,9 +29594,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1649-L1651",
-      "lineEnd": 1651,
-      "lineStart": 1649,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1641-L1643",
+      "lineEnd": 1643,
+      "lineStart": 1641,
       "namespace": "$df.col",
       "params": [
         {
@@ -29833,9 +29743,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1608-L1610",
-      "lineEnd": 1610,
-      "lineStart": 1608,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1600-L1602",
+      "lineEnd": 1602,
+      "lineStart": 1600,
       "namespace": "$df.col",
       "propertyAccess": "nanMax",
       "returns": "ColumnExpr<number | null>",
@@ -29949,9 +29859,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1618-L1620",
-      "lineEnd": 1620,
-      "lineStart": 1618,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1610-L1612",
+      "lineEnd": 1612,
+      "lineStart": 1610,
       "namespace": "$df.col",
       "propertyAccess": "nanMin",
       "returns": "ColumnExpr<number | null>",
@@ -30063,9 +29973,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1628-L1630",
-      "lineEnd": 1630,
-      "lineStart": 1628,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1620-L1622",
+      "lineEnd": 1622,
+      "lineStart": 1620,
       "namespace": "$df.col",
       "propertyAccess": "not",
       "returns": "ColumnExpr<boolean>",
@@ -30172,9 +30082,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1638-L1640",
-      "lineEnd": 1640,
-      "lineStart": 1638,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1630-L1632",
+      "lineEnd": 1632,
+      "lineStart": 1630,
       "namespace": "$df.col",
       "propertyAccess": "nullCount",
       "returns": "ColumnExpr<number>",
@@ -30245,17 +30155,13 @@
     },
     "StandardExpr.or": {
       "callExpression": ".or()",
-      "code": "or(other: BooleanArg): ColumnExpr<boolean> {\n        return this._derive((vArray, columns) => {\n            const height = vArray.length;\n            const otherVal = this._resolve(other, columns, height);\n            const isOtherArray = isArrayOrTypedArray(otherVal);\n            const result = new Array(height);\n            for (let i = 0; i < height; i++) {\n                const v = vArray[i];\n                const w = isOtherArray ? otherVal[i] : otherVal;\n                if (v === true || w === true) result[i] = true;\n                else if (v == null || w == null) result[i] = null;\n                else result[i] = false;\n            }\n            return result;\n        }, { outputType: DataTypeRegistry.Boolean });\n    }",
+      "code": "or(other: BooleanArg): ColumnExpr<boolean> {\n        return this._deriveBinary<unknown, unknown, boolean | null, ColumnExpr<boolean>>(\n            other,\n            (v, w) => (v === true || w === true) ? true : (v == null || w == null) ? null : false,\n            { outputType: DataTypeRegistry.Boolean, propagateNulls: false }\n        );\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
         ],
         "constants": [
           "DataTypeRegistry"
-        ],
-        "functions": [
-          "_derive",
-          "isArrayOrTypedArray"
         ],
         "types": [
           "BooleanArg",
@@ -30279,9 +30185,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1660-L1675",
-      "lineEnd": 1675,
-      "lineStart": 1660,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1652-L1658",
+      "lineEnd": 1658,
+      "lineStart": 1652,
       "namespace": "$df.col",
       "params": [
         {
@@ -30442,9 +30348,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1696-L1702",
-      "lineEnd": 1702,
-      "lineStart": 1696,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1679-L1685",
+      "lineEnd": 1685,
+      "lineStart": 1679,
       "namespace": "$df.col",
       "params": [
         {
@@ -30615,9 +30521,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1720-L1722",
-      "lineEnd": 1722,
-      "lineStart": 1720,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1703-L1705",
+      "lineEnd": 1705,
+      "lineStart": 1703,
       "namespace": "$df.col",
       "params": [
         {
@@ -30757,9 +30663,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1730-L1732",
-      "lineEnd": 1732,
-      "lineStart": 1730,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1713-L1715",
+      "lineEnd": 1715,
+      "lineStart": 1713,
       "namespace": "$df.col",
       "propertyAccess": "product",
       "returns": "ColumnExpr<number>",
@@ -30877,9 +30783,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1741-L1744",
-      "lineEnd": 1744,
-      "lineStart": 1741,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1724-L1727",
+      "lineEnd": 1727,
+      "lineStart": 1724,
       "namespace": "$df.col",
       "params": [
         {
@@ -31040,9 +30946,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1761-L1763",
-      "lineEnd": 1763,
-      "lineStart": 1761,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1744-L1746",
+      "lineEnd": 1746,
+      "lineStart": 1744,
       "namespace": "$df.col",
       "propertyAccess": "radians",
       "returns": "ColumnExpr<number>",
@@ -31138,9 +31044,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1773-L1786",
-      "lineEnd": 1786,
-      "lineStart": 1773,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1756-L1769",
+      "lineEnd": 1769,
+      "lineStart": 1756,
       "namespace": "$df.col",
       "params": [
         {
@@ -31289,9 +31195,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1797-L1799",
-      "lineEnd": 1799,
-      "lineStart": 1797,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1780-L1782",
+      "lineEnd": 1782,
+      "lineStart": 1780,
       "namespace": "$df.col",
       "propertyAccess": "rank",
       "returns": "ColumnExpr<number>",
@@ -31394,9 +31300,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1807-L1809",
-      "lineEnd": 1809,
-      "lineStart": 1807,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1790-L1792",
+      "lineEnd": 1792,
+      "lineStart": 1790,
       "namespace": "$df.col",
       "propertyAccess": "reverse",
       "returns": "ColumnExpr<T>",
@@ -31472,9 +31378,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1819-L1824",
-      "lineEnd": 1824,
-      "lineStart": 1819,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1802-L1807",
+      "lineEnd": 1807,
+      "lineStart": 1802,
       "namespace": "$df.col",
       "params": [
         {
@@ -31656,9 +31562,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1833-L1835",
-      "lineEnd": 1835,
-      "lineStart": 1833,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1816-L1818",
+      "lineEnd": 1818,
+      "lineStart": 1816,
       "namespace": "$df.col",
       "params": [
         {
@@ -31764,9 +31670,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1844-L1846",
-      "lineEnd": 1846,
-      "lineStart": 1844,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1827-L1829",
+      "lineEnd": 1829,
+      "lineStart": 1827,
       "namespace": "$df.col",
       "params": [
         {
@@ -31865,9 +31771,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1855-L1857",
-      "lineEnd": 1857,
-      "lineStart": 1855,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1838-L1840",
+      "lineEnd": 1840,
+      "lineStart": 1838,
       "namespace": "$df.col",
       "params": [
         {
@@ -31969,9 +31875,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1866-L1868",
-      "lineEnd": 1868,
-      "lineStart": 1866,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1849-L1851",
+      "lineEnd": 1851,
+      "lineStart": 1849,
       "namespace": "$df.col",
       "params": [
         {
@@ -32074,9 +31980,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1878-L1880",
-      "lineEnd": 1880,
-      "lineStart": 1878,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1861-L1863",
+      "lineEnd": 1863,
+      "lineStart": 1861,
       "namespace": "$df.col",
       "params": [
         {
@@ -32187,9 +32093,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1889-L1893",
-      "lineEnd": 1893,
-      "lineStart": 1889,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1872-L1876",
+      "lineEnd": 1876,
+      "lineStart": 1872,
       "namespace": "$df.col",
       "params": [
         {
@@ -32290,9 +32196,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1902-L1904",
-      "lineEnd": 1904,
-      "lineStart": 1902,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1885-L1887",
+      "lineEnd": 1887,
+      "lineStart": 1885,
       "namespace": "$df.col",
       "params": [
         {
@@ -32388,9 +32294,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1913-L1915",
-      "lineEnd": 1915,
-      "lineStart": 1913,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1896-L1898",
+      "lineEnd": 1898,
+      "lineStart": 1896,
       "namespace": "$df.col",
       "params": [
         {
@@ -32513,9 +32419,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1933-L1935",
-      "lineEnd": 1935,
-      "lineStart": 1933,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1916-L1918",
+      "lineEnd": 1918,
+      "lineStart": 1916,
       "namespace": "$df.col",
       "params": [
         {
@@ -32644,9 +32550,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1953-L1955",
-      "lineEnd": 1955,
-      "lineStart": 1953,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1936-L1938",
+      "lineEnd": 1938,
+      "lineStart": 1936,
       "namespace": "$df.col",
       "params": [
         {
@@ -32742,9 +32648,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1963-L1967",
-      "lineEnd": 1967,
-      "lineStart": 1963,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1946-L1950",
+      "lineEnd": 1950,
+      "lineStart": 1946,
       "namespace": "$df.col",
       "propertyAccess": "rowNumber",
       "returns": "ColumnExpr<number>",
@@ -32827,9 +32733,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1980-L1982",
-      "lineEnd": 1982,
-      "lineStart": 1980,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1963-L1965",
+      "lineEnd": 1965,
+      "lineStart": 1963,
       "namespace": "$df.col",
       "params": [
         {
@@ -32958,9 +32864,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1999-L2001",
-      "lineEnd": 2001,
-      "lineStart": 1999,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L1982-L1984",
+      "lineEnd": 1984,
+      "lineStart": 1982,
       "namespace": "$df.col",
       "propertyAccess": "sign",
       "returns": "ColumnExpr<number>",
@@ -33057,9 +32963,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2018-L2020",
-      "lineEnd": 2020,
-      "lineStart": 2018,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2001-L2003",
+      "lineEnd": 2003,
+      "lineStart": 2001,
       "namespace": "$df.col",
       "propertyAccess": "sin",
       "returns": "ColumnExpr<number>",
@@ -33162,9 +33068,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2037-L2039",
-      "lineEnd": 2039,
-      "lineStart": 2037,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2020-L2022",
+      "lineEnd": 2022,
+      "lineStart": 2020,
       "namespace": "$df.col",
       "propertyAccess": "sinh",
       "returns": "ColumnExpr<number>",
@@ -33248,9 +33154,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2048-L2050",
-      "lineEnd": 2050,
-      "lineStart": 2048,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2031-L2033",
+      "lineEnd": 2033,
+      "lineStart": 2031,
       "namespace": "$df.col",
       "params": [
         {
@@ -33353,9 +33259,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2059-L2061",
-      "lineEnd": 2061,
-      "lineStart": 2059,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2042-L2044",
+      "lineEnd": 2044,
+      "lineStart": 2042,
       "namespace": "$df.col",
       "params": [
         {
@@ -33466,9 +33372,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2079-L2081",
-      "lineEnd": 2081,
-      "lineStart": 2079,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2062-L2064",
+      "lineEnd": 2064,
+      "lineStart": 2062,
       "namespace": "$df.col",
       "notes": [
         "Returns `null` for negative values (`< 0`)."
@@ -33554,9 +33460,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2089-L2091",
-      "lineEnd": 2091,
-      "lineStart": 2089,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2072-L2074",
+      "lineEnd": 2074,
+      "lineStart": 2072,
       "namespace": "$df.col",
       "propertyAccess": "std",
       "returns": "ColumnExpr<number | null>",
@@ -33659,9 +33565,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2109-L2111",
-      "lineEnd": 2111,
-      "lineStart": 2109,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2092-L2094",
+      "lineEnd": 2094,
+      "lineStart": 2092,
       "namespace": "$df.col",
       "params": [
         {
@@ -33800,9 +33706,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2119-L2121",
-      "lineEnd": 2121,
-      "lineStart": 2119,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2102-L2104",
+      "lineEnd": 2104,
+      "lineStart": 2102,
       "namespace": "$df.col",
       "propertyAccess": "sum",
       "returns": "ColumnExpr<number>",
@@ -33954,9 +33860,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2138-L2140",
-      "lineEnd": 2140,
-      "lineStart": 2138,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2121-L2123",
+      "lineEnd": 2123,
+      "lineStart": 2121,
       "namespace": "$df.col",
       "propertyAccess": "tan",
       "returns": "ColumnExpr<number>",
@@ -34062,9 +33968,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2157-L2159",
-      "lineEnd": 2159,
-      "lineStart": 2157,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2140-L2142",
+      "lineEnd": 2142,
+      "lineStart": 2140,
       "namespace": "$df.col",
       "propertyAccess": "tanh",
       "returns": "ColumnExpr<number>",
@@ -34165,9 +34071,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2176-L2178",
-      "lineEnd": 2178,
-      "lineStart": 2176,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2159-L2161",
+      "lineEnd": 2161,
+      "lineStart": 2159,
       "namespace": "$df.col",
       "propertyAccess": "trunc",
       "returns": "ColumnExpr<number>",
@@ -34312,9 +34218,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2186-L2188",
-      "lineEnd": 2188,
-      "lineStart": 2186,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2169-L2171",
+      "lineEnd": 2171,
+      "lineStart": 2169,
       "namespace": "$df.col",
       "propertyAccess": "variance",
       "returns": "ColumnExpr<number | null>",
@@ -34409,9 +34315,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2197-L2199",
-      "lineEnd": 2199,
-      "lineStart": 2197,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2180-L2182",
+      "lineEnd": 2182,
+      "lineStart": 2180,
       "namespace": "$df.col",
       "params": [
         {
@@ -34508,9 +34414,9 @@
       ],
       "exported": false,
       "filePath": "columnExpressions/mixins/standardExpr.ts",
-      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2208-L2210",
-      "lineEnd": 2210,
-      "lineStart": 2208,
+      "githubUrl": "https://github.com/trentamorris/df-script/blob/main/src/columnExpressions/mixins/standardExpr.ts#L2191-L2193",
+      "lineEnd": 2193,
+      "lineStart": 2191,
       "namespace": "$df.col",
       "params": [
         {
@@ -41896,7 +41802,7 @@
     "TemporalExpr.convertTimeZone": {
       "accessor": "dt",
       "callExpression": ".dt.convertTimeZone()",
-      "code": "convertTimeZone(timeZone: string): ColumnExpr<Date> {\n        const colTz = this._colTz();\n        if (this._expr._castType instanceof DatetimeType && colTz === null) {\n            throw new InvalidArgumentError(\"convertTimeZone: column must be timezone-aware; use .dt.replace({ timeZone }) first.\");\n        }\n        return this._expr.cast(new DatetimeType(this._colTu() ?? \"ms\", timeZone));\n    }",
+      "code": "convertTimeZone(timeZone: string): ColumnExpr<Date> {\n        const colTz = this._colTz();\n        if (this._expr._castType instanceof DatetimeType && colTz === null) {\n            throw new InvalidArgumentError(\"convertTimeZone requires a timezone; use .dt.replace({ timeZone }) first.\");\n        }\n        return this._expr.cast(new DatetimeType(this._colTu() ?? \"ms\", timeZone));\n    }",
       "dependencies": {
         "classes": [
           "ColumnExpr",
@@ -41979,7 +41885,7 @@
     "TemporalExpr.date": {
       "accessor": "dt",
       "callExpression": ".dt.date()",
-      "code": "date(): ColumnExpr<Date> {\n        return this.replace({ hour: 0, minute: 0, second: 0, ms: 0 });\n    }",
+      "code": "date(): ColumnExpr < Date > {\n            return this.replace({ hour: 0, minute: 0, second: 0, ms: 0 });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42013,9 +41919,9 @@
       "lineStart": 105,
       "namespace": "$df.col",
       "propertyAccess": "date",
-      "returns": "ColumnExpr<Date>",
-      "signature": "$df.col(<column_name>).dt.date(): ColumnExpr<Date>",
-      "signatureDetailed": "$df.col(<column_name>).dt.date(): ColumnExpr<Date>",
+      "returns": "ColumnExpr < Date >",
+      "signature": "$df.col(<column_name>).dt.date(): ColumnExpr < Date >",
+      "signatureDetailed": "$df.col(<column_name>).dt.date(): ColumnExpr < Date >",
       "tests": {
         "test": {
           "cases": [
@@ -42041,7 +41947,7 @@
     "TemporalExpr.day": {
       "accessor": "dt",
       "callExpression": ".dt.day()",
-      "code": "day(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%d\", timeZone }).cast(Int32);\n    }",
+      "code": "day(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%d\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42085,9 +41991,9 @@
         }
       ],
       "propertyAccess": "day",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.day(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.day(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.day(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.day(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42121,7 +42027,7 @@
     "TemporalExpr.daysInMonth": {
       "accessor": "dt",
       "callExpression": ".dt.daysInMonth()",
-      "code": "daysInMonth(timeZone?: string): ColumnExpr<number> {\n        return this.monthEnd().dt.day(timeZone);\n    }",
+      "code": "daysInMonth(timeZone ?: string): ColumnExpr < number > {\n            return this.monthEnd().dt.day(timeZone);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42162,9 +42068,9 @@
         }
       ],
       "propertyAccess": "daysInMonth",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.daysInMonth(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.daysInMonth(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.daysInMonth(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.daysInMonth(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42198,7 +42104,7 @@
     "TemporalExpr.hour": {
       "accessor": "dt",
       "callExpression": ".dt.hour()",
-      "code": "hour(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%H\", timeZone }).cast(Int32);\n    }",
+      "code": "hour(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%H\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42242,9 +42148,9 @@
         }
       ],
       "propertyAccess": "hour",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.hour(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.hour(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.hour(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.hour(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42278,7 +42184,7 @@
     "TemporalExpr.isBusinessDay": {
       "accessor": "dt",
       "callExpression": ".dt.isBusinessDay()",
-      "code": "isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean> {\n        return this._deriveDate((d) => isBusinessDay(d, options), { outputType: DataTypeRegistry.Boolean });\n    }",
+      "code": "isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr < boolean > {\n            return this._deriveDate((d) => isBusinessDay(d, options), { outputType: DataTypeRegistry.Boolean });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42319,9 +42225,9 @@
         }
       ],
       "propertyAccess": "isBusinessDay",
-      "returns": "ColumnExpr<boolean>",
-      "signature": "$df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr<boolean>",
-      "signatureDetailed": "$df.col(<column_name>).dt.isBusinessDay(\n  options: {\n    excludeWeekdays?: number[] | undefined = [6, 7],\n    holidays?: (string | number | Date)[] | Set<number> | undefined\n  } = {}\n): ColumnExpr<boolean>",
+      "returns": "ColumnExpr < boolean >",
+      "signature": "$df.col(<column_name>).dt.isBusinessDay(options: IsBusinessDayOptions = {}): ColumnExpr < boolean >",
+      "signatureDetailed": "$df.col(<column_name>).dt.isBusinessDay(\n  options: {\n    excludeWeekdays?: number[] | undefined = [6, 7],\n    holidays?: (string | number | Date)[] | Set<number> | undefined\n  } = {}\n): ColumnExpr < boolean >",
       "tests": {
         "test": {
           "cases": [
@@ -42368,7 +42274,7 @@
     "TemporalExpr.isLeapYear": {
       "accessor": "dt",
       "callExpression": ".dt.isLeapYear()",
-      "code": "isLeapYear(timeZone?: string): ColumnExpr<boolean> {\n        const y = this.year(timeZone);\n        return y.mod(4).eq(0).and(y.mod(100).eq(0).not()).or(y.mod(400).eq(0)).cast(BooleanDataType);\n    }",
+      "code": "isLeapYear(timeZone ?: string): ColumnExpr < boolean > {\n            const y = this.year(timeZone);\n            return y.mod(4).eq(0).and(y.mod(100).eq(0).not()).or(y.mod(400).eq(0)).cast(BooleanDataType);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42417,9 +42323,9 @@
         }
       ],
       "propertyAccess": "isLeapYear",
-      "returns": "ColumnExpr<boolean>",
-      "signature": "$df.col(<column_name>).dt.isLeapYear(timeZone?: string): ColumnExpr<boolean>",
-      "signatureDetailed": "$df.col(<column_name>).dt.isLeapYear(timeZone?: string | undefined): ColumnExpr<boolean>",
+      "returns": "ColumnExpr < boolean >",
+      "signature": "$df.col(<column_name>).dt.isLeapYear(timeZone ?: string): ColumnExpr < boolean >",
+      "signatureDetailed": "$df.col(<column_name>).dt.isLeapYear(timeZone?: string | undefined): ColumnExpr < boolean >",
       "tests": {
         "test": {
           "cases": [
@@ -42453,7 +42359,7 @@
     "TemporalExpr.isoYear": {
       "accessor": "dt",
       "callExpression": ".dt.isoYear()",
-      "code": "isoYear(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%G\", timeZone }).cast(Int32);\n    }",
+      "code": "isoYear(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%G\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42497,9 +42403,9 @@
         }
       ],
       "propertyAccess": "isoYear",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.isoYear(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.isoYear(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.isoYear(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.isoYear(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42533,7 +42439,7 @@
     "TemporalExpr.microsecond": {
       "accessor": "dt",
       "callExpression": ".dt.microsecond()",
-      "code": "microsecond(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%f\", timeZone }).cast(Int32);\n    }",
+      "code": "microsecond(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%f\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42577,9 +42483,9 @@
         }
       ],
       "propertyAccess": "microsecond",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.microsecond(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.microsecond(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.microsecond(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.microsecond(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42613,7 +42519,7 @@
     "TemporalExpr.millennium": {
       "accessor": "dt",
       "callExpression": ".dt.millennium()",
-      "code": "millennium(timeZone?: string): ColumnExpr<number> {\n        return this.year(timeZone).sub(1).floorDiv(1000).add(1);\n    }",
+      "code": "millennium(timeZone ?: string): ColumnExpr < number > {\n            return this.year(timeZone).sub(1).floorDiv(1000).add(1);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42656,9 +42562,9 @@
         }
       ],
       "propertyAccess": "millennium",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.millennium(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.millennium(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.millennium(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.millennium(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42692,7 +42598,7 @@
     "TemporalExpr.millisecond": {
       "accessor": "dt",
       "callExpression": ".dt.millisecond()",
-      "code": "millisecond(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%ms\", timeZone }).cast(Int32);\n    }",
+      "code": "millisecond(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%ms\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42736,9 +42642,9 @@
         }
       ],
       "propertyAccess": "millisecond",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.millisecond(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.millisecond(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.millisecond(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.millisecond(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42772,7 +42678,7 @@
     "TemporalExpr.minute": {
       "accessor": "dt",
       "callExpression": ".dt.minute()",
-      "code": "minute(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%M\", timeZone }).cast(Int32);\n    }",
+      "code": "minute(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%M\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42816,9 +42722,9 @@
         }
       ],
       "propertyAccess": "minute",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.minute(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.minute(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.minute(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.minute(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42852,7 +42758,7 @@
     "TemporalExpr.month": {
       "accessor": "dt",
       "callExpression": ".dt.month()",
-      "code": "month(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%m\", timeZone }).cast(Int32);\n    }",
+      "code": "month(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%m\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42896,9 +42802,9 @@
         }
       ],
       "propertyAccess": "month",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.month(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.month(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.month(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.month(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -42932,7 +42838,7 @@
     "TemporalExpr.monthEnd": {
       "accessor": "dt",
       "callExpression": ".dt.monthEnd()",
-      "code": "monthEnd(): ColumnExpr<Date> {\n        return this.replace({ day: -1, hour: 0, minute: 0, second: 0, ms: 0 });\n    }",
+      "code": "monthEnd(): ColumnExpr < Date > {\n            return this.replace({ day: -1, hour: 0, minute: 0, second: 0, ms: 0 });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -42966,9 +42872,9 @@
       "lineStart": 239,
       "namespace": "$df.col",
       "propertyAccess": "monthEnd",
-      "returns": "ColumnExpr<Date>",
-      "signature": "$df.col(<column_name>).dt.monthEnd(): ColumnExpr<Date>",
-      "signatureDetailed": "$df.col(<column_name>).dt.monthEnd(): ColumnExpr<Date>",
+      "returns": "ColumnExpr < Date >",
+      "signature": "$df.col(<column_name>).dt.monthEnd(): ColumnExpr < Date >",
+      "signatureDetailed": "$df.col(<column_name>).dt.monthEnd(): ColumnExpr < Date >",
       "tests": {
         "test": {
           "cases": [
@@ -42994,7 +42900,7 @@
     "TemporalExpr.monthStart": {
       "accessor": "dt",
       "callExpression": ".dt.monthStart()",
-      "code": "monthStart(): ColumnExpr<Date> {\n        return this.replace({ day: 1, hour: 0, minute: 0, second: 0, ms: 0 });\n    }",
+      "code": "monthStart(): ColumnExpr < Date > {\n            return this.replace({ day: 1, hour: 0, minute: 0, second: 0, ms: 0 });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43028,9 +42934,9 @@
       "lineStart": 249,
       "namespace": "$df.col",
       "propertyAccess": "monthStart",
-      "returns": "ColumnExpr<Date>",
-      "signature": "$df.col(<column_name>).dt.monthStart(): ColumnExpr<Date>",
-      "signatureDetailed": "$df.col(<column_name>).dt.monthStart(): ColumnExpr<Date>",
+      "returns": "ColumnExpr < Date >",
+      "signature": "$df.col(<column_name>).dt.monthStart(): ColumnExpr < Date >",
+      "signatureDetailed": "$df.col(<column_name>).dt.monthStart(): ColumnExpr < Date >",
       "tests": {
         "test": {
           "cases": [
@@ -43056,7 +42962,7 @@
     "TemporalExpr.nanosecond": {
       "accessor": "dt",
       "callExpression": ".dt.nanosecond()",
-      "code": "nanosecond(timeZone?: string): ColumnExpr<number> {\n        return this.microsecond(timeZone).mul(1000);\n    }",
+      "code": "nanosecond(timeZone ?: string): ColumnExpr < number > {\n            return this.microsecond(timeZone).mul(1000);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43097,9 +43003,9 @@
         }
       ],
       "propertyAccess": "nanosecond",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.nanosecond(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.nanosecond(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.nanosecond(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.nanosecond(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -43133,7 +43039,7 @@
     "TemporalExpr.offsetDay": {
       "accessor": "dt",
       "callExpression": ".dt.offsetDay()",
-      "code": "offsetDay(n: NumericArg, options: DayOffsetOptions = {}): ColumnExpr<Date> {\n        return this._expr._deriveBinary(n, (v: unknown, nVal: unknown) => {\n            const d = toValidDate(v);\n            if (!d || nVal == null) return null;\n            const daysToAdd = offsetDay(d, nVal as number, options);\n            return new Date(d.getTime() + daysToAdd * MS_PER_DAY);\n        }, { outputType: DataTypeRegistry.Datetime });\n    }",
+      "code": "offsetDay(n: NumericArg, options: DayOffsetOptions = {}): ColumnExpr < Date > {\n            return this._expr._deriveBinary(n, (v: unknown, nVal: unknown) => {\n                const d = toValidDate(v);\n                if (!d || nVal == null) return null;\n                const daysToAdd = offsetDay(d, nVal as number, options);\n                return new Date(d.getTime() + daysToAdd * MS_PER_DAY);\n            }, { outputType: DataTypeRegistry.Datetime });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43184,9 +43090,9 @@
         }
       ],
       "propertyAccess": "offsetDay",
-      "returns": "ColumnExpr<Date>",
-      "signature": "$df.col(<column_name>).dt.offsetDay(\n  n: NumericArg,\n  options: DayOffsetOptions = {}\n): ColumnExpr<Date>",
-      "signatureDetailed": "$df.col(<column_name>).dt.offsetDay(\n  n: NumericArg,\n  options: {\n    excludeWeekdays?: number[] | undefined = [6, 7],\n    holidays?: (string | number | Date)[] | Set<number> | undefined,\n    roll?: BusinessDayRollType | undefined = \"raise\"\n  } = {}\n): ColumnExpr<Date>",
+      "returns": "ColumnExpr < Date >",
+      "signature": "$df.col(<column_name>).dt.offsetDay(\n  n: NumericArg,\n  options: DayOffsetOptions = {}\n): ColumnExpr < Date >",
+      "signatureDetailed": "$df.col(<column_name>).dt.offsetDay(\n  n: NumericArg,\n  options: {\n    excludeWeekdays?: number[] | undefined = [6, 7],\n    holidays?: (string | number | Date)[] | Set<number> | undefined,\n    roll?: BusinessDayRollType | undefined = \"raise\"\n  } = {}\n): ColumnExpr < Date >",
       "tests": {
         "test": {
           "cases": [
@@ -43266,7 +43172,7 @@
     "TemporalExpr.ordinalDay": {
       "accessor": "dt",
       "callExpression": ".dt.ordinalDay()",
-      "code": "ordinalDay(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%j\", timeZone }).cast(Int32);\n    }",
+      "code": "ordinalDay(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%j\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43310,9 +43216,9 @@
         }
       ],
       "propertyAccess": "ordinalDay",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.ordinalDay(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.ordinalDay(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.ordinalDay(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.ordinalDay(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -43346,7 +43252,7 @@
     "TemporalExpr.quarter": {
       "accessor": "dt",
       "callExpression": ".dt.quarter()",
-      "code": "quarter(timeZone?: string): ColumnExpr<number> {\n        return this.month(timeZone).div(3).ceil();\n    }",
+      "code": "quarter(timeZone ?: string): ColumnExpr < number > {\n            return this.month(timeZone).div(3).ceil();\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43388,9 +43294,9 @@
         }
       ],
       "propertyAccess": "quarter",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.quarter(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.quarter(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.quarter(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.quarter(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -43424,7 +43330,7 @@
     "TemporalExpr.replace": {
       "accessor": "dt",
       "callExpression": ".dt.replace()",
-      "code": "replace(options: ReplaceDateOptions): ColumnExpr<Date> {\n        return this._deriveDate((d) => replaceDateComponents(d, options), { outputType: DataTypeRegistry.Datetime });\n    }",
+      "code": "replace(options: ReplaceDateOptions): ColumnExpr < Date > {\n            return this._deriveDate((d) => replaceDateComponents(d, options), { outputType: DataTypeRegistry.Datetime });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43469,9 +43375,9 @@
         }
       ],
       "propertyAccess": "replace",
-      "returns": "ColumnExpr<Date>",
-      "signature": "$df.col(<column_name>).dt.replace(options: ReplaceDateOptions): ColumnExpr<Date>",
-      "signatureDetailed": "$df.col(<column_name>).dt.replace(\n  options: {\n    day?: number | undefined,\n    hour?: number | undefined,\n    minute?: number | undefined,\n    month?: number | undefined,\n    ms?: number | undefined,\n    second?: number | undefined,\n    timeZone?: string | null | undefined,\n    year?: number | undefined\n  }\n): ColumnExpr<Date>",
+      "returns": "ColumnExpr < Date >",
+      "signature": "$df.col(<column_name>).dt.replace(options: ReplaceDateOptions): ColumnExpr < Date >",
+      "signatureDetailed": "$df.col(<column_name>).dt.replace(\n  options: {\n    day?: number | undefined,\n    hour?: number | undefined,\n    minute?: number | undefined,\n    month?: number | undefined,\n    ms?: number | undefined,\n    second?: number | undefined,\n    timeZone?: string | null | undefined,\n    year?: number | undefined\n  }\n): ColumnExpr < Date >",
       "tests": {
         "test": {
           "cases": [
@@ -43546,7 +43452,7 @@
     "TemporalExpr.second": {
       "accessor": "dt",
       "callExpression": ".dt.second()",
-      "code": "second(): ColumnExpr<number> {\n        return this.strftime({ format: \"%S\", timeZone: \"UTC\" }).cast(Int32);\n    }",
+      "code": "second(): ColumnExpr < number > {\n            return this.strftime({ format: \"%S\", timeZone: \"UTC\" }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43584,9 +43490,9 @@
       "lineStart": 324,
       "namespace": "$df.col",
       "propertyAccess": "second",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.second(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.second(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.second(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.second(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -43612,7 +43518,7 @@
     "TemporalExpr.strftime": {
       "accessor": "dt",
       "callExpression": ".dt.strftime()",
-      "code": "strftime(options: StrftimeOptions): ColumnExpr<string> {\n        const colTz = this._colTz();\n        const resolvedOptions = (colTz && !options.timeZone)\n            ? { ...options, timeZone: colTz }\n            : options;\n        return this._deriveDate((d) => strftime(d, resolvedOptions), { outputType: DataTypeRegistry.Utf8 });\n    }",
+      "code": "strftime(options: StrftimeOptions): ColumnExpr < string > {\n            const colTz = this._colTz();\n            const resolvedOptions = (colTz && !options.timeZone)\n                ? { ...options, timeZone: colTz }\n                : options;\n            return this._deriveDate((d) => strftime(d, resolvedOptions), { outputType: DataTypeRegistry.Utf8 });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43705,9 +43611,9 @@
         }
       ],
       "propertyAccess": "strftime",
-      "returns": "ColumnExpr<string>",
-      "signature": "$df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr<string>",
-      "signatureDetailed": "$df.col(<column_name>).dt.strftime(\n  options: {\n    format: string,\n    locale?: string | undefined = \"en-US\",\n    timeZone?: string | undefined = \"UTC\"\n  }\n): ColumnExpr<string>",
+      "returns": "ColumnExpr < string >",
+      "signature": "$df.col(<column_name>).dt.strftime(options: StrftimeOptions): ColumnExpr < string >",
+      "signatureDetailed": "$df.col(<column_name>).dt.strftime(\n  options: {\n    format: string,\n    locale?: string | undefined = \"en-US\",\n    timeZone?: string | undefined = \"UTC\"\n  }\n): ColumnExpr < string >",
       "tests": {
         "test": {
           "cases": [
@@ -43799,7 +43705,7 @@
     "TemporalExpr.time": {
       "accessor": "dt",
       "callExpression": ".dt.time()",
-      "code": "time(): ColumnExpr<string> {\n        return this.strftime({ format: \"%H:%M:%S.%ms\", timeZone: \"UTC\" });\n    }",
+      "code": "time(): ColumnExpr < string > {\n            return this.strftime({ format: \"%H:%M:%S.%ms\", timeZone: \"UTC\" });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43833,9 +43739,9 @@
       "lineStart": 369,
       "namespace": "$df.col",
       "propertyAccess": "time",
-      "returns": "ColumnExpr<string>",
-      "signature": "$df.col(<column_name>).dt.time(): ColumnExpr<string>",
-      "signatureDetailed": "$df.col(<column_name>).dt.time(): ColumnExpr<string>",
+      "returns": "ColumnExpr < string >",
+      "signature": "$df.col(<column_name>).dt.time(): ColumnExpr < string >",
+      "signatureDetailed": "$df.col(<column_name>).dt.time(): ColumnExpr < string >",
       "tests": {
         "test": {
           "cases": [
@@ -43861,7 +43767,7 @@
     "TemporalExpr.timestamp": {
       "accessor": "dt",
       "callExpression": ".dt.timestamp()",
-      "code": "timestamp(unit: TimeUnit = \"ms\"): ColumnExpr<number> {\n        return this._deriveDate((d) => toEpoch(d, unit), { outputType: \"infer\" });\n    }",
+      "code": "timestamp(unit: TimeUnit = \"ms\"): ColumnExpr < number > {\n            return this._deriveDate((d) => toEpoch(d, unit), { outputType: \"infer\" });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43902,9 +43808,9 @@
         }
       ],
       "propertyAccess": "timestamp",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.timestamp(unit: TimeUnit = \"ms\"): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.timestamp(unit: TimeUnit = \"ms\"): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.timestamp(unit: TimeUnit = \"ms\"): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.timestamp(unit: TimeUnit = \"ms\"): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -43941,7 +43847,7 @@
     "TemporalExpr.totalDays": {
       "accessor": "dt",
       "callExpression": ".dt.totalDays()",
-      "code": "totalDays(): ColumnExpr<number> {\n        return this.totalHours().div(24);\n    }",
+      "code": "totalDays(): ColumnExpr < number > {\n            return this.totalHours().div(24);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -43976,9 +43882,9 @@
       "lineStart": 390,
       "namespace": "$df.col",
       "propertyAccess": "totalDays",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalDays(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalDays(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalDays(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalDays(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44004,7 +43910,7 @@
     "TemporalExpr.totalHours": {
       "accessor": "dt",
       "callExpression": ".dt.totalHours()",
-      "code": "totalHours(): ColumnExpr<number> {\n        return this.totalMinutes().div(60);\n    }",
+      "code": "totalHours(): ColumnExpr < number > {\n            return this.totalMinutes().div(60);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44039,9 +43945,9 @@
       "lineStart": 400,
       "namespace": "$df.col",
       "propertyAccess": "totalHours",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalHours(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalHours(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalHours(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalHours(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44067,7 +43973,7 @@
     "TemporalExpr.totalMicroseconds": {
       "accessor": "dt",
       "callExpression": ".dt.totalMicroseconds()",
-      "code": "totalMicroseconds(): ColumnExpr<number> {\n        return this.totalMilliseconds().mul(US_PER_MS);\n    }",
+      "code": "totalMicroseconds(): ColumnExpr < number > {\n            return this.totalMilliseconds().mul(US_PER_MS);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44105,9 +44011,9 @@
       "lineStart": 410,
       "namespace": "$df.col",
       "propertyAccess": "totalMicroseconds",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44133,7 +44039,7 @@
     "TemporalExpr.totalMilliseconds": {
       "accessor": "dt",
       "callExpression": ".dt.totalMilliseconds()",
-      "code": "totalMilliseconds(): ColumnExpr<number> {\n        return this._expr;\n    }",
+      "code": "totalMilliseconds(): ColumnExpr < number > {\n            return this._expr;\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44164,9 +44070,9 @@
       "lineStart": 420,
       "namespace": "$df.col",
       "propertyAccess": "totalMilliseconds",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44192,7 +44098,7 @@
     "TemporalExpr.totalMinutes": {
       "accessor": "dt",
       "callExpression": ".dt.totalMinutes()",
-      "code": "totalMinutes(): ColumnExpr<number> {\n        return this.totalSeconds().div(60);\n    }",
+      "code": "totalMinutes(): ColumnExpr < number > {\n            return this.totalSeconds().div(60);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44227,9 +44133,9 @@
       "lineStart": 430,
       "namespace": "$df.col",
       "propertyAccess": "totalMinutes",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalMinutes(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalMinutes(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalMinutes(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalMinutes(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44255,7 +44161,7 @@
     "TemporalExpr.totalNanoseconds": {
       "accessor": "dt",
       "callExpression": ".dt.totalNanoseconds()",
-      "code": "totalNanoseconds(): ColumnExpr<number> {\n        return this.totalMilliseconds().mul(NS_PER_MS);\n    }",
+      "code": "totalNanoseconds(): ColumnExpr < number > {\n            return this.totalMilliseconds().mul(NS_PER_MS);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44293,9 +44199,9 @@
       "lineStart": 440,
       "namespace": "$df.col",
       "propertyAccess": "totalNanoseconds",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44321,7 +44227,7 @@
     "TemporalExpr.totalSeconds": {
       "accessor": "dt",
       "callExpression": ".dt.totalSeconds()",
-      "code": "totalSeconds(): ColumnExpr<number> {\n        return this.totalMilliseconds().div(MS_PER_SECOND);\n    }",
+      "code": "totalSeconds(): ColumnExpr < number > {\n            return this.totalMilliseconds().div(MS_PER_SECOND);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44359,9 +44265,9 @@
       "lineStart": 450,
       "namespace": "$df.col",
       "propertyAccess": "totalSeconds",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.totalSeconds(): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.totalSeconds(): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.totalSeconds(): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.totalSeconds(): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44387,7 +44293,7 @@
     "TemporalExpr.utcOffset": {
       "accessor": "dt",
       "callExpression": ".dt.utcOffset()",
-      "code": "utcOffset(timeZone?: string, options: UtcOffsetOptions = {}): ColumnExpr<number | string> {\n        return this._deriveDate((d) => getTimeZoneOffset(d, timeZone, options), { outputType: \"infer\" });\n    }",
+      "code": "utcOffset(timeZone ?: string, options: UtcOffsetOptions = {}): ColumnExpr < number | string > {\n            return this._deriveDate((d) => getTimeZoneOffset(d, timeZone, options), { outputType: \"infer\" });\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44432,9 +44338,9 @@
         }
       ],
       "propertyAccess": "utcOffset",
-      "returns": "ColumnExpr<number | string>",
-      "signature": "$df.col(<column_name>).dt.utcOffset(\n  timeZone?: string,\n  options: UtcOffsetOptions = {}\n): ColumnExpr<number | string>",
-      "signatureDetailed": "$df.col(<column_name>).dt.utcOffset(\n  timeZone?: string | undefined,\n  options: {\n    format?: UtcOffsetFormat | undefined = \"milliseconds\",\n    type?: UtcOffsetType | undefined = \"total\"\n  } = {}\n): ColumnExpr<number | string>",
+      "returns": "ColumnExpr < number | string >",
+      "signature": "$df.col(<column_name>).dt.utcOffset(\n  timeZone ?: string,\n  options: UtcOffsetOptions = {}\n): ColumnExpr < number | string >",
+      "signatureDetailed": "$df.col(<column_name>).dt.utcOffset(\n  timeZone?: string | undefined,\n  options: {\n    format?: UtcOffsetFormat | undefined = \"milliseconds\",\n    type?: UtcOffsetType | undefined = \"total\"\n  } = {}\n): ColumnExpr < number | string >",
       "tests": {
         "test": {
           "cases": [
@@ -44490,7 +44396,7 @@
     "TemporalExpr.week": {
       "accessor": "dt",
       "callExpression": ".dt.week()",
-      "code": "week(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%V\", timeZone }).cast(Int32);\n    }",
+      "code": "week(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%V\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44534,9 +44440,9 @@
         }
       ],
       "propertyAccess": "week",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.week(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.week(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.week(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.week(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44570,7 +44476,7 @@
     "TemporalExpr.weekday": {
       "accessor": "dt",
       "callExpression": ".dt.weekday()",
-      "code": "weekday(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%u\", timeZone }).cast(Int32);\n    }",
+      "code": "weekday(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%u\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44614,9 +44520,9 @@
         }
       ],
       "propertyAccess": "weekday",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.weekday(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.weekday(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.weekday(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.weekday(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -44650,7 +44556,7 @@
     "TemporalExpr.year": {
       "accessor": "dt",
       "callExpression": ".dt.year()",
-      "code": "year(timeZone?: string): ColumnExpr<number> {\n        return this.strftime({ format: \"%Y\", timeZone }).cast(Int32);\n    }",
+      "code": "year(timeZone ?: string): ColumnExpr < number > {\n            return this.strftime({ format: \"%Y\", timeZone }).cast(Int32);\n        }",
       "dependencies": {
         "classes": [
           "ColumnExpr"
@@ -44694,9 +44600,9 @@
         }
       ],
       "propertyAccess": "year",
-      "returns": "ColumnExpr<number>",
-      "signature": "$df.col(<column_name>).dt.year(timeZone?: string): ColumnExpr<number>",
-      "signatureDetailed": "$df.col(<column_name>).dt.year(timeZone?: string | undefined): ColumnExpr<number>",
+      "returns": "ColumnExpr < number >",
+      "signature": "$df.col(<column_name>).dt.year(timeZone ?: string): ColumnExpr < number >",
+      "signatureDetailed": "$df.col(<column_name>).dt.year(timeZone?: string | undefined): ColumnExpr < number >",
       "tests": {
         "test": {
           "cases": [
@@ -46280,8 +46186,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 201,
-      "lineStart": 196,
+      "lineEnd": 203,
+      "lineStart": 198,
       "returns": "Set<string>",
       "signature": "buildCanonicalSet(vals: unknown): Set<string>",
       "visibility": "internal"
@@ -46397,22 +46303,6 @@
       "lineStart": 108,
       "returns": "T[]",
       "signature": "columnsToRows(columns: ColumnDict, height: number): T[]",
-      "visibility": "internal"
-    },
-    "compareMissing": {
-      "code": "export function compareMissing(vArray: ArrayLike<unknown>, rResolved: unknown): boolean[] {\n    const height = vArray.length;\n    const isRArray = isArrayOrTypedArray(rResolved);\n    const result = new Array(height);\n    for (let i = 0; i < height; i++) {\n        const v = vArray[i];\n        const r = isRArray ? rResolved[i] : rResolved;\n        if (v == null || r == null) {\n            result[i] = v == null && r == null;\n        } else {\n            result[i] = isScalarEqual(v, r);\n        }\n    }\n    return result;\n}",
-      "dependencies": {
-        "functions": [
-          "isArrayOrTypedArray",
-          "isScalarEqual"
-        ]
-      },
-      "exported": true,
-      "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 236,
-      "lineStart": 222,
-      "returns": "boolean[]",
-      "signature": "compareMissing(vArray: ArrayLike<unknown>, rResolved: unknown): boolean[]",
       "visibility": "internal"
     },
     "compareScalarValues": {
@@ -46672,8 +46562,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 220,
-      "lineStart": 203,
+      "lineEnd": 222,
+      "lineStart": 205,
       "returns": "unknown[]",
       "signature": "computeIsIn(vArray: ArrayLike<unknown>, columns: unknown, values: unknown): unknown[]",
       "visibility": "internal"
@@ -46785,8 +46675,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 274,
-      "lineStart": 238,
+      "lineEnd": 260,
+      "lineStart": 224,
       "returns": "number | null",
       "signature": "computeRank(arr: unknown[], value: unknown, options: { ignoreNulls?: boolean; dense?: boolean } = {}): number | null",
       "visibility": "internal"
@@ -47236,7 +47126,7 @@
       "visibility": "internal"
     },
     "evalBinaryOp": {
-      "code": "export function evalBinaryOp(\n    v: unknown,\n    r: unknown,\n    fn: (a: unknown, b: unknown) => unknown,\n    numeric: boolean = false\n): unknown {\n    if (v == null || r == null) return null;\n    const normV = _normDate(v);\n    const normR = _normDate(r);\n    if (numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR))) return null;\n    try {\n        return fn(normV, normR);\n    } catch (e) {\n        if (typeof normV === \"bigint\" && typeof normR === \"bigint\" && e instanceof TypeError) {\n            return fn(Number(normV), Number(normR));\n        }\n        throw e;\n    }\n}",
+      "code": "export function evalBinaryOp(\n    v: unknown,\n    r: unknown,\n    fn: (a: unknown, b: unknown) => unknown,\n    numeric: boolean = false,\n    propagateNulls: boolean = true\n): unknown {\n    if (propagateNulls && (v == null || r == null)) return null;\n    const normV = _normDate(v);\n    const normR = _normDate(r);\n    if (numeric && (!_isNumericOperand(normV) || !_isNumericOperand(normR))) return null;\n    try {\n        return fn(normV, normR);\n    } catch (e) {\n        if (typeof normV === \"bigint\" && typeof normR === \"bigint\" && e instanceof TypeError) {\n            return fn(Number(normV), Number(normR));\n        }\n        throw e;\n    }\n}",
       "dependencies": {
         "constants": [
           "_isNumericOperand",
@@ -47245,10 +47135,10 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 78,
+      "lineEnd": 79,
       "lineStart": 60,
       "returns": "unknown",
-      "signature": "evalBinaryOp(v: unknown, r: unknown, fn: (a: unknown, b: unknown) => unknown, numeric: boolean = false): unknown",
+      "signature": "evalBinaryOp(v: unknown, r: unknown, fn: (a: unknown, b: unknown) => unknown, numeric: boolean = false, propagateNulls: boolean = true): unknown",
       "visibility": "internal"
     },
     "evalUnaryOp": {
@@ -47280,8 +47170,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 154,
-      "lineStart": 142,
+      "lineEnd": 156,
+      "lineStart": 144,
       "returns": "unknown",
       "signature": "evaluateArg(arg: unknown, columns: ColumnDict | null | undefined, height: number): unknown",
       "visibility": "internal"
@@ -47299,8 +47189,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 194,
-      "lineStart": 177,
+      "lineEnd": 196,
+      "lineStart": 179,
       "returns": "{ evaluatedArrays: unknown[]; isCol: boolean[] }",
       "signature": "evaluateArgsMatrix(args: unknown[], columns: ColumnDict | null | undefined, height: number): { evaluatedArrays: unknown[]; isCol: boolean[] }",
       "visibility": "internal"
@@ -47320,8 +47210,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 137,
-      "lineStart": 129,
+      "lineEnd": 139,
+      "lineStart": 131,
       "returns": "ColumnData",
       "signature": "evaluateExpression(expr: IExpr, columns: ColumnDict, height: number): ColumnData",
       "visibility": "internal"
@@ -47337,8 +47227,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 127,
-      "lineStart": 122,
+      "lineEnd": 129,
+      "lineStart": 124,
       "returns": "ColumnData",
       "signature": "evaluateGlobalAgg(expr: IExpr, columns: ColumnDict, height: number): ColumnData",
       "visibility": "internal"
@@ -48428,8 +48318,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 171,
-      "lineStart": 160,
+      "lineEnd": 173,
+      "lineStart": 162,
       "returns": "boolean",
       "signature": "isEvaluatedColumn(arg: unknown, evaluatedVal: unknown, columns: ColumnDict | null | undefined, height: number): boolean",
       "visibility": "internal"
@@ -49222,7 +49112,7 @@
       "visibility": "internal"
     },
     "kleeneBinary": {
-      "code": "export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneOpOptions) {\n    const numeric = options?.numeric ?? false;\n    const op = (vArray: ColumnData, columns: ColumnDict) => {\n        const height = vArray.length;\n        const rResolved = expr._resolve(other, columns, height);\n        const result = new Array(height);\n        if (isArrayOrTypedArray(rResolved)) {\n            if (height === 1 && rResolved.length > 1) {\n                const v0 = vArray[0];\n                const rLen = rResolved.length;\n                const broadcast = new Array(rLen);\n                for (let i = 0; i < rLen; i++) {\n                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric);\n                }\n                return broadcast;\n            }\n            for (let i = 0; i < height; i++) {\n                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric);\n            }\n        } else {\n            for (let i = 0; i < height; i++) {\n                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric);\n            }\n        }\n        return result;\n    };\n    (op as unknown as { _binaryMeta: BinaryMeta })._binaryMeta = { _left: expr, _right: other };\n    return op;\n}",
+      "code": "export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneBinaryOpOptions) {\n    const numeric = options?.numeric ?? false;\n    const propagateNulls = options?.propagateNulls ?? true;\n    const op = (vArray: ColumnData, columns: ColumnDict) => {\n        const height = vArray.length;\n        const rResolved = expr._resolve(other, columns, height);\n        const result = new Array(height);\n        if (isArrayOrTypedArray(rResolved)) {\n            if (height === 1 && rResolved.length > 1) {\n                const v0 = vArray[0];\n                const rLen = rResolved.length;\n                const broadcast = new Array(rLen);\n                for (let i = 0; i < rLen; i++) {\n                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric, propagateNulls);\n                }\n                return broadcast;\n            }\n            for (let i = 0; i < height; i++) {\n                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric, propagateNulls);\n            }\n        } else {\n            for (let i = 0; i < height; i++) {\n                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric, propagateNulls);\n            }\n        }\n        return result;\n    };\n    (op as unknown as { _binaryMeta: BinaryMeta })._binaryMeta = { _left: expr, _right: other };\n    return op;\n}",
       "dependencies": {
         "functions": [
           "evalBinaryOp",
@@ -49233,15 +49123,15 @@
           "ColumnData",
           "ColumnDict",
           "IExpr",
-          "KleeneOpOptions"
+          "KleeneBinaryOpOptions"
         ]
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 120,
-      "lineStart": 92,
+      "lineEnd": 122,
+      "lineStart": 93,
       "returns": "unknown",
-      "signature": "kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneOpOptions): unknown",
+      "signature": "kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: unknown) => unknown, options?: KleeneBinaryOpOptions): unknown",
       "visibility": "internal"
     },
     "kleeneUnary": {
@@ -49257,8 +49147,8 @@
       },
       "exported": true,
       "filePath": "columnExpressions/utils.ts",
-      "lineEnd": 90,
-      "lineStart": 80,
+      "lineEnd": 91,
+      "lineStart": 81,
       "returns": "unknown",
       "signature": "kleeneUnary(fn: (v: unknown) => unknown, options?: KleeneOpOptions): unknown",
       "visibility": "internal"
@@ -52923,20 +52813,55 @@
       "signature": "export interface DecimalOptions {\n    /**\n     * Total maximum number of significant digits (1 to 38).\n     * @default 38\n     */\n    precision?: number;\n    /**\n     * Number of digits to the right of the decimal point (`0 <= scale <= precision`).\n     * @default 9\n     */\n    scale?: number;\n}",
       "visibility": "public"
     },
-    "DeriveNumericOptions": {
+    "DeriveBinaryOptions": {
       "dependencies": {
         "types": [
-          "DeriveOptions"
+          "DeriveNumericOptions",
+          "KleeneBinaryOpOptions"
         ]
       },
       "desc": "Options for Kleene-logic derived column expressions.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 106,
+      "lineEnd": 104,
       "lineStart": 104,
       "properties": {
         "numeric": {
+          "default": "false",
+          "desc": "When `true`, non-numeric operands (after Date normalization) evaluate to `null`.",
+          "optional": true,
+          "type": "boolean | undefined"
+        },
+        "outputType": {
           "desc": "",
+          "optional": false,
+          "type": "DeriveOutputType"
+        },
+        "propagateNulls": {
+          "default": "true",
+          "desc": "When `true`, any `null`/`undefined` operand short-circuits the result to `null`. Set to `false` for three-valued boolean ops (e.g., `false && null === false`).",
+          "optional": true,
+          "type": "boolean | undefined"
+        }
+      },
+      "signature": "export interface DeriveBinaryOptions extends DeriveNumericOptions, KleeneBinaryOpOptions {}",
+      "visibility": "public"
+    },
+    "DeriveNumericOptions": {
+      "dependencies": {
+        "types": [
+          "DeriveOptions",
+          "KleeneOpOptions"
+        ]
+      },
+      "exported": true,
+      "filePath": "columnExpressions/types.ts",
+      "lineEnd": 106,
+      "lineStart": 106,
+      "properties": {
+        "numeric": {
+          "default": "false",
+          "desc": "When `true`, non-numeric operands (after Date normalization) evaluate to `null`.",
           "optional": true,
           "type": "boolean | undefined"
         },
@@ -52946,7 +52871,7 @@
           "type": "DeriveOutputType"
         }
       },
-      "signature": "export interface DeriveNumericOptions extends DeriveOptions {\n    numeric?: boolean;\n}",
+      "signature": "export interface DeriveNumericOptions extends DeriveOptions, KleeneOpOptions {}",
       "visibility": "public"
     },
     "DeriveOptions": {
@@ -53414,8 +53339,8 @@
       "desc": "Configuration options for Exponentially Weighted Moving (EWM) window operations.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 178,
-      "lineStart": 132,
+      "lineEnd": 187,
+      "lineStart": 141,
       "properties": {
         "adjust": {
           "default": "true",
@@ -53485,8 +53410,8 @@
       "desc": "Configuration options for exponentially weighted moving skewness (`$df.col().ewmSkew()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 183,
-      "lineStart": 183,
+      "lineEnd": 192,
+      "lineStart": 192,
       "properties": {
         "adjust": {
           "default": "true",
@@ -53550,8 +53475,8 @@
       "desc": "Configuration options for exponentially weighted moving standard deviation (`$df.col().ewmStd()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 188,
-      "lineStart": 188,
+      "lineEnd": 197,
+      "lineStart": 197,
       "properties": {
         "adjust": {
           "default": "true",
@@ -53609,8 +53534,8 @@
       "desc": "Configuration options for exponentially weighted moving sum (`$df.col().ewmSum()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 193,
-      "lineStart": 193,
+      "lineEnd": 202,
+      "lineStart": 202,
       "properties": {
         "alpha": {
           "desc": "Smoothing factor `alpha` directly in `(0, 1]`. Mutually exclusive with `span`, `halfLife`, and `com`.",
@@ -53662,8 +53587,8 @@
       "desc": "Configuration options for exponentially weighted moving variance (`$df.col().ewmVariance()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 198,
-      "lineStart": 198,
+      "lineEnd": 207,
+      "lineStart": 207,
       "properties": {
         "adjust": {
           "default": "true",
@@ -55725,8 +55650,8 @@
       "desc": "Configuration options for approximate floating-point equality comparison (`$df.col().isClose()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 219,
-      "lineStart": 203,
+      "lineEnd": 228,
+      "lineStart": 212,
       "properties": {
         "absTol": {
           "default": "1e-8",
@@ -55754,8 +55679,8 @@
       "desc": "Configuration options for checking whether column values match the N-th distinct value (`$df.col().isNDistinct()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 231,
-      "lineStart": 224,
+      "lineEnd": 240,
+      "lineStart": 233,
       "properties": {
         "nullOnOob": {
           "default": "true",
@@ -56273,12 +56198,39 @@
       "signature": "export type JsonTokenType =\n    /** Selects an object property by name (e.g., `.foo` or `['foo']`). */\n    | \"prop\"\n    /** Selects a zero-based or negative array index (e.g., `[0]` or `[-1]`). */\n    | \"idx\"\n    /** Selects a range or stepped slice of an array (e.g., `[1:5:2]`). */\n    | \"slice\"\n    /** Selects all immediate properties of an object or elements of an array (e.g., `.*` or `[*]`). */\n    | \"wildcard\"\n    /** Recursively searches and collects matching keys down the hierarchy (e.g., `..foo`). */\n    | \"rec\";",
       "visibility": "public"
     },
-    "KleeneOpOptions": {
+    "KleeneBinaryOpOptions": {
+      "dependencies": {
+        "types": [
+          "KleeneOpOptions"
+        ]
+      },
       "desc": "Options for Kleene-logic unary and binary column expression operations.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 127,
+      "lineEnd": 128,
       "lineStart": 121,
+      "properties": {
+        "numeric": {
+          "default": "false",
+          "desc": "When `true`, non-numeric operands (after Date normalization) evaluate to `null`.",
+          "optional": true,
+          "type": "boolean | undefined"
+        },
+        "propagateNulls": {
+          "default": "true",
+          "desc": "When `true`, any `null`/`undefined` operand short-circuits the result to `null`. Set to `false` for three-valued boolean ops (e.g., `false && null === false`).",
+          "optional": true,
+          "type": "boolean | undefined"
+        }
+      },
+      "signature": "export interface KleeneBinaryOpOptions extends KleeneOpOptions {\n    /**\n     * When `true`, any `null`/`undefined` operand short-circuits the result to `null`.\n     * Set to `false` for three-valued boolean ops (e.g., `false && null === false`).\n     * @default true\n     */\n    propagateNulls?: boolean;\n}",
+      "visibility": "public"
+    },
+    "KleeneOpOptions": {
+      "exported": true,
+      "filePath": "columnExpressions/types.ts",
+      "lineEnd": 136,
+      "lineStart": 130,
       "properties": {
         "numeric": {
           "default": "false",
@@ -56419,8 +56371,8 @@
       "desc": "Operand for arithmetic expressions. Accepts a literal number, bigint, another column expression, or null.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 237,
-      "lineStart": 237,
+      "lineEnd": 246,
+      "lineStart": 246,
       "signature": "export type NumericArg = NumericValue | IExpr | null;",
       "visibility": "public"
     },
@@ -56554,8 +56506,8 @@
       "desc": "Operand for bivariate or series-level operations (corr, cov, dot, etc.). Accepts a numeric column expression, numeric literal, numeric array, or numeric typed array.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 243,
-      "lineStart": 243,
+      "lineEnd": 252,
+      "lineStart": 252,
       "signature": "export type NumericSeriesArg = NumericArg | number[] | AnyTypedArray;",
       "visibility": "public"
     },
@@ -56761,8 +56713,8 @@
       "desc": "Callback function for resolving dynamic property access on a delegating Proxy (`createDelegatingProxy`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 248,
-      "lineStart": 248,
+      "lineEnd": 257,
+      "lineStart": 257,
       "signature": "export type ProxyPropertyResolver<T extends object> = (prop: string, target: T) => unknown;",
       "visibility": "public"
     },
@@ -56770,8 +56722,8 @@
       "desc": "Configuration options for pseudo-random number generation (`$df.col().rand()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 269,
-      "lineStart": 253,
+      "lineEnd": 278,
+      "lineStart": 262,
       "properties": {
         "integer": {
           "default": "false",
@@ -56799,8 +56751,8 @@
       "desc": "Configuration options for window rank calculation (`$df.col().rank()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 281,
-      "lineStart": 274,
+      "lineEnd": 290,
+      "lineStart": 283,
       "properties": {
         "dense": {
           "default": "false",
@@ -57026,8 +56978,8 @@
       "desc": "Configuration options for replacing all matching occurrences in a string. Omits the count limit `n` option present in `ReplaceOptions`.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 287,
-      "lineStart": 287,
+      "lineEnd": 296,
+      "lineStart": 296,
       "properties": {
         "asciiCaseInsensitive": {
           "default": "false",
@@ -57220,8 +57172,8 @@
       "desc": "Configuration options for rolling window aggregations (`rollingMean`, `rollingSum`, `rollingMin`, `rollingMax`, `rollingStd`, `rollingVar`, etc.).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 297,
-      "lineStart": 292,
+      "lineEnd": 306,
+      "lineStart": 301,
       "properties": {
         "windowSize": {
           "desc": "Number of consecutive elements in the moving window.",
@@ -57607,8 +57559,8 @@
       "desc": "Configuration options for shifting column or array elements (`shift`, `lag`, `lead`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 308,
-      "lineStart": 302,
+      "lineEnd": 317,
+      "lineStart": 311,
       "properties": {
         "fillValue": {
           "default": "null",
@@ -57868,8 +57820,8 @@
       "desc": "Operand for string concatenation or text operations. Accepts a string literal or another column expression.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 314,
-      "lineStart": 314,
+      "lineEnd": 323,
+      "lineStart": 323,
       "signature": "export type StringArg = ColumnOrExprArg<string>;",
       "visibility": "public"
     },
@@ -57882,8 +57834,8 @@
       "desc": "Configuration options for decoding encoded string values (`$df.col().str.decode()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 325,
-      "lineStart": 319,
+      "lineEnd": 334,
+      "lineStart": 328,
       "properties": {
         "encoding": {
           "desc": "Target string encoding format (`\"hex\"` or `\"base64\"`).",
@@ -57909,8 +57861,8 @@
       "desc": "Configuration options for encoding string values (`$df.col().str.encode()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 335,
-      "lineStart": 330,
+      "lineEnd": 344,
+      "lineStart": 339,
       "properties": {
         "encoding": {
           "desc": "Target string encoding format (`\"hex\"` or `\"base64\"`).",
@@ -57939,8 +57891,8 @@
       "desc": "Operand for string replacement operations (replace, replaceAll). Accepts a static replacement string or a dynamic replacer callback function.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 341,
-      "lineStart": 341,
+      "lineEnd": 350,
+      "lineStart": 350,
       "signature": "export type StringReplacementArg = string | StringReplacerFn;",
       "visibility": "public"
     },
@@ -57953,8 +57905,8 @@
       "desc": "Operand for multiple string replacements (replaceMany). Accepts an array of replacement strings or dynamic replacer callback functions.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 347,
-      "lineStart": 347,
+      "lineEnd": 356,
+      "lineStart": 356,
       "signature": "export type StringReplacementSeriesArg = StringReplacementArg[];",
       "visibility": "public"
     },
@@ -57968,8 +57920,8 @@
       "desc": "Arguments passed to an ECMAScript string replacer callback after the matched substring. Reuses RowRecord for named groups object, with scalar types for capture strings and offsets.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 353,
-      "lineStart": 353,
+      "lineEnd": 362,
+      "lineStart": 362,
       "signature": "export type StringReplacerArg = ValidScalarTypes | RowRecord;",
       "visibility": "public"
     },
@@ -57982,8 +57934,8 @@
       "desc": "Dynamic callback for string replacements following ECMAScript String.prototype.replace standards.",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 358,
-      "lineStart": 358,
+      "lineEnd": 367,
+      "lineStart": 367,
       "signature": "export type StringReplacerFn = (match: string, ...args: StringReplacerArg[]) => string;",
       "visibility": "public"
     },
@@ -58131,8 +58083,8 @@
       "desc": "Configuration options for converting array/list elements into struct objects (`$df.col().arr.toStruct()`).",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 374,
-      "lineStart": 363,
+      "lineEnd": 383,
+      "lineStart": 372,
       "properties": {
         "fields": {
           "desc": "Explicit array of struct field names or a callback `(idx: number) => string` generating field names by element index. When omitted, field names are generated automatically as `\"field_0\"`, `\"field_1\"`, etc.",
@@ -58345,8 +58297,8 @@
       "desc": "Unicode normalization form. - `\"NFC\"`: Canonical Decomposition, followed by Canonical Composition (default) - `\"NFD\"`: Canonical Decomposition - `\"NFKC\"`: Compatibility Decomposition, followed by Canonical Composition - `\"NFKD\"`: Compatibility Decomposition",
       "exported": true,
       "filePath": "columnExpressions/types.ts",
-      "lineEnd": 383,
-      "lineStart": 383,
+      "lineEnd": 392,
+      "lineStart": 392,
       "signature": "export type UnicodeNormalizeForm = \"NFC\" | \"NFD\" | \"NFKC\" | \"NFKD\";",
       "visibility": "public"
     },
