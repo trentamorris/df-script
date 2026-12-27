@@ -40,7 +40,81 @@ function printGroup(group, groupFiles, results) {
     }
 }
 
+const ONLY_NODE = process.argv.includes("--node");
+const ONLY_BUN = process.argv.includes("--bun");
+const ONLY_DENO = process.argv.includes("--deno");
+const HAS_FILTER = ONLY_NODE || ONLY_BUN || ONLY_DENO;
+
+function _runCommand(cmd, args) {
+    return new Promise((resolve) => {
+        const startedAt = Date.now();
+        let output = "";
+        const child = spawn(cmd, args, {
+            cwd: rootDir,
+            stdio: ["ignore", "pipe", "pipe"],
+            shell: process.platform === "win32",
+        });
+        child.stdout.on("data", (d) => { output += d.toString(); });
+        child.stderr.on("data", (d) => { output += d.toString(); });
+        child.on("close", (code) => {
+            resolve({ ok: code === 0, ms: Date.now() - startedAt, output });
+        });
+    });
+}
+
+async function runExternalRuntimes() {
+    const targets = [];
+    if (ONLY_BUN) targets.push({ id: "bun", name: "Bun runtime test suite" });
+    if (ONLY_DENO) targets.push({ id: "deno", name: "Deno runtime test suite" });
+
+    printHeader(`RUNNING RUNTIME TEST SUITE (${targets.map((t) => t.id).join(", ")})`, { banner: true });
+
+    let failed = 0;
+    for (const target of targets) {
+        let res;
+        if (target.id === "bun") {
+            res = await _runCommand("bun", ["--conditions=@df-script/source", "run", "_tests/run_all_project_tests.ts"]);
+        } else {
+            const bundle = await _runCommand("npx", [
+                "esbuild",
+                "_tests/run_all_browser_tests.ts",
+                "--bundle",
+                "--platform=neutral",
+                "--format=esm",
+                "--conditions=@df-script/source",
+                "--outfile=dist/deno-test-bundle.mjs",
+                "--external:node:*",
+                "--external:fs",
+                "--external:path",
+                "--ignore-annotations",
+            ]);
+            if (!bundle.ok) {
+                res = bundle;
+            } else {
+                const run = await _runCommand("deno", ["run", "-A", "dist/deno-test-bundle.mjs"]);
+                res = { ok: run.ok, ms: bundle.ms + run.ms, output: run.output };
+            }
+        }
+        printResultRow(`[${target.id}]`, target.name, 0, res.ok, res.ms, 8);
+        if (!res.ok) {
+            failed++;
+            console.error(res.output.trim().split("\n").slice(-30).join("\n"));
+        }
+    }
+
+    console.log(RULE);
+    if (failed > 0) {
+        console.log(`FAILED: ${failed} of ${targets.length} runtime(s) failed.`);
+        process.exit(1);
+    }
+    console.log(`ALL ${targets.length} RUNTIME(S) PASSED!`);
+}
+
 async function main() {
+    if (HAS_FILTER && !ONLY_NODE) {
+        await runExternalRuntimes();
+        return;
+    }
     const startAll = Date.now();
     const files = discoverTestFiles(testsDir).sort();
     const concurrency = Math.max(1, Math.min(os.cpus().length, files.length));
