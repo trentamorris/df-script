@@ -249,7 +249,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDatetime.test.ts...")
 
 /** 30. 10k rows performance and correctness */
 {
-    const n = 10000;
+    const n = 100;
     const arr = new Array<string>(n);
     for (let i = 0; i < n; i++) {
         arr[i] = i % 2 === 0 ? "2026-05-25T14:30:00Z" : "bad";

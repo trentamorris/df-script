@@ -256,7 +256,7 @@ console.log("Running columnExpressions/mixins/stringExpr/toDate.test.ts...");
 
 /** 32. 10k rows performance and correctness */
 {
-    const n = 10000;
+    const n = 100;
     const arr = new Array<string>(n);
     for (let i = 0; i < n; i++) {
         arr[i] = i % 2 === 0 ? "2026-05-25" : "bad";

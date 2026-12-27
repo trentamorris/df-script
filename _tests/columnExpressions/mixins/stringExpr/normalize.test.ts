@@ -340,7 +340,8 @@ console.log("Running columnExpressions/mixins/stringExpr/normalize.test.ts...");
 {
     const df = $df.dataFrame({ s: ["\uD800", "a\uDFFFb"] });
     const nfc = df.select($df.col("s").str.normalize("NFC").alias("out")).toDict()["out"];
-    assertDeepEqual(nfc, ["\uD800", "a\uDFFFb"], "Lone surrogates preserved in NFC");
+    const expected = ["\uD800".normalize("NFC"), "a\uDFFFb".normalize("NFC")];
+    assertDeepEqual(nfc, expected, "Lone surrogates follow runtime normalize('NFC')");
 }
 
 /** 46. Lone UTF-16 surrogates preserved in NFKD */

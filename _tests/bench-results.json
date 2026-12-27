@@ -65,5 +65,53 @@
         }
       ]
     }
+  ],
+  "columnExpressions/mixins/stringExpr/toDate.bench.ts": [
+    {
+      "timestamp": "2026-12-27T00:23:14.696Z",
+      "commit": "1a41f71",
+      "node": "v22.19.0",
+      "results": [
+        {
+          "name": "str.toDate() (10k mixed valid/invalid rows)",
+          "avgMs": 745.0703099999998,
+          "minMs": 657.3784,
+          "maxMs": 823.5103999999992,
+          "opsSec": 1.3421552121705134
+        }
+      ]
+    }
+  ],
+  "columnExpressions/mixins/stringExpr/toDatetime.bench.ts": [
+    {
+      "timestamp": "2026-12-27T00:23:25.776Z",
+      "commit": "1a41f71",
+      "node": "v22.19.0",
+      "results": [
+        {
+          "name": "str.toDatetime() (10k mixed valid/invalid rows)",
+          "avgMs": 800.74031,
+          "minMs": 728.0507000000002,
+          "maxMs": 905.5756000000001,
+          "opsSec": 1.248844335062887
+        }
+      ]
+    }
+  ],
+  "columnExpressions/mixins/stringExpr/strptime.bench.ts": [
+    {
+      "timestamp": "2026-12-27T00:23:49.064Z",
+      "commit": "1a41f71",
+      "node": "v22.19.0",
+      "results": [
+        {
+          "name": "str.strptime({ format: '%Y-%m-%d' }) (10k rows)",
+          "avgMs": 1795.5169499999997,
+          "minMs": 1720.4236,
+          "maxMs": 1997.1113000000005,
+          "opsSec": 0.556942667681305
+        }
+      ]
+    }
   ]
 }
