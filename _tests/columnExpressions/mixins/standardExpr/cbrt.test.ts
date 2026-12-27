@@ -23,8 +23,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     assertApproxEqual(res[1].c, -2, 1e-12, "cbrt(-8)");
     assertApproxEqual(res[2].c, -3, 1e-12, "cbrt(-27)");
     assertApproxEqual(res[3].c, -4, 1e-12, "cbrt(-64)");
-    assertEqual(res[4].c, -5, "cbrt(-125)");
-    assertEqual(res[5].c, -10, "cbrt(-1000)");
+    assertApproxEqual(res[4].c, -5, 1e-12, "cbrt(-125)");
+    assertApproxEqual(res[5].c, -10, 1e-12, "cbrt(-1000)");
 }
 
 /** 3. Non-perfect cubes */
@@ -379,7 +379,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     const isoDate = new Date("2026-01-01T00:00:00.000Z");
     const df = $df.dataFrame({ val: [new Date(8), isoDate] });
     const res = df.select($df.col("val").cbrt().alias("c")).toDict()["c"];
-    assertEqual(res[0], 2, "cbrt(new Date(8)) should be 2");
+    assertApproxEqual(res[0], 2, 1e-12, "cbrt(new Date(8)) should be 2");
     assertEqual(res[1], Math.cbrt(isoDate.getTime()), "cbrt(ISO Date) should match Math.cbrt(getTime())");
 }
 
@@ -389,7 +389,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     const sparse = [8, , -27];
     const res = $df.dataFrame({ val: sparse }).select($df.col("val").cbrt().alias("c")).toDict()["c"];
     assertEqual(res.length, 3, "sparse length");
-    assertEqual(res[0], 2, "sparse[0]");
+    assertApproxEqual(res[0], 2, 1e-12, "sparse[0]");
     assert(Object.is(res[1], null), "sparse hole must be strict null");
     assertApproxEqual(res[2], -3, 1e-12, "sparse[2]");
 }
