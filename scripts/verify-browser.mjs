@@ -3,14 +3,13 @@ import { execSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { printHeader, printResultRow, RULE } from "./test-format.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-console.log("=========================================");
-console.log("🌐 COMPILING & RUNNING ALL PROJECT TESTS IN BROWSER");
-console.log("=========================================\n");
+printHeader(`RUNNING BROWSER TEST SUITE (${browsers.map((b) => b.id).join(", ")})`, { banner: true });
 
 // 1. Bundle entire project test suite for browser runtime via esbuild
 process.stdout.write("▶ Bundling full test suite for browser runtime via esbuild... ");
@@ -49,6 +48,7 @@ async function runBrowserTestSuite(browserMeta) {
   process.stdout.write(`\n▶ Running full test suite in ${browserMeta.name}...\n`);
 
   let browser;
+  const startedAt = Date.now();
   try {
     browser = await browserMeta.launcher.launch({ headless: true });
     const context = await browser.newContext();
@@ -86,28 +86,36 @@ async function runBrowserTestSuite(browserMeta) {
       throw new Error(`Browser test execution encountered ${errors.length} error(s):\n  - ${errors.join("\n  - ")}`);
     }
 
-    console.log(`✓ All tests passed in ${browserMeta.name}!`);
+    printResultRow(`[${browserMeta.id}]`, browserMeta.name, 0, true, Date.now() - startedAt, 10);
     await browser.close();
+    return true;
   } catch (err) {
-    console.log(`✗ FAILED in ${browserMeta.name}\n`);
+    printResultRow(`[${browserMeta.id}]`, browserMeta.name, 0, false, Date.now() - startedAt, 10);
     console.error(err.message || err);
     if (browser) {
       try {
         await browser.close();
       } catch {}
     }
-    process.exit(1);
+    return false;
   }
 }
 
 async function main() {
+  let failed = 0;
   for (const browserMeta of browsers) {
-    await runBrowserTestSuite(browserMeta);
+    const ok = await runBrowserTestSuite(browserMeta);
+    if (!ok) failed++;
   }
 
-  console.log("\n=========================================");
-  console.log("🎉 ALL TESTS PASSED ACROSS CHROMIUM, FIREFOX & WEBKIT!");
-  console.log("=========================================\n");
+  console.log(RULE);
+  if (failed > 0) {
+    console.log(`FAILED: ${failed} of ${browsers.length} browser(s) failed.`);
+    console.log(RULE);
+    process.exit(1);
+  }
+  console.log(`ALL ${browsers.length} BROWSER(S) PASSED!`);
+  console.log(RULE);
 }
 
 main().catch((err) => {

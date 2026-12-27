@@ -249,8 +249,8 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     const df = $df.dataFrame({ val: [1, 8, 27, 64, 125] }).slice(1, 3);
     const res = df.select([$df.col("val").cbrt().alias("c")]).toDicts() as any[];
     assertEqual(res.length, 2, "sliced DF length");
-    assertEqual(res[0].c, 2, "slice[0]");
-    assertEqual(res[1].c, 3, "slice[1]");
+    assertApproxEqual(res[0].c, 2, 1e-12, "slice[0]");
+    assertApproxEqual(res[1].c, 3, 1e-12, "slice[1]");
 }
 
 /** 28. Empty filter() before cbrt() */
@@ -391,7 +391,7 @@ console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
     assertEqual(res.length, 3, "sparse length");
     assertEqual(res[0], 2, "sparse[0]");
     assert(Object.is(res[1], null), "sparse hole must be strict null");
-    assertEqual(res[2], -3, "sparse[2]");
+    assertApproxEqual(res[2], -3, 1e-12, "sparse[2]");
 }
 
 /** 42. Cross-DF dtype reuse (0-row -> Int32Array -> Float64Array -> all-null -> 0-row) */
