@@ -9,8 +9,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-printHeader(`RUNNING BROWSER TEST SUITE (${browsers.map((b) => b.id).join(", ")})`, { banner: true });
-
 // 1. Bundle entire project test suite for browser runtime via esbuild
 process.stdout.write("▶ Bundling full test suite for browser runtime via esbuild... ");
 const bundlePath = path.join(rootDir, "dist", "browser-test-bundle.js");
@@ -43,6 +41,8 @@ if (browsers.length === 0) {
   console.error(`Unknown browser(s): ${requested.join(", ")}. Expected one of: chromium, firefox, webkit.`);
   process.exit(1);
 }
+
+printHeader(`RUNNING BROWSER TEST SUITE (${browsers.map((b) => b.id).join(", ")})`, { banner: true });
 
 async function runBrowserTestSuite(browserMeta) {
   process.stdout.write(`\n▶ Running full test suite in ${browserMeta.name}...\n`);
