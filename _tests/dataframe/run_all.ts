@@ -1,4 +1,4 @@
-﻿console.log("=========================================");
+console.log("=========================================");
 console.log("STARTING ALL DATAFRAME OPERATION TESTS...");
 console.log("=========================================");
 
@@ -7,7 +7,6 @@ import "./columns.test.ts";
 import "./cast.test.ts";
 import "./concat.test.ts";
 import "./drop.test.ts";
-import "./dropNulls.test.ts";
 import "./dtypes.test.ts";
 import "./equals.test.ts";
 import "./explode.test.ts";

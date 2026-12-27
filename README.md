@@ -398,7 +398,6 @@ All operations and getters on `DataFrame` in alphabetical order:
 | [**`.columns`**](https://df-script.js.org/docs/DataFrame.columns) | Gets array of column names in the DataFrame. |
 | [**`.concat`**](https://df-script.js.org/docs/DataFrame.concat) | Concatenates items vertically, horizontally, or diagonally. |
 | [**`.drop`**](https://df-script.js.org/docs/DataFrame.drop) | Drops specified columns from the DataFrame. |
-| [**`.dropNulls`**](https://df-script.js.org/docs/DataFrame.dropNulls) | Drops rows with null or undefined values. |
 | [**`.dtypes`**](https://df-script.js.org/docs/DataFrame.dtypes) | Gets array of registered column DataTypes matching current schema order. |
 | [**`.equals`**](https://df-script.js.org/docs/DataFrame.equals) | Compares this DataFrame with another for equality. Checks shape, column names, column order, schemas, and row values. |
 | [**`.explode`**](https://df-script.js.org/docs/DataFrame.explode) | Explodes an array column into multiple rows, replicating non-target row attributes. |

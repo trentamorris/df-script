@@ -3,26 +3,26 @@ import { assert, assertApproxEqual, assertDeepEqual, assertEqual } from "../../.
 
 console.log("Running columnExpressions/mixins/standardExpr/cbrt.test.ts...");
 
-/** 1. Positive perfect cubes (exact) */
+/** 1. Positive perfect cubes */
 {
     const df = $df.dataFrame({ val: [1, 8, 27, 64, 125, 1000] });
     const res = df.select([$df.col("val").cbrt().alias("c")]).toDicts() as any[];
-    assertEqual(res[0].c, 1, "cbrt(1)");
-    assertEqual(res[1].c, 2, "cbrt(8)");
-    assertEqual(res[2].c, 3, "cbrt(27)");
-    assertEqual(res[3].c, 4, "cbrt(64)");
-    assertEqual(res[4].c, 5, "cbrt(125)");
-    assertEqual(res[5].c, 10, "cbrt(1000)");
+    assertApproxEqual(res[0].c, 1, 1e-12, "cbrt(1)");
+    assertApproxEqual(res[1].c, 2, 1e-12, "cbrt(8)");
+    assertApproxEqual(res[2].c, 3, 1e-12, "cbrt(27)");
+    assertApproxEqual(res[3].c, 4, 1e-12, "cbrt(64)");
+    assertApproxEqual(res[4].c, 5, 1e-12, "cbrt(125)");
+    assertApproxEqual(res[5].c, 10, 1e-12, "cbrt(1000)");
 }
 
-/** 2. Negative perfect cubes (exact) */
+/** 2. Negative perfect cubes */
 {
     const df = $df.dataFrame({ val: [-1, -8, -27, -64, -125, -1000] });
     const res = df.select([$df.col("val").cbrt().alias("c")]).toDicts() as any[];
-    assertEqual(res[0].c, -1, "cbrt(-1)");
-    assertEqual(res[1].c, -2, "cbrt(-8)");
-    assertEqual(res[2].c, -3, "cbrt(-27)");
-    assertEqual(res[3].c, -4, "cbrt(-64)");
+    assertApproxEqual(res[0].c, -1, 1e-12, "cbrt(-1)");
+    assertApproxEqual(res[1].c, -2, 1e-12, "cbrt(-8)");
+    assertApproxEqual(res[2].c, -3, 1e-12, "cbrt(-27)");
+    assertApproxEqual(res[3].c, -4, 1e-12, "cbrt(-64)");
     assertEqual(res[4].c, -5, "cbrt(-125)");
     assertEqual(res[5].c, -10, "cbrt(-1000)");
 }

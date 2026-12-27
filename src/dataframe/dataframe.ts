@@ -266,17 +266,6 @@ export class DataFrame<T extends RowRecord = RowRecord> {
     }
 
     /**
-     * Drops rows with null or undefined values.
-     * @param {ColumnKeyArg<string>} [subset] Column name or array of column names to check for nulls.
-     * @example
-     * const df = $df.dataFrame({ a: [1, null, 3] });
-     * df.dropNulls("a");
-     */
-    dropNulls(subset?: ColumnKeyArg<string>): DataFrame<T> {
-        return this.filter(subset ? new ColumnExpr(subset).isNull().not() : all().isNull().not());
-    }
-
-    /**
      * Gets array of registered column DataTypes matching current schema order.
      * @example
      * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });

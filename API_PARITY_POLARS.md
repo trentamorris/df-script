@@ -157,7 +157,7 @@ Single source of truth for **Polars** → **df-script** API parity.
 | ✓ | `/DataFrame/drop` | `$df.dataFrame(...).drop(cols)` | |
 |  | `/DataFrame/drop_in_place` | Deferred: requires standalone `Series` type | |
 | ✓ | `/DataFrame/drop_nans` | `$df.dataFrame(...).filter($df.all().isNan().not())` | |
-| ✓ | `/DataFrame/drop_nulls` | `$df.dataFrame(...).dropNulls(<subset>)` | |
+| ✓ | `/DataFrame/drop_nulls` | `$df.dataFrame(...).filter($df.all().isNull().not())` | Use `$df.col(<subset>)` for a subset |
 | ✓ | `/DataFrame/dtypes` | `$df.dataFrame(...).dtypes` | |
 | ✓ | `/DataFrame/equals` | `$df.dataFrame(...).equals(other, { nullsEqual })` | |
 |  | `/DataFrame/estimated_size` | | |

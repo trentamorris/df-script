@@ -31,11 +31,19 @@ try {
 
 const browserBundleCode = fs.readFileSync(bundlePath, "utf-8");
 
-const browsers = [
-  { name: "Chromium (Chrome / Edge)", launcher: chromium },
-  { name: "Firefox (Gecko)", launcher: firefox },
-  { name: "WebKit (Apple Safari)", launcher: webkit },
+const requested = process.argv.slice(2).map((arg) => arg.replace(/^--/, "").toLowerCase());
+const allBrowsers = [
+  { id: "chromium", name: "Chromium (Chrome / Edge)", launcher: chromium },
+  { id: "firefox", name: "Firefox (Gecko)", launcher: firefox },
+  { id: "webkit", name: "WebKit (Apple Safari)", launcher: webkit },
 ];
+const browsers = requested.length > 0
+  ? allBrowsers.filter((b) => requested.includes(b.id))
+  : allBrowsers;
+if (browsers.length === 0) {
+  console.error(`Unknown browser(s): ${requested.join(", ")}. Expected one of: chromium, firefox, webkit.`);
+  process.exit(1);
+}
 
 async function runBrowserTestSuite(browserMeta) {
   process.stdout.write(`\n▶ Running full test suite in ${browserMeta.name}...\n`);

@@ -40,11 +40,28 @@ jobs:
       - name: Run runtime tests (npm test)
         run: npm test
 
-      - name: Run static type verification (npm run test:types)
-        run: npm run test:types
-
       - name: Run build & distribution verification (npm run test:dist)
         run: npm run test:dist -- --node
+
+  types:
+    name: TypeScript Type Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run static type verification (npm run test:types)
+        run: npm run test:types
 
   docs:
     name: Docs & LLMs Verification
@@ -125,9 +142,13 @@ jobs:
         run: npm run test:dist -- --deno
 
   browser-test:
-    name: Browser Engines (Chromium, Firefox, WebKit)
+    name: Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -141,8 +162,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers & OS dependencies
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install Playwright ${{ matrix.browser }} & OS dependencies
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run browser verification (Chromium, Firefox, WebKit)
-        run: npm run test:browser
+      - name: Run browser verification (${{ matrix.browser }})
+        run: npm run test:browser -- ${{ matrix.browser }}
