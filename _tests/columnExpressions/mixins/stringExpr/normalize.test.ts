@@ -348,7 +348,8 @@ console.log("Running columnExpressions/mixins/stringExpr/normalize.test.ts...");
 {
     const df = $df.dataFrame({ s: ["\uD800", "a\uDFFFb"] });
     const nfkd = df.select($df.col("s").str.normalize("NFKD").alias("out")).toDict()["out"];
-    assertDeepEqual(nfkd, ["\uD800", "a\uDFFFb"], "Lone surrogates preserved in NFKD");
+    const expected = ["\uD800".normalize("NFKD"), "a\uDFFFb".normalize("NFKD")];
+    assertDeepEqual(nfkd, expected, "Lone surrogates follow runtime normalize('NFKD')");
 }
 
 /** 47. Null bytes and control chars preserved while accents compose */
