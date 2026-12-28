@@ -15,7 +15,7 @@ import type { DurationArg, DurationComponentArg } from "./types";
  * @syntax $df.duration(options)
  * @example
  * const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
- * df.select($df.col("date").cast($df.Datetime).add($df.duration({ days: 1 })).alias("plus_1_day"));
+ * df.select($df.col("date").cast($df.Datetime).add($df.duration({ d: 1 })).alias("plus_1_day"));
  * 
  * @example
  * // 2. Construct from a duration string shorthand:
@@ -56,12 +56,12 @@ export function duration(options: DurationArg = {}): ColumnExpr<number> {
         throw new InvalidArgumentError("one duration component must be specified");
     }
 
-    const out = !exprTotal
+    const out = (!exprTotal
         ? lit(constantMs)
         : constantMs !== 0
             ? exprTotal.add(lit(constantMs))
-            : exprTotal;
+            : exprTotal).alias("duration");
 
     out._castType = new DurationType("ms");
-    return out.alias("duration");
+    return out;
 }

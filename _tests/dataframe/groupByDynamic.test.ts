@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
@@ -12,7 +13,7 @@ const df1 = new DataFrame([
 ]);
 
 /** 1. Basic dynamic grouping on integer timestamps */
-{
+test("1. Basic dynamic grouping on integer timestamps", () => {
 
         const res1 = df1.groupByDynamic("time", { every: 10, period: 10 }).agg(
             $df.col("val").sum().alias("val_sum"),
@@ -33,10 +34,10 @@ const df1 = new DataFrame([
         if (dicts1[2].time !== 30 || dicts1[2].val_sum !== 300 || dicts1[2].count !== 1) {
             throw new Error(`Row 2 mismatch: ${JSON.stringify(dicts1[2])}`);
         }
-}
+});
 
 /** 2. Overlapping windows (period > every) */
-{
+test("2. Overlapping windows (period > every)", () => {
         const resOverlapping = df1.groupByDynamic("time", { every: 10, period: 20 }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -44,10 +45,10 @@ const df1 = new DataFrame([
         if (dictsOverlapping[0].sum !== 700 || dictsOverlapping[1].sum !== 750 || dictsOverlapping[2].sum !== 300) {
             throw new Error(`Overlapping window failed: ${JSON.stringify(dictsOverlapping)}`);
         }
-}
+});
 
 /** 3. Date / Datetime grouping with string durations ("1d", "2d") */
-{
+test("3. Date / Datetime grouping with string durations (\"1d\", \"2d\")", () => {
         const dfDates = new DataFrame([
             { date: new Date("2023-01-01T00:00:00Z"), val: 10 },
             { date: new Date("2023-01-01T12:00:00Z"), val: 20 },
@@ -66,10 +67,10 @@ const df1 = new DataFrame([
         if (dictsDates[0].total !== 30 || dictsDates[1].total !== 30 || dictsDates[2].total !== 40) {
             throw new Error(`Date aggregation total mismatch: ${JSON.stringify(dictsDates)}`);
         }
-}
+});
 
 /** 4. includeBoundaries: true */
-{
+test("4. includeBoundaries: true", () => {
         const resBoundaries = df1.groupByDynamic("time", { every: 10, includeBoundaries: true }).agg(
             $df.col("val").mean().alias("mean")
         );
@@ -77,10 +78,10 @@ const df1 = new DataFrame([
         if (dictsBoundaries[0]._lower_boundary !== 10 || dictsBoundaries[0]._upper_boundary !== 20) {
             throw new Error(`Boundaries mismatch: ${JSON.stringify(dictsBoundaries[0])}`);
         }
-}
+});
 
 /** 5. Partitioned dynamic grouping (`by` / `groupBy`) */
-{
+test("5. Partitioned dynamic grouping (`by` / `groupBy`)", () => {
         const dfPartitioned = new DataFrame([
             { symbol: "AAPL", time: 10, price: 100 },
             { symbol: "AAPL", time: 15, price: 105 },
@@ -102,10 +103,10 @@ const df1 = new DataFrame([
         if (!aaplRow || aaplRow.avg_price !== 102.5) throw new Error("AAPL avg price wrong");
         if (!msftRow1 || msftRow1.avg_price !== 200) throw new Error("MSFT row 1 wrong");
         if (!msftRow2 || msftRow2.avg_price !== 210) throw new Error("MSFT row 2 wrong");
-}
+});
 
 /** 6. closed interval variations ('right', 'both', 'none') */
-{
+test("6. closed interval variations ('right', 'both', 'none')", () => {
         const dfIntervals = new DataFrame([
             { time: 10, val: 1 },
             { time: 20, val: 2 },
@@ -117,10 +118,10 @@ const df1 = new DataFrame([
         if (dictsRight[0].sum !== 1 || dictsRight[1].sum !== 2) {
             throw new Error(`closed="right" failed: ${JSON.stringify(dictsRight)}`);
         }
-}
+});
 
 /** 7. label variations ('right', 'datapoint') */
-{
+test("7. label variations ('right', 'datapoint')", () => {
         const resLabelRight = df1.groupByDynamic("time", { every: 10, label: "right" }).agg(
             $df.col("val").first().alias("first_val")
         );
@@ -135,10 +136,10 @@ const df1 = new DataFrame([
         if ((resLabelDatapoint.toDicts() as any[])[0].time !== 10) {
             throw new Error("Expected label 'datapoint' time 10");
         }
-}
+});
 
 /** 8. startBy: 'datapoint' */
-{
+test("8. startBy: 'datapoint'", () => {
         const dfStartPoint = new DataFrame([
             { time: 13, val: 10 },
             { time: 22, val: 20 },
@@ -150,10 +151,10 @@ const df1 = new DataFrame([
         if (dictsStartPoint[0].time !== 13) {
             throw new Error(`Expected startBy 'datapoint' time 13, got ${dictsStartPoint[0].time}`);
         }
-}
+});
 
 /** 9. Unsorted validation (checkSorted: true throws DataFrameError) */
-{
+test("9. Unsorted validation (checkSorted: true throws DataFrameError)", () => {
         const dfUnsorted = new DataFrame([
             { time: 20, val: 1 },
             { time: 10, val: 2 }
@@ -167,37 +168,37 @@ const df1 = new DataFrame([
         if (!caughtSorted) {
             throw new Error("Expected checkSorted to throw error on unsorted input");
         }
-}
+});
 
 /** 10. toDataframe() from groupByDynamic */
-{
+test("10. toDataframe() from groupByDynamic", () => {
         const dynDf = df1.groupByDynamic("time", { every: 10 }).toDataframe();
         if (dynDf.height !== 3) {
             throw new Error(`toDataframe on groupByDynamic failed: height ${dynDf.height}`);
         }
 
-}
+});
 
 /** 11. Empty DataFrame dynamic grouping */
-{
+test("11. Empty DataFrame dynamic grouping", () => {
         const emptyDf = new DataFrame({ time: [], val: [] });
         const emptyGrouped = emptyDf.groupByDynamic("time", { every: 10 }).agg($df.col("val").sum());
         if (emptyGrouped.height !== 0) {
             throw new Error(`Expected 0 rows for empty df, got ${emptyGrouped.height}`);
         }
-}
+});
 
 /** 12. Single-row DataFrame */
-{
+test("12. Single-row DataFrame", () => {
         const singleDf = new DataFrame([{ time: 42, val: 99 }]);
         const singleGrouped = singleDf.groupByDynamic("time", { every: 10 }).agg($df.col("val").sum().alias("val_sum"));
         if (singleGrouped.height !== 1 || (singleGrouped.toDicts() as any[])[0].val_sum !== 99) {
             throw new Error("Single row dynamic grouping failed");
         }
-}
+});
 
 /** 13. Index column with null, undefined, NaN values (auto-ignored without throwing) */
-{
+test("13. Index column with null, undefined, NaN values (auto-ignored without throwing)", () => {
         const nullishDf = new DataFrame([
             { time: null, val: 10 },
             { time: 10, val: 20 },
@@ -209,10 +210,10 @@ const df1 = new DataFrame([
         if (nullishGrouped.height !== 1 || (nullishGrouped.toDicts() as any[])[0].sum !== 60) {
             throw new Error(`Nullish index filtering failed: got ${JSON.stringify(nullishGrouped.toDicts())}`);
         }
-}
+});
 
 /** 14. ISO date strings seamlessly coerced and formatted */
-{
+test("14. ISO date strings seamlessly coerced and formatted", () => {
         const isoDf = new DataFrame([
             { dt: "2024-06-01T10:00:00Z", v: 100 },
             { dt: "2024-06-01T15:30:00Z", v: 200 },
@@ -231,10 +232,10 @@ const df1 = new DataFrame([
         if (!(isoRows[0]._lower_boundary instanceof Date)) {
             throw new Error("_lower_boundary for ISO date should be Date instance");
         }
-}
+});
 
 /** 15. Gaps / Spanned intervals with no data in between */
-{
+test("15. Gaps / Spanned intervals with no data in between", () => {
         const gapDf = new DataFrame([
             { time: 0, val: 1 },
             { time: 1000, val: 2 }
@@ -243,10 +244,10 @@ const df1 = new DataFrame([
         if (gapGrouped.height !== 2) {
             throw new Error(`Gap dataframe should only produce 2 non-empty buckets, got ${gapGrouped.height}`);
         }
-}
+});
 
 /** 16. Multi-column secondary grouping keys */
-{
+test("16. Multi-column secondary grouping keys", () => {
         const multiByDf = new DataFrame([
             { region: "US", dept: "ENG", time: 10, score: 90 },
             { region: "US", dept: "ENG", time: 12, score: 95 },
@@ -266,10 +267,10 @@ const df1 = new DataFrame([
         if (!usEng || usEng.avg_score !== 92.5) {
             throw new Error(`Multi-key aggregation mismatch: got ${JSON.stringify(usEng)}`);
         }
-}
+});
 
 /** 17. truncate: false retains exact datapoint timestamps */
-{
+test("17. truncate: false retains exact datapoint timestamps", () => {
         const nonTruncDf = new DataFrame([
             { time: 14, val: 10 },
             { time: 18, val: 20 }
@@ -278,10 +279,10 @@ const df1 = new DataFrame([
         if ((nonTruncGrouped.toDicts() as any[])[0].time !== 14) {
             throw new Error(`truncate: false should retain first data point timestamp 14`);
         }
-}
+});
 
 /** 18. closed: 'none' (strictly open intervals (start, end)) */
-{
+test("18. closed: 'none' (strictly open intervals (start, end))", () => {
         const closedNoneDf = new DataFrame([
             { time: 10, val: 1 },
             { time: 15, val: 2 },
@@ -294,10 +295,10 @@ const df1 = new DataFrame([
         if (closedNoneGrouped.height !== 1 || closedNoneRows[0].sum !== 2) {
             throw new Error(`closed="none" failed: got ${JSON.stringify(closedNoneRows)}`);
         }
-}
+});
 
 /** 19. closed: 'both' (inclusive of both boundaries [start, end]) */
-{
+test("19. closed: 'both' (inclusive of both boundaries [start, end])", () => {
         const closedBothDf = new DataFrame([
             { time: 10, val: 1 },
             { time: 20, val: 2 },
@@ -308,10 +309,10 @@ const df1 = new DataFrame([
         if (closedBothGrouped.height !== 2 || (closedBothGrouped.toDicts() as any[])[0].sum !== 3) {
             throw new Error(`closed="both" failed: got ${JSON.stringify(closedBothGrouped.toDicts())}`);
         }
-}
+});
 
 /** 20. Offset duration strings (e.g. offset: "2h") */
-{
+test("20. Offset duration strings (e.g. offset: \"2h\")", () => {
         const offsetDf = new DataFrame([
             { ts: new Date("2024-01-01T02:00:00Z"), val: 100 },
             { ts: new Date("2024-01-01T04:00:00Z"), val: 200 },
@@ -323,10 +324,10 @@ const df1 = new DataFrame([
         if (offsetRows[0]._lower_boundary.toISOString() !== "2024-01-01T02:00:00.000Z") {
             throw new Error(`Offset lower boundary mismatch: got ${offsetRows[0]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 21. Multiple simultaneous aggregations on grouped dynamic data */
-{
+test("21. Multiple simultaneous aggregations on grouped dynamic data", () => {
         const multiAggGrouped = df1.groupByDynamic("time", { every: 10 }).agg(
             $df.col("val").min().alias("min_val"),
             $df.col("val").max().alias("max_val"),
@@ -337,10 +338,10 @@ const df1 = new DataFrame([
         if (multiAggRows[0].min_val !== 100 || multiAggRows[0].max_val !== 150 || multiAggRows[0].mean_val !== 125 || multiAggRows[0].sum_val !== 250) {
             throw new Error(`Multi aggregation values mismatch: ${JSON.stringify(multiAggRows[0])}`);
         }
-}
+});
 
 /** 22. Multiple rows with identical timestamps in the same window */
-{
+test("22. Multiple rows with identical timestamps in the same window", () => {
         const dupTimeDf = new DataFrame([
             { time: 10, v: 10 },
             { time: 10, v: 20 },
@@ -355,10 +356,10 @@ const df1 = new DataFrame([
         if (dupRows[0].v_sum !== 60 || dupRows[0].v_cnt !== 3 || dupRows[1].v_sum !== 40 || dupRows[1].v_cnt !== 1) {
             throw new Error(`Duplicate timestamps grouping failed: ${JSON.stringify(dupRows)}`);
         }
-}
+});
 
 /** 23. Sub-second millisecond duration windows ("500ms", "250ms") */
-{
+test("23. Sub-second millisecond duration windows (\"500ms\", \"250ms\")", () => {
         const subSecDf = new DataFrame([
             { ts: new Date("2024-01-01T00:00:00.100Z"), val: 1 },
             { ts: new Date("2024-01-01T00:00:00.300Z"), val: 2 },
@@ -368,10 +369,10 @@ const df1 = new DataFrame([
         if (subSecRes.height !== 2 || (subSecRes.toDicts() as any[])[0].sum !== 3 || (subSecRes.toDicts() as any[])[1].sum !== 3) {
             throw new Error(`Sub-second duration windows failed: got ${JSON.stringify(subSecRes.toDicts())}`);
         }
-}
+});
 
 /** 24. Negative integer timestamps (e.g. historical coordinates / relative time) */
-{
+test("24. Negative integer timestamps (e.g. historical coordinates / relative time)", () => {
         const negTimeDf = new DataFrame([
             { time: -30, val: 5 },
             { time: -25, val: 10 },
@@ -382,26 +383,26 @@ const df1 = new DataFrame([
         if (negRes.height !== 3) {
             throw new Error(`Negative timestamps failed: expected 3 windows, got ${negRes.height}`);
         }
-}
+});
 
 /** 25. Large period spanning all data in a single giant window */
-{
+test("25. Large period spanning all data in a single giant window", () => {
         const giantWindowRes = df1.groupByDynamic("time", { every: 100, period: 100 }).agg($df.col("val").sum().alias("total"));
         if (giantWindowRes.height !== 1 || (giantWindowRes.toDicts() as any[])[0].total !== 1000) {
             throw new Error(`Giant window failed: expected 1 row with sum 1000, got ${JSON.stringify(giantWindowRes.toDicts())}`);
         }
-}
+});
 
 /** 26. Dynamic grouping on ColumnExpression selector as index ($df.col("time")) */
-{
+test("26. Dynamic grouping on ColumnExpression selector as index ($df.col(\"time\"))", () => {
         const colExprRes = df1.groupByDynamic($df.col("time"), { every: 10 }).agg($df.col("val").sum().alias("sum"));
         if (colExprRes.height !== 3 || (colExprRes.toDicts() as any[])[0].sum !== 250) {
             throw new Error("ColumnExpression index selector failed");
         }
-}
+});
 
 /** 27. Negative offset shift (offset: "-1d" / -10) */
-{
+test("27. Negative offset shift (offset: \"-1d\" / -10)", () => {
         const negOffsetDf = new DataFrame([
             { time: 10, val: 100 },
             { time: 20, val: 200 }
@@ -411,10 +412,10 @@ const df1 = new DataFrame([
         if (negOffsetRows[0]._lower_boundary !== 5 || negOffsetRows[0]._upper_boundary !== 15) {
             throw new Error(`Negative offset boundaries mismatch: ${JSON.stringify(negOffsetRows[0])}`);
         }
-}
+});
 
 /** 28. startBy Day-of-Week (e.g. "monday", "sunday") */
-{
+test("28. startBy Day-of-Week (e.g. \"monday\", \"sunday\")", () => {
         // Jan 1 2024 is a Monday, Jan 3 2024 is Wednesday, Jan 7 is Sunday
         const weekDf = new DataFrame([
             { dt: new Date("2024-01-03T10:00:00Z"), val: 100 },
@@ -428,10 +429,10 @@ const df1 = new DataFrame([
         if (mondayRows[0]._lower_boundary.toISOString() !== "2024-01-01T00:00:00.000Z") {
             throw new Error(`startBy: monday failed: expected 2024-01-01, got ${mondayRows[0]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 29. Pre-1970 negative dates (dates prior to Unix epoch) */
-{
+test("29. Pre-1970 negative dates (dates prior to Unix epoch)", () => {
         const pre1970Df = new DataFrame([
             { dt: new Date("1960-01-15T00:00:00Z"), val: 10 },
             { dt: new Date("1960-01-16T00:00:00Z"), val: 20 },
@@ -440,10 +441,10 @@ const df1 = new DataFrame([
         if (pre1970Grouped.height !== 2 || (pre1970Grouped.toDicts() as any[])[0].sum !== 10) {
             throw new Error("Pre-1970 negative epoch dates dynamic grouping failed");
         }
-}
+});
 
 /** 30. Date sniffing when row 0 is null/undefined */
-{
+test("30. Date sniffing when row 0 is null/undefined", () => {
         const nullFirstDateDf = new DataFrame([
             { dt: null, val: 5 },
             { dt: new Date("2024-05-01T00:00:00Z"), val: 10 },
@@ -454,10 +455,10 @@ const df1 = new DataFrame([
         if (!(nullFirstRows[0]._lower_boundary instanceof Date)) {
             throw new Error("Date sniffing when row 0 is null failed");
         }
-}
+});
 
 /** 31. Floating-point step precision (no drift across 100+ steps) */
-{
+test("31. Floating-point step precision (no drift across 100+ steps)", () => {
         const floatDf = new DataFrame(
             Array.from({ length: 50 }, (_, i) => ({ time: i * 0.1, val: i }))
         );
@@ -465,7 +466,7 @@ const df1 = new DataFrame([
         if (floatGrouped.height !== 50) {
             throw new Error(`Float step precision drift failed: expected 50 windows, got ${floatGrouped.height}`);
         }
-}
+});
 
 const underlapDf = new DataFrame([
     { time: 0, val: 1 },
@@ -474,16 +475,16 @@ const underlapDf = new DataFrame([
 ]);
 
 /** 32. Underlapping / skipping windows (period < every) */
-{
+test("32. Underlapping / skipping windows (period < every)", () => {
         const underlapGrouped = underlapDf.groupByDynamic("time", { every: 10, period: 2 }).agg($df.col("val").sum().alias("sum"));
         const underlapRows = underlapGrouped.toDicts() as any[];
         if (underlapGrouped.height !== 2 || underlapRows[0].sum !== 1 || underlapRows[1].sum !== 3) {
             throw new Error(`Underlapping window (period < every) failed: got ${JSON.stringify(underlapRows)}`);
         }
-}
+});
 
 /** 33. Non-positive every validation throws InvalidArgumentError */
-{
+test("33. Non-positive every validation throws InvalidArgumentError", () => {
         let threwEvery = false;
         try {
             underlapDf.groupByDynamic("time", { every: 0 });
@@ -491,10 +492,10 @@ const underlapDf = new DataFrame([
             threwEvery = true;
         }
         if (!threwEvery) throw new Error("every <= 0 must throw InvalidArgumentError");
-}
+});
 
 /** 34. Non-positive period validation throws InvalidArgumentError */
-{
+test("34. Non-positive period validation throws InvalidArgumentError", () => {
         let threwPeriod = false;
         try {
             underlapDf.groupByDynamic("time", { every: 10, period: -5 });
@@ -502,10 +503,10 @@ const underlapDf = new DataFrame([
             threwPeriod = true;
         }
         if (!threwPeriod) throw new Error("period <= 0 must throw InvalidArgumentError");
-}
+});
 
 /** 35. Sparse dataset with huge gap (fast-forwards without loop freeze) */
-{
+test("35. Sparse dataset with huge gap (fast-forwards without loop freeze)", () => {
         const sparseDf = new DataFrame([
             { time: 0, val: 1 },
             { time: 1_000_000_000, val: 2 }
@@ -516,10 +517,10 @@ const underlapDf = new DataFrame([
         if (elapsed > 500 || sparseGrouped.height !== 2) {
             throw new Error(`Sparse fast-forward failed: elapsed=${elapsed}ms, height=${sparseGrouped.height}`);
         }
-}
+});
 
 /** 36. Sparse gap fast-forward when closed: "right" and next point lands exactly on boundary */
-{
+test("36. Sparse gap fast-forward when closed: \"right\" and next point lands exactly on boundary", () => {
         const sparseRightDf = new DataFrame([
             { time: 10, val: 1 },
             { time: 1_000_000_000, val: 2 } // lands exactly on multiple of 10
@@ -529,10 +530,10 @@ const underlapDf = new DataFrame([
         if (sparseRightRes.height !== 2 || sparseRightRows[1]._lower_boundary !== 999_999_990 || sparseRightRows[1]._upper_boundary !== 1_000_000_000) {
             throw new Error(`Sparse right-closed boundary jump failed: ${JSON.stringify(sparseRightRows)}`);
         }
-}
+});
 
 /** 37. Overlapping windows with multi-row capturing (period > every) */
-{
+test("37. Overlapping windows with multi-row capturing (period > every)", () => {
         const overlapMultiDf = new DataFrame([
             { time: 10, val: 10 },
             { time: 25, val: 20 }
@@ -543,10 +544,10 @@ const underlapDf = new DataFrame([
         if (overlapMultiRes.height !== 2 || overlapMultiRows[0].sum !== 30 || overlapMultiRows[1].sum !== 20) {
             throw new Error(`Overlapping multi-row capturing failed: ${JSON.stringify(overlapMultiRows)}`);
         }
-}
+});
 
 /** 38. Overlapping windows across a sparse gap (period > every) */
-{
+test("38. Overlapping windows across a sparse gap (period > every)", () => {
         const overlapSparseDf = new DataFrame([
             { time: 0, val: 1 },
             { time: 1000, val: 2 }
@@ -564,10 +565,10 @@ const underlapDf = new DataFrame([
         if (point1000Windows.length !== 3) {
             throw new Error(`Expected 3 overlapping windows for sparse point, got ${point1000Windows.length}: ${JSON.stringify(overlapSparseRows)}`);
         }
-}
+});
 
 /** 39. `groupBy` alias key (vs `by`) — both should behave identically */
-{
+test("39. `groupBy` alias key (vs `by`) — both should behave identically", () => {
         const groupByAliasDf = new DataFrame([
             { cat: "A", time: 10, v: 1 },
             { cat: "A", time: 20, v: 2 },
@@ -584,10 +585,10 @@ const underlapDf = new DataFrame([
         if (!groupByA || groupByA.sum !== 1) throw new Error(`groupBy alias row A mismatch: ${JSON.stringify(groupByA)}`);
         const groupByB = groupByAliasRows.find(r => r.cat === "B" && r.time === 10);
         if (!groupByB || groupByB.sum !== 3) throw new Error(`groupBy alias row B mismatch: ${JSON.stringify(groupByB)}`);
-}
+});
 
 /** 40. offset + startBy: "datapoint" — offset should shift the datapoint anchor */
-{
+test("40. offset + startBy: \"datapoint\" — offset should shift the datapoint anchor", () => {
         const offsetDatapointDf = new DataFrame([
             { time: 13, val: 10 },
             { time: 25, val: 20 },
@@ -603,10 +604,10 @@ const underlapDf = new DataFrame([
         if (offsetDatapointRes.height !== 1 || offsetDpRows[0]._lower_boundary !== 16) {
             throw new Error(`offset + startBy:datapoint failed: got ${JSON.stringify(offsetDpRows)}`);
         }
-}
+});
 
 /** 41. closed: "none" + startBy: "datapoint" — both interact; fast-forward guard skipped */
-{
+test("41. closed: \"none\" + startBy: \"datapoint\" — both interact; fast-forward guard skipped", () => {
         const closedNoneDpDf = new DataFrame([
             { time: 5, val: 1 },
             { time: 15, val: 2 },
@@ -623,10 +624,10 @@ const underlapDf = new DataFrame([
         if (closedNoneDpRes.height !== 0) {
             throw new Error(`closed:none + startBy:datapoint failed: expected 0 rows, got ${closedNoneDpRes.height}: ${JSON.stringify(closedNoneDpRes.toDicts())}`);
         }
-}
+});
 
 /** 42. Partition where ALL rows have null/NaN timestamps → 0 groups, no throw */
-{
+test("42. Partition where ALL rows have null/NaN timestamps → 0 groups, no throw", () => {
         const allNullPartDf = new DataFrame([
             { sym: "X", time: null, val: 1 },
             { sym: "X", time: null, val: 2 },
@@ -645,10 +646,10 @@ const underlapDf = new DataFrame([
         if (allNullRows[0].sym !== "Y" || allNullRows[0].sum !== 3) {
             throw new Error(`All-null partition: Y partition wrong: ${JSON.stringify(allNullRows[0])}`);
         }
-}
+});
 
 /** 43. truncate: false + label: "right" — truncate:false wins (uses first datapoint, not window end) */
-{
+test("43. truncate: false + label: \"right\" — truncate:false wins (uses first datapoint, not window end)", () => {
         const truncRightDf = new DataFrame([
             { time: 14, val: 10 },
             { time: 18, val: 20 },
@@ -663,10 +664,10 @@ const underlapDf = new DataFrame([
         if (truncRightRows[0].time !== 14) {
             throw new Error(`truncate:false + label:right — expected datapoint label 14, got ${truncRightRows[0].time}`);
         }
-}
+});
 
 /** 44. startBy: day-of-week on a non-date integer column — should fall through to "window" startBy silently */
-{
+test("44. startBy: day-of-week on a non-date integer column — should fall through to \"window\" startBy silently", () => {
         const intColDf = new DataFrame([
             { time: 100, val: 1 },
             { time: 200, val: 2 },
@@ -678,10 +679,10 @@ const underlapDf = new DataFrame([
         if (intDayOfWeekRes.height !== 2) {
             throw new Error(`startBy:monday on int col should produce 2 windows, got ${intDayOfWeekRes.height}`);
         }
-}
+});
 
 /** 45. startBy: day-of-week with closed: "right" where first date lands exactly on Monday midnight (dayStart) */
-{
+test("45. startBy: day-of-week with closed: \"right\" where first date lands exactly on Monday midnight (dayStart)", () => {
         // Jan 1 2024 is Monday 00:00:00Z. With closed="right", (dayStart - 1w, dayStart] captures Jan 1, and (dayStart, dayStart + 1w] captures Jan 2.
         const mondayRightDf = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 50 },
@@ -700,10 +701,10 @@ const underlapDf = new DataFrame([
         if (mondayRightRows[0].sum !== 50 || mondayRightRows[1].sum !== 50) {
             throw new Error(`startBy: monday with closed: "right" sums mismatch: ${JSON.stringify(mondayRightRows)}`);
         }
-}
+});
 
 /** 46. startBy: day-of-week with custom offset */
-{
+test("46. startBy: day-of-week with custom offset", () => {
         const mondayOffsetDf = new DataFrame([
             { dt: new Date("2024-01-01T02:00:00Z"), val: 10 },
             { dt: new Date("2024-01-01T05:00:00Z"), val: 20 }
@@ -719,10 +720,10 @@ const underlapDf = new DataFrame([
             throw new Error(`startBy: monday with offset failed: ${JSON.stringify(mondayOffsetRows)}`);
         }
 
-}
+});
 
 /** 47. Sub-millisecond / Microsecond Precision Windowing (float milliseconds: 0.25ms = 250us) */
-{
+test("47. Sub-millisecond / Microsecond Precision Windowing (float milliseconds: 0.25ms = 250us)", () => {
         const microDf = new DataFrame([
             { time: 100.0, val: 1 },
             { time: 100.1, val: 2 }, // [100.00, 100.25) -> {1, 2} sum: 3
@@ -741,10 +742,10 @@ const underlapDf = new DataFrame([
         if (microRows[0].sum !== 3 || microRows[1].sum !== 4 || microRows[2].sum !== 8) {
             throw new Error(`Sub-millisecond windowing sums mismatch: ${JSON.stringify(microRows)}`);
         }
-}
+});
 
 /** 48. Extreme Leap Year Boundary (Feb 28 to Feb 29 to Mar 1 across 2024 leap year) */
-{
+test("48. Extreme Leap Year Boundary (Feb 28 to Feb 29 to Mar 1 across 2024 leap year)", () => {
         const leapDf = new DataFrame([
             { dt: new Date("2024-02-28T12:00:00Z"), v: 10 },
             { dt: new Date("2024-02-29T12:00:00Z"), v: 20 },
@@ -760,10 +761,10 @@ const underlapDf = new DataFrame([
         if (leapRows[1]._lower_boundary.toISOString() !== "2024-02-29T00:00:00.000Z") {
             throw new Error(`Leap day Feb 29 boundary mismatch: got ${leapRows[1]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 49. Negative Epoch Timestamps with startBy: "datapoint" and non-zero offset */
-{
+test("49. Negative Epoch Timestamps with startBy: \"datapoint\" and non-zero offset", () => {
         // Testing negative time coordinates (-1050ms, -500ms)
         const negDpDf = new DataFrame([
             { time: -1050, val: 5 },
@@ -782,10 +783,10 @@ const underlapDf = new DataFrame([
         if (negDpRows[0]._lower_boundary !== -1070 || negDpRows[0].sum !== 15) {
             throw new Error(`Negative timestamp + datapoint + negative offset mismatch: ${JSON.stringify(negDpRows[0])}`);
         }
-}
+});
 
 /** 50. Massive Number of Repeated Identical Timestamps with Out-of-Order Secondary Keys */
-{
+test("50. Massive Number of Repeated Identical Timestamps with Out-of-Order Secondary Keys", () => {
         // Stress test binary search boundary stability and secondary key collation
         const stressRows = [];
         for (let i = 0; i < 200; i++) {
@@ -809,10 +810,10 @@ const underlapDf = new DataFrame([
         if (!evenPart || evenPart.count !== 100 || !oddPart || oddPart.count !== 100) {
             throw new Error(`Stress duplicate test counts failed: ${JSON.stringify(stressResultRows)}`);
         }
-}
+});
 
 /** 51. Ultra-Sparse Multi-Partition with Mixed Infinite / Finite Windows */
-{
+test("51. Ultra-Sparse Multi-Partition with Mixed Infinite / Finite Windows", () => {
         // One partition has points at 0 and 100_000_000, another has points at 50 and 60
         const mixedSparseDf = new DataFrame([
             { cat: "SPARSE", t: 0, v: 1 },
@@ -831,10 +832,10 @@ const underlapDf = new DataFrame([
         if (mixedSparseRes.height < 4) {
             throw new Error(`Mixed sparse/dense multi-partition failed: height ${mixedSparseRes.height}`);
         }
-}
+});
 
 /** 52. Schema Stability Check with includeBoundaries and toDataframe() */
-{
+test("52. Schema Stability Check with includeBoundaries and toDataframe()", () => {
         const schemaCheckDf = new DataFrame([
             { date: new Date("2025-01-01T00:00:00Z"), score: 100 },
             { date: new Date("2025-01-02T00:00:00Z"), score: 200 }
@@ -847,10 +848,10 @@ const underlapDf = new DataFrame([
         if (!(schemaDicts[0]._lower_boundary instanceof Date) || !(schemaDicts[0]._upper_boundary instanceof Date)) {
             throw new Error(`Boundary columns should materialize as Date instances in toDataframe()`);
         }
-}
+});
 
 /** 53. Invalid duration string for 'every' throws InvalidArgumentError */
-{
+test("53. Invalid duration string for 'every' throws InvalidArgumentError", () => {
         let caughtInvalidEvery = false;
         try {
             df1.groupByDynamic("time", { every: "invalid_duration" });
@@ -860,10 +861,10 @@ const underlapDf = new DataFrame([
         if (!caughtInvalidEvery) {
             throw new Error("Unparseable duration string for 'every' must throw InvalidArgumentError");
         }
-}
+});
 
 /** 54. Invalid duration string for 'period' throws InvalidArgumentError */
-{
+test("54. Invalid duration string for 'period' throws InvalidArgumentError", () => {
         let caughtInvalidPeriod = false;
         try {
             df1.groupByDynamic("time", { every: 10, period: "not_a_duration" });
@@ -873,10 +874,10 @@ const underlapDf = new DataFrame([
         if (!caughtInvalidPeriod) {
             throw new Error("Unparseable duration string for 'period' must throw InvalidArgumentError");
         }
-}
+});
 
 /** 55. Duplicate secondary keys in `by` options (deduplication) */
-{
+test("55. Duplicate secondary keys in `by` options (deduplication)", () => {
         const dupByDf = new DataFrame([
             { symbol: "AAPL", time: 10, price: 100 },
             { symbol: "AAPL", time: 15, price: 105 }
@@ -887,10 +888,10 @@ const underlapDf = new DataFrame([
         if (dupByRes.columns.filter(c => c === "symbol").length !== 1) {
             throw new Error("Duplicate secondary grouping keys should be deduplicated");
         }
-}
+});
 
 /** 56. Closed right sparse gap with O(1) jump fast-forward */
-{
+test("56. Closed right sparse gap with O(1) jump fast-forward", () => {
         const sparseRightJumpDf = new DataFrame([
             { time: 0, val: 1 },
             { time: 50_000_000, val: 2 }
@@ -901,10 +902,10 @@ const underlapDf = new DataFrame([
         if (sparseRightJumpRes.height !== 2) {
             throw new Error(`Sparse right jump failed: expected height 2, got ${sparseRightJumpRes.height}`);
         }
-}
+});
 
 /** 57. Case-insensitive startBy day of week (e.g. "Monday", "SUNDAY") */
-{
+test("57. Case-insensitive startBy day of week (e.g. \"Monday\", \"SUNDAY\")", () => {
         const caseStartDf = new DataFrame([
             { dt: new Date("2024-01-03T10:00:00Z"), val: 100 },
             { dt: new Date("2024-01-05T10:00:00Z"), val: 200 }
@@ -916,10 +917,10 @@ const underlapDf = new DataFrame([
         if (caseStartRows[0]._lower_boundary.toISOString() !== "2024-01-01T00:00:00.000Z") {
             throw new Error(`Case-insensitive startBy failed: ${JSON.stringify(caseStartRows[0])}`);
         }
-}
+});
 
 /** 58. Secondary key deduplication with 3+ repeated keys */
-{
+test("58. Secondary key deduplication with 3+ repeated keys", () => {
         const multiDupByDf = new DataFrame([
             { symbol: "AAPL", time: 10, price: 100 },
             { symbol: "AAPL", time: 15, price: 105 }
@@ -931,10 +932,10 @@ const underlapDf = new DataFrame([
             throw new Error("Multi duplicate secondary grouping keys deduplication failed");
         }
 
-}
+});
 
 /** 59. DST Transition across 1-hour clocks shift (fall back / spring forward) */
-{
+test("59. DST Transition across 1-hour clocks shift (fall back / spring forward)", () => {
         // Testing UTC timeline across US Daylight Savings transition (Nov 3 2024: 01:00 UTC-4 -> 01:00 UTC-5)
         const dstDf = new DataFrame([
             { dt: new Date("2024-11-03T05:00:00Z"), val: 10 }, // 01:00 EDT
@@ -952,10 +953,10 @@ const underlapDf = new DataFrame([
         if (dstRows[0].sum !== 30 || dstRows[1].sum !== 50 || dstRows[2].sum !== 30) {
             throw new Error(`DST transition aggregation mismatch: ${JSON.stringify(dstRows)}`);
         }
-}
+});
 
 /** 60. Dense non-uniform sparse clusters with period >> every (sliding window across dense cluster then vast emptiness) */
-{
+test("60. Dense non-uniform sparse clusters with period >> every (sliding window across dense cluster then vast emptiness)", () => {
         // Cluster 1: at t=0..5 (6 points), Gap of 5,000,000, Cluster 2: at t=5,000,000..5,000,005 (6 points)
         const clusterRows: { t: number; v: number }[] = [];
         for (let i = 0; i <= 5; i++) clusterRows.push({ t: i, v: 1 });
@@ -977,10 +978,10 @@ const underlapDf = new DataFrame([
         if (lastClusterWindow.sum !== 12) {
             throw new Error(`Dense cluster last window expected 12, got: ${lastClusterWindow.sum}`);
         }
-}
+});
 
 /** 61. Multi-partition interleaved with null timestamps and disparate time ranges */
-{
+test("61. Multi-partition interleaved with null timestamps and disparate time ranges", () => {
         // Partition A: [100, 200], Partition B: [10, 20], Partition C: all nulls
         const interDf = new DataFrame([
             { grp: "A", t: 100, val: 1 },
@@ -1006,10 +1007,10 @@ const underlapDf = new DataFrame([
         if (!bRow || bRow.sum !== 7) {
             throw new Error(`Interleaved partition B aggregation mismatch: ${JSON.stringify(bRow)}`);
         }
-}
+});
 
 /** 62. Negative modulo day-of-week boundary with pre-epoch negative timestamps */
-{
+test("62. Negative modulo day-of-week boundary with pre-epoch negative timestamps", () => {
         // Jan 1 1970 was a Thursday (day 4). Dec 31 1969 was Wednesday (day 3).
         // Testing startBy: "monday" for a timestamp in 1969.
         const preEpochMondayDf = new DataFrame([
@@ -1028,10 +1029,10 @@ const underlapDf = new DataFrame([
         if (preEpochMondayRows[0]._lower_boundary.toISOString() !== "1969-12-29T00:00:00.000Z") {
             throw new Error(`Pre-epoch lower boundary mismatch: got ${preEpochMondayRows[0]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 63. Sub-microsecond (nanosecond scale) float step intervals */
-{
+test("63. Sub-microsecond (nanosecond scale) float step intervals", () => {
         // Window width: 0.0001 (100ns). Points at 0.00005, 0.00015, 0.00025
         const nanoDf = new DataFrame([
             { time: 0.00005, v: 1 },
@@ -1050,10 +1051,10 @@ const underlapDf = new DataFrame([
         if (nanoRows[0].sum !== 1 || nanoRows[1].sum !== 2 || nanoRows[2].sum !== 3) {
             throw new Error(`Sub-microsecond aggregation sums mismatch: ${JSON.stringify(nanoRows)}`);
         }
-}
+});
 
 /** 64. Massive duplicate clusters where 1000 identical timestamps straddle the boundary of closed: "both" */
-{
+test("64. Massive duplicate clusters where 1000 identical timestamps straddle the boundary of closed: \"both\"", () => {
         const boundaryDupes: { t: number; v: number }[] = [];
         for (let i = 0; i < 500; i++) boundaryDupes.push({ t: 10, v: 1 });
         for (let i = 0; i < 500; i++) boundaryDupes.push({ t: 20, v: 2 });
@@ -1071,10 +1072,10 @@ const underlapDf = new DataFrame([
         if (boundaryDupeRows[1].sum !== 1000) { // 500*2 = 1000
             throw new Error(`Boundary duplicates window 1 sum expected 1000, got ${boundaryDupeRows[1].sum}`);
         }
-}
+});
 
 /** 65. Underlapping jumping windows across huge empty gap with startBy: "datapoint" */
-{
+test("65. Underlapping jumping windows across huge empty gap with startBy: \"datapoint\"", () => {
         // Period < every (e.g. sample 5 units every 100 units across gap of 1,000,000)
         const underlapGapDf = new DataFrame([
             { t: 10, val: 1 },
@@ -1098,10 +1099,10 @@ const underlapDf = new DataFrame([
         if (underlapGapRows[0].sum !== 3 || underlapGapRows[1].sum !== 7) {
             throw new Error(`Underlapping gap aggregation sums mismatch: ${JSON.stringify(underlapGapRows)}`);
         }
-}
+});
 
 /** 66. Complex secondary grouping where secondary columns contain nulls, symbols, and booleans */
-{
+test("66. Complex secondary grouping where secondary columns contain nulls, symbols, and booleans", () => {
         const complexByDf = new DataFrame([
             { flag: true, sym: null, time: 10, val: 1 },
             { flag: true, sym: null, time: 15, val: 2 },
@@ -1121,10 +1122,10 @@ const underlapDf = new DataFrame([
         if (!nullSymRow || nullSymRow.sum !== 3) {
             throw new Error(`Complex secondary group with null sym failed: ${JSON.stringify(nullSymRow)}`);
         }
-}
+});
 
 /** 67. Floating-point non-integer offsets combined with label: "right" and closed: "none" */
-{
+test("67. Floating-point non-integer offsets combined with label: \"right\" and closed: \"none\"", () => {
         const floatOffsetDf = new DataFrame([
             { t: 1.25, v: 10 },
             { t: 2.75, v: 20 },
@@ -1144,10 +1145,10 @@ const underlapDf = new DataFrame([
         if (floatOffsetRows.length === 0 || Math.abs(floatOffsetRows[0].t - 1.75) > 1e-9 || floatOffsetRows[0].sum !== 10) {
             throw new Error(`Float offset with label right failed: ${JSON.stringify(floatOffsetRows)}`);
         }
-}
+});
 
 /** 68. Unsorted validation on non-contiguous partition blocks (checkSorted: true throws on unsorted within partition) */
-{
+test("68. Unsorted validation on non-contiguous partition blocks (checkSorted: true throws on unsorted within partition)", () => {
         const partUnsortedDf = new DataFrame([
             { cat: "A", t: 10, v: 1 },
             { cat: "B", t: 50, v: 2 },
@@ -1163,10 +1164,10 @@ const underlapDf = new DataFrame([
         if (!caughtPartUnsorted) {
             throw new Error("Partition-level unsorted index column must throw DataFrameError");
         }
-}
+});
 
 /** 69. Edge case: byKeys containing indexColName throws InvalidArgumentError */
-{
+test("69. Edge case: byKeys containing indexColName throws InvalidArgumentError", () => {
         const overlapByDf = new DataFrame([
             { t: 10, v: 100 },
             { t: 20, v: 200 }
@@ -1180,19 +1181,19 @@ const underlapDf = new DataFrame([
         if (!caughtOverlap) {
             throw new Error("Expected groupByDynamic to throw when index column is included in byKeys");
         }
-}
+});
 
 /** 70. Empty DataFrame (height 0) */
-{
+test("70. Empty DataFrame (height 0)", () => {
         const zeroRowDf = new DataFrame({ t: [], v: [] });
         const zeroRowRes = zeroRowDf.groupByDynamic("t", { every: 10 }).agg($df.col("v").sum());
         if (zeroRowRes.height !== 0) {
             throw new Error(`Expected empty result on height 0 DataFrame, got height ${zeroRowRes.height}`);
         }
-}
+});
 
 /** 71. Sparse jump on large negative epoch timestamps (fast forward across negative gap) */
-{
+test("71. Sparse jump on large negative epoch timestamps (fast forward across negative gap)", () => {
         const negSparseDf = new DataFrame([
             { time: -1_000_000_000, val: 1 },
             { time: -100, val: 2 }
@@ -1207,10 +1208,10 @@ const underlapDf = new DataFrame([
         if (negSparseRes.height !== 2) {
             throw new Error(`Expected height 2, got ${negSparseRes.height}`);
         }
-}
+});
 
 /** 72. Large negative offset (|offset| > every) */
-{
+test("72. Large negative offset (|offset| > every)", () => {
         const largeNegOffsetDf = new DataFrame([
             { time: 100, val: 1 },
             { time: 105, val: 2 },
@@ -1225,10 +1226,10 @@ const underlapDf = new DataFrame([
         if (largeNegRes.height !== 2 || largeNegRows[0]._lower_boundary !== 95) {
             throw new Error(`Large negative offset failed: ${JSON.stringify(largeNegRows)}`);
         }
-}
+});
 
 /** 73. IEEE 754 precision boundary on closed="right" */
-{
+test("73. IEEE 754 precision boundary on closed=\"right\"", () => {
         const floatBoundDf = new DataFrame([
             { time: 0.30000000000000004, val: 42 }, // common float imprecision of 0.1 * 3
             { time: 0.4, val: 84 }
@@ -1243,10 +1244,10 @@ const underlapDf = new DataFrame([
         if (totalPoints !== 2) {
             throw new Error(`Float precision boundary omitted point in closed="right": ${JSON.stringify(floatBoundRows)}`);
         }
-}
+});
 
 /** 74. Invalid enum option values must throw InvalidArgumentError */
-{
+test("74. Invalid enum option values must throw InvalidArgumentError", () => {
         const invalidOptions = [
             { closed: "center" },
             { label: "middle" },
@@ -1263,10 +1264,10 @@ const underlapDf = new DataFrame([
                 throw new Error(`Expected error for invalid option: ${JSON.stringify(opt)}`);
             }
         }
-}
+});
 
 /** 75. Composite partition keys collision resistance (prevent delimiter collision e.g. "a_b" vs "a" + "b") */
-{
+test("75. Composite partition keys collision resistance (prevent delimiter collision e.g. \"a_b\" vs \"a\" + \"b\")", () => {
         const collisionDf = new DataFrame([
             { a: "1", b: "2", time: 10, val: 10 },
             { a: "1_2", b: "", time: 10, val: 20 },
@@ -1279,10 +1280,10 @@ const underlapDf = new DataFrame([
         if (colRes.height !== 4) {
             throw new Error(`Composite keys collided in partition map! Expected 4 distinct groups, got ${colRes.height}`);
         }
-}
+});
 
 /** 76. Calendar duration units handling */
-{
+test("76. Calendar duration units handling", () => {
         const calDf = new DataFrame([
             { dt: new Date("2024-01-15T00:00:00Z"), val: 1 },
             { dt: new Date("2024-02-15T00:00:00Z"), val: 2 },
@@ -1292,10 +1293,10 @@ const underlapDf = new DataFrame([
         if (calRes.height < 1) {
             throw new Error(`Month interval grouping produced empty output: ${calRes.height}`);
         }
-}
+});
 
 /** 77. Entire index column is null / NaN */
-{
+test("77. Entire index column is null / NaN", () => {
         const allNullDf = new DataFrame([
             { time: null, val: 1 },
             { time: NaN, val: 2 },
@@ -1307,10 +1308,10 @@ const underlapDf = new DataFrame([
         if (allNullRes.height !== 0) {
             throw new Error(`Expected height 0 when entire index is null/NaN, got ${allNullRes.height}`);
         }
-}
+});
 
 /** 78. Negative string offset support (e.g. offset: "-2h") */
-{
+test("78. Negative string offset support (e.g. offset: \"-2h\")", () => {
         const negStrOffsetDf = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
             { dt: new Date("2024-01-01T22:00:00Z"), val: 20 },
@@ -1322,10 +1323,10 @@ const underlapDf = new DataFrame([
         if (negRows[0]._lower_boundary.toISOString() !== "2023-12-31T22:00:00.000Z") {
             throw new Error(`Negative offset failed: got lower boundary ${negRows[0]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 79. Day of week startBy alignment test */
-{
+test("79. Day of week startBy alignment test", () => {
         const dowDf = new DataFrame([
             { dt: new Date("2024-01-03T12:00:00Z"), val: 10 }, // Wednesday
             { dt: new Date("2024-01-08T12:00:00Z"), val: 20 }, // Monday next week
@@ -1337,10 +1338,10 @@ const underlapDf = new DataFrame([
         if (dowRows[0]._lower_boundary.toISOString() !== "2024-01-01T00:00:00.000Z") {
             throw new Error(`startBy monday alignment failed: got ${dowRows[0]._lower_boundary.toISOString()}`);
         }
-}
+});
 
 /** 80. Unsorted data when checkSorted: false automatically sorts partition indices correctly */
-{
+test("80. Unsorted data when checkSorted: false automatically sorts partition indices correctly", () => {
         const unsortedDf = new DataFrame([
             { time: 30, val: 3 },
             { time: 10, val: 1 },
@@ -1353,10 +1354,10 @@ const underlapDf = new DataFrame([
         if (unsortedRes.height !== 3 || unsortedRows[0].time !== 10 || unsortedRows[0].sum !== 1 || unsortedRows[2].time !== 30 || unsortedRows[2].sum !== 3) {
             throw new Error(`Unsorted data with checkSorted:false failed: ${JSON.stringify(unsortedRows)}`);
         }
-}
+});
 
 /** 81. Index column containing Infinity and -Infinity */
-{
+test("81. Index column containing Infinity and -Infinity", () => {
         const infDf = new DataFrame([
             { time: -Infinity, val: 1 },
             { time: 10, val: 2 },
@@ -1369,10 +1370,10 @@ const underlapDf = new DataFrame([
         if (infRes.height !== 1 || infRows[0].sum !== 2 || infRows[0].time !== 10) {
             throw new Error(`Infinity in index column failed: ${JSON.stringify(infRows)}`);
         }
-}
+});
 
 /** 82. Sparse window jump with startBy: "datapoint" */
-{
+test("82. Sparse window jump with startBy: \"datapoint\"", () => {
         const sparseDatapointDf = new DataFrame([
             { time: 5, val: 10 },
             { time: 1005, val: 20 }
@@ -1385,7 +1386,7 @@ const underlapDf = new DataFrame([
             throw new Error(`Sparse startBy: "datapoint" jump failed: ${JSON.stringify(sparseRows)}`);
         }
 
-}
+});
 
 const negSparseFreezeDf = new DataFrame([
     { time: -1_000_000_000, val: 1 },
@@ -1393,7 +1394,7 @@ const negSparseFreezeDf = new DataFrame([
 ]);
 
 /** 83. Negative Sparse Gap Loop Freeze: fast forward jump across huge negative ranges */
-{
+test("83. Negative Sparse Gap Loop Freeze: fast forward jump across huge negative ranges", () => {
         const negSparseFreezeRes = negSparseFreezeDf.groupByDynamic("time", { every: 10, period: 10 }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -1401,10 +1402,10 @@ const negSparseFreezeDf = new DataFrame([
         if (negSparseFreezeRes.height !== 2 || negSparseFreezeRows[0].sum !== 1 || negSparseFreezeRows[1].sum !== 2) {
             throw new Error(`Negative sparse gap loop failed: ${JSON.stringify(negSparseFreezeRows)}`);
         }
-}
+});
 
 /** 84. Period Larger Than Gap in Sparse Data (overlapping trailing windows across sparse gap) */
-{
+test("84. Period Larger Than Gap in Sparse Data (overlapping trailing windows across sparse gap)", () => {
         const largePeriodDf = new DataFrame([
             { time: 10, val: 100 },
             { time: 1000, val: 200 }
@@ -1415,10 +1416,10 @@ const negSparseFreezeDf = new DataFrame([
         if (largePeriodRes.height < 4) {
             throw new Error(`Period larger than gap failed to synthesize overlapping windows: ${largePeriodRes.height}`);
         }
-}
+});
 
 /** 85. Underlapping Skipping Windows Across Sparse Gaps (period < every) */
-{
+test("85. Underlapping Skipping Windows Across Sparse Gaps (period < every)", () => {
         const underlapSkipDf = new DataFrame([
             { time: 0, val: 1 },
             { time: 5000, val: 2 }
@@ -1430,10 +1431,10 @@ const negSparseFreezeDf = new DataFrame([
         if (underlapSkipRes.height !== 2 || underlapSkipRows[0].sum !== 1 || underlapSkipRows[1].sum !== 2) {
             throw new Error(`Underlapping skipping windows failed: ${JSON.stringify(underlapSkipRows)}`);
         }
-}
+});
 
 /** 86. Zero-Width / Sub-Epsilon Step Degeneracy Guard */
-{
+test("86. Zero-Width / Sub-Epsilon Step Degeneracy Guard", () => {
         let threwZeroWidth = false;
         try {
             negSparseFreezeDf.groupByDynamic("time", { every: 1e-16 });
@@ -1442,10 +1443,10 @@ const negSparseFreezeDf = new DataFrame([
         }
         if (!threwZeroWidth) throw new Error("Failed to guard zero-width / sub-epsilon step degeneracy");
 
-}
+});
 
 /** 87. Epsilon Boundary Inclusion on closed: "right" (e.g. 0.30000000000000004 with every: 0.1) */
-{
+test("87. Epsilon Boundary Inclusion on closed: \"right\" (e.g. 0.30000000000000004 with every: 0.1)", () => {
         const floatBoundPrecDf = new DataFrame([
             { time: 0.1, val: 1 },
             { time: 0.2, val: 2 },
@@ -1457,10 +1458,10 @@ const negSparseFreezeDf = new DataFrame([
         if (floatBoundPrecRes.height < 3) {
             throw new Error(`Float boundary closed: right failed: height=${floatBoundPrecRes.height}`);
         }
-}
+});
 
 /** 88. Epsilon Boundary Inclusion on closed: "left" (timestamp on windowEnd - 1e-15) */
-{
+test("88. Epsilon Boundary Inclusion on closed: \"left\" (timestamp on windowEnd - 1e-15)", () => {
         const epsLeftDf = new DataFrame([
             { time: 10 - 1e-15, val: 5 }
         ]);
@@ -1470,10 +1471,10 @@ const negSparseFreezeDf = new DataFrame([
         if (epsLeftRes.height !== 1) {
             throw new Error(`Epsilon boundary closed: left failed: height=${epsLeftRes.height}`);
         }
-}
+});
 
 /** 89. Large Negative Offsets Exceeding Interval (|offset| > every, e.g. offset: -35, every: 10) */
-{
+test("89. Large Negative Offsets Exceeding Interval (|offset| > every, e.g. offset: -35, every: 10)", () => {
         const largeNegStepOffsetDf = new DataFrame([
             { time: 0, val: 10 },
             { time: 10, val: 20 }
@@ -1484,14 +1485,14 @@ const negSparseFreezeDf = new DataFrame([
         if (largeNegStepOffsetRes.height !== 2) {
             throw new Error(`Large negative offset failed: height=${largeNegStepOffsetRes.height}`);
         }
-}
+});
 
 const preEpochDf = new DataFrame([
     { time: -100, val: 42 }
 ]);
 
 /** 90. Exact Multiples on Pre-Epoch Timestamps (-100 with every: 10 under closed: "right" vs "left") */
-{
+test("90. Exact Multiples on Pre-Epoch Timestamps (-100 with every: 10 under closed: \"right\" vs \"left\")", () => {
         const preEpochRight = preEpochDf.groupByDynamic("time", { every: 10, closed: "right" }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -1502,10 +1503,10 @@ const preEpochDf = new DataFrame([
             throw new Error("Pre-epoch exact multiple boundary test failed");
         }
 
-}
+});
 
 /** 91. Partition Map Key Collision (type-safe composite key hashing in buildGroupMap) */
-{
+test("91. Partition Map Key Collision (type-safe composite key hashing in buildGroupMap)", () => {
         const partCollDf = new DataFrame([
             { a: "1", b: 2, time: 10, val: 1 },
             { a: 1, b: "2", time: 10, val: 2 }
@@ -1521,10 +1522,10 @@ const preEpochDf = new DataFrame([
         if (partCollRes.height !== 2) {
             throw new Error(`Partition key collision test failed: expected 2 groups, got ${partCollRes.height}`);
         }
-}
+});
 
 /** 92. Null / Boolean / String Mix in Secondary Keys */
-{
+test("92. Null / Boolean / String Mix in Secondary Keys", () => {
         const mixSecDf = new DataFrame([
             { cat: null, time: 10, val: 1 },
             { cat: false, time: 10, val: 2 },
@@ -1540,10 +1541,10 @@ const preEpochDf = new DataFrame([
         if (mixSecRes.height !== 3) {
             throw new Error(`Secondary key null/boolean/empty isolation failed: expected 3, got ${mixSecRes.height}`);
         }
-}
+});
 
 /** 93. All-Null Partition Alongside Valid Partitions */
-{
+test("93. All-Null Partition Alongside Valid Partitions", () => {
         const halfNullDf = new DataFrame([
             { group: "A", time: null, val: 1 },
             { group: "A", time: NaN, val: 2 },
@@ -1556,10 +1557,10 @@ const preEpochDf = new DataFrame([
         if (halfNullRes.height !== 2) {
             throw new Error(`All-null partition alongside valid partition failed: expected 2, got ${halfNullRes.height}`);
         }
-}
+});
 
 /** 94. Secondary Key Sharing Name with Index Column throws InvalidArgumentError */
-{
+test("94. Secondary Key Sharing Name with Index Column throws InvalidArgumentError", () => {
         let threwSecondaryKeySharing = false;
         try {
             preEpochDf.groupByDynamic("time", { every: 10, by: "time" as any });
@@ -1568,7 +1569,7 @@ const preEpochDf = new DataFrame([
         }
         if (!threwSecondaryKeySharing) throw new Error("Failed to throw when secondary key shares name with index column");
 
-}
+});
 
 const missingIndexDf = new DataFrame([
     { time: null, val: 1 },
@@ -1576,17 +1577,17 @@ const missingIndexDf = new DataFrame([
 ]);
 
 /** 95. 100% Missing Index Column returns 0 height with schema preserved */
-{
+test("95. 100% Missing Index Column returns 0 height with schema preserved", () => {
         const missingIndexRes = missingIndexDf.groupByDynamic("time", { every: 10, checkSorted: false }).agg(
             $df.col("val").sum().alias("sum")
         );
         if (missingIndexRes.height !== 0) {
             throw new Error(`100% missing index must produce 0 height, got ${missingIndexRes.height}`);
         }
-}
+});
 
 /** 96. Datetime Sniffing with Leading Nulls */
-{
+test("96. Datetime Sniffing with Leading Nulls", () => {
         const leadingNullDateDf = new DataFrame([
             { dt: null, val: 1 },
             { dt: undefined, val: 2 },
@@ -1600,10 +1601,10 @@ const missingIndexDf = new DataFrame([
         if (leadingNullDateRes.height !== 2 || !(leadingNullRows[0]._lower_boundary instanceof Date)) {
             throw new Error(`Datetime sniffing with leading nulls failed: ${JSON.stringify(leadingNullRows)}`);
         }
-}
+});
 
 /** 97. Option Enum Strict Validation: invalid closed option throws */
-{
+test("97. Option Enum Strict Validation: invalid closed option throws", () => {
         let threwInvalidClosed = false;
         try {
             missingIndexDf.groupByDynamic("time", { every: 10, closed: "center" as any });
@@ -1611,10 +1612,10 @@ const missingIndexDf = new DataFrame([
             threwInvalidClosed = true;
         }
         if (!threwInvalidClosed) throw new Error("Failed to reject invalid closed enum 'center'");
-}
+});
 
 /** 98. Option Enum Strict Validation: invalid label option throws */
-{
+test("98. Option Enum Strict Validation: invalid label option throws", () => {
         let threwInvalidLabel = false;
         try {
             missingIndexDf.groupByDynamic("time", { every: 10, label: "middle" as any });
@@ -1622,10 +1623,10 @@ const missingIndexDf = new DataFrame([
             threwInvalidLabel = true;
         }
         if (!threwInvalidLabel) throw new Error("Failed to reject invalid label enum 'middle'");
-}
+});
 
 /** 99. Option Enum Strict Validation: invalid startBy option throws */
-{
+test("99. Option Enum Strict Validation: invalid startBy option throws", () => {
         let threwInvalidStartBy = false;
         try {
             missingIndexDf.groupByDynamic("time", { every: 10, startBy: "epoch" as any });
@@ -1633,10 +1634,10 @@ const missingIndexDf = new DataFrame([
             threwInvalidStartBy = true;
         }
         if (!threwInvalidStartBy) throw new Error("Failed to reject invalid startBy enum 'epoch'");
-}
+});
 
 /** 100. Index Unit 'i' in Integer Axis Windowing */
-{
+test("100. Index Unit 'i' in Integer Axis Windowing", () => {
         const dfIndexSteps = new DataFrame([
             { idx: 0, val: 10 },
             { idx: 5, val: 20 },
@@ -1651,10 +1652,10 @@ const missingIndexDf = new DataFrame([
         if (resIndexSteps.height !== 3 || indexRows[0].sum !== 30 || indexRows[1].sum !== 70 || indexRows[2].sum !== 50) {
             throw new Error(`Index unit 'i' windowing failed: ${JSON.stringify(indexRows)}`);
         }
-}
+});
 
 /** 101. Calendar Month String Grouping */
-{
+test("101. Calendar Month String Grouping", () => {
         const dfMonthly = new DataFrame([
             { dt: new Date("2023-01-15T00:00:00Z"), val: 100 },
             { dt: new Date("2023-01-20T00:00:00Z"), val: 200 },
@@ -1666,10 +1667,10 @@ const missingIndexDf = new DataFrame([
         if (resMonthly.height !== 2) {
             throw new Error(`Monthly dynamic grouping failed: expected 2, got ${resMonthly.height}`);
         }
-}
+});
 
 /** 102. Calendar Month Stepping Across Leap Year February (startBy: 'window') */
-{
+test("102. Calendar Month Stepping Across Leap Year February (startBy: 'window')", () => {
         const dfLeap = new DataFrame([
             { dt: new Date("2024-01-10T00:00:00Z"), val: 1 },
             { dt: new Date("2024-02-10T00:00:00Z"), val: 2 },
@@ -1688,7 +1689,7 @@ const missingIndexDf = new DataFrame([
         if (febStart !== "2024-02-01T00:00:00.000Z" || febEnd !== "2024-03-01T00:00:00.000Z") {
             throw new Error(`Calendar boundary mismatch for leap Feb: [${febStart}, ${febEnd}]`);
         }
-}
+});
 
 const dfQuarterly = new DataFrame([
     { dt: new Date("2023-01-15T00:00:00Z"), val: 10 },
@@ -1699,7 +1700,7 @@ const dfQuarterly = new DataFrame([
 ]);
 
 /** 103. Multi-month Calendar Grouping ("1q" = 3mo, "1y" = 12mo) */
-{
+test("103. Multi-month Calendar Grouping (\"1q\" = 3mo, \"1y\" = 12mo)", () => {
         const resQuarterly = dfQuarterly.groupByDynamic("dt", { every: "1q", period: "1q", includeBoundaries: true }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -1710,10 +1711,10 @@ const dfQuarterly = new DataFrame([
         if (qRows[0].sum !== 60 || qRows[1].sum !== 90) {
             throw new Error(`Quarterly aggregation sums mismatch: ${JSON.stringify(qRows)}`);
         }
-}
+});
 
 /** 104. Overlapping Calendar Windows (period > every, e.g. every: "1mo", period: "2mo") */
-{
+test("104. Overlapping Calendar Windows (period > every, e.g. every: \"1mo\", period: \"2mo\")", () => {
         const resOverlappingCal = dfQuarterly.groupByDynamic("dt", { every: "1mo", period: "2mo" }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -1722,10 +1723,10 @@ const dfQuarterly = new DataFrame([
         if (overlapCalRows.length !== 5 || overlapCalRows[0].sum !== 30 || overlapCalRows[1].sum !== 50 || overlapCalRows[2].sum !== 70) {
             throw new Error(`Overlapping calendar grouping failed: ${JSON.stringify(overlapCalRows)}`);
         }
-}
+});
 
 /** 105. Calendar Dynamic with Secondary Partition Grouping (by / groupBy) */
-{
+test("105. Calendar Dynamic with Secondary Partition Grouping (by / groupBy)", () => {
         const dfPartitionedCal = new DataFrame([
             { dt: new Date("2023-01-10T00:00:00Z"), dept: "sales", val: 100 },
             { dt: new Date("2023-01-20T00:00:00Z"), dept: "eng", val: 200 },
@@ -1738,10 +1739,10 @@ const dfQuarterly = new DataFrame([
         if (resPartCal.height !== 4) {
             throw new Error(`Partitioned calendar grouping failed: expected 4, got ${resPartCal.height}`);
         }
-}
+});
 
 /** 106. Calendar Dynamic with label: "right" and label: "datapoint" */
-{
+test("106. Calendar Dynamic with label: \"right\" and label: \"datapoint\"", () => {
         const resCalLabelRight = dfQuarterly.groupByDynamic("dt", { every: "1mo", period: "1mo", label: "right" }).agg(
             $df.col("val").count().alias("cnt")
         );
@@ -1749,10 +1750,10 @@ const dfQuarterly = new DataFrame([
         if (new Date(rightRows[0].dt).toISOString() !== "2023-02-01T00:00:00.000Z") {
             throw new Error(`Calendar label: 'right' failed: expected 2023-02-01, got ${new Date(rightRows[0].dt).toISOString()}`);
         }
-}
+});
 
 /** 107. Calendar Dynamic with closed: "right" */
-{
+test("107. Calendar Dynamic with closed: \"right\"", () => {
         const dfClosedRight = new DataFrame([
             { dt: new Date("2023-01-01T00:00:00Z"), val: 1 },
             { dt: new Date("2023-01-31T23:59:59.999Z"), val: 2 },
@@ -1766,7 +1767,7 @@ const dfQuarterly = new DataFrame([
         if (closedRows.length !== 2 || closedRows[0].sum !== 1 || closedRows[1].sum !== 5) {
             throw new Error(`Calendar closed: 'right' failed: ${JSON.stringify(closedRows)}`);
         }
-}
+});
 
 const dfMultiYear = new DataFrame([
     { dt: new Date("2020-05-15T00:00:00Z"), val: 10 },
@@ -1776,7 +1777,7 @@ const dfMultiYear = new DataFrame([
 ]);
 
 /** 108. Calendar Dynamic Multi-year Grouping ("2y" = 24mo) */
-{
+test("108. Calendar Dynamic Multi-year Grouping (\"2y\" = 24mo)", () => {
         const resMultiYear = dfMultiYear.groupByDynamic("dt", { every: "2y", period: "2y", includeBoundaries: true }).agg(
             $df.col("val").sum().alias("sum")
         );
@@ -1784,10 +1785,10 @@ const dfMultiYear = new DataFrame([
         if (resMultiYear.height !== 2 || myRows[0].sum !== 30 || myRows[1].sum !== 70) {
             throw new Error(`Multi-year dynamic grouping failed: ${JSON.stringify(myRows)}`);
         }
-}
+});
 
 /** 109. Fractional Unit Duration Strings ("1.5s", "0.5m", "2.5h") */
-{
+test("109. Fractional Unit Duration Strings (\"1.5s\", \"0.5m\", \"2.5h\")", () => {
         const dfFractional = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00.000Z"), val: 1 },
             { dt: new Date("2024-01-01T00:00:01.200Z"), val: 2 },
@@ -1802,10 +1803,10 @@ const dfMultiYear = new DataFrame([
         if (resFractional.height !== 3 || fracRows[0].sum !== 3 || fracRows[1].sum !== 3 || fracRows[2].sum !== 4) {
             throw new Error(`Fractional unit duration grouping failed: ${JSON.stringify(fracRows)}`);
         }
-}
+});
 
 /** 110. Microsecond / Micro Sign ("µs", "μs") Duration Support */
-{
+test("110. Microsecond / Micro Sign (\"µs\", \"μs\") Duration Support", () => {
         const dfMicro = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00.000Z"), val: 10 },
             { dt: new Date("2024-01-01T00:00:00.010Z"), val: 20 },
@@ -1819,20 +1820,20 @@ const dfMultiYear = new DataFrame([
         if (resMicro.height !== 3 || microSecRows[0].sum !== 10 || microSecRows[1].sum !== 20 || microSecRows[2].sum !== 30) {
             throw new Error(`Microsecond duration grouping failed: ${JSON.stringify(microSecRows)}`);
         }
-}
+});
 
 /** 111. ColumnExpr as indexColumn selector ($df.col("dt")) */
-{
+test("111. ColumnExpr as indexColumn selector ($df.col(\"dt\"))", () => {
         const resExprIndex = dfMultiYear.groupByDynamic($df.col("dt"), { every: "2y" }).agg(
             $df.col("val").sum().alias("sum")
         );
         if (resExprIndex.height !== 2) {
             throw new Error(`ColumnExpr as indexColumn failed: height ${resExprIndex.height}`);
         }
-}
+});
 
 /** 112. Array of Secondary Keys with Duplicates (deduplication check) */
-{
+test("112. Array of Secondary Keys with Duplicates (deduplication check)", () => {
         const dfDupKeys = new DataFrame([
             { region: "US", time: 10, val: 1 },
             { region: "US", time: 15, val: 2 },
@@ -1844,10 +1845,10 @@ const dfMultiYear = new DataFrame([
         if (resDupKeys.height !== 2 || resDupKeys.columns.filter(c => c === "region").length !== 1) {
             throw new Error(`Duplicate secondary keys handling failed: ${JSON.stringify(resDupKeys.toDicts())}`);
         }
-}
+});
 
 /** 113. All Points Excluded with closed: "none" when every datapoint lands exactly on boundaries */
-{
+test("113. All Points Excluded with closed: \"none\" when every datapoint lands exactly on boundaries", () => {
         const dfExactBounds = new DataFrame([
             { time: 10, val: 1 },
             { time: 20, val: 2 },
@@ -1860,10 +1861,10 @@ const dfMultiYear = new DataFrame([
         if (resExactBounds.height !== 0) {
             throw new Error(`closed: "none" exact bounds failed: expected 0 rows, got ${resExactBounds.height}`);
         }
-}
+});
 
 /** 114. Negative and Pre-1970 UTC Dates with Calendar Month Grouping */
-{
+test("114. Negative and Pre-1970 UTC Dates with Calendar Month Grouping", () => {
         const dfPre1970 = new DataFrame([
             { dt: new Date("1960-01-15T00:00:00Z"), val: 100 },
             { dt: new Date("1960-01-25T00:00:00Z"), val: 200 },
@@ -1876,10 +1877,10 @@ const dfMultiYear = new DataFrame([
         if (resPre1970.height !== 2 || preRows[0].sum !== 300 || preRows[1].sum !== 300) {
             throw new Error(`Pre-1970 calendar dynamic grouping failed: ${JSON.stringify(preRows)}`);
         }
-}
+});
 
 /** 115. Calendar Sparse Multi-decade Gap Correctness */
-{
+test("115. Calendar Sparse Multi-decade Gap Correctness", () => {
         const dfCalGap = new DataFrame([
             { dt: new Date("1980-01-15T00:00:00Z"), val: 10 },
             { dt: new Date("2024-01-15T00:00:00Z"), val: 20 }
@@ -1894,10 +1895,10 @@ const dfMultiYear = new DataFrame([
         if (calGapRows[0].sum !== 10 || calGapRows[1].sum !== 20) {
             throw new Error(`Calendar sparse gap sums mismatch: ${JSON.stringify(calGapRows)}`);
         }
-}
+});
 
 /** 116. Empty DataFrame with includeBoundaries and secondary by keys */
-{
+test("116. Empty DataFrame with includeBoundaries and secondary by keys", () => {
         const dfEmpty = new DataFrame<{ grp: string; time: number; val: number }>({
             grp: [],
             time: [],
@@ -1913,10 +1914,10 @@ const dfMultiYear = new DataFrame([
         if (!emptyCols.includes("grp") || !emptyCols.includes("time") || !emptyCols.includes("_lower_boundary") || !emptyCols.includes("_upper_boundary")) {
             throw new Error(`Empty DataFrame missing expected boundary or grouping columns: ${emptyCols.join(", ")}`);
         }
-}
+});
 
 /** 117. All NaN / null in index column */
-{
+test("117. All NaN / null in index column", () => {
         const dfAllNaN = new DataFrame([
             { time: null as any, val: 1 },
             { time: undefined as any, val: 2 },
@@ -1928,10 +1929,10 @@ const dfMultiYear = new DataFrame([
         if (resAllNaN.height !== 0) {
             throw new Error(`All-null/NaN index column should yield 0 groups, got ${resAllNaN.height}`);
         }
-}
+});
 
 /** 118. Single-row DataFrame with window skipping logic */
-{
+test("118. Single-row DataFrame with window skipping logic", () => {
         const dfSingle = new DataFrame([
             { time: 50, val: 999 }
         ]);
@@ -1945,10 +1946,10 @@ const dfMultiYear = new DataFrame([
         if (singleRow.sum !== 999 || singleRow._lower_boundary !== 50 || singleRow._upper_boundary !== 60) {
             throw new Error(`Single row row values mismatch: ${JSON.stringify(singleRow)}`);
         }
-}
+});
 
 /** 119. Case-insensitive startBy Day of Week */
-{
+test("119. Case-insensitive startBy Day of Week", () => {
         const dfDays = new DataFrame([
             { date: new Date("2024-01-01T12:00:00Z"), val: 10 }, // Monday
             { date: new Date("2024-01-02T12:00:00Z"), val: 20 }, // Tuesday
@@ -1960,10 +1961,10 @@ const dfMultiYear = new DataFrame([
         if (resMixedCase.height !== 2) {
             throw new Error(`Mixed-case startBy day of week expected height 2, got ${resMixedCase.height}`);
         }
-}
+});
 
 /** 120. Fractional floating point steps with offset */
-{
+test("120. Fractional floating point steps with offset", () => {
         const dfFloat = new DataFrame([
             { x: 0.25, val: 1 },
             { x: 0.75, val: 2 },
@@ -1975,7 +1976,7 @@ const dfMultiYear = new DataFrame([
         if (resFloat.height !== 3) {
             throw new Error(`Fractional floating point step groupByDynamic failed: expected height 3, got ${resFloat.height}`);
         }
-}
+});
 
 const dfMixedFixedEvery = new DataFrame([
     { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
@@ -1984,7 +1985,7 @@ const dfMixedFixedEvery = new DataFrame([
 ]);
 
 /** 121. Mixed fixed `every` (numeric/day) + calendar `period` ("1mo") — must not crash on null everyInterval */
-{
+test("121. Mixed fixed `every` (numeric/day) + calendar `period` (\"1mo\") — must not crash on null everyInterval", () => {
         const resMixedFixedEvery = dfMixedFixedEvery.groupByDynamic("dt", {
             every: 86_400_000 * 15,
             period: "1mo",
@@ -1994,10 +1995,10 @@ const dfMixedFixedEvery = new DataFrame([
         if (resMixedFixedEvery.height === 0 || mixedFixedRows[0].sum !== 30) {
             throw new Error(`Mixed numeric every + calendar period failed: ${JSON.stringify(mixedFixedRows)}`);
         }
-}
+});
 
 /** 122. Mixed calendar `every` ("1mo") + fixed `period` ("15d") */
-{
+test("122. Mixed calendar `every` (\"1mo\") + fixed `period` (\"15d\")", () => {
         const resMixedCalEvery = dfMixedFixedEvery.groupByDynamic("dt", {
             every: "1mo",
             period: "15d",
@@ -2007,10 +2008,10 @@ const dfMixedFixedEvery = new DataFrame([
         if (resMixedCalEvery.height !== 2 || mixedCalRows[0].sum !== 30 || mixedCalRows[1].sum !== 30) {
             throw new Error(`Mixed calendar every + fixed period failed: ${JSON.stringify(mixedCalRows)}`);
         }
-}
+});
 
 /** 123. Calendar `closed: "right"` must NOT drop a datapoint on the exact first boundary */
-{
+test("123. Calendar `closed: \"right\"` must NOT drop a datapoint on the exact first boundary", () => {
         const dfCalRightExact = new DataFrame([
             { dt: new Date("2023-01-01T00:00:00Z"), val: 1 },
             { dt: new Date("2023-01-15T00:00:00Z"), val: 2 },
@@ -2031,7 +2032,7 @@ const dfMixedFixedEvery = new DataFrame([
         ) {
             throw new Error(`Calendar closed:"right" dropped boundary row: ${JSON.stringify(calRightRows)}`);
         }
-}
+});
 
 const dfCalOffset = new DataFrame([
     { dt: new Date("2024-01-02T00:00:00Z"), val: 10 },
@@ -2039,7 +2040,7 @@ const dfCalOffset = new DataFrame([
 ]);
 
 /** 124. Calendar `offset` shifts window anchor properly */
-{
+test("124. Calendar `offset` shifts window anchor properly", () => {
         const resCalOffset = dfCalOffset.groupByDynamic("dt", {
             every: "1mo",
             offset: "1d",
@@ -2053,10 +2054,10 @@ const dfCalOffset = new DataFrame([
         ) {
             throw new Error(`Calendar offset failed: ${JSON.stringify(calOffsetRows)}`);
         }
-}
+});
 
 /** 125. Non-positive calendar durations must throw InvalidArgumentError */
-{
+test("125. Non-positive calendar durations must throw InvalidArgumentError", () => {
         for (const badOpts of [
             { every: "0mo" },
             { every: "-1mo" },
@@ -2073,10 +2074,10 @@ const dfCalOffset = new DataFrame([
                 throw new Error(`Expected InvalidArgumentError for non-positive calendar option: ${JSON.stringify(badOpts)}`);
             }
         }
-}
+});
 
 /** 126. Quarter ("1q") alignment when first datapoint is mid-quarter */
-{
+test("126. Quarter (\"1q\") alignment when first datapoint is mid-quarter", () => {
         const dfMidQuarter = new DataFrame([
             { dt: new Date("2023-02-15T00:00:00Z"), val: 10 },
             { dt: new Date("2023-03-20T00:00:00Z"), val: 20 },
@@ -2097,10 +2098,10 @@ const dfCalOffset = new DataFrame([
         ) {
             throw new Error(`Mid-quarter alignment failed: ${JSON.stringify(midQRows)}`);
         }
-}
+});
 
 /** 127. Calendar `every` ("1mo") + numeric `period` (ms) */
-{
+test("127. Calendar `every` (\"1mo\") + numeric `period` (ms)", () => {
         const dfCalNumericPeriod = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
             { dt: new Date("2024-01-10T00:00:00Z"), val: 20 },
@@ -2121,10 +2122,10 @@ const dfCalOffset = new DataFrame([
         ) {
             throw new Error(`Calendar every + numeric period failed: ${JSON.stringify(calNumPeriodRows)}`);
         }
-}
+});
 
 /** 128. Calendar `every` + positive `offset` where shifted anchor lands AFTER minVal */
-{
+test("128. Calendar `every` + positive `offset` where shifted anchor lands AFTER minVal", () => {
         const dfPosOffsetShift = new DataFrame([
             { dt: new Date("2024-01-01T00:00:00Z"), val: 10 },
             { dt: new Date("2024-01-05T00:00:00Z"), val: 20 },
@@ -2144,10 +2145,10 @@ const dfCalOffset = new DataFrame([
         ) {
             throw new Error(`Calendar positive offset > minVal dropped first row: ${JSON.stringify(posOffsetRows)}`);
         }
-}
+});
 
 /** 129. Calendar `every` + large positive `offset` (> 1 month) */
-{
+test("129. Calendar `every` + large positive `offset` (> 1 month)", () => {
         const dfLargePosOffset = new DataFrame([
             { dt: new Date("2024-03-01T00:00:00Z"), val: 100 },
         ]);
@@ -2160,4 +2161,4 @@ const dfCalOffset = new DataFrame([
         if (resLargePosOffset.height !== 1 || largePosRows[0].sum !== 100) {
             throw new Error(`Calendar large positive offset failed: ${JSON.stringify(largePosRows)}`);
         }
-}
+});

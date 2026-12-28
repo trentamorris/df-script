@@ -1,4 +1,3 @@
-/** @internalfile */
 import { escapeRegExp } from "./string";
 import type { TimeUnit, StrptimeOptions, StrftimeOptions, IsBusinessDayOptions, DayOffsetOptions, UtcOffsetOptions, ReplaceDateOptions, DateTimeParts } from "../types";
 import type { DateDirective } from "./types";

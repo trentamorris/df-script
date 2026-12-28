@@ -1,4 +1,3 @@
-/** @internalfile */
 import { isObj, isPlainObj, isRegExp, isValidDateObj, isSet, isMap, isSafeObjPropertyKey, unboxPrimitiveObj } from "./object";
 import { isTypedArray, toValidArray } from "./array";
 import { isValidNumber, isValidInt } from "./number";
@@ -18,14 +17,12 @@ import {
     MAX_C0_CONTROL_CODE,
     ASCII_DEL_CODE,
     SURROGATE_HIGH_MIN_CODE,
-    SURROGATE_HIGH_MAX_CODE,
-    SURROGATE_LOW_MIN_CODE,
     SURROGATE_LOW_MAX_CODE,
     NAMED_CONTROL_ESCAPES,
 } from "../constants";
 import { InvalidArgumentError } from "../exceptions";
 import type { StringEncoding, EscapeRegexOptions, ExtractManyOptions, ExtractRegexEngineOptions, RegexEngineOptions, FindOptions, FindManyOptions, SplitOptions, ReplaceOptions, ReplaceManyOptions } from "../types";
-import type { StripMode, TrimOptions, ChangeCaseOptions, IsUnicodeSurrogateOptions, CandidateMatch } from "./types";
+import type { StripMode, TrimOptions, ChangeCaseOptions, CandidateMatch } from "./types";
 
 
 export function isBlankString(v: unknown): v is string {
@@ -256,7 +253,7 @@ const _WORDS_REGEX = /* @__PURE__ */ new RegExp(
     "gu"
 );
 
-export function toWords(str: unknown): string[] {
+function _toWords(str: unknown): string[] {
     if (str === null || str === undefined) return [];
     const primitiveStr = String(str);
     if (!primitiveStr) return [];
@@ -286,7 +283,7 @@ function _getCodePointStep(str: string, index: number = 0): number {
 const _CASE_DELIMITERS: Record<string, string> = { kebab: "-", snake: "_", title: " " };
 
 export function changeCase(str: unknown, options: ChangeCaseOptions): string {
-    const words = toWords(str);
+    const words = _toWords(str);
     const len = words.length;
     if (len === 0) return "";
 
@@ -347,10 +344,10 @@ export function encodeString(str: string | null | undefined, encoding: StringEnc
 export function decodeString(
     str: string | null | undefined,
     encoding: StringEncoding,
-    options: { strict?: boolean } | boolean = {}
+    options: { strict?: boolean } = {}
 ): string | null {
     if (str == null) return null;
-    const strict = typeof options === "boolean" ? options : (options.strict ?? true);
+    const strict = options.strict ?? true;
     const decoder = strict ? TEXT_DECODER_FATAL : TEXT_DECODER;
     const s = String(str).trim();
 
@@ -394,25 +391,12 @@ const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
 // TC39 mode: Syntax characters + C0 controls + DEL + lone/unpaired surrogates
 const _TC39_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
 
-// nonAlphanumeric mode: C0 controls/surrogates + ASCII non-alphanumerics (< 0x80)
 const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]`, "gu");
-
-function _isUnicodeSurrogate(code: number, options: IsUnicodeSurrogateOptions = {}): boolean {
-    if (!isValidInt(code, { range: "UInt16" })) return false;
-
-    const { type = "all" } = options;
-    switch (type) {
-        case "high": return code >= SURROGATE_HIGH_MIN_CODE && code <= SURROGATE_HIGH_MAX_CODE;
-        case "low": return code >= SURROGATE_LOW_MIN_CODE && code <= SURROGATE_LOW_MAX_CODE;
-        case "all": return code >= SURROGATE_HIGH_MIN_CODE && code <= SURROGATE_LOW_MAX_CODE;
-        default: return false;
-    }
-}
 
 function _replaceRegexChar(ch: string): string {
     const code = ch.codePointAt(0)!;
     const isControl = code <= MAX_C0_CONTROL_CODE || code === ASCII_DEL_CODE;
-    const isSurrogateChar = ch.length === 1 && _isUnicodeSurrogate(code);
+    const isSurrogateChar = ch.length === 1 && code >= SURROGATE_HIGH_MIN_CODE && code <= SURROGATE_LOW_MAX_CODE;
 
     if (isControl || isSurrogateChar) {
         const named = NAMED_CONTROL_ESCAPES[code];
@@ -512,7 +496,7 @@ function _collectPatternCandidates<T>(
     createPayload: (match: RegExpExecArray, start: number, end: number) => T
 ): CandidateMatch<T>[] {
     const { literal = false, mode, asciiCaseInsensitive = false } = options ?? {};
-    const escapedPat = literal ? escapeRegExp(pattern, { mode }) : pattern;
+    const escapedPat = literal ? _toLiteralPattern(pattern, mode) : pattern;
     const cleanObj = toCleanRegExp(input, escapedPat, { global: true, asciiCaseInsensitive });
     const reg = cleanObj?.reg ?? null;
     if (!reg) return [];
@@ -704,6 +688,10 @@ function _toLiteralPattern(pattern: string | RegExp, mode?: EscapeRegexOptions["
         : escapeRegExp(pattern, { mode });
 }
 
+function _byteIndex(str: string, charIndex: number): number {
+    return TEXT_ENCODER.encode(str.slice(0, charIndex)).length;
+}
+
 export function findRegex(
     str: string | null | undefined,
     pattern: string | RegExp,
@@ -718,7 +706,7 @@ export function findRegex(
 
     const match = cleanObj.input.match(cleanObj.reg);
     if (!match || match.index == null) return null;
-    return TEXT_ENCODER.encode(cleanObj.input.slice(0, match.index)).length;
+    return _byteIndex(cleanObj.input, match.index);
 }
 
 export function findManyRegex(
@@ -731,7 +719,7 @@ export function findManyRegex(
         patterns,
         options,
         (pat) => findRegex(str, pat, options),
-        (_, start) => TEXT_ENCODER.encode(str!.slice(0, start)).length
+        (_, start) => _byteIndex(str!, start)
     );
 }
 

@@ -47,11 +47,3 @@ export function assertNotNull<T>(
     return value;
 }
 
-export function assertValidArgument(
-    condition: boolean,
-    message: string
-): void {
-    if (!condition) {
-        throw new InvalidArgumentError(message);
-    }
-}

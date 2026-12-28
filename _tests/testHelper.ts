@@ -20,24 +20,20 @@ export function assert(condition: boolean, message: string): void {
     if (!condition) {
         _recordFail(new Error(`Assertion failed: ${message}`));
     }
-    _recordPass();
 }
 
 export function assertEqual<T>(actual: T, expected: T, message: string = "Assertion failed"): void {
     if (Object.is(actual, expected)) {
-        _recordPass();
         return;
     }
     if (typeof actual === "bigint" || typeof expected === "bigint") {
         if (actual !== expected) {
             _recordFail(new Error(`${message} | Expected: ${String(expected)}, Got: ${String(actual)}`));
         }
-        _recordPass();
         return;
     }
     if (typeof actual === "number" && typeof expected === "number") {
         if (Number.isNaN(actual) && Number.isNaN(expected)) {
-            _recordPass();
             return;
         }
         _recordFail(new Error(`${message} | Expected: ${String(expected)}, Got: ${String(actual)}`));
@@ -47,14 +43,12 @@ export function assertEqual<T>(actual: T, expected: T, message: string = "Assert
     if (a !== e) {
         _recordFail(new Error(`${message} | Expected: ${e}, Got: ${a}`));
     }
-    _recordPass();
 }
 
 export function assertApproxEqual(actual: unknown, expected: number, eps: number, message: string = "Assertion failed"): void {
     if (typeof actual !== "number" || Math.abs(actual - expected) > eps) {
         _recordFail(new Error(`${message}: expected ~${expected}, got ${String(actual)}`));
     }
-    _recordPass();
 }
 
 export function assertDeepEqual(actual: unknown, expected: unknown, label: string = "Assertion failed"): void {
@@ -71,7 +65,16 @@ export function assertDeepEqual(actual: unknown, expected: unknown, label: strin
     if (a !== e) {
         _recordFail(new Error(`${label}: expected ${e}, got ${a}`));
     }
-    _recordPass();
+}
+
+export function test(name: string, fn: () => void): void {
+    try {
+        fn();
+        _recordPass();
+    } catch (err: any) {
+        const msg = err instanceof Error ? `${name}: ${err.message}` : `${name}: ${err}`;
+        _recordFail(new Error(msg));
+    }
 }
 
     export function resetTestResults(): void {

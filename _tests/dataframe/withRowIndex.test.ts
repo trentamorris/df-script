@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 
 console.log("Running dataframe/withRowIndex.test.ts...");
@@ -9,7 +10,7 @@ const df = new DataFrame([
 ]);
 
 /** 1. Basic usage: defaults to "index" and offset 0 */
-{
+test("1. Basic usage: defaults to \"index\" and offset 0", () => {
     const dfIndex = df.withRowIndex();
     if (dfIndex.height !== 3) throw new Error("Expected height 3");
     const schemaIndex = dfIndex.schema;
@@ -22,10 +23,10 @@ const df = new DataFrame([
     if (dictsIndex[0].index !== 0 || dictsIndex[1].index !== 1 || dictsIndex[2].index !== 2) {
         throw new Error("Incorrect index values");
     }
-}
+});
 
 /** 2. Custom name and custom offset */
-{
+test("2. Custom name and custom offset", () => {
     const dfOffset = df.withRowIndex("row_nr", 10);
     const colsOffset = dfOffset.columns;
     if (colsOffset[0] !== "row_nr") throw new Error("Expected custom name 'row_nr'");
@@ -33,10 +34,10 @@ const df = new DataFrame([
     if (dictsOffset[0].row_nr !== 10 || dictsOffset[1].row_nr !== 11 || dictsOffset[2].row_nr !== 12) {
         throw new Error("Incorrect offset index values");
     }
-}
+});
 
 /** 3. Overwriting existing column */
-{
+test("3. Overwriting existing column", () => {
     const dfOverwrite = df.withRowIndex("name", 1);
     const colsOverwrite = dfOverwrite.columns;
     if (colsOverwrite[0] !== "name" || colsOverwrite[1] !== "age") {
@@ -46,4 +47,4 @@ const df = new DataFrame([
     if (dictsOverwrite[0].name !== 1 || dictsOverwrite[1].name !== 2 || dictsOverwrite[2].name !== 3) {
         throw new Error("Expected name column to be overwritten with row numbers starting from 1");
     }
-}
+});

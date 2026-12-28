@@ -1,4 +1,3 @@
-/** @internalfile */
 import type { ColumnDict, ReadCSVOptions } from "../types";
 import type { FormatCSVValueOptions, WriteCSVOptions } from "./types";
 import { strftime, toValidDate } from "./date";

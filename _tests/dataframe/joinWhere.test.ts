@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 declare const process: any;
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
@@ -18,7 +19,7 @@ const west = new DataFrame([
 ]);
 
 /** 1. Basic inner join with inequality predicates (Polars doc example) */
-{
+test("1. Basic inner join with inequality predicates (Polars doc example)", () => {
 
     // dur < time AND rev < cost
     const res1 = east.joinWhere(
@@ -48,10 +49,10 @@ const west = new DataFrame([
     if (rows1[0].cores !== 2 || rows1[0].cores_right !== 2) {
         throw new Error("Mismatch cores values");
     }
-}
+});
 
 /** 2. OR-ed predicates: (dur < time) | (rev < cost) */
-{
+test("2. OR-ed predicates: (dur < time) | (rev < cost)", () => {
     const res2 = east.joinWhere(
         west,
         $df.col("dur").lt($df.col("time")).or($df.col("rev").lt($df.col("cost")))
@@ -59,10 +60,10 @@ const west = new DataFrame([
     if (res2.height !== 6) {
         throw new Error(`Expected joinWhere OR height 6, got ${res2.height}`);
     }
-}
+});
 
 /** 3. Left join with unmatched row: east row 102 should be kept with null right columns */
-{
+test("3. Left join with unmatched row: east row 102 should be kept with null right columns", () => {
     const resLeft = east.joinWhere(
         west,
         $df.col("dur").lt($df.col("time")),
@@ -77,7 +78,7 @@ const west = new DataFrame([
     if (unmatchedLeft.id !== 102 || unmatchedLeft.t_id !== null || unmatchedLeft.cores_right !== null) {
         throw new Error(`Expected unmatched left row with nulls, got ${JSON.stringify(unmatchedLeft)}`);
     }
-}
+});
 
 const dfL = new DataFrame([{ a: 1, val: 10 }]);
 const dfR = new DataFrame([
@@ -86,7 +87,7 @@ const dfR = new DataFrame([
 ]);
 
 /** 4. Right join with unmatched row */
-{
+test("4. Right join with unmatched row", () => {
     const resRight = dfL.joinWhere(
         dfR,
         $df.col("a").eq($df.col("b")),
@@ -98,10 +99,10 @@ const dfR = new DataFrame([
     const rowsRight = resRight.toDicts() as any[];
     if (rowsRight[0].a !== 1 || rowsRight[0].b !== 1) throw new Error("Right join matched row mismatch");
     if (rowsRight[1].a !== null || rowsRight[1].b !== 2) throw new Error("Right join unmatched row mismatch");
-}
+});
 
 /** 5. Custom suffixes option: [leftSuffix, rightSuffix] */
-{
+test("5. Custom suffixes option: [leftSuffix, rightSuffix]", () => {
     const resCustomSuffix = dfL.joinWhere(
         dfR,
         $df.col("a").eq($df.col("b")),
@@ -111,10 +112,10 @@ const dfR = new DataFrame([
     if (!("val_lhs" in customRows[0]) || !("val_rhs" in customRows[0])) {
         throw new Error("Expected val_lhs and val_rhs with custom suffixes");
     }
-}
+});
 
 /** 6. Array of predicates */
-{
+test("6. Array of predicates", () => {
     const resArrayPreds = east.joinWhere(
         west,
         [
@@ -125,31 +126,31 @@ const dfR = new DataFrame([
     if (resArrayPreds.height !== 5) {
         throw new Error("Expected array of predicates to yield height 5");
     }
-}
+});
 
 /** 7. Empty left DataFrame inner joinWhere returns 0 rows */
-{
+test("7. Empty left DataFrame inner joinWhere returns 0 rows", () => {
     const emptyDf = new DataFrame<any>([]);
     const resEmptyLeft = emptyDf.joinWhere(west, $df.col("dur").lt($df.col("time")));
     if (resEmptyLeft.height !== 0) throw new Error("Expected 0 rows when joining empty left");
-}
+});
 
 /** 8. Empty right DataFrame inner joinWhere returns 0 rows */
-{
+test("8. Empty right DataFrame inner joinWhere returns 0 rows", () => {
     const emptyDf = new DataFrame<any>([]);
     const resEmptyRight = east.joinWhere(emptyDf, $df.col("dur").lt($df.col("time")));
     if (resEmptyRight.height !== 0) throw new Error("Expected 0 rows when joining empty right");
-}
+});
 
 /** 9. Empty right DataFrame left joinWhere preserves left rows */
-{
+test("9. Empty right DataFrame left joinWhere preserves left rows", () => {
     const emptyDf = new DataFrame<any>([]);
     const resEmptyRightLeftJoin = east.joinWhere(emptyDf, $df.col("dur").lt($df.col("time")), { how: "left" });
     if (resEmptyRightLeftJoin.height !== 3) throw new Error("Expected 3 rows when left joining empty right");
-}
+});
 
 /** 10. Error handling: missing other DataFrame throws */
-{
+test("10. Error handling: missing other DataFrame throws", () => {
     let threwMissingOther = false;
     try {
         east.joinWhere(null as any);
@@ -159,10 +160,10 @@ const dfR = new DataFrame([
         }
     }
     if (!threwMissingOther) throw new Error("Expected error for missing other");
-}
+});
 
 /** 11. Error handling: invalid "how" option throws */
-{
+test("11. Error handling: invalid \"how\" option throws", () => {
     let threwInvalidHow = false;
     try {
         east.joinWhere(west, { how: "outer" as any });
@@ -172,10 +173,10 @@ const dfR = new DataFrame([
         }
     }
     if (!threwInvalidHow) throw new Error("Expected error for invalid how");
-}
+});
 
 /** 12. Null values in operands (SQL Kleene 3-valued logic check) */
-{
+test("12. Null values in operands (SQL Kleene 3-valued logic check)", () => {
     const dfNullL = new DataFrame([
         { id: 1, val: null },
         { id: 2, val: 50 },
@@ -198,7 +199,7 @@ const dfR = new DataFrame([
     if (resNull.height !== 3) {
         throw new Error(`Expected 3 matches for null operand test, got ${resNull.height}`);
     }
-}
+});
 
 /** 13. Complex Arithmetic expressions across sides: (val * 2 + 10) >= (threshold / 2) */
 {
@@ -216,7 +217,7 @@ const dfR = new DataFrame([
 }
 
 /** 14. String methods and operations: str.concat, str.toUpperCase, and exact matching */
-{
+test("14. String methods and operations: str.concat, str.toUpperCase, and exact matching", () => {
     const dfStrL = new DataFrame([
         { prefix: "auth", code: "admin" },
         { prefix: "user", code: "guest" },
@@ -238,10 +239,10 @@ const dfR = new DataFrame([
     const strDicts = resStr.toDicts() as any[];
     if (strDicts[0].prefix !== "auth" || strDicts[0].tag !== "ADMIN") throw new Error("Mismatch row 0 in string join");
     if (strDicts[1].prefix !== "user" || strDicts[1].tag !== "GUEST") throw new Error("Mismatch row 1 in string join");
-}
+});
 
 /** 15. DateTime comparisons and temporal intervals */
-{
+test("15. DateTime comparisons and temporal intervals", () => {
     const dfDateL = new DataFrame([
         { event: "E1", date: new Date("2026-01-01T10:00:00Z") },
         { event: "E2", date: new Date("2026-01-01T14:00:00Z") },
@@ -264,10 +265,10 @@ const dfR = new DataFrame([
     if (dateRows[0].event !== "E1" || dateRows[0].window_id !== "W_MORNING") throw new Error("Date window match 1 error");
     if (dateRows[1].event !== "E2" || dateRows[1].window_id !== "W_AFTERNOON") throw new Error("Date window match 2 error");
     if (dateRows[2].event !== "E3" || dateRows[2].window_id !== "W_EVENING") throw new Error("Date window match 3 error");
-}
+});
 
 /** 16. Suffix collision when both tables share exact column names (e.g. "time", "date") */
-{
+test("16. Suffix collision when both tables share exact column names (e.g. \"time\", \"date\")", () => {
     const dfCollisionL = new DataFrame([
         { time: 10, category: "A" },
         { time: 20, category: "B" }
@@ -288,10 +289,10 @@ const dfR = new DataFrame([
     const colRows = resCollision.toDicts() as any[];
     if (colRows[0].time !== 10 || colRows[0].time_right !== 15) throw new Error("Collision row 0 values mismatch");
     if (colRows[1].time !== 20 || colRows[1].time_right !== 25) throw new Error("Collision row 1 values mismatch");
-}
+});
 
 /** 17. Nested Kleene logic: (P1 & P2) | (!P3 & P4) */
-{
+test("17. Nested Kleene logic: (P1 & P2) | (!P3 & P4)", () => {
     const dfLogicL = new DataFrame([
         { a: 1, b: 10, flag: true },
         { a: 2, b: 20, flag: false },
@@ -324,10 +325,10 @@ const dfR = new DataFrame([
     if (resLogic.height !== 4) {
         throw new Error(`Expected 4 matches for nested boolean logic, got ${resLogic.height}`);
     }
-}
+});
 
 /** 18. Literal Comparisons against constant values */
-{
+test("18. Literal Comparisons against constant values", () => {
     const dfLogicL = new DataFrame([{ a: 1, x: 10 }, { a: 2, x: 20 }, { a: 3, x: 30 }]);
     const dfLogicR = new DataFrame([{ b: 1, y: 15 }, { b: 2, y: 25 }, { b: 3, y: 35 }]);
     const resLit = dfLogicL.joinWhere(
@@ -341,10 +342,10 @@ const dfR = new DataFrame([
     if (resLit.height !== 4) {
         throw new Error(`Expected 4 matches for literal comparison, got ${resLit.height}`);
     }
-}
+});
 
 /** 19. Right join keeping multiple unmatched right rows */
-{
+test("19. Right join keeping multiple unmatched right rows", () => {
     const dfSingleL = new DataFrame([{ k: 100, v: "only_one" }]);
     const dfMultiR = new DataFrame([
         { k: 100, r_val: "match" },
@@ -363,10 +364,10 @@ const dfR = new DataFrame([
     if (multiRightDicts[0].v !== "only_one" || multiRightDicts[0].r_val !== "match") throw new Error("Match row mismatch");
     if (multiRightDicts[1].k !== null || multiRightDicts[1].r_val !== "unmatched_1") throw new Error("Unmatched 1 row mismatch");
     if (multiRightDicts[2].k !== null || multiRightDicts[2].r_val !== "unmatched_2") throw new Error("Unmatched 2 row mismatch");
-}
+});
 
 /** 20. Left join keeping multiple unmatched left rows when 0 predicates match */
-{
+test("20. Left join keeping multiple unmatched left rows when 0 predicates match", () => {
     const dfSingleL = new DataFrame([{ k: 100, v: "only_one" }]);
     const dfMultiR = new DataFrame([
         { k: 100, r_val: "match" },
@@ -385,10 +386,10 @@ const dfR = new DataFrame([
     for (let i = 0; i < 3; i++) {
         if (zeroMatchDicts[i].v !== null) throw new Error(`Expected null right column at ${i}`);
     }
-}
+});
 
 /** 21. Type coercion during expression evaluation (e.g. numeric string vs number) */
-{
+test("21. Type coercion during expression evaluation (e.g. numeric string vs number)", () => {
     const dfCoerceL = new DataFrame([{ str_num: "42", label: "A" }]);
     const dfCoerceR = new DataFrame([
         { num: 42, tag: "match_exact" },
@@ -404,10 +405,10 @@ const dfR = new DataFrame([
     if ((resCoerce.toDicts() as any[])[0].tag !== "match_exact") {
         throw new Error("Mismatch tag in cast test");
     }
-}
+});
 
 /** 22. Edge Case 1: Vectorized Short-Circuiting & Null-Safe Division by Zero */
-{
+test("22. Edge Case 1: Vectorized Short-Circuiting & Null-Safe Division by Zero", () => {
     const dfDivL = new DataFrame([
         { id: 1, numerator: 100 },
         { id: 2, numerator: 200 },
@@ -435,10 +436,10 @@ const dfR = new DataFrame([
     if (divRows[0].id !== 1 || divRows[1].id !== 2) {
         throw new Error("Mismatch rows in division by zero test");
     }
-}
+});
 
 /** 23. Edge Case 2: Nested Structural Types (Struct deep property traversal across joined rows) */
-{
+test("23. Edge Case 2: Nested Structural Types (Struct deep property traversal across joined rows)", () => {
     const dfStructL = new DataFrame([
         { agent: "A1", meta: { rating: 4.8, active: true } },
         { agent: "A2", meta: { rating: 3.2, active: false } },
@@ -466,10 +467,10 @@ const dfR = new DataFrame([
     const structRows = resStruct.toDicts() as any[];
     if (structRows[0].agent !== "A1" || structRows[0].policy !== "P1") throw new Error("Struct join match 1 mismatch");
     if (structRows[1].agent !== "A2" || structRows[1].policy !== "P2") throw new Error("Struct join match 2 mismatch");
-}
+});
 
 /** 24. Edge Case 3: Dynamic Regex Extraction Inside Non-Equi Predicate */
-{
+test("24. Edge Case 3: Dynamic Regex Extraction Inside Non-Equi Predicate", () => {
     const dfLogs = new DataFrame([
         { log_id: "L1", raw: "REQ_ID:1002 status:FAIL" },
         { log_id: "L2", raw: "REQ_ID:2004 status:SUCCESS" },
@@ -490,10 +491,10 @@ const dfR = new DataFrame([
     if (regexRows[0].log_id !== "L1" || regexRows[0].alert_code !== 1002) {
         throw new Error("Dynamic regex extraction match mismatch");
     }
-}
+});
 
 /** 25. Edge Case 4: Triangular Cross Self-Join with Strict Deduplication (id < id_right) */
-{
+test("25. Edge Case 4: Triangular Cross Self-Join with Strict Deduplication (id < id_right)", () => {
     const dfPoints = new DataFrame([
         { id: 1, coord: 10 },
         { id: 2, coord: 25 },
@@ -523,10 +524,10 @@ const dfR = new DataFrame([
             throw new Error(`Strict deduplication violated at row ${i}: id ${triRows[i].id} not < ${triRows[i].id_right}`);
         }
     }
-}
+});
 
 /** 26. Edge Case 5: Multi-Column Simultaneous Overlap with Strict Inverted Ranges (Spatial / Trading Match) */
-{
+test("26. Edge Case 5: Multi-Column Simultaneous Overlap with Strict Inverted Ranges (Spatial / Trading Match)", () => {
     const dfBids = new DataFrame([
         { bid_id: "B1", bid_price: 105, min_qty: 10, max_qty: 50, expiry: 100 },
         { bid_id: "B2", bid_price: 95, min_qty: 20, max_qty: 100, expiry: 80 }
@@ -549,10 +550,10 @@ const dfR = new DataFrame([
     if ((resTrade.toDicts() as any[])[0].bid_id !== "B1" || (resTrade.toDicts() as any[])[0].ask_id !== "A1") {
         throw new Error("Multi-column simultaneous range trade mismatch");
     }
-}
+});
 
 /** 27. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN) */
-{
+test("27. Edge Case 6: Left Join with Complex Predicate Failing Kleene Logic (NULL vs UNKNOWN)", () => {
     const dfKleeneL = new DataFrame([
         { item_id: "X1", val: 10, factor: null },
         { item_id: "X2", val: 20, factor: 5 }
@@ -580,10 +581,10 @@ const dfR = new DataFrame([
     if (kleeneRows[1].item_id !== "X2" || kleeneRows[1].ref_id !== "R1") {
         throw new Error("Kleene left join: matched row mismatch");
     }
-}
+});
 
 /** 28. THE TITAN ADVERSARIAL STRESS TEST */
-{
+test("28. THE TITAN ADVERSARIAL STRESS TEST", () => {
 
     const dfAlpha = new DataFrame([
         {
@@ -722,6 +723,6 @@ const dfR = new DataFrame([
     }
 
     console.log("🔥 SURVIVED THE TITAN TEST: Engine is genuinely robust.");
-}
+});
 
 console.log("✓ joinWhere tests passed!");

@@ -1,10 +1,10 @@
 import { $df } from "df-script";
-import { assert, assertApproxEqual, assertEqual } from "../../../testHelper";
+import { assert, assertApproxEqual, assertEqual, test } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
 
 /** 1. standard positive values, negative values, null, and undefined */
-{
+test("1. standard positive values, negative values, null, and undefined", () => {
     const df = $df.dataFrame([
         { val: 10 },
         { val: -5 },
@@ -23,10 +23,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assert(Number.isNaN(res[1].ln) && Number.isNaN(res[1].l10) && Number.isNaN(res[1].l2), "Negative value should produce NaN");
     assert(res[2].ln === null && res[2].l10 === null && res[2].l2 === null, "null value should produce null");
     assert(res[3].ln === null && res[3].l10 === null && res[3].l2 === null, "undefined value should produce null");
-}
+});
 
 /** 2. zero and negative zero */
-{
+test("2. zero and negative zero", () => {
     const dfZero = $df.dataFrame([{ val: 0 }, { val: -0 }]);
     const resZero = dfZero.select([
         $df.col("val").log().alias("ln"),
@@ -37,10 +37,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertEqual(resZero[0].l10, -Infinity, "Zero l10 must return -Infinity");
     assertEqual(resZero[1].ln, -Infinity, "-0 ln must return -Infinity");
     assertEqual(resZero[1].l10, -Infinity, "-0 l10 must return -Infinity");
-}
+});
 
 /** 3. input value 1 (log_b(1) should always be 0 for any valid base) */
-{
+test("3. input value 1 (log_b(1) should always be 0 for any valid base)", () => {
     const dfOne = $df.dataFrame([{ val: 1 }]);
     const resOne = dfOne.select([
         $df.col("val").log().alias("ln_1"),
@@ -55,10 +55,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertEqual(resOne[0].l2_1, 0, "log2(1) must be 0");
     assert(resOne[0].lhalf_1 === 0, "log_0.5(1) must be 0");
     assertEqual(resOne[0].l100_1, 0, "log100(1) must be 0");
-}
+});
 
 /** 4. fractional inputs (0 < v < 1) */
-{
+test("4. fractional inputs (0 < v < 1)", () => {
     const dfFrac = $df.dataFrame([{ val: 0.5 }, { val: 0.1 }, { val: 0.001 }]);
     const resFrac = dfFrac.select([
         $df.col("val").log().alias("ln"),
@@ -70,10 +70,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertApproxEqual(resFrac[1].l10, -1, 1e-6, "log10(0.1) should be -1");
     assertApproxEqual(resFrac[2].l10, -3, 1e-6, "log10(0.001) should be -3");
     assertApproxEqual(resFrac[0].l2, -1, 1e-6, "log2(0.5) should be -1");
-}
+});
 
 /** 5. fractional base (e.g., base 0.5) */
-{
+test("5. fractional base (e.g., base 0.5)", () => {
     const dfBaseFrac = $df.dataFrame([{ val: 2 }, { val: 4 }, { val: 8 }, { val: 0.5 }]);
     const resBaseFrac = dfBaseFrac.select([
         $df.col("val").log(0.5).alias("l_half")
@@ -83,17 +83,17 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertApproxEqual(resBaseFrac[1].l_half, -2, 1e-6, "log_0.5(4) should be -2");
     assertApproxEqual(resBaseFrac[2].l_half, -3, 1e-6, "log_0.5(8) should be -3");
     assertApproxEqual(resBaseFrac[3].l_half, 1, 1e-6, "log_0.5(0.5) should be 1");
-}
+});
 
 /** 6. base equal to value (log_b(b) === 1) */
-{
+test("6. base equal to value (log_b(b) === 1)", () => {
     const dfSame = $df.dataFrame([{ val: 7 }]);
     const resSame = dfSame.select([$df.col("val").log(7).alias("same")]).toDicts() as any[];
     assertApproxEqual(resSame[0].same, 1, 1e-6, "log_b(b) should be 1");
-}
+});
 
 /** 7. Infinity and -Infinity */
-{
+test("7. Infinity and -Infinity", () => {
     const dfInf = $df.dataFrame([{ val: Infinity }, { val: -Infinity }]);
     const resInf = dfInf.select([
         $df.col("val").log().alias("ln")
@@ -101,10 +101,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
 
     assertEqual(resInf[0].ln, Infinity, "log(Infinity) should be Infinity");
     assert(Number.isNaN(resInf[1].ln), "log(-Infinity) should be NaN");
-}
+});
 
 /** 8. NaN handling */
-{
+test("8. NaN handling", () => {
     const dfNan = $df.dataFrame([{ val: NaN }]);
     const resNan = dfNan.select([
         $df.col("val").log().alias("ln")
@@ -112,10 +112,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
 
     // NaN <= 0 is false in JS, Math.log(NaN) is NaN
     assert(Number.isNaN(resNan[0].ln), "log(NaN) should be NaN");
-}
+});
 
 /** 9. Large numbers / Powers of 10 and 2 */
-{
+test("9. Large numbers / Powers of 10 and 2", () => {
     const dfPowers = $df.dataFrame([
         { val: 1000 },
         { val: 1000000 },
@@ -129,10 +129,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertApproxEqual(resPowers[0].l10, 3, 1e-6, "log10(1000) should be 3");
     assertApproxEqual(resPowers[1].l10, 6, 1e-6, "log10(1000000) should be 6");
     assertApproxEqual(resPowers[2].l2, 10, 1e-6, "log2(1024) should be 10");
-}
+});
 
 /** 10. Base = Math.E default parameter behavior */
-{
+test("10. Base = Math.E default parameter behavior", () => {
     const dfE = $df.dataFrame([{ val: Math.E }, { val: Math.E * Math.E }]);
     const resE = dfE.select([
         $df.col("val").log().alias("ln_default"),
@@ -142,10 +142,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertApproxEqual(resE[0].ln_default, 1, 1e-6, "log(e) should be 1");
     assertApproxEqual(resE[0].ln_explicit, 1, 1e-6, "log(e, e) should be 1");
     assertApproxEqual(resE[1].ln_default, 2, 1e-6, "log(e^2) should be 2");
-}
+});
 
 /** 11. Chaining with arithmetic operations (.log().round(2)) */
-{
+test("11. Chaining with arithmetic operations (.log().round(2))", () => {
     const dfChain = $df.dataFrame([{ val: 20 }]);
     const resChain = dfChain.select([
         $df.col("val").log(10).round(2).alias("rounded_log")
@@ -153,19 +153,19 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
 
     // log10(20) ~ 1.30103 -> round(2) -> 1.3
     assertEqual(resChain[0].rounded_log, 1.3, "Chaining log().round() failed");
-}
+});
 
 /** 12. Non-numeric coercion guards */
-{
+test("12. Non-numeric coercion guards", () => {
     const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid"), null] });
     const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].l, null, `log coercion guard ${i} should be null`);
     }
-}
+});
 
 /** 13. IEEE-754 special floats */
-{
+test("13. IEEE-754 special floats", () => {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, null] });
     const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
     assert(res[0].l === null || Number.isNaN(res[0].l), `log(NaN) unexpected: ${res[0].l}`);
@@ -173,10 +173,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assert(Number.isNaN(res[2].l), `log(-Infinity) should be NaN, got ${res[2].l}`);
     assertEqual(res[3].l, -Infinity, "log(-0) should be -Infinity");
     assertEqual(res[4].l, null, "log(null) should be null");
-}
+});
 
 /** 14. TypedArray inputs & source buffer immutability */
-{
+test("14. TypedArray inputs & source buffer immutability", () => {
     const f64 = new Float64Array([1, Math.E]);
     const i32 = new Int32Array([1, 10]);
     const df = $df.dataFrame({ f64, i32 });
@@ -189,27 +189,27 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertEqual(res[0].l_i32, 0, "log Int32Array [0] failed");
     assertApproxEqual(res[1].l_i32, 1, 1e-6, "log Int32Array [1] failed");
     assert(f64[0] === 1 && f64[1] === Math.E && i32[0] === 1 && i32[1] === 10, "log mutated source TypedArray");
-}
+});
 
 /** 15. Empty DataFrame */
-{
+test("15. Empty DataFrame", () => {
     const df = $df.dataFrame({ val: [] });
     const res = df.select([$df.col("val").log().alias("l")]).toDicts() as any[];
     assertEqual(res.length, 0, "log on empty DataFrame should return empty array");
-}
+});
 
 /** 16. Nested array evaluation with arr.eval() */
-{
+test("16. Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[1, Math.E], [], null] });
     const res = df.select([$df.col("arr").arr.eval($df.element().log()).alias("l")]).toDicts() as any[];
     assertEqual(res[0].l[0], 0, "log arr.eval [0][0] failed");
     assertApproxEqual(res[0].l[1], 1, 1e-6, "log arr.eval [0][1] failed");
     assert(Array.isArray(res[1].l) && res[1].l.length === 0, "log arr.eval empty array failed");
     assertEqual(res[2].l, null, "log arr.eval null failed");
-}
+});
 
 /** 17. Missing column throws */
-{
+test("17. Missing column throws", () => {
     const df = $df.dataFrame({ val: [1] });
     let threw = false;
     try {
@@ -218,10 +218,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
         threw = true;
     }
     assert(threw, "log on missing column should throw");
-}
+});
 
 /** 18. Degenerate and invalid bases (0, -0, negative, 1, NaN, Infinity, -Infinity) */
-{
+test("18. Degenerate and invalid bases (0, -0, negative, 1, NaN, Infinity, -Infinity)", () => {
     const df = $df.dataFrame({ val: [10, 0.5, 1] });
     const res = df.select([
         $df.col("val").log(0).alias("b0"),
@@ -247,10 +247,10 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assert(Number.isNaN(res[0].bneginf), "log(10, -Infinity) should be NaN");
     // base = Infinity: Math.log(Infinity) === Infinity -> finite / Infinity === 0
     assertEqual(res[0].binf, 0, "log(10, Infinity) expected 0");
-}
+});
 
 /** 19. Extreme finite floats (Number.MIN_VALUE, Number.EPSILON, Number.MAX_VALUE) */
-{
+test("19. Extreme finite floats (Number.MIN_VALUE, Number.EPSILON, Number.MAX_VALUE)", () => {
     const df = $df.dataFrame({
         val: [Number.MIN_VALUE, Number.EPSILON, Number.MAX_VALUE]
     });
@@ -263,18 +263,18 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertApproxEqual(res[1].ln, Math.log(Number.EPSILON), 1e-6, "log(Number.EPSILON) failed");
     assertApproxEqual(res[2].ln, Math.log(Number.MAX_VALUE), 1e-6, "log(Number.MAX_VALUE) failed");
     assertApproxEqual(res[2].l10, Math.log(Number.MAX_VALUE) / Math.log(10), 1e-6, "log10(Number.MAX_VALUE) failed");
-}
+});
 
 /** 20. Single-row DataFrame */
-{
+test("20. Single-row DataFrame", () => {
     const df = $df.dataFrame({ val: [Math.E ** 3] });
     const res = df.select([$df.col("val").log().alias("ln")]).toDicts() as any[];
     assertEqual(res.length, 1, "Single-row log length failed");
     assertApproxEqual(res[0].ln, 3, 1e-6, "Single-row log value failed");
-}
+});
 
 /** 21. Arbitrary irrational base (Math.PI, Math.SQRT2) */
-{
+test("21. Arbitrary irrational base (Math.PI, Math.SQRT2)", () => {
     const df = $df.dataFrame({ val: [Math.PI ** 2, 2] });
     const res = df.select([
         $df.col("val").log(Math.PI).alias("lpi"),
@@ -283,20 +283,20 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
 
     assertApproxEqual(res[0].lpi, 2, 1e-6, "log_PI(PI^2) should be 2");
     assertApproxEqual(res[1].lsqrt2, 2, 1e-6, "log_SQRT2(2) should be 2");
-}
+});
 
 /** 22. withColumns preserves sibling columns and original DataFrame */
-{
+test("22. withColumns preserves sibling columns and original DataFrame", () => {
     const df = $df.dataFrame({ id: [1, 2], val: [1, Math.E] });
     const out = df.withColumns([$df.col("val").log().alias("ln")]).toDicts() as any[];
     assert(out[0].id === 1 && out[0].val === 1 && out[0].ln === 0, "withColumns row 0 failed");
     assertEqual(out[1].id, 2, "withColumns row 1 id failed");
     assertApproxEqual(out[1].ln, 1, 1e-6, "withColumns row 1 ln failed");
     assert(!df.columns.includes("ln"), "withColumns mutated original DataFrame");
-}
+});
 
 /** 23. Window context with over() */
-{
+test("23. Window context with over()", () => {
     const df = $df.dataFrame({ grp: ["a", "a", "b"], val: [1, Math.E, 10] });
     const res = df.withColumns([
         $df.col("val").log().over("grp").alias("ln_over")
@@ -305,7 +305,7 @@ console.log("Running columnExpressions/mixins/standardExpr/log.test.ts...");
     assertEqual(res[0].ln_over, 0, "log().over() row 0 failed");
     assertApproxEqual(res[1].ln_over, 1, 1e-6, "log().over() row 1 failed");
     assertApproxEqual(res[2].ln_over, Math.log(10), 1e-6, "log().over() row 2 failed");
-}
+});
 
 // 24. log(0) -> -Infinity
 {

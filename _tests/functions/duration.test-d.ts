@@ -10,13 +10,13 @@ import type { Expect, Equal } from "../testTypeHelper";
 
 /** 2. Options object returns ColumnExpr<number> */
 {
-    const d2 = $df.duration({ days: 1, hours: 2 });
+    const d2 = $df.duration({ d: 1, h: 2 });
     type _Test = Expect<Equal<typeof d2, ColumnExpr<number>>>;
 }
 
 /** 3. Dynamic expression component returns ColumnExpr<number> */
 {
-    const d3 = $df.duration({ seconds: $df.col("n") });
+    const d3 = $df.duration({ s: $df.col("n") });
     type _Test = Expect<Equal<typeof d3, ColumnExpr<number>>>;
 }
 
@@ -41,5 +41,5 @@ import type { Expect, Equal } from "../testTypeHelper";
 /** 7. Negative: invalid component value */
 {
     // @ts-expect-error - invalid component value
-    $df.duration({ days: true });
+    $df.duration({ d: true });
 }

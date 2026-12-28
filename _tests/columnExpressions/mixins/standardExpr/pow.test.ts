@@ -1,10 +1,10 @@
 import { $df } from "df-script";
-import { assert, assertApproxEqual, assertDeepEqual, assertEqual } from "../../../testHelper";
+import { assert, assertApproxEqual, assertDeepEqual, assertEqual, test } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
 
 /** 1. Basic column-to-column pow */
-{
+test("1. Basic column-to-column pow", () => {
     const df = $df.dataFrame([
         { a: 2, b: 3 },
         { a: 5, b: 2 },
@@ -14,25 +14,25 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(res[0].p, 8, "2 ** 3");
     assertEqual(res[1].p, 25, "5 ** 2");
     assertEqual(res[2].p, 81, "3 ** 4");
-}
+});
 
 /** 2. Basic scalar exponent */
-{
+test("2. Basic scalar exponent", () => {
     const df = $df.dataFrame({ a: [2, 3, 4] });
     const res = df.select([$df.col("a").pow(3).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, 8, "2 ** 3");
     assertEqual(res[1].p, 27, "3 ** 3");
     assertEqual(res[2].p, 64, "4 ** 3");
-}
+});
 
 /** 3. lit() exponent */
-{
+test("3. lit() exponent", () => {
     const df = $df.dataFrame({ a: [2, 3, 4] });
     const res = df.select([$df.col("a").pow($df.lit(2)).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, 4, "2 ** lit(2)");
     assertEqual(res[1].p, 9, "3 ** lit(2)");
     assertEqual(res[2].p, 16, "4 ** lit(2)");
-}
+});
 
 /** 4. Zero raised to zero (0 ** 0 -> 1) */
 {
@@ -147,26 +147,26 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
 }
 
 /** 20. Fractional base with fractional exponent */
-{
+test("20. Fractional base with fractional exponent", () => {
     const df = $df.dataFrame([{ a: 9, b: 0.5 }, { a: 27, b: 1 / 3 }]);
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, 3, "9 ** 0.5 should be 3");
     assertApproxEqual(res[1].p, 3, 1e-12, "27 ** (1/3) should be ~3");
-}
+});
 
 /** 21. Infinity raised to positive exponent */
-{
+test("21. Infinity raised to positive exponent", () => {
     const df = $df.dataFrame([{ a: Infinity, b: 2 }]);
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, Infinity, "Infinity ** 2 should be Infinity");
-}
+});
 
 /** 22. Negative Infinity raised to odd positive exponent */
-{
+test("22. Negative Infinity raised to odd positive exponent", () => {
     const df = $df.dataFrame([{ a: -Infinity, b: 3 }]);
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, -Infinity, "(-Infinity) ** 3 should be -Infinity");
-}
+});
 
 /** 23. Number.MAX_VALUE overflow (MAX_VALUE ** 2 -> Infinity) */
 {
@@ -183,21 +183,21 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
 }
 
 /** 25. null propagation on left operand */
-{
+test("25. null propagation on left operand", () => {
     const df = $df.dataFrame([{ a: null as number | null, b: 2 }]);
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, null, "null ** 2 should be null");
-}
+});
 
 /** 26. null propagation on right operand */
-{
+test("26. null propagation on right operand", () => {
     const df = $df.dataFrame([{ a: 2, b: null as number | null }]);
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, null, "2 ** null should be null");
-}
+});
 
 /** 27. undefined propagation on left and right operands */
-{
+test("27. undefined propagation on left and right operands", () => {
     const df = $df.dataFrame([
         { a: undefined as number | undefined, b: 2 },
         { a: 2, b: undefined as number | undefined },
@@ -205,18 +205,18 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, null, "undefined ** 2 should be null");
     assertEqual(res[1].p, null, "2 ** undefined should be null");
-}
+});
 
 /** 28. Scalar null exponent */
-{
+test("28. Scalar null exponent", () => {
     const df = $df.dataFrame({ a: [2, 3] });
     const res = df.select([$df.col("a").pow(null).alias("p")]).toDicts() as any[];
     assertEqual(res[0].p, null, "2 ** null scalar should be null");
     assertEqual(res[1].p, null, "3 ** null scalar should be null");
-}
+});
 
 /** 29. Non-numeric coercion guards on left operand */
-{
+test("29. Non-numeric coercion guards on left operand", () => {
     const df = $df.dataFrame([
         { a: "" as any, b: 2 },
         { a: "-42" as any, b: 2 },
@@ -228,10 +228,10 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].p, null, `left non-numeric guard at index ${i}`);
     }
-}
+});
 
 /** 30. Non-numeric coercion guards on right operand */
-{
+test("30. Non-numeric coercion guards on right operand", () => {
     const df = $df.dataFrame([
         { a: 2, b: "" as any },
         { a: 2, b: "-42" as any },
@@ -243,10 +243,10 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].p, null, `right non-numeric guard at index ${i}`);
     }
-}
+});
 
 /** 31. BigInt exponent throws TypeError (Math.pow rejects BigInt) */
-{
+test("31. BigInt exponent throws TypeError (Math.pow rejects BigInt)", () => {
     const df = $df.dataFrame({ a: [2, 3, 4] });
     let threw = false;
     try {
@@ -255,10 +255,10 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
         threw = err instanceof TypeError;
     }
     assert(threw, "pow with BigInt exponent should throw TypeError");
-}
+});
 
 /** 32. TypedArray inputs (Float64Array, Int32Array) and immutability */
-{
+test("32. TypedArray inputs (Float64Array, Int32Array) and immutability", () => {
     const f64 = new Float64Array([2.0, 9.0]);
     const i32 = new Int32Array([3, 0]);
     const df = $df.dataFrame({ a: f64, b: i32 });
@@ -267,34 +267,34 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(res[1].p, 1, "Float64Array ** Int32Array [1]");
     assertEqual(f64[0], 2.0, "source Float64Array should not mutate");
     assertEqual(i32[0], 3, "source Int32Array should not mutate");
-}
+});
 
 /** 33. Nested array evaluation with arr.eval() */
-{
+test("33. Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[2, 3], [], null] as (number[] | null)[] });
     const res = df.select([$df.col("arr").arr.eval($df.element().pow(2)).alias("p")]).toDicts() as any[];
     assertDeepEqual(res[0].p, [4, 9], "arr.eval pow");
     assertDeepEqual(res[1].p, [], "arr.eval empty array");
     assertEqual(res[2].p, null, "arr.eval null");
-}
+});
 
 /** 34. Empty DataFrame */
-{
+test("34. Empty DataFrame", () => {
     const df = $df.dataFrame({ a: [] as number[], b: [] as number[] });
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res.length, 0, "empty DataFrame should return 0 rows");
-}
+});
 
 /** 35. Single-row DataFrame */
-{
+test("35. Single-row DataFrame", () => {
     const df = $df.dataFrame({ a: [7], b: [2] });
     const res = df.select([$df.col("a").pow($df.col("b")).alias("p")]).toDicts() as any[];
     assertEqual(res.length, 1, "single-row DataFrame length");
     assertEqual(res[0].p, 49, "7 ** 2 should be 49");
-}
+});
 
 /** 36. withColumns immutability */
-{
+test("36. withColumns immutability", () => {
     const df = $df.dataFrame({ a: [2, 3] });
     const df2 = df.withColumns([$df.col("a").pow(2).alias("sq")]);
     assertEqual(df.columns.includes("sq"), false, "original df must not gain new column");
@@ -302,10 +302,10 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     const res = df2.toDicts() as any[];
     assertEqual(res[0].sq, 4, "sq[0] should be 4");
     assertEqual(res[1].sq, 9, "sq[1] should be 9");
-}
+});
 
 /** 37. Window function .over() */
-{
+test("37. Window function .over()", () => {
     const df = $df.dataFrame({
         g: ["A", "A", "B", "B"],
         a: [2, 3, 4, 5],
@@ -318,19 +318,19 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(res[1].p, 9, "over g: 3 ** 2");
     assertEqual(res[2].p, 16, "over g: 4 ** 2");
     assertEqual(res[3].p, 25, "over g: 5 ** 2");
-}
+});
 
 /** 38. Filter pushdown / usage inside filter() */
-{
+test("38. Filter pushdown / usage inside filter()", () => {
     const df = $df.dataFrame({ a: [1, 2, 3, 4, 5] });
     const res = df.filter($df.col("a").pow(2).gt(10)).sort({ by: "a" }).toDicts() as any[];
     assertEqual(res.length, 2, "only 4 and 5 have squares > 10");
     assertEqual(res[0].a, 4, "first match is 4");
     assertEqual(res[1].a, 5, "second match is 5");
-}
+});
 
 /** 39. Expression reuse across DataFrames of different sizes */
-{
+test("39. Expression reuse across DataFrames of different sizes", () => {
     const expr = $df.col("a").pow(2).alias("p");
     const dfSmall = $df.dataFrame({ a: [2] });
     const dfLarge = $df.dataFrame({ a: [1, 2, 3, 4] });
@@ -340,19 +340,19 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(resSmall[0].p, 4, "small df value");
     assertEqual(resLarge.length, 4, "large df length");
     assertEqual(resLarge[3].p, 16, "large df value");
-}
+});
 
 /** 40. Idempotency across repeated evaluations */
-{
+test("40. Idempotency across repeated evaluations", () => {
     const df = $df.dataFrame({ a: [2, 3, 5] });
     const expr = $df.col("a").pow(2).alias("p");
     const r1 = df.select([expr]).toDicts() as any[];
     const r2 = df.select([expr]).toDicts() as any[];
     assertDeepEqual(r1, r2, "repeated evaluations should match");
-}
+});
 
 /** 41. Missing column throws */
-{
+test("41. Missing column throws", () => {
     const df = $df.dataFrame([{ a: 1 }]);
     let threw = false;
     try {
@@ -361,17 +361,17 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
         threw = true;
     }
     assert(threw, "missing column should throw");
-}
+});
 
 /** 42. Special column names (spaces, dots, unicode) */
-{
+test("42. Special column names (spaces, dots, unicode)", () => {
     const df = $df.dataFrame([{ "base val": 2, "exp.val": 5 }]);
     const res = df.select([$df.col("base val").pow($df.col("exp.val")).alias("out val")]).toDicts() as any[];
     assertEqual(res[0]["out val"], 32, "special column names pow");
-}
+});
 
 /** 43. Large 10,000-row dataset */
-{
+test("43. Large 10,000-row dataset", () => {
     const n = 10000;
     const base = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -383,7 +383,7 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(res[0].p, 0, "0 ** 3");
     assertEqual(res[3].p, 27, "3 ** 3");
     assertEqual(res[9999].p, 729, "9 ** 3");
-}
+});
 
 /** 44. (-1) ** -Infinity -> 1 (JS Math.pow / IEEE-754) */
 {
@@ -469,7 +469,7 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
 }
 
 /** 53. Predicate pushdown: withColumns(pow().over()).filter() */
-{
+test("53. Predicate pushdown: withColumns(pow().over()).filter()", () => {
     const df = $df.dataFrame({
         g: ["A", "A", "B", "B"],
         a: [2, 4, 3, 5],
@@ -482,17 +482,17 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
     assertEqual(res.length, 2, "only a=4 (16) and a=5 (25) exceed 10");
     assertEqual(res[0].p, 16, "first filtered row p=16");
     assertEqual(res[1].p, 25, "second filtered row p=25");
-}
+});
 
 /** 54. Output dtype check (Float64) */
-{
+test("54. Output dtype check (Float64)", () => {
     const df = $df.dataFrame({ a: new Int32Array([2, 3, 4]) });
     const out = df.select([$df.col("a").pow(2).alias("p")]);
     assertEqual(out.dtypes[0].name, "Float64", "pow output dtype should be Float64");
-}
+});
 
 /** 55. Missing column error message check */
-{
+test("55. Missing column error message check", () => {
     const df = $df.dataFrame([{ a: 1 }]);
     let message = "";
     try {
@@ -501,4 +501,4 @@ console.log("Running columnExpressions/mixins/standardExpr/pow.test.ts...");
         message = err instanceof Error ? err.message : String(err);
     }
     assert(message.includes("does_not_exist"), `error message should mention missing column, got: ${message}`);
-}
+});

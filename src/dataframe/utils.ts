@@ -1,15 +1,13 @@
-import type { ColumnExprInternal, DatetimeTimeUnit } from "../types";
-import { DataType, DatetimeType, DurationType, ArrayType, StructType, Float64Type, Float32Type, DecimalType } from "../datatypes/dataTypes";
-import { isExpr } from "../columnExpressions/exprBase";
-import { isValidBigInt, isValidBinary, isArrayOfType, unboxPrimitiveObj, typedArrayTagGetter } from "../utils";
 /** @internalfile */
-import type { IExpr, ColumnData, ColumnDict, ColumnOrExprArg, DataFrameSchema, RowRecord, StrictOptions } from "../types"
-import type { GroupMap, JoinOptions, JoinAsofOptions, JoinWhereOptions, WritableStreamTarget, WriteFileTargetArg } from "./types"
-import { DataFrame } from "./dataframe"
-import { DataTypeRegistry, type RegisteredDataType } from "../datatypes"
-import { KEY_SEPARATOR, UNMATCHED_ROW_INDEX } from "../constants"
-import { isObj, isTypedArray, toCanonicalString, isArrayOrTypedArray, isValidDateObj, computeCartesianProduct, toValidNumber, isValidNumber, isValidInt, binarySearch, toArrayOfType } from "../utils"
-import { assertColumnExists, IOStreamError, InvalidArgumentError } from "../exceptions"
+import type { ColumnExprInternal, DatetimeTimeUnit, IExpr, ColumnData, ColumnDict, ColumnOrExprArg, DataFrameSchema, RowRecord, StrictOptions } from "../types";
+import type { GroupMap, JoinOptions, JoinAsofOptions, JoinWhereOptions, WritableStreamTarget, WriteFileTargetArg } from "./types";
+import { DataType, DatetimeType, DurationType, ArrayType, StructType, Float64Type, Float32Type, DecimalType } from "../datatypes/dataTypes";
+import { DataTypeRegistry, type RegisteredDataType } from "../datatypes";
+import { DataFrame } from "./dataframe";
+import { isExpr } from "../columnExpressions/exprBase";
+import { KEY_SEPARATOR, UNMATCHED_ROW_INDEX } from "../constants";
+import { isValidBigInt, isValidBinary, isArrayOfType, unboxPrimitiveObj, typedArrayTagGetter, isObj, isTypedArray, toCanonicalString, isArrayOrTypedArray, isValidDateObj, computeCartesianProduct, toValidNumber, isValidNumber, isValidInt, binarySearch, toArrayOfType } from "../utils";
+import { assertColumnExists, IOStreamError, InvalidArgumentError } from "../exceptions";
 
 export function partitionByColumns(
     columns: ColumnDict,
@@ -219,23 +217,30 @@ export function gatherColumnsByIndices(
     return res;
 }
 
-export function buildGroupMap(columns: ColumnDict, keys: string[], height: number): GroupMap {
+export function buildGroupMap(
+    columns: ColumnDict,
+    keys: string[],
+    height: number,
+    options?: { skipNulls?: boolean }
+): GroupMap {
+    const skipNulls = options?.skipNulls ?? false;
+    const numKeys = keys.length;
     const groups = new Map<string, number[]>();
-    for (let i = 0; i < height; i++) {
+    rowLoop: for (let i = 0; i < height; i++) {
+        if (skipNulls) {
+            for (let k = 0; k < numKeys; k++) {
+                if (columns[keys[k]][i] == null) continue rowLoop;
+            }
+        }
         const hash = computeRowHash(columns, keys, i);
         let group = groups.get(hash);
-        if (group === undefined) {
-            groups.set(hash, group = []);
-        }
+        if (group === undefined) groups.set(hash, group = []);
         group.push(i);
     }
     return groups;
 }
 
-/**
- * Computes a hash string for a row at the given index, using one or more column keys.
- * Includes a single-key fast path to avoid array allocation and join overhead.
- */
+
 export function computeRowHash(columns: ColumnDict, keys: string[], rowIndex: number): string {
     const len = keys.length;
     if (len === 1) {
@@ -283,7 +288,7 @@ export function writeStringToFileOrStream(
 
     if (typeof file === "string") {
         if (typeof require !== "function") {
-            throw new IOStreamError("File writing is not supported in this environment (missing require('fs')).");
+            throw new IOStreamError("File writing unsupported: missing require('fs').");
         }
         const req = require;
         const fs = req("fs");
@@ -296,7 +301,7 @@ export function writeStringToFileOrStream(
         return;
     }
 
-    throw new InvalidArgumentError("Invalid file argument. Expected a file path string or a writable stream/object with a write method.");
+    throw new InvalidArgumentError("Invalid file argument: expected path string or writable stream.");
 }
 
 function _alignEmptySideIndices(
@@ -368,17 +373,7 @@ export function alignKeyIndices(
     };
 
     // 3. Build hash table for right DataFrame
-    const rightHash = new Map<string, number[]>();
-    for (let i = 0; i < rightHeight; i++) {
-        const hash = getRowHashAt(rightCols, rightKeys, i);
-        if (hash === null) continue;
-        let list = rightHash.get(hash);
-        if (list === undefined) {
-            list = [];
-            rightHash.set(hash, list);
-        }
-        list.push(i);
-    }
+    const rightHash = buildGroupMap(rightCols, rightKeys, rightHeight, { skipNulls: !joinNulls });
 
     const leftIndices: number[] = [];
     const rightIndices: (number | null)[] = [];
@@ -444,9 +439,9 @@ export function alignKeyIndices(
     const getR = (i: number) => rightIndices[i] ?? Number.MAX_SAFE_INTEGER;
 
     perm.sort((a, b) => {
+        if (orderStrategy === "right") return (getR(a) - getR(b)) || (a - b);
         const diffR = getR(a) - getR(b);
         const diffL = getL(a) - getL(b);
-        if (orderStrategy === "right") return diffR || (a - b);
         if (orderStrategy === "left_right") return diffL || diffR || (a - b);
         return diffR || diffL || (a - b);
     });
@@ -506,8 +501,8 @@ export function alignAsofIndices(
     const hasBy = leftByKeys.length > 0;
     const rightByMap = hasBy ? buildGroupMap(rightCols, rightByKeys, rightHeight) : null;
 
-    const allRightCandidates: number[] = new Array(rightHeight);
-    if (!hasBy) {
+    const allRightCandidates: number[] | null = hasBy ? null : new Array(rightHeight);
+    if (allRightCandidates) {
         for (let c = 0; c < rightHeight; c++) allRightCandidates[c] = c;
     }
 
@@ -555,7 +550,7 @@ export function alignAsofIndices(
 
         const candidates = hasBy
             ? (rightByMap!.get(computeRowHash(leftCols, leftByKeys, i)) || [])
-            : allRightCandidates;
+            : allRightCandidates!;
 
         if (candidates.length === 0) {
             rightIndices[i] = null;

@@ -1,10 +1,10 @@
 import { $df, DataTypeRegistry } from "df-script";
-import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts...");
 
 /** 1. First (0), second (1), and last (-1) distinct values */
-{
+test("1. First (0), second (1), and last (-1) distinct values", () => {
     const df = $df.dataFrame({ a: [10, 20, 20, 30] });
     const res = df.select([
         $df.col("a").isNDistinct(0).alias("first"),
@@ -14,10 +14,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(res.toDict()["first"], [true, false, false, false], "first distinct");
     assertDeepEqual(res.toDict()["second"], [false, true, true, false], "second distinct");
     assertDeepEqual(res.toDict()["last"], [false, false, false, true], "last distinct");
-}
+});
 
 /** 2. Negative indexing (-2, -3) */
-{
+test("2. Negative indexing (-2, -3)", () => {
     const df = $df.dataFrame({ a: [10, 20, 20, 30] });
     const res = df.select([
         $df.col("a").isNDistinct(-2).alias("second_last"),
@@ -25,10 +25,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     ]);
     assertDeepEqual(res.toDict()["second_last"], [false, true, true, false], "negative index -2");
     assertDeepEqual(res.toDict()["third_last"], [true, false, false, false], "negative index -3");
-}
+});
 
 /** 3. Out of bounds with default nullOnOob=true */
-{
+test("3. Out of bounds with default nullOnOob=true", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select([
         $df.col("a").isNDistinct(99).alias("pos"),
@@ -36,10 +36,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     ]);
     assertDeepEqual(res.toDict()["pos"], [null, null, null], "OOB positive yields null");
     assertDeepEqual(res.toDict()["neg"], [null, null, null], "OOB negative yields null");
-}
+});
 
 /** 4. Out of bounds with nullOnOob=false throws */
-{
+test("4. Out of bounds with nullOnOob=false throws", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     let threw = false;
     try {
@@ -48,62 +48,62 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         threw = true;
     }
     assert(threw, "OOB with nullOnOob=false should throw");
-}
+});
 
 /** 5. Null and undefined handling (three-valued logic) */
-{
+test("5. Null and undefined handling (three-valued logic)", () => {
     const df = $df.dataFrame({ a: [10, null, undefined, 20] });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assert(Object.is(res[0], true), "10 matches first distinct");
     assert(Object.is(res[1], null), "null yields null");
     assert(Object.is(res[2], null), "undefined yields null");
     assert(Object.is(res[3], false), "20 does not match first distinct");
-}
+});
 
 /** 6. All-null column */
-{
+test("6. All-null column", () => {
     const df = $df.dataFrame({ a: [null, null, null] });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [null, null, null], "all-null column");
-}
+});
 
 /** 7. All identical values */
-{
+test("7. All identical values", () => {
     const df = $df.dataFrame({ a: [5, 5, 5] });
     assertDeepEqual(df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, true, true], "single distinct");
     assertDeepEqual(df.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [null, null, null], "second distinct OOB");
-}
+});
 
 /** 8. 0 and -0 */
-{
+test("8. 0 and -0", () => {
     const df = $df.dataFrame({ a: [0, -0, 1] });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, true, false], "0 and -0 are equal");
-}
+});
 
 /** 9. NaN and Infinity */
-{
+test("9. NaN and Infinity", () => {
     const df = $df.dataFrame({ a: [Infinity, -Infinity, NaN, Infinity] });
     assertDeepEqual(df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, false, false, true], "first is Infinity");
     assertDeepEqual(df.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, false], "second is -Infinity");
-}
+});
 
 /** 10. Strings including prototype keys __proto__ and constructor */
-{
+test("10. Strings including prototype keys __proto__ and constructor", () => {
     const df = $df.dataFrame({ s: ["__proto__", "constructor", "__proto__", "apple"] });
     assertDeepEqual(df.select($df.col("s").isNDistinct(0).alias("r")).toDict()["r"], [true, false, true, false], "__proto__");
     assertDeepEqual(df.select($df.col("s").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, false], "constructor");
-}
+});
 
 /** 11. Booleans */
-{
+test("11. Booleans", () => {
     const df = $df.dataFrame({ b: [false, true, false, null] });
     const res = df.select($df.col("b").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true, null], "boolean distinct");
-}
+});
 
 /** 12. Date objects including invalid Date */
-{
+test("12. Date objects including invalid Date", () => {
     const d1 = new Date("2025-01-01T00:00:00Z");
     const d2 = new Date("2025-06-15T00:00:00Z");
     const invalid = new Date(NaN);
@@ -112,48 +112,48 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertEqual(res[0], true, "first date matches");
     assertEqual(res[1], false, "second date does not match");
     assertEqual(res[2], true, "duplicate first date matches");
-}
+});
 
 /** 13. BigInt values */
-{
+test("13. BigInt values", () => {
     const df = $df.dataFrame({ bi: [10n, 20n, 10n, 30n] });
     const res = df.select($df.col("bi").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true, false], "BigInt distinct");
-}
+});
 
 /** 14. Sparse array column */
-{
+test("14. Sparse array column", () => {
     const sparse: (number | null)[] = new Array(4);
     sparse[0] = 10;
     sparse[2] = 20;
     const df = $df.dataFrame({ a: sparse });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, null, false, null], "sparse array column");
-}
+});
 
 /** 15. Int32Array column */
-{
+test("15. Int32Array column", () => {
     const df = $df.dataFrame({ a: new Int32Array([10, 20, 10, 30]) });
     const res = df.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, true, false, false], "Int32Array column");
-}
+});
 
 /** 16. Float64Array column */
-{
+test("16. Float64Array column", () => {
     const df = $df.dataFrame({ a: new Float64Array([1.5, 2.5, 1.5, Infinity]) });
     const res = df.select($df.col("a").isNDistinct(-1).alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, false, true], "Float64Array column");
-}
+});
 
 /** 17. Float32Array column */
-{
+test("17. Float32Array column", () => {
     const df = $df.dataFrame({ a: new Float32Array([1, 2, 1, 3]) });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true, false], "Float32Array column");
-}
+});
 
 /** 18. TypedArray subarray with non-zero byteOffset and backing buffer immutability */
-{
+test("18. TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
     const backing = new Int32Array([99, 10, 20, 10, 88]);
     const snapshot = Array.from(backing);
     const sub = backing.subarray(1, 4);
@@ -162,40 +162,40 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true], "subarray isNDistinct");
     assertDeepEqual(Array.from(backing), snapshot, "backing buffer untouched");
-}
+});
 
 /** 19. Zero-row DataFrame preserves Boolean schema */
-{
+test("19. Zero-row DataFrame preserves Boolean schema", () => {
     const df = $df.dataFrame({ a: [] }, { a: DataTypeRegistry.Float64 });
     const out = df.select($df.col("a").isNDistinct(0).alias("r"));
     assertEqual(out.height, 0, "0-row height");
     assertEqual(out.schema["r"], DataTypeRegistry.Boolean, "0-row Boolean schema");
-}
+});
 
 /** 20. Single-row DataFrame */
-{
+test("20. Single-row DataFrame", () => {
     const df = $df.dataFrame({ a: [42] });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true], "single row");
-}
+});
 
 /** 21. Works after slice() */
-{
+test("21. Works after slice()", () => {
     const df = $df.dataFrame({ a: [99, 10, 20, 10, 88] }).slice(1, 4);
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true], "after slice(1, 4)");
-}
+});
 
 /** 22. Works after empty filter() */
-{
+test("22. Works after empty filter()", () => {
     const df = $df.dataFrame({ a: [1, 2, 3] }).filter($df.col("a").gt(100));
     const out = df.select($df.col("a").isNDistinct(0).alias("r"));
     assertEqual(out.height, 0, "empty filter height");
     assertEqual(out.schema["r"], DataTypeRegistry.Boolean, "empty filter Boolean schema");
-}
+});
 
 /** 23. Interleaved and null-key groupBy().agg() and .over("g") */
-{
+test("23. Interleaved and null-key groupBy().agg() and .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["a", null, "b", "a", null, "b"],
         a: [1, 2, 3, 1, 4, 3]
@@ -204,35 +204,35 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertEqual(overRes.height, 6, "over height");
     const aggRes = df.groupBy("g").agg($df.col("a").isNDistinct(0).sum().alias("cnt")).sort({ by: "g" });
     assertEqual(aggRes.height, 3, "groupBy agg height");
-}
+});
 
 /** 24. Works inside arr.eval() */
-{
+test("24. Works inside arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[1, 2, 1], [5, 6, 5]] });
     const res = df.select($df.col("arr").arr.eval($df.element().isNDistinct(0)).alias("r")).toDict()["r"];
     assertDeepEqual(res, [[true, false, true], [true, false, true]], "arr.eval isNDistinct");
-}
+});
 
 /** 25. withColumns() overwrite and append */
-{
+test("25. withColumns() overwrite and append", () => {
     const df = $df.dataFrame({ a: [1, 2, 1] });
     const appended = df.withColumns($df.col("a").isNDistinct(0).alias("flag"));
     assertDeepEqual(appended.toDict()["a"], [1, 2, 1], "append keeps original");
     assertDeepEqual(appended.toDict()["flag"], [true, false, true], "append adds flag");
     const overwritten = df.withColumns($df.col("a").isNDistinct(0).alias("a"));
     assertDeepEqual(overwritten.toDict()["a"], [true, false, true], "overwrite replaces a");
-}
+});
 
 /** 26. Default unaliased column name */
-{
+test("26. Default unaliased column name", () => {
     const df = $df.dataFrame({ a: [1, 2] });
     const out = df.select($df.col("a").isNDistinct(0));
     assertEqual(out.columns.length, 1, "single column");
     assertDeepEqual(out.toDict()[out.columns[0]], [true, false], "unaliased values");
-}
+});
 
 /** 27. Missing column throws error citing missing */
-{
+test("27. Missing column throws error citing missing", () => {
     const df = $df.dataFrame({ a: [1, 2] });
     let threw = false;
     try {
@@ -241,36 +241,36 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         threw = /missing/i.test(String(e?.message ?? e));
     }
     assert(threw, "missing column error should mention missing");
-}
+});
 
 /** 28. Cross-DataFrame expression reuse */
-{
+test("28. Cross-DataFrame expression reuse", () => {
     const expr = $df.col("a").isNDistinct(0).alias("r");
     const df1 = $df.dataFrame({ a: [1, 2] });
     const df2 = $df.dataFrame({ a: [9, 9, 8] });
     assertDeepEqual(df1.select(expr).toDict()["r"], [true, false], "reuse df1");
     assertDeepEqual(df2.select(expr).toDict()["r"], [true, true, false], "reuse df2");
-}
+});
 
 /** 29. Materialized source immutability */
-{
+test("29. Materialized source immutability", () => {
     const src = [10, 20, 10];
     const df = $df.dataFrame({ a: src });
     const res = df.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, true], "result");
     assertDeepEqual(src, [10, 20, 10], "source unchanged");
     assertDeepEqual(df.toDict()["a"], [10, 20, 10], "df unchanged");
-}
+});
 
 /** 30. Downstream expression chaining */
-{
+test("30. Downstream expression chaining", () => {
     const df = $df.dataFrame({ a: [10, 20, 10] });
     const res = df.select($df.col("a").isNDistinct(0).not().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, true, false], "chaining .not()");
-}
+});
 
 /** 31. Large 10,000-row DataFrame */
-{
+test("31. Large 10,000-row DataFrame", () => {
     const N = 10000;
     const vals = new Int32Array(N);
     for (let i = 0; i < N; i++) vals[i] = i % 5;
@@ -284,10 +284,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         if (res[i]) count++;
     }
     assertEqual(count, 2000, "10k count");
-}
+});
 
 /** 32. Leading and trailing nulls excluded from distinct ordering and count */
-{
+test("32. Leading and trailing nulls excluded from distinct ordering and count", () => {
     const df = $df.dataFrame({ a: [null, undefined, 10, 20, null, 10] });
     const res = df.select([
         $df.col("a").isNDistinct(0).alias("d0"),
@@ -303,10 +303,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(res["dm2"], [null, null, true, false, null, true], "-2 skips nulls");
     assertDeepEqual(res["oob_pos"], [null, null, null, null, null, null], "2 is OOB when only 2 non-null distincts");
     assertDeepEqual(res["oob_neg"], [null, null, null, null, null, null], "-3 is OOB when only 2 non-null distincts");
-}
+});
 
 /** 33. Exact OOB boundaries, negative OOB throw, and all-null/null-excluding throw */
-{
+test("33. Exact OOB boundaries, negative OOB throw, and all-null/null-excluding throw", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     assertDeepEqual(df.select($df.col("a").isNDistinct(2).alias("r")).toDict()["r"], [false, false, true], "exact upper in-bounds");
     assertDeepEqual(df.select($df.col("a").isNDistinct(3).alias("r")).toDict()["r"], [null, null, null], "exact upper OOB");
@@ -333,10 +333,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         () => $df.dataFrame({ a: [null, 10, 20] }).select($df.col("a").isNDistinct(2, { nullOnOob: false })).toDicts(),
         "nulls do not count toward distinct length when checking OOB"
     );
-}
+});
 
 /** 34. Unsorted first-appearance order, single-row negative/OOB, and boolean index 1 / -1 */
-{
+test("34. Unsorted first-appearance order, single-row negative/OOB, and boolean index 1 / -1", () => {
     const dfUnsorted = $df.dataFrame({ a: [30, 10, 20, 10] });
     assertDeepEqual(dfUnsorted.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, false, false, false], "unsorted 0");
     assertDeepEqual(dfUnsorted.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, true], "unsorted 1");
@@ -355,10 +355,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(dfBool.select($df.col("b").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, null], "boolean 1");
     assertDeepEqual(dfBool.select($df.col("b").isNDistinct(-1).alias("r")).toDict()["r"], [false, true, false, null], "boolean -1 skips null");
     assertDeepEqual(dfBool.select($df.col("b").isNDistinct(2).alias("r")).toDict()["r"], [null, null, null, null], "boolean 2 OOB");
-}
+});
 
 /** 35. 0/-0 deduplication slot count, -0 first, and NaN matching via SameValueZero */
-{
+test("35. 0/-0 deduplication slot count, -0 first, and NaN matching via SameValueZero", () => {
     const dfZero = $df.dataFrame({ a: [0, -0, 1] });
     assertDeepEqual(dfZero.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [false, false, true], "0 and -0 occupy one slot");
     assertDeepEqual(dfZero.select($df.col("a").isNDistinct(2).alias("r")).toDict()["r"], [null, null, null], "only 2 distincts with 0/-0/1");
@@ -371,10 +371,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(dfNaN.select($df.col("a").isNDistinct(2).alias("r")).toDict()["r"], [false, false, true, true, false], "NaN matches NaN at index 2");
     assertDeepEqual(dfNaN.select($df.col("a").isNDistinct(-1).alias("r")).toDict()["r"], [false, false, true, true, false], "NaN matches NaN at -1");
     assertDeepEqual(dfNaN.select($df.col("a").isNDistinct(3).alias("r")).toDict()["r"], [null, null, null, null, null], "duplicate NaNs occupy one slot");
-}
+});
 
 /** 36. Cross-type collisions (number vs string vs BigInt vs boolean) */
-{
+test("36. Cross-type collisions (number vs string vs BigInt vs boolean)", () => {
     const values = [1, "1", 1n, true, 0, "0", 0n, false];
     const df = $df.dataFrame({ a: values }, { a: DataTypeRegistry.Object });
     for (const idx of [0, 1, 2, 3, 7]) {
@@ -389,10 +389,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         values.map(() => null),
         "cross-type index 8 OOB"
     );
-}
+});
 
 /** 37. String sentinels, key prefixes, prototype keys, whitespace, casing, Unicode NFC/NFD, null bytes, emoji */
-{
+test("37. String sentinels, key prefixes, prototype keys, whitespace, casing, Unicode NFC/NFD, null bytes, emoji", () => {
     const sValues = ["", " ", "null", "undefined", "s:1", "n:1", 1, "toString", "hasOwnProperty", "valueOf"];
     const dfSentinels = $df.dataFrame({ s: sValues });
     assertDeepEqual(dfSentinels.select($df.col("s").isNDistinct(0).alias("r")).toDict()["r"], sValues.map((_, i) => i === 0), "empty string distinct");
@@ -409,10 +409,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(dfUnicode.select($df.col("s").isNDistinct(-1).alias("r")).toDict()["r"], [false, false, false, false, false, false, false, true, false], "emoji -1");
     assertDeepEqual(dfUnicode.select($df.col("s").isNDistinct(-2).alias("r")).toDict()["r"], [false, false, false, false, false, false, true, false, true], "emoji -2");
     assertDeepEqual(dfUnicode.select($df.col("s").isNDistinct(8).alias("r")).toDict()["r"], new Array(9).fill(null), "unicode OOB");
-}
+});
 
 /** 38. Distinct Date instances, timezone-offset equivalence, Invalid Date matching, and Date vs number/NaN */
-{
+test("38. Distinct Date instances, timezone-offset equivalence, Invalid Date matching, and Date vs number/NaN", () => {
     const d1a = new Date("2025-01-01T00:00:00.000Z");
     const d1b = new Date("2025-01-01T01:00:00.000+01:00");
     const d2 = new Date("2025-06-15T00:00:00.000Z");
@@ -429,19 +429,19 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertDeepEqual(dfMixed.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, false, false], "0 distinct from Date(0)");
     assertDeepEqual(dfMixed.select($df.col("a").isNDistinct(2).alias("r")).toDict()["r"], [false, false, false, true, false], "Invalid Date distinct from NaN");
     assertDeepEqual(dfMixed.select($df.col("a").isNDistinct(3).alias("r")).toDict()["r"], [false, false, false, false, true], "NaN distinct from Invalid Date");
-}
+});
 
 /** 39. BigInt precision beyond MAX_SAFE_INTEGER, negatives, and 0n/-0n */
-{
+test("39. BigInt precision beyond MAX_SAFE_INTEGER, negatives, and 0n/-0n", () => {
     const df = $df.dataFrame({ bi: [9007199254740992n, 9007199254740993n, 9007199254740992n, -1n, 0n, -0n] });
     assertDeepEqual(df.select($df.col("bi").isNDistinct(0).alias("r")).toDict()["r"], [true, false, true, false, false, false], "BigInt 2^53");
     assertDeepEqual(df.select($df.col("bi").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false, false, false, false], "BigInt 2^53+1 distinct");
     assertDeepEqual(df.select($df.col("bi").isNDistinct(-1).alias("r")).toDict()["r"], [false, false, false, false, true, true], "BigInt 0n and -0n equal");
     assertDeepEqual(df.select($df.col("bi").isNDistinct(4).alias("r")).toDict()["r"], [null, null, null, null, null, null], "BigInt index 4 OOB");
-}
+});
 
 /** 40. Sparse arrays: leading hole and all-hole column */
-{
+test("40. Sparse arrays: leading hole and all-hole column", () => {
     const leadingHole: (number | null)[] = [];
     leadingHole[1] = 10;
     leadingHole[2] = 20;
@@ -459,10 +459,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         threw = true;
     }
     assert(threw, "all-hole sparse array with nullOnOob=false should throw");
-}
+});
 
 /** 41. TypedArray specials: Int32 min/max, Float64/Float32 NaN/-0/Infinity, empty non-zero-offset subarray */
-{
+test("41. TypedArray specials: Int32 min/max, Float64/Float32 NaN/-0/Infinity, empty non-zero-offset subarray", () => {
     const i32 = new Int32Array([-2147483648, 2147483647, -2147483648, 0]);
     const dfI32 = $df.dataFrame({ a: i32 }, { a: DataTypeRegistry.Int32 });
     assertDeepEqual(dfI32.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, false, true, false], "Int32 min");
@@ -487,10 +487,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     const emptyOut = $df.dataFrame({ a: emptySub }, { a: DataTypeRegistry.Float64 }).select($df.col("a").isNDistinct(0).alias("r"));
     assertEqual(emptyOut.height, 0, "empty subarray height");
     assertEqual(emptyOut.schema["r"], DataTypeRegistry.Boolean, "empty subarray schema is Boolean");
-}
+});
 
 /** 42. slice() edge cases: tail exclusion, shifted index, empty slice, TypedArray slice */
-{
+test("42. slice() edge cases: tail exclusion, shifted index, empty slice, TypedArray slice", () => {
     const dfSlice = $df.dataFrame({ a: [99, 10, 20, 30, 88] }).slice(1, 4);
     assertDeepEqual(dfSlice.select($df.col("a").isNDistinct(1).alias("r")).toDict()["r"], [false, true, false], "slice shifted index 1");
     assertDeepEqual(dfSlice.select($df.col("a").isNDistinct(-1).alias("r")).toDict()["r"], [false, false, true], "slice excludes trailing 88");
@@ -503,10 +503,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     const dfTypedSlice = $df.dataFrame({ a: new Float64Array([99, 10, 20, 10, 88]) }, { a: DataTypeRegistry.Float64 }).slice(1, 4);
     assertDeepEqual(dfTypedSlice.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, false, true], "Float64 slice 0");
     assertDeepEqual(dfTypedSlice.select($df.col("a").isNDistinct(-1).alias("r")).toDict()["r"], [false, true, false], "Float64 slice -1");
-}
+});
 
 /** 43. Non-empty filter(), sort(), and isNDistinct() as a filter() predicate */
-{
+test("43. Non-empty filter(), sort(), and isNDistinct() as a filter() predicate", () => {
     const dfFiltered = $df.dataFrame({ a: [1, 2, 3, 2, 4] }).filter($df.col("a").gt(1));
     assertDeepEqual(dfFiltered.select($df.col("a").isNDistinct(0).alias("r")).toDict()["r"], [true, false, true, false], "non-empty filter excludes 1");
     assertDeepEqual(dfFiltered.select($df.col("a").isNDistinct(-1).alias("r")).toDict()["r"], [false, false, false, true], "non-empty filter -1");
@@ -521,10 +521,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
 
     const dfPredOob = $df.dataFrame({ a: [10, 20] }).filter($df.col("a").isNDistinct(99));
     assertEqual(dfPredOob.height, 0, "all-null OOB predicate drops all rows");
-}
+});
 
 /** 44. Actual value assertions for over(), multi-column over(), mixed-OOB groupBy().agg(), and empty/sliced windows */
-{
+test("44. Actual value assertions for over(), multi-column over(), mixed-OOB groupBy().agg(), and empty/sliced windows", () => {
     const df = $df.dataFrame({
         g: ["a", null, "b", "a", null, "b"],
         a: [1, 2, 3, 1, 4, 3]
@@ -566,10 +566,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     assertEqual(emptyOver.height, 0, "0-row over height");
     assertEqual(emptyOver.schema["r"], DataTypeRegistry.Boolean, "0-row over schema is Boolean");
     assertEqual(dfEmpty.groupBy("g").agg($df.col("a").isNDistinct(0).alias("r")).height, 0, "0-row groupBy height");
-}
+});
 
 /** 45. arr.eval() cross-row isolation, empty inner array, mixed OOB, inner nulls, and negative index */
-{
+test("45. arr.eval() cross-row isolation, empty inner array, mixed OOB, inner nulls, and negative index", () => {
     const df = $df.dataFrame({
         arr: [[1, 2], [2, 1], [null, 5, 6, 5], [], [7]]
     });
@@ -588,10 +588,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         [[false, true], [false, true], [null, false, true, false], [], [true]],
         "arr.eval index -1"
     );
-}
+});
 
 /** 46. Multi-expression isolation, three-valued .not(), and Boolean output schema checks */
-{
+test("46. Multi-expression isolation, three-valued .not(), and Boolean output schema checks", () => {
     const dfMulti = $df.dataFrame({ a: [1, 2, 1], b: [5, 5, 5] });
     const multiOut = dfMulti.select([
         $df.col("a").isNDistinct(0).alias("a0"),
@@ -623,10 +623,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
         assertEqual(sDf.select($df.col("a").isNDistinct(0).alias("r")).schema["r"], DataTypeRegistry.Boolean, "non-empty schema is Boolean");
         assertEqual(sDf.select($df.col("a").isNDistinct(99).alias("r")).schema["r"], DataTypeRegistry.Boolean, "OOB schema is Boolean");
     }
-}
+});
 
 /** 47. Cross-DF expression reuse across OOB transitions and heterogeneous types */
-{
+test("47. Cross-DF expression reuse across OOB transitions and heterogeneous types", () => {
     const expr1 = $df.col("a").isNDistinct(1).alias("r");
     assertDeepEqual($df.dataFrame({ a: [10, 20, 20] }).select(expr1).toDict()["r"], [false, true, true], "reuse in-bounds");
     assertDeepEqual($df.dataFrame({ a: [10, 10] }).select(expr1).toDict()["r"], [null, null], "reuse transitions to OOB");
@@ -636,10 +636,10 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     const emptyOut = $df.dataFrame({ a: [] as number[] }, { a: DataTypeRegistry.Float64 }).select(expr1);
     assertEqual(emptyOut.height, 0, "reuse 0-row height");
     assertEqual(emptyOut.schema["r"], DataTypeRegistry.Boolean, "reuse 0-row schema is Boolean");
-}
+});
 
 /** 48. 10,000-row high-cardinality nullable column with -1 and exact OOB boundary */
-{
+test("48. 10,000-row high-cardinality nullable column with -1 and exact OOB boundary", () => {
     const N = 10000;
     const data: (number | null)[] = new Array(N);
     data[0] = null;
@@ -663,6 +663,6 @@ console.log("Running columnExpressions/mixins/standardExpr/isNDistinct.test.ts..
     for (let i = 0; i < N; i++) {
         assert(Object.is(resOob[i], null), `10k exact OOB row ${i} (null must not inflate distinct count)`);
     }
-}
+});
 
 console.log("ALL columnExpressions/mixins/standardExpr/isNDistinct.test.ts PASSED!");

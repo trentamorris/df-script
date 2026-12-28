@@ -1,4 +1,3 @@
-/** @internalfile */
 import {
     isObj,
     isDetachedBuffer,
@@ -14,7 +13,7 @@ import type { AnyTypedArray } from "../types";
 import type { BinaryValidationOptions, IntOptions } from "./types";
 import { TEXT_ENCODER } from "../constants";
 
-export function isBinaryObj(
+function _isBinaryObj(
     v: unknown
 ): v is Uint8Array | Uint8ClampedArray | ArrayBuffer | SharedArrayBuffer | DataView {
     if (!isObj(v) || isDetachedBuffer(v)) return false;
@@ -35,7 +34,7 @@ export function isValidBinary(
 ): v is Uint8Array | Uint8ClampedArray | ArrayBuffer | SharedArrayBuffer | DataView | string | number[] | AnyTypedArray {
     if (v == null) return false;
     try {
-        if (isBinaryObj(v)) return true;
+        if (_isBinaryObj(v)) return true;
         if (options?.strict) return false;
         if (typeof v === "string") return true;
         if (ArrayBuffer.isView(v)) return !isDetachedBuffer(v);

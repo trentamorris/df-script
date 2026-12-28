@@ -1,4 +1,3 @@
-/** @internalfile */
 import { DANGEROUS_OBJ_PROPERTIES } from "../constants";
 import type { SafeObjPropertyKeyOptions, TypedArrayConstructor } from "./types";
 const _TAG_DATE = "[object Date]";
@@ -7,11 +6,6 @@ const _TAG_SET = "[object Set]";
 const _TAG_MAP = "[object Map]";
 const _TAG_ERROR = "[object Error]";
 const _TAG_URL_PARAMS = "[object URLSearchParams]";
-const _TAG_STRING = "[object String]";
-const _TAG_NUMBER = "[object Number]";
-const _TAG_BOOLEAN = "[object Boolean]";
-const _TAG_BIGINT = "[object BigInt]";
-const _TAG_SYMBOL = "[object Symbol]";
 const _TAG_UINT8ARRAY = "[object Uint8Array]";
 const _TAG_UINT8CLAMPEDARRAY = "[object Uint8ClampedArray]";
 const _TAG_ARRAYBUFFER = "[object ArrayBuffer]";
@@ -23,20 +17,20 @@ const _getProto = (ctor: unknown) => (typeof ctor === "function" ? ctor.prototyp
 const _getGetter = (proto: object | undefined, prop: PropertyKey) =>
     proto ? Object.getOwnPropertyDescriptor(proto, prop)?.get : undefined;
 
-const _dateProto = _getProto(typeof Date === "function" ? Date : undefined);
-const _regExpProto = _getProto(typeof RegExp === "function" ? RegExp : undefined);
-const _setProto = _getProto(typeof Set === "function" ? Set : undefined);
-const _mapProto = _getProto(typeof Map === "function" ? Map : undefined);
+const _dateProto = _getProto(Date);
+const _regExpProto = _getProto(RegExp);
+const _setProto = _getProto(Set);
+const _mapProto = _getProto(Map);
 const _urlParamsProto = _getProto(typeof URLSearchParams === "function" ? URLSearchParams : undefined);
-const _stringProto = _getProto(typeof String === "function" ? String : undefined);
-const _numberProto = _getProto(typeof Number === "function" ? Number : undefined);
-const _booleanProto = _getProto(typeof Boolean === "function" ? Boolean : undefined);
-const _bigIntProto = _getProto(typeof BigInt === "function" ? BigInt : undefined);
-const _symbolProto = _getProto(typeof Symbol === "function" ? Symbol : undefined);
-const _arrayBufferProto = _getProto(typeof ArrayBuffer === "function" ? ArrayBuffer : undefined);
+const _stringProto = _getProto(String);
+const _numberProto = _getProto(Number);
+const _booleanProto = _getProto(Boolean);
+const _bigIntProto = _getProto(BigInt);
+const _symbolProto = _getProto(Symbol);
+const _arrayBufferProto = _getProto(ArrayBuffer);
 const _sharedArrayBufferProto = _getProto(typeof SharedArrayBuffer === "function" ? SharedArrayBuffer : undefined);
-const _dataViewProto = _getProto(typeof DataView === "function" ? DataView : undefined);
-const _typedArrayCtorProto = typeof Uint8Array === "function" ? Object.getPrototypeOf(Uint8Array) : undefined;
+const _dataViewProto = _getProto(DataView);
+const _typedArrayCtorProto = Object.getPrototypeOf(Uint8Array);
 
 export const typedArrayTagGetter = typeof Uint8Array === "function"
     ? _getGetter(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)
@@ -76,7 +70,6 @@ export function isPlainObj(v: unknown): v is Record<PropertyKey, unknown> {
     if (!isObj(v)) return false;
 
     try {
-        // Exclude [object Arguments] and exotic objects whose prototype chain specifies a tag
         if (
             !Object.prototype.hasOwnProperty.call(v, Symbol.toStringTag) &&
             Object.prototype.toString.call(v) !== _TAG_OBJECT
@@ -88,7 +81,6 @@ export function isPlainObj(v: unknown): v is Record<PropertyKey, unknown> {
         if (proto === null) return true;
         if (Object.getPrototypeOf(proto) !== null) return false;
 
-        // Cross-realm safe: verify proto is a true Object.prototype
         if (!Object.prototype.hasOwnProperty.call(proto, "isPrototypeOf")) return false;
 
         const desc = Object.getOwnPropertyDescriptor(proto, "toString");
@@ -122,12 +114,9 @@ export function isClass(v: unknown): v is new (...args: unknown[]) => unknown {
     try {
         const fnStr = Function.prototype.toString.call(v);
 
-        // 1. ES6 class syntax (strips leading comments/whitespace, handles dotted & parameterized decorators)
         const s = fnStr.replace(_LEADING_JS_COMMENTS_REGEX, "");
         if (_CLASS_DECL_REGEX.test(s)) return true;
 
-        // 2. Native constructible classes (Map, Set, Date, Promise, TypedArrays, DataView, WeakRef, etc.)
-        // Non-constructible native builtins (Symbol, BigInt) throw on Reflect.construct and safely return false
         const desc = Object.getOwnPropertyDescriptor(v, "prototype");
         if (desc && !desc.writable && fnStr.includes("[native code]")) {
             const len = _dummyConstructProbes.length;
@@ -230,26 +219,6 @@ export function isError(v: unknown): v is Error {
     }
 
     return false;
-}
-
-export function isStringObj(v: unknown): v is String {
-    return _checkNativeSlot(v, _TAG_STRING, _stringValueOf);
-}
-
-export function isNumberObj(v: unknown): v is Number {
-    return _checkNativeSlot(v, _TAG_NUMBER, _numberValueOf);
-}
-
-export function isBooleanObj(v: unknown): v is Boolean {
-    return _checkNativeSlot(v, _TAG_BOOLEAN, _booleanValueOf);
-}
-
-export function isBigIntObj(v: unknown): v is Object {
-    return _checkNativeSlot(v, _TAG_BIGINT, _bigIntValueOf);
-}
-
-export function isSymbolObj(v: unknown): v is Object {
-    return _checkNativeSlot(v, _TAG_SYMBOL, _symbolValueOf);
 }
 
 export function isDetachedBuffer(v: unknown): boolean {

@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/isoYear.test.ts...");
 
 /** 1. isoYear */
-{
+test("1. isoYear", () => {
     const df = $df.dataFrame([
         { date: "2024-02-29" },
         { date: "2023-03-15" },
@@ -16,4 +17,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/isoYear.test.ts...");
     if (res[1].iy !== 2023) throw new Error("2023 expected");
     if (res[2].iy !== 2026) throw new Error("2027-01-02 expected isoYear 2026");
     if (res[3].iy !== null) throw new Error("null expected");
-}
+});

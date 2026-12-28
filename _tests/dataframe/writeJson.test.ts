@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 declare const process: any;
 declare const require: any;
 declare const __dirname: string;
@@ -13,24 +14,24 @@ const df = new DataFrame([
 ]);
 
 /** 1. Standard JSON array output */
-{
+test("1. Standard JSON array output", () => {
     const jsonStr = df.writeJson();
     const parsed = JSON.parse(jsonStr);
     if (!Array.isArray(parsed) || parsed.length !== 2) throw new Error("JSON array output invalid");
     if (parsed[0].a !== 1 || parsed[1].b !== "world") throw new Error("JSON array values mismatch");
-}
+});
 
 /** 2. NDJSON output */
-{
+test("2. NDJSON output", () => {
     const ndjsonStr = df.writeJson(undefined, { format: "ndjson" });
     const lines = ndjsonStr.split("\n").filter(l => l.trim().length > 0);
     if (lines.length !== 2) throw new Error("NDJSON lines count mismatch");
     const parsedLine0 = JSON.parse(lines[0]);
     if (parsedLine0.a !== 1 || parsedLine0.b !== "hello") throw new Error("NDJSON line 0 mismatch");
-}
+});
 
 /** 3. Writing JSON to a file path */
-{
+test("3. Writing JSON to a file path", () => {
     if (fs && path) {
         const tempFilePath = path.join(__dirname, "temp_test_output.json");
         if (fs.existsSync(tempFilePath)) {
@@ -44,10 +45,10 @@ const df = new DataFrame([
         
         fs.unlinkSync(tempFilePath);
     }
-}
+});
 
 /** 4. Writing JSON to a writable-like object (with .write method) */
-{
+test("4. Writing JSON to a writable-like object (with .write method)", () => {
     let writtenStr = "";
     const mockWritable = {
         write(str: string) {
@@ -56,10 +57,10 @@ const df = new DataFrame([
     };
     df.writeJson(mockWritable);
     if (JSON.parse(writtenStr).length !== 2) throw new Error("writeJson to writable-like object failed");
-}
+});
 
 /** 5. Custom replacer function in writeJson */
-{
+test("5. Custom replacer function in writeJson", () => {
     const dfForReplacer = new DataFrame([{ a: 1, b: "hello" }]);
     const replacerStr = dfForReplacer.writeJson(undefined, {
         replacerOptions: {
@@ -73,10 +74,10 @@ const df = new DataFrame([
     if (parsedReplacer[0].a !== 10 || parsedReplacer[0].b !== "hello") {
         throw new Error("writeJson custom replacer failed");
     }
-}
+});
 
 /** 6. Whitelist array replacer in writeJson */
-{
+test("6. Whitelist array replacer in writeJson", () => {
     const dfForReplacer = new DataFrame([{ a: 10, b: "hello" }]);
     const whitelistStr = dfForReplacer.writeJson(undefined, {
         replacerOptions: {
@@ -87,10 +88,10 @@ const df = new DataFrame([
     if (parsedWhitelist[0].a !== undefined || parsedWhitelist[0].b !== "hello") {
         throw new Error("writeJson custom array replacer failed");
     }
-}
+});
 
 /** 7. Circular reference handling in writeJson */
-{
+test("7. Circular reference handling in writeJson", () => {
     const circularObj: any = { id: 1 };
     circularObj.self = circularObj;
     const dfCircular = new DataFrame([{ id: 1, self: circularObj }]);
@@ -99,4 +100,4 @@ const df = new DataFrame([
     if (parsedDfCircular[0].self.self !== "[Circular]") {
         throw new Error("df.writeJson failed to forward handleCircular option");
     }
-}
+});

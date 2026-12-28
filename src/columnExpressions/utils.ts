@@ -35,7 +35,7 @@ const _isNumericOperand = (v: unknown) => typeof v === "number" || typeof v === 
  * Normalizes a single unary value (coercing Date instances to getTime if valid)
  * and executes the operation callback.
  */
-export function evalUnaryOp(
+function _evalUnaryOp(
     v: unknown,
     fn: (a: unknown) => unknown,
     numeric: boolean = false
@@ -57,7 +57,7 @@ export function evalUnaryOp(
  * Normalizes binary values (coercing Date instances to getTime if valid)
  * and executes the operation callback.
  */
-export function evalBinaryOp(
+function _evalBinaryOp(
     v: unknown,
     r: unknown,
     fn: (a: unknown, b: unknown) => unknown,
@@ -84,7 +84,7 @@ export function kleeneUnary(fn: (v: unknown) => unknown, options?: KleeneOpOptio
         const height = vArray.length;
         const result = new Array(height);
         for (let i = 0; i < height; i++) {
-            result[i] = evalUnaryOp(vArray[i], fn, numeric);
+            result[i] = _evalUnaryOp(vArray[i], fn, numeric);
         }
         return result;
     };
@@ -103,16 +103,16 @@ export function kleeneBinary(expr: IExpr, other: unknown, fn: (v: unknown, r: un
                 const rLen = rResolved.length;
                 const broadcast = new Array(rLen);
                 for (let i = 0; i < rLen; i++) {
-                    broadcast[i] = evalBinaryOp(v0, rResolved[i], fn, numeric, propagateNulls);
+                    broadcast[i] = _evalBinaryOp(v0, rResolved[i], fn, numeric, propagateNulls);
                 }
                 return broadcast;
             }
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved[i], fn, numeric, propagateNulls);
+                result[i] = _evalBinaryOp(vArray[i], rResolved[i], fn, numeric, propagateNulls);
             }
         } else {
             for (let i = 0; i < height; i++) {
-                result[i] = evalBinaryOp(vArray[i], rResolved, fn, numeric, propagateNulls);
+                result[i] = _evalBinaryOp(vArray[i], rResolved, fn, numeric, propagateNulls);
             }
         }
         return result;
@@ -195,7 +195,7 @@ export function evaluateArgsMatrix(
     return { evaluatedArrays, isCol };
 }
 
-export function buildCanonicalSet(vals: unknown): Set<string> {
+function _buildCanonicalSet(vals: unknown): Set<string> {
     const set = new Set<string>();
     const arr = isArrayOrTypedArray(vals) ? vals : [vals];
     for (let j = 0; j < arr.length; j++) set.add(toCanonicalString(arr[j]));
@@ -206,7 +206,7 @@ export function computeIsIn(vArray: ArrayLike<unknown>, columns: unknown, values
     const height = vArray.length;
     const exprValues = isExpr(values);
     const resolved = exprValues ? evaluateExpression(values, columns as ColumnDict, height) : null;
-    const staticSet = exprValues ? null : buildCanonicalSet(values);
+    const staticSet = exprValues ? null : _buildCanonicalSet(values);
     const result = new Array(height);
 
     for (let i = 0; i < height; i++) {
@@ -215,7 +215,7 @@ export function computeIsIn(vArray: ArrayLike<unknown>, columns: unknown, values
             result[i] = null;
             continue;
         }
-        const set = staticSet ?? buildCanonicalSet(resolved![i]);
+        const set = staticSet ?? _buildCanonicalSet(resolved![i]);
         result[i] = set.has(toCanonicalString(v));
     }
     return result;

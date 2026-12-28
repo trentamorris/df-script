@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 import { $df } from "df-script";
 
 console.log("Running dataframe/partitionBy.test.ts...");
@@ -9,7 +10,7 @@ const df = $df.dataFrame({
     });
 
 /** 1. Basic array partitioning */
-{
+test("1. Basic array partitioning", () => {
         const partitions = df.partitionBy("dept");
         if (!Array.isArray(partitions) || partitions.length !== 3) {
             throw new Error(`Expected 3 partitions, got ${partitions?.length}`);
@@ -34,23 +35,23 @@ const df = $df.dataFrame({
         const p2 = partitions[2];
         if (p2.height !== 1) throw new Error(`Partition 2 expected height 1, got ${p2.height}`);
         if (p2.toDict().name[0] !== "David") throw new Error("Partition 2 name mismatch");
-}
+});
 
 /** 2. Partitioning as dictionary */
-{
+test("2. Partitioning as dictionary", () => {
         const dict = df.partitionBy("dept", { asDict: true });
         if (typeof dict !== "object" || dict == null) throw new Error("Expected dictionary output");
         if (Object.keys(dict).length !== 3) throw new Error("Expected 3 dictionary keys");
-}
+});
 
 /** 3. Partitioning by expression (e.g. $df.col("dept")) */
-{
+test("3. Partitioning by expression (e.g. $df.col(\"dept\"))", () => {
         const exprParts = df.partitionBy($df.col("dept"));
         if (exprParts.length !== 3) throw new Error(`Expected 3 partitions via expression, got ${exprParts.length}`);
-}
+});
 
 /** 4. Multi-column partitionBy */
-{
+test("4. Multi-column partitionBy", () => {
         const multiDf = $df.dataFrame({
             cat: ["A", "A", "B", "B"],
             sub: [1, 2, 1, 1],
@@ -58,10 +59,10 @@ const df = $df.dataFrame({
         });
         const multiParts = multiDf.partitionBy(["cat", "sub"]);
         if (multiParts.length !== 3) throw new Error(`Expected 3 partitions for multi-column, got ${multiParts.length}`);
-}
+});
 
 /** 5. Empty dataframe partitioning */
-{
+test("5. Empty dataframe partitioning", () => {
         const emptyDf = $df.dataFrame({
             k: [] as string[],
             v: [] as number[]
@@ -71,10 +72,10 @@ const df = $df.dataFrame({
 
         const emptyDict = emptyDf.partitionBy("k", { asDict: true });
         if (Object.keys(emptyDict).length !== 0) throw new Error("Empty DataFrame partition should produce empty dict");
-}
+});
 
 /** 6. Invalid column error */
-{
+test("6. Invalid column error", () => {
         let threw = false;
         try {
             df.partitionBy("non_existent" as any);
@@ -82,5 +83,5 @@ const df = $df.dataFrame({
             threw = true;
         }
         if (!threw) throw new Error("Expected partitionBy to throw for invalid column name");
-}
+});
 

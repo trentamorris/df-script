@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/totalMinutes.test.ts...");
 
 /** 1. totalMinutes */
-{
+test("1. totalMinutes", () => {
     const df = $df.dataFrame([
         { dur: 60000 },
         { dur: -3600000 },
@@ -14,4 +15,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/totalMinutes.test.ts.
     if (res[0].m !== 1) throw new Error("Expected 1 min");
     if (res[1].m !== -60) throw new Error("Expected -60 min");
     if (res[2].m !== null) throw new Error("Expected null");
-}
+});

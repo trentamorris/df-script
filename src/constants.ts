@@ -4,7 +4,6 @@
 export const NEWLINE = "\n";
 export const CARRIAGE_RETURN = "\r";
 export const UTF8_BOM = "\ufeff";
-export const NEWLINE_PATTERN = "\\r\\n|\\n|\\r";
 export const NEWLINE_REGEX = /\r\n|\n|\r/;
 
 /** Reusable singleton TextEncoder instance for UTF-8 string encoding across the codebase. */
@@ -53,7 +52,7 @@ export const DANGEROUS_OBJ_PROPERTIES = Object.freeze([
 ] as const);
 
 /** Maximum allowable length for a single JavaScript array (2^32 - 1). */
-export const MAX_JS_ARRAY_LENGTH = 4_294_967_295;
+const _MAX_JS_ARRAY_LENGTH = 4_294_967_295;
 
 /** 64-bit Integer Boundaries */
 export const INT64_MIN = -9_223_372_036_854_775_808n;
@@ -62,8 +61,6 @@ export const UINT64_MIN = 0n;
 export const UINT64_MAX = 18_446_744_073_709_551_615n;
 
 /** JavaScript Safe Integer Boundaries (Number.MIN_SAFE_INTEGER & Number.MAX_SAFE_INTEGER) */
-export const SAFE_INT_MIN = -9_007_199_254_740_991;
-export const SAFE_INT_MAX = 9_007_199_254_740_991;
 export const SAFE_BIGINT_MIN = -9_007_199_254_740_991n;
 export const SAFE_BIGINT_MAX = 9_007_199_254_740_991n;
 
@@ -72,7 +69,7 @@ export const SAFE_BIGINT_MAX = 9_007_199_254_740_991n;
 export const INT32_MIN = -2_147_483_648;
 export const INT32_MAX = 2_147_483_647;
 export const UINT32_MIN = 0;
-export const UINT32_MAX = MAX_JS_ARRAY_LENGTH;
+export const UINT32_MAX = _MAX_JS_ARRAY_LENGTH;
 
 export const INT16_MIN = -32_768;
 export const INT16_MAX = 32_767;
@@ -88,8 +85,6 @@ export const UINT8_MAX = 255;
 export const MAX_C0_CONTROL_CODE = 0x1f;
 export const ASCII_DEL_CODE = 0x7f;
 export const SURROGATE_HIGH_MIN_CODE = 0xd800;
-export const SURROGATE_HIGH_MAX_CODE = 0xdbff;
-export const SURROGATE_LOW_MIN_CODE = 0xdc00;
 export const SURROGATE_LOW_MAX_CODE = 0xdfff;
 
 /** Named escape mappings for common control characters */

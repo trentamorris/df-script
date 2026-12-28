@@ -34,21 +34,21 @@ export type DurationComponentArg = IntoExpr | number;
  */
 export interface DurationOptions {
     /** Number of days or column expression. */
-    days?: DurationComponentArg;
+    d?: DurationComponentArg;
     /** Number of hours or column expression. */
-    hours?: DurationComponentArg;
-    /** Number of microseconds or column expression. */
-    microseconds?: DurationComponentArg;
-    /** Number of milliseconds or column expression. */
-    milliseconds?: DurationComponentArg;
+    h?: DurationComponentArg;
     /** Number of minutes or column expression. */
-    minutes?: DurationComponentArg;
+    m?: DurationComponentArg;
+    /** Number of milliseconds or column expression. */
+    ms?: DurationComponentArg;
     /** Number of nanoseconds or column expression. */
-    nanoseconds?: DurationComponentArg;
+    ns?: DurationComponentArg;
     /** Number of seconds or column expression. */
-    seconds?: DurationComponentArg;
+    s?: DurationComponentArg;
+    /** Number of microseconds or column expression. */
+    us?: DurationComponentArg;
     /** Number of weeks or column expression. */
-    weeks?: DurationComponentArg;
+    w?: DurationComponentArg;
 }
 
 /**

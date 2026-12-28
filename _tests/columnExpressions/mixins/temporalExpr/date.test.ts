@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/date.test.ts...");
 
 /** 1. date */
-{
+test("1. date", () => {
     const df = $df.dataFrame([
         { datetime_str: "2026-05-25T10:37:16.123Z" },
         { datetime_str: null }
@@ -17,4 +18,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/date.test.ts...");
         throw new Error("Expected truncated date to be midnight UTC");
     }
     if (res[1].d !== null) throw new Error("Expected null for null input");
-}
+});

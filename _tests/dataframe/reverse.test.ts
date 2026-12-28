@@ -1,10 +1,11 @@
+import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
 console.log("Running reverse tests...");
 
 /** 1. Basic reverse test */
-{
+test("1. Basic reverse test", () => {
     const df = new DataFrame([
         { id: 1, name: "Alice" },
         { id: 2, name: "Bob" },
@@ -33,19 +34,19 @@ console.log("Running reverse tests...");
     if (collected[2].id !== 1 || collected[2].name !== "Alice") {
         throw new Error(`Expected third row to be Alice, got ${JSON.stringify(collected[2])}`);
     }
-}
+});
 
 /** 2. Empty DataFrame reverse test */
-{
+test("2. Empty DataFrame reverse test", () => {
     const emptyDf = new DataFrame<any>([], {});
     const reversedEmpty = emptyDf.reverse();
     if (reversedEmpty !== emptyDf) {
         throw new Error("Reversing empty DataFrame should return the same instance");
     }
-}
+});
 
 /** 3. Reverse using column expressions (reverse only column "name" inside withColumns) */
-{
+test("3. Reverse using column expressions (reverse only column \"name\" inside withColumns)", () => {
     const df = new DataFrame([{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }, { id: 3, name: "Charlie" }]);
     const dfExprReversed = df.withColumns(
         $df.col("name").reverse().alias("reversed_name")
@@ -60,6 +61,6 @@ console.log("Running reverse tests...");
     if (exprCollected[2].id !== 3 || exprCollected[2].reversed_name !== "Alice") {
         throw new Error(`Expected id=3, reversed_name=Alice, got ${JSON.stringify(exprCollected[2])}`);
     }
-}
+});
 
 console.log("✓ reverse tests passed!");

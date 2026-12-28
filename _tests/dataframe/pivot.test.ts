@@ -1,9 +1,10 @@
+import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 
 console.log("Running pivot tests...");
 
 /** 1. Basic pivot */
-{
+test("1. Basic pivot", () => {
 
     const df = new DataFrame([
         { year: 2020, month: "Jan", sales: 100 },
@@ -22,10 +23,10 @@ console.log("Running pivot tests...");
 
     if (!y2020 || y2020.Jan !== 100 || y2020.Feb !== 150) throw new Error("2020 pivoted values mismatch");
     if (!y2021 || y2021.Jan !== 200 || y2021.Feb !== 250) throw new Error("2021 pivoted values mismatch");
-}
+});
 
 /** 2. null index key — forms its own distinct row */
-{
+test("2. null index key — forms its own distinct row", () => {
     // Previously null hashed to "" which could merge it with other rows.
     // Now null → "v:null" so it is correctly isolated as its own pivot row.
 
@@ -46,10 +47,10 @@ console.log("Running pivot tests...");
     if (!nullRow) throw new Error("null index row missing from pivot result");
     if (nullRow.A !== 10 || nullRow.B !== 20) throw new Error("null index row values wrong");
     if (!xRow || xRow.A !== 30 || xRow.B !== 40) throw new Error("'X' index row values wrong");
-}
+});
 
 /** 3. null vs empty string index — distinct rows */
-{
+test("3. null vs empty string index — distinct rows", () => {
     // null → "v:null", "" → "s:" — must produce separate index rows.
 
     const dfMixedIdx = new DataFrame([
@@ -66,10 +67,10 @@ console.log("Running pivot tests...");
 
     if (!mNullRow  || mNullRow.A  !== 1) throw new Error("null index pivot value wrong");
     if (!mEmptyRow || mEmptyRow.A !== 2) throw new Error("empty-string index pivot value wrong");
-}
+});
 
 /** 4. null vs string "null" index — distinct rows */
-{
+test("4. null vs string \"null\" index — distinct rows", () => {
     // null → "v:null", "null" (string) → "s:null" — must not collide.
 
     const dfStrNull = new DataFrame([
@@ -86,10 +87,10 @@ console.log("Running pivot tests...");
 
     if (!sNullRow    || sNullRow.A    !== 5) throw new Error("null index pivot value wrong (vs string 'null')");
     if (!sStrNullRow || sStrNullRow.A !== 6) throw new Error("string 'null' index pivot value wrong");
-}
+});
 
 /** 5. Multi-key index with partial nulls */
-{
+test("5. Multi-key index with partial nulls", () => {
     // (a=1, b=null) and (a=1, b=2) must be distinct index rows.
 
     const dfMulti = new DataFrame([
@@ -106,10 +107,10 @@ console.log("Running pivot tests...");
 
     if (!nullIdx || nullIdx.X !== 10) throw new Error("Multi-key null index pivot value wrong");
     if (!twoIdx  || twoIdx.X  !== 20) throw new Error("Multi-key (1,2) index pivot value wrong");
-}
+});
 
 /** 6. Unmatched pivot cells filled with null */
-{
+test("6. Unmatched pivot cells filled with null", () => {
     // A pivot column that only exists for one index row should be null for others.
 
     const dfSparse = new DataFrame([
@@ -126,19 +127,19 @@ console.log("Running pivot tests...");
 
     if (!aRow || aRow.X !== 1 || aRow.Y !== null) throw new Error("Sparse pivot row A wrong");
     if (!bRow || bRow.Y !== 2 || bRow.X !== null) throw new Error("Sparse pivot row B wrong");
-}
+});
 
 /** 7. Empty DataFrame pivot */
-{
+test("7. Empty DataFrame pivot", () => {
     const dfEmpty = new DataFrame([]);
     const dfEmptyPivot = dfEmpty.pivot({ index: "a", columns: "b", values: "c" });
     if (dfEmptyPivot.height !== 0 || dfEmptyPivot.width !== 0) {
         throw new Error("7. Empty DataFrame pivot failed");
     }
-}
+});
 
 /** 8. Numeric and Date pivot column keys */
-{
+test("8. Numeric and Date pivot column keys", () => {
     const dfNumCols = new DataFrame([
         { grp: "item1", quarter: 1, amount: 100 },
         { grp: "item1", quarter: 2, amount: 200 },
@@ -153,10 +154,10 @@ console.log("Running pivot tests...");
     if (!item2 || item2["1"] !== 300 || item2["2"] !== null) {
         throw new Error("8. Numeric pivot values mismatch");
     }
-}
+});
 
 /** 9. Multi-index with 3 columns and Date values */
-{
+test("9. Multi-index with 3 columns and Date values", () => {
     const d1 = new Date("2023-01-01");
     const d2 = new Date("2023-06-01");
     const dfMultiDate = new DataFrame([
@@ -177,6 +178,6 @@ console.log("Running pivot tests...");
     if (!euRow || euRow.HR !== d2 || euRow.IT !== null) {
         throw new Error("9. Date pivot cell values mismatch");
     }
-}
+});
 
 console.log("✓ pivot tests passed!");

@@ -1,10 +1,10 @@
 import { $df } from "df-script";
-import { assertDeepEqual } from "../../../testHelper";
+import { assertDeepEqual, test } from "../../../testHelper";
 
 console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
 /** 1. Evaluate element-wise expression over arrays */
-{
+test("1. Evaluate element-wise expression over arrays", () => {
     const df = $df.dataFrame([
         { numbers: [1, 2, 3] },
         { numbers: [10, 20] },
@@ -18,10 +18,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].doubled, [2, 4, 6], "row 0");
     assertDeepEqual(res[1].doubled, [20, 40], "row 1");
     assertDeepEqual(res[2].doubled, null, "row 2");
-}
+});
 
 /** 2. Composite expression with aggregation on RHS: element().sub(element().mean()) */
-{
+test("2. Composite expression with aggregation on RHS: element().sub(element().mean())", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [10, 20]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().sub($df.element().mean())).alias("centered")
@@ -29,10 +29,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].centered, [-1, 0, 1], "row 0");
     assertDeepEqual(res[1].centered, [-5, 5], "row 1");
-}
+});
 
 /** 3. Outer column reference inside .arr.eval */
-{
+test("3. Outer column reference inside .arr.eval", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [10, 20]], b: [100, 200] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().add($df.col("b"))).alias("res")
@@ -40,10 +40,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].res, [101, 102, 103], "row 0");
     assertDeepEqual(res[1].res, [210, 220], "row 1");
-}
+});
 
 /** 4. Post-aggregation binary op referencing another aggregation */
-{
+test("4. Post-aggregation binary op referencing another aggregation", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().sum().add($df.element().max())).alias("res")
@@ -51,10 +51,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].res, [9], "row 0");
     assertDeepEqual(res[1].res, [14], "row 1");
-}
+});
 
 /** 5. Chained pre-agg + agg + post-agg ops */
-{
+test("5. Chained pre-agg + agg + post-agg ops", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().mul(2).sum().add(10)).alias("res")
@@ -62,10 +62,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].res, [22], "row 0");
     assertDeepEqual(res[1].res, [28], "row 1");
-}
+});
 
 /** 6. Empty array, null cell, and array containing nulls */
-{
+test("6. Empty array, null cell, and array containing nulls", () => {
     const df = $df.dataFrame({ a: [[], null, [1, null, 3]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().sum()).alias("sum_eval"),
@@ -78,10 +78,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].mul_eval, [], "empty mul");
     assertDeepEqual(res[1].mul_eval, null, "null mul");
     assertDeepEqual(res[2].mul_eval, [2, null, 6], "inner null mul");
-}
+});
 
 /** 7. Nested 2D/3D jagged .arr.eval (element-wise & global agg) */
-{
+test("7. Nested 2D/3D jagged .arr.eval (element-wise & global agg)", () => {
     const df = $df.dataFrame({
         a: [
             [[1, 2], [], null, [3, 4, 5]],
@@ -108,10 +108,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].nested_sums, [], "nested_sums row 1");
     assertDeepEqual(res[2].nested_sums, null, "nested_sums row 2");
     assertDeepEqual(res[3].nested_sums, [[0], [0]], "nested_sums row 3");
-}
+});
 
 /** 8. Window expression inside .arr.eval */
-{
+test("8. Window expression inside .arr.eval", () => {
     const df = $df.dataFrame({ a: [[1, 2, 1], [4, 5]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().mul(2).sum().over($df.element())).alias("win")
@@ -119,10 +119,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].win, [4, 4, 4], "row 0");
     assertDeepEqual(res[1].win, [8, 10], "row 1");
-}
+});
 
 /** 9. TypedArrays & JS arrays */
-{
+test("9. TypedArrays & JS arrays", () => {
     const dfI32 = $df.dataFrame({ a: [new Int32Array([-3, 0, 7, 2]), new Int32Array([])] });
     const resI32 = dfI32.withColumns(
         $df.col("a").arr.sort({ descending: true }).alias("desc_sorted"),
@@ -172,10 +172,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(resMixed[0].gt_zero, [10], "mixed null/undef gt_zero");
     assertDeepEqual(resMixed[0].sum_wrapped, [5], "mixed null/undef sum_wrapped");
-}
+});
 
 /** 10. Weird scalars, all-null arrays & empty outer DataFrame */
-{
+test("10. Weird scalars, all-null arrays & empty outer DataFrame", () => {
     const df = $df.dataFrame({
         a: [
             [null, undefined, NaN, Infinity, -Infinity, -0, 0, NaN],
@@ -208,10 +208,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
         $df.col("a").arr.eval($df.element().mul(10)).alias("scaled")
     ).toDicts() as any[];
     assertDeepEqual(emptyRes, [], "empty df");
-}
+});
 
 /** 11. Chained length-changing & reordering ops inside eval */
-{
+test("11. Chained length-changing & reordering ops inside eval", () => {
     const df = $df.dataFrame({
         a: [[5, null, 2, 5, 1, 9, 2, 8], [1], [], [null, null]]
     });
@@ -229,7 +229,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].pipeline, [], "row 1");
     assertDeepEqual(res[2].pipeline, [], "row 2");
     assertDeepEqual(res[3].pipeline, [], "row 3");
-}
+});
 
 /** 12. Namespaced .str.* ops inside eval + chained .arr.* after eval */
 {
@@ -277,7 +277,7 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 }
 
 /** 14. Non-array cell values return null */
-{
+test("14. Non-array cell values return null", () => {
     const df = $df.dataFrame({
         num: [42],
         str: ["hello"],
@@ -295,10 +295,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].str_out, null, "string cell");
     assertDeepEqual(res[0].bool_out, null, "boolean cell");
     assertDeepEqual(res[0].obj_out, null, "object cell");
-}
+});
 
 /** 15. Sparse arrays with holes */
-{
+test("15. Sparse arrays with holes", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = [1, , 3];
     const df = $df.dataFrame({ a: [sparse, new Array(3)] });
@@ -312,10 +312,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     if (res[0].doubled.length !== 3 || res[0].doubled[0] !== 2 || res[0].doubled[2] !== 6) {
         throw new Error("Expected sparse doubled length 3 with [2, _, 6]");
     }
-}
+});
 
 /** 16. Immutability of input arrays and TypedArrays */
-{
+test("16. Immutability of input arrays and TypedArrays", () => {
     const origArr = [3, 1, 2];
     const origTyped = new Int32Array([5, 10, 15]);
     const df = $df.dataFrame({ a: [origArr, origTyped] });
@@ -327,10 +327,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(origArr, [3, 1, 2], "origArr unmutated");
     assertDeepEqual(Array.from(origTyped), [5, 10, 15], "origTyped unmutated");
-}
+});
 
 /** 17. Outer column in post-agg, null/NaN outer values, and nested 2D outer column */
-{
+test("17. Outer column in post-agg, null/NaN outer values, and nested 2D outer column", () => {
     const df = $df.dataFrame({
         a: [[1, 2, 3], [10, 20], [5, 6]],
         b: [100, null, NaN]
@@ -357,10 +357,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     ).toDicts() as any[];
     assertDeepEqual(nestedRes[0].nested_k, [[101, 102], [103, 104]], "nested outer col row 0");
     assertDeepEqual(nestedRes[1].nested_k, [[210]], "nested outer col row 1");
-}
+});
 
 /** 18. Global aggregations (min, max, count, first, last) */
-{
+test("18. Global aggregations (min, max, count, first, last)", () => {
     const df = $df.dataFrame({ a: [[4, 1, 9, 2], [], [null, 5]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().min()).alias("mn"),
@@ -380,10 +380,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].cnt, [0], "empty count");
     assertDeepEqual(res[2].mn, [5], "row 2 min");
     assertDeepEqual(res[2].mx, [5], "row 2 max");
-}
+});
 
 /** 19. Non-element() literal sub-expression */
-{
+test("19. Non-element() literal sub-expression", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [], null] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.lit(7)).alias("lit_eval")
@@ -392,10 +392,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].lit_eval, [7, 7, 7], "lit on non-empty");
     assertDeepEqual(res[1].lit_eval, [], "lit on empty");
     assertDeepEqual(res[2].lit_eval, null, "lit on null");
-}
+});
 
 /** 20. Back-to-back .arr.eval chaining & sibling isolation */
-{
+test("20. Back-to-back .arr.eval chaining & sibling isolation", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
     const res = df.withColumns(
         $df.col("a")
@@ -411,10 +411,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].chained, [50, 60], "row 1 chained");
     assertDeepEqual(res[0].sibling, [0, 1, 2], "row 0 sibling");
     assertDeepEqual(res[1].sibling, [3, 4], "row 1 sibling");
-}
+});
 
 /** 21. Execution contexts: filter and groupBy().agg() */
-{
+test("21. Execution contexts: filter and groupBy().agg()", () => {
     const df = $df.dataFrame({
         g: ["x", "x", "y"],
         a: [[1, 2], [10, 20], [3, 4]]
@@ -430,10 +430,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
         $df.col("a").arr.eval($df.element().sum()).arr.first().sum().alias("group_sum")
     ).sort({ by: "g" }).toDicts() as any[];
     assertDeepEqual(grouped, [{ g: "x", group_sum: 33 }, { g: "y", group_sum: 7 }], "groupBy agg");
-}
+});
 
 /** 22. Boolean element arrays */
-{
+test("22. Boolean element arrays", () => {
     const df = $df.dataFrame({ b: [[true, false, true], [false, false], [], null] });
     const res = df.withColumns(
         $df.col("b").arr.eval($df.element().not()).alias("negated")
@@ -443,10 +443,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].negated, [true, true], "row 1 negated");
     assertDeepEqual(res[2].negated, [], "row 2 empty");
     assertDeepEqual(res[3].negated, null, "row 3 null");
-}
+});
 
 /** 23. Global agg + post-agg (and outer column) on empty array */
-{
+test("23. Global agg + post-agg (and outer column) on empty array", () => {
     const df = $df.dataFrame({
         a: [[], [], [1, 2]],
         b: [100, null, 10]
@@ -462,10 +462,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].sum_plus_b, [100], "empty sum+b");
     assertDeepEqual(res[1].sum_plus_b, [null], "empty sum+null b");
     assertDeepEqual(res[2].sum_plus_b, [13], "non-empty sum+b");
-}
+});
 
 /** 24. Non-agg element-wise op with outer column on empty array */
-{
+test("24. Non-agg element-wise op with outer column on empty array", () => {
     const df = $df.dataFrame({ a: [[], [1, 2]], b: [100, 200] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().add($df.col("b"))).alias("out")
@@ -473,10 +473,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].out, [], "empty elem+b");
     assertDeepEqual(res[1].out, [201, 202], "non-empty elem+b");
-}
+});
 
 /** 25. Statistical global aggs on empty and single-element arrays */
-{
+test("25. Statistical global aggs on empty and single-element arrays", () => {
     const df = $df.dataFrame({ a: [[], [5], [2, 4, 6]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().mean()).alias("mn"),
@@ -493,10 +493,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].med, [5], "single median");
     assertDeepEqual(res[2].mn, [4], "row 2 mean");
     assertDeepEqual(res[2].med, [4], "row 2 median");
-}
+});
 
 /** 26. Pre-agg + agg (and post-agg) on empty array */
-{
+test("26. Pre-agg + agg (and post-agg) on empty array", () => {
     const df = $df.dataFrame({ a: [[], [1, 2, 3]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().mul(2).sum()).alias("scaled_sum"),
@@ -507,10 +507,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].scaled_sum, [12], "non-empty mul(2).sum()");
     assertDeepEqual(res[0].scaled_sum_10, [10], "empty mul(2).sum()+10");
     assertDeepEqual(res[1].scaled_sum_10, [22], "non-empty mul(2).sum()+10");
-}
+});
 
 /** 27. Conditional expression (when/then/otherwise) inside .arr.eval */
-{
+test("27. Conditional expression (when/then/otherwise) inside .arr.eval", () => {
     const df = $df.dataFrame({ a: [[-2, 0, 3, null, 5], [], null] });
     const res = df.withColumns(
         $df.col("a").arr.eval(
@@ -521,10 +521,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].clamped, [0, 0, 3, 0, 5], "row 0 clamped");
     assertDeepEqual(res[1].clamped, [], "row 1 empty");
     assertDeepEqual(res[2].clamped, null, "row 2 null");
-}
+});
 
 /** 28. True 3D jagged nesting */
-{
+test("28. True 3D jagged nesting", () => {
     const df = $df.dataFrame({
         a: [
             [[[1, 2], []], null, [[3]]],
@@ -541,10 +541,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].nested_3d, [[[10, 20], []], null, [[30]]], "3D row 0");
     assertDeepEqual(res[1].nested_3d, [], "3D row 1");
-}
+});
 
 /** 29. Bare outer column reference inside .arr.eval */
-{
+test("29. Bare outer column reference inside .arr.eval", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], []], b: [99, 88] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.col("b")).alias("b_ref")
@@ -552,10 +552,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].b_ref, [99, 99, 99], "non-empty outer col ref");
     assertDeepEqual(res[1].b_ref, [88], "empty outer col ref");
-}
+});
 
 /** 30. filter() reducing array to empty followed by aggregations */
-{
+test("30. filter() reducing array to empty followed by aggregations", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [100, 200]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().filter($df.element().gt(50)).sum()).alias("f_sum"),
@@ -572,10 +572,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].f_cnt, [0], "filtered-empty count");
     assertDeepEqual(res[1].f_sum, [300], "non-empty f_sum");
     assertDeepEqual(res[1].f_cnt, [2], "non-empty f_cnt");
-}
+});
 
 /** 31. Explicit all-null array [null, null] vs empty [] with sum() */
-{
+test("31. Explicit all-null array [null, null] vs empty [] with sum()", () => {
     const df = $df.dataFrame({ a: [[null, null], [], [1, null]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().sum()).alias("s")
@@ -584,10 +584,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].s, [null], "all-null sum");
     assertDeepEqual(res[1].s, [0], "empty sum");
     assertDeepEqual(res[2].s, [1], "partial-null sum");
-}
+});
 
 /** 32. Global agg inside filter() predicate and when/then/otherwise */
-{
+test("32. Global agg inside filter() predicate and when/then/otherwise", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3, 4], [5]], fallback: [-1, -2] });
     const res = df.withColumns(
         $df.col("a").arr.eval(
@@ -604,10 +604,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[1].above_mean, [], "row 1 above_mean");
     assertDeepEqual(res[0].when_agg, [-1, -1, 3, 4], "row 0 when_agg");
     assertDeepEqual(res[1].when_agg, [-2], "row 1 when_agg");
-}
+});
 
 /** 33. Outer column on LHS of binary op with global agg on empty array */
-{
+test("33. Outer column on LHS of binary op with global agg on empty array", () => {
     const df = $df.dataFrame({ a: [[], [1, 2]], b: [100, 50] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.col("b").sub($df.element().sum())).alias("diff")
@@ -615,10 +615,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].diff, [null], "empty b - sum()");
     assertDeepEqual(res[1].diff, [47, 47], "non-empty b - sum()");
-}
+});
 
 /** 34. Outer column reference inside filter() predicate */
-{
+test("34. Outer column reference inside filter() predicate", () => {
     const df = $df.dataFrame({
         a: [[1, 5, 10], [2, 4, 6], [1, 2]],
         threshold: [4, 5, null]
@@ -632,20 +632,20 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].gt_thresh, [5, 10], "row 0 gt_thresh");
     assertDeepEqual(res[1].gt_thresh, [6], "row 1 gt_thresh");
     assertDeepEqual(res[2].gt_thresh, [], "row 2 null thresh");
-}
+});
 
 /** 35. Regression: top-level col.filter() outside .arr.eval() still nullifies */
-{
+test("35. Regression: top-level col.filter() outside .arr.eval() still nullifies", () => {
     const df = $df.dataFrame({ x: [-2, 0, 3, 5] });
     const res = df.select(
         $df.col("x").filter($df.col("x").gt(0)).alias("f")
     ).toDicts() as any[];
 
     assertDeepEqual(res.map((r) => r.f), [null, null, 3, 5], "top-level filter nullifies");
-}
+});
 
 /** 36. Chained filter().mul(2) then filter() via back-to-back .arr.eval() */
-{
+test("36. Chained filter().mul(2) then filter() via back-to-back .arr.eval()", () => {
     const df = $df.dataFrame({ a: [[-1, 1, 2, 3, 4], [0, -5]] });
     const res = df.withColumns(
         $df.col("a")
@@ -656,10 +656,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].chained_filter, [6, 8], "row 0 chained_filter");
     assertDeepEqual(res[1].chained_filter, [], "row 1 chained_filter");
-}
+});
 
 /** 37. filter() inside nested 2D .arr.eval() */
-{
+test("37. filter() inside nested 2D .arr.eval()", () => {
     const df = $df.dataFrame({
         m: [[[-1, 2, 3], [-5, -1], [0, 10]]]
     });
@@ -670,10 +670,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     ).toDicts() as any[];
 
     assertDeepEqual(res[0].nested_pos, [[2, 3], [], [10]], "nested 2D filter");
-}
+});
 
 /** 38. Multiple outer columns in one eval */
-{
+test("38. Multiple outer columns in one eval", () => {
     const df = $df.dataFrame({
         a: [[1, 2, 3], [4, 5]],
         scale: [10, 2],
@@ -687,10 +687,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].affine, [11, 21, 31], "row 0 affine");
     assertDeepEqual(res[1].affine, [5, 7], "row 1 affine");
-}
+});
 
 /** 39. Self-referencing the target column inside .arr.eval() */
-{
+test("39. Self-referencing the target column inside .arr.eval()", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [10, 20]] });
     const res = df.withColumns(
         $df.col("a").arr.eval(
@@ -700,10 +700,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].plus_len, [4, 5, 6], "row 0 plus_len");
     assertDeepEqual(res[1].plus_len, [12, 22], "row 1 plus_len");
-}
+});
 
 /** 40. Non-existent outer column throws error */
-{
+test("40. Non-existent outer column throws error", () => {
     const df = $df.dataFrame({ a: [[1, 2]] });
     let threw = false;
     try {
@@ -714,10 +714,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
         threw = true;
     }
     if (!threw) throw new Error("Expected missing outer column to throw");
-}
+});
 
 /** 41. Positional / stateful ops (shift, cumSum) inside .arr.eval() */
-{
+test("41. Positional / stateful ops (shift, cumSum) inside .arr.eval()", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], [5], [], [1, null, 3]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().shift(1)).alias("shifted"),
@@ -730,10 +730,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].csum, [1, 3, 6], "row 0 cumSum");
     assertDeepEqual(res[1].csum, [5], "single cumSum");
     assertDeepEqual(res[2].csum, [], "empty cumSum");
-}
+});
 
 /** 42. Window (.over()) edge cases: empty, null row, nulls inside array */
-{
+test("42. Window (.over()) edge cases: empty, null row, nulls inside array", () => {
     const df = $df.dataFrame({ a: [[], null, [1, null, 1, null]] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().sum().over($df.element())).alias("win")
@@ -742,10 +742,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].win, [], "empty win");
     assertDeepEqual(res[1].win, null, "null row win");
     assertDeepEqual(res[2].win, [2, null, 2, null], "nulls inside win");
-}
+});
 
 /** 43. Array of structs / objects with .struct.field() */
-{
+test("43. Array of structs / objects with .struct.field()", () => {
     const df = $df.dataFrame({
         items: [
             [{ x: 1, y: 2 }, { x: 10, y: 20 }],
@@ -760,10 +760,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].xs, [1, 10], "row 0 struct field");
     assertDeepEqual(res[1].xs, [], "row 1 empty");
     assertDeepEqual(res[2].xs, null, "row 2 null");
-}
+});
 
 /** 44. Division by zero propagation */
-{
+test("44. Division by zero propagation", () => {
     const df = $df.dataFrame({ a: [[1, 0, -2]], zero: [0] });
     const res = df.withColumns(
         $df.col("a").arr.eval($df.element().div(0)).alias("div_lit_0"),
@@ -772,10 +772,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].div_lit_0, [null, null, null], "div literal 0");
     assertDeepEqual(res[0].div_col_0, [null, null, null], "div col 0");
-}
+});
 
 /** 45. Large array stack-safety test (100,000 elements) */
-{
+test("45. Large array stack-safety test (100,000 elements)", () => {
     const N = 100_000;
     const big = new Array<number>(N);
     for (let i = 0; i < N; i++) big[i] = i;
@@ -789,10 +789,10 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
     assertDeepEqual(res[0].mn, [0], "large min");
     assertDeepEqual(res[0].mx, [N - 1], "large max");
     assertDeepEqual(res[0].top2, [N - 2, N - 1], "large filter");
-}
+});
 
 /** 46. Nested 2D eval reducing inner sums to outer sum */
-{
+test("46. Nested 2D eval reducing inner sums to outer sum", () => {
     const df = $df.dataFrame({
         m: [[[1, 2], [3, 4, 5]], [[10], []]]
     });
@@ -804,4 +804,4 @@ console.log("Running columnExpressions/mixins/arrayExpr/eval.test.ts...");
 
     assertDeepEqual(res[0].total, [15], "row 0 total");
     assertDeepEqual(res[1].total, [10], "row 1 total");
-}
+});

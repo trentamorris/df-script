@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/millennium.test.ts...");
 
 /** 1. millennium */
-{
+test("1. millennium", () => {
     const d1000 = new Date(0); d1000.setUTCFullYear(1000, 0, 1);
     const df = $df.dataFrame({
         date: [
@@ -19,4 +20,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/millennium.test.ts...
     if (res[1].m !== 2) throw new Error("2000 expected millennium 2");
     if (res[2].m !== 1) throw new Error("1000 expected millennium 1");
     if (res[3].m !== null) throw new Error("null expected null");
-}
+});

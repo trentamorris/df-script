@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/isLeapYear.test.ts...");
 
 /** 1. isLeapYear */
-{
+test("1. isLeapYear", () => {
     const df = $df.dataFrame([
         { date: "2000-01-01T00:00:00Z" }, // 400-yr leap -> true
         { date: "1900-01-01T00:00:00Z" }, // 100-yr non-leap -> false
@@ -24,4 +25,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/isLeapYear.test.ts...
     if (res[3].leap_utc !== false) throw new Error("2023 expected non-leap year");
     if (res[4].leap_utc !== true || res[4].leap_ny !== false) throw new Error("TZ shift leap year failed");
     if (res[5].leap_utc !== null) throw new Error("null expected null");
-}
+});

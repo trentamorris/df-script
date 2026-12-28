@@ -1,4 +1,3 @@
-/** @internalfile */
 import type { SafeJsonParseOptions, SafeJsonReplacerOptions, JsonToken } from "./types";
 import { isTypedArray, stepSliceArray } from "./array";
 import { isObj, isSafeObjPropertyKey, isSet, isMap, isRegExp, isError, isURLSearchParams, isValidDateObj, unboxPrimitiveObj } from "./object";
@@ -19,34 +18,6 @@ function _isWrappedJsonComposite(str: string, options: { trim?: boolean } = {}):
     return (fChar === "{" && lChar === "}") || (fChar === "[" && lChar === "]");
 }
 
-/**
- * Validates whether the given value is a valid JSON or NDJSON string.
- * Leverages single-pass parsing under the hood to ensure zero duplicate loops.
- *
- * @param input - The value to check.
- * @param options - Configuration options for validation.
- */
-export function isJsonString<T = unknown>(
-    input: unknown,
-    options: SafeJsonParseOptions<T> = {}
-): input is string {
-    if (typeof input !== "string") return false;
-
-    return safeJsonParse(input, {
-        ...options,
-        fallback: _INVALID_SYMBOL,
-        onError: undefined
-    }) !== _INVALID_SYMBOL;
-}
-
-/**
- * Safely parses a string containing JSON or NDJSON content in a single pass, returning the parsed value if successful
- * and passing the guard validation. If parsing or validation fails, returns the fallback value (if provided)
- * or the original input.
- *
- * @param input - The value to parse.
- * @param options - Configuration options for parsing and validation.
- */
 export function safeJsonParse<T = unknown, F = unknown>(
     input: unknown,
     options: SafeJsonParseOptions<T, F> = {}
@@ -110,7 +81,7 @@ export function safeJsonParse<T = unknown, F = unknown>(
 
         return result as T | F;
     } catch (err) {
-        try { onError?.(err); } catch { /* ignore user handler errors */ }
+        try { onError?.(err); } catch { }
         return fallbackVal as T | F;
     }
 }
@@ -182,11 +153,6 @@ function _unescapeQuotes(str: string): string {
 }
 
 const _TOKEN_REGEX = /(\.\.|\.)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(\*)|(-?\d*(?::-?\d*){0,2}))\s*\]|([^\.\[]+))/g;
-/**
- * Tokenizes a JSONPath query string (e.g. "$.user.items[0]") into an array 
- * of executable query tokens without polluting global regex state.
- * Returns null if path contains unparsed/invalid syntax fragments.
- */
 function _tokenizeJsonPath(path: string): JsonToken[] | null {
     if (typeof path !== "string") return null;
     const cleanPath = path.trim().replace(/^\$/, "");
@@ -294,9 +260,6 @@ function _resolveJsonPathStep(item: unknown, tok: JsonToken, next: unknown[]): v
     }
 }
 
-/**
- * Extracts the first match from a JSON string or object using the provided JSONPath expression.
- */
 export function jsonPathMatch(jsonInput: unknown, path: string): string | null {
     if (jsonInput == null || isBlankString(path)) return null;
 

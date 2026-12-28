@@ -1,3 +1,4 @@
+import { test } from "../testHelper";
 import { $df } from "df-script";
 
 console.log("Running functions/coalesce.test.ts...");
@@ -9,7 +10,7 @@ const df = $df.dataFrame({
 });
 
 /** 1. Basic coalesce with columns and static literal */
-{
+test("1. Basic coalesce with columns and static literal", () => {
     const res1 = df.select([
         $df.coalesce($df.col("a"), $df.col("b"), $df.col("c"), 999).alias("coalesced")
     ]).toDicts();
@@ -18,10 +19,10 @@ const df = $df.dataFrame({
     if (res1[1].coalesced !== 20) throw new Error("Row 1 coalesce failed");
     if (res1[2].coalesced !== 300) throw new Error("Row 2 coalesce failed");
     if (res1[3].coalesced !== 999) throw new Error("Row 3 coalesce failed");
-}
+});
 
 /** 2. Coalesce with array argument */
-{
+test("2. Coalesce with array argument", () => {
     const res2 = df.select([
         $df.coalesce([$df.col("a"), $df.col("b"), $df.lit(42)]).alias("coalesced_arr")
     ]).toDicts();
@@ -29,14 +30,14 @@ const df = $df.dataFrame({
     if (res2[0].coalesced_arr !== 1 || res2[1].coalesced_arr !== 20 || res2[2].coalesced_arr !== 42) {
         throw new Error("Coalesce array syntax failed: " + JSON.stringify(res2));
     }
-}
+});
 
 /** 3. Coalesce with string column names via CoalesceArg */
-{
+test("3. Coalesce with string column names via CoalesceArg", () => {
     const res3 = df.select([
         $df.coalesce([$df.col("a"), $df.col("b"), $df.col("c"), 777]).alias("coalesced_names")
     ]).toDicts();
     if (res3[0].coalesced_names !== 1 || res3[1].coalesced_names !== 20 || res3[2].coalesced_names !== 300 || res3[3].coalesced_names !== 777) {
         throw new Error("Coalesce string column names failed: " + JSON.stringify(res3));
     }
-}
+});

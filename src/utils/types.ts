@@ -403,17 +403,6 @@ export interface IsArrayOfTypeOptionsParams {
 }
 
 /**
- * Configuration options for `_isUnicodeSurrogate()`.
- */
-export interface IsUnicodeSurrogateOptions {
-    /**
-     * Which surrogate code units to match: `"all"`, `"high"` (`0xD800..0xDBFF`), or `"low"` (`0xDC00..0xDFFF`).
-     * @default "all"
-     */
-    type?: UnicodeSurrogateType;
-}
-
-/**
  * Configuration options for `isValidBigInt()`.
  */
 export interface IsValidBigIntOptions {

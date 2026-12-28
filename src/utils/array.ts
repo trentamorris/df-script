@@ -772,7 +772,7 @@ function _computeRanks(arr: Float64Array): Float64Array {
     return ranks;
 }
 
-export function computeCorrelationOfFlatArrays(
+function _computeCorrelationOfFlatArrays(
     xArr: ArrayLike<number>,
     yArr: ArrayLike<number>,
     count: number
@@ -788,7 +788,7 @@ export function computeSpearmanCorrelation(pairs: ColumnData<[unknown, unknown]>
     const xRanks = _computeRanks(xArr.subarray(0, count));
     const yRanks = _computeRanks(yArr.subarray(0, count));
 
-    return computeCorrelationOfFlatArrays(xRanks, yRanks, count);
+    return _computeCorrelationOfFlatArrays(xRanks, yRanks, count);
 }
 
 export function computeDotProduct(pairs: ColumnData<[unknown, unknown]>): number | null {

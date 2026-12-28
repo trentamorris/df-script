@@ -1,9 +1,10 @@
+import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
 console.log("Running columnExpressions/mixins/temporalExpr/century.test.ts...");
 
 /** 1. century */
-{
+test("1. century", () => {
     const d1000 = new Date(0); d1000.setUTCFullYear(1000, 0, 1);
     const d100 = new Date(0); d100.setUTCFullYear(100, 0, 1);
     const d1 = new Date(0); d1.setUTCFullYear(1, 0, 1);
@@ -34,4 +35,4 @@ console.log("Running columnExpressions/mixins/temporalExpr/century.test.ts...");
     if (res[7].c !== 1) throw new Error("100 expected century 1");
     if (res[8].c !== 1) throw new Error("1 expected century 1");
     if (res[9].c !== null) throw new Error("null expected century null");
-}
+});
