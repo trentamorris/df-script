@@ -1,4 +1,4 @@
-# df-script API Reference (v2.7.0)
+# df-script API Reference (v2.8.0)
 
 > A zero-dependency, high-performance, expression-based DataFrame library for TypeScript/JavaScript.
 
@@ -52,7 +52,7 @@ import { $df } from "https://cdn.jsdelivr.net/npm/df-script/+esm";
   - Dual ESM (`dist/index.mjs`) & CommonJS (`dist/index.js`) distribution.
   - Standards-compliant ES2020+.
 - **Target Platforms & Runtimes**:
-  - Node.js (14+), Bun, Deno, etc.
+  - Node.js (18+), Bun, Deno, etc.
   - Modern browsers (Chrome, Safari, Firefox, Edge, ...).
   - Edge runtimes (Cloudflare Workers, Fastly Compute, AWS Lambda, ...) and Web Workers.
 - **UI Frameworks & Bundlers**:
