@@ -84,8 +84,10 @@ async function runBrowserTestSuite(browserMeta) {
         };
 
         // Execute entire bundled test suite inside browser DOM and return per-file results
+        globalThis.__dfBrowserResults = [];
         const runner = new Function(code);
-        return runner();
+        runner();
+        return globalThis.__dfBrowserResults;
       }, browserBundleCode);
 
       if (errors.length > 0) {

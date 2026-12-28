@@ -54,7 +54,7 @@ export function writePerFileTestEntry(outPath, testsDir, files, options = {}) {
         : `__emit(res);`;
 
     const finish = collectMode
-        ? `return __results;`
+        ? `globalThis.__dfBrowserResults = __results;`
         : `if (__resultsFailed > 0) globalThis.process?.exit?.(1);`;
 
     const code = `const __tests = [\n${entries}\n];\n`
