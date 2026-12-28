@@ -5,6 +5,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { formatBar, OUTPUT_WIDTH, printHeader, printResultRow, RULE, SPINNER_FRAMES } from "./test-format.mjs";
+import { collectBrowserTestFiles, writePerFileTestEntry } from "./generate-test-entry.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -63,11 +64,17 @@ function _runCommand(cmd, args) {
 }
 
 async function runExternalRuntimes() {
-    printHeader(`RUNNING RUNTIME TEST SUITE (deno)`, { banner: true });
+    const startAll = Date.now();
+    const browserEntry = path.join(testsDir, "run_all_browser_tests.ts");
+    const files = collectBrowserTestFiles(browserEntry, testsDir);
+    const entryPath = path.join(rootDir, "dist", "deno-per-file-entry.js");
+    writePerFileTestEntry(entryPath, testsDir, files, { collectMode: false });
+
+        printHeader(`RUNNING ${files.length} TEST FILES (deno)`, { banner: true });
 
         const bundle = await _runCommand("npx", [
             "esbuild",
-            "_tests/run_all_browser_tests.ts",
+            entryPath,
             "--bundle",
             "--platform=neutral",
             "--format=esm",
@@ -78,123 +85,149 @@ async function runExternalRuntimes() {
             "--external:path",
             "--ignore-annotations",
         ]);
-        let res;
         if (!bundle.ok) {
-            res = bundle;
-        } else {
-            const run = await _runCommand("deno", ["run", "-A", "dist/deno-test-bundle.mjs"]);
-            res = { ok: run.ok, ms: bundle.ms + run.ms, output: run.output };
+            console.error(bundle.output);
+            process.exit(1);
         }
-            printResultRow("[deno]", "Deno runtime test suite", 0, res.ok, res.ms, 8);
-            if (!res.ok) {
-                console.error(res.output.trim().split("\n").slice(-30).join("\n"));
-                console.log(RULE);
-                console.log("FAILED: 1 of 1 runtime(s) failed.");
-                process.exit(1);
+
+        const failures = [];
+        let done = 0;
+        let totalPass = 0;
+        let totalFail = 0;
+        const pad = String(files.length).length;
+
+        await new Promise((resolve) => {
+            const child = spawn("deno", ["run", "-A", "dist/deno-test-bundle.mjs"], {
+                cwd: rootDir,
+                stdio: ["ignore", "pipe", "pipe"],
+                shell: process.platform === "win32",
+            });
+            const rl = readline.createInterface({ input: child.stdout });
+            rl.on("line", (line) => {
+                if (!line.startsWith("__RESULT__")) return;
+                const res = JSON.parse(line.slice("__RESULT__".length));
+                if (!res.ok) failures.push(res);
+                totalPass += res.pass || 0;
+                totalFail += res.fail || 0;
+                done++;
+                printResultRow(done, res.file, 0, res.ok, res.ms, pad, { pass: res.pass || 0, fail: res.fail || 0 });
+            });
+            child.on("close", () => resolve());
+        });
+
+        const elapsed = ((Date.now() - startAll) / 1000).toFixed(1);
+        const totalPassed = files.length - failures.length;
+        console.log(RULE);
+        console.log(`SUMMARY: ${formatBar(totalPassed, files.length)} (${totalPassed}/${files.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) in ${elapsed}s`);
+        if (failures.length > 0) {
+            console.error(`FAILED (${failures.length}):`);
+            for (const f of failures) {
+                console.error(`  - ${f.file}: ${f.error.split("\n")[0] || "failed"}`);
             }
-            console.log(RULE);
-            console.log("ALL 1 RUNTIME(S) PASSED!");
+        process.exit(1);
+    }
+    console.log(`ALL ${files.length} TEST FILES PASSED!`);
+}
+
+async function main() {
+    if (ONLY_DENO && !ONLY_NODE && !ONLY_BUN) {
+        await runExternalRuntimes();
+        return;
+    }
+    const useBun = ONLY_BUN && !ONLY_NODE;
+    const workerCmd = useBun ? "bun" : tsxBin;
+    const runtimeLabel = useBun ? " (bun)" : "";
+    const startAll = Date.now();
+    const files = discoverTestFiles(testsDir).sort();
+    const concurrency = Math.max(1, Math.min(os.cpus().length, files.length));
+
+    const groups = new Map();
+    const groupRemaining = new Map();
+    for (const f of files) {
+        const idx = f.lastIndexOf("/");
+        const group = idx === -1 ? "root" : f.slice(0, idx);
+        if (!groups.has(group)) {
+            groups.set(group, []);
+            groupRemaining.set(group, 0);
         }
+        groups.get(group).push(f);
+        groupRemaining.set(group, groupRemaining.get(group) + 1);
+    }
 
-        async function main() {
-                if (ONLY_DENO && !ONLY_NODE && !ONLY_BUN) {
-                    await runExternalRuntimes();
-                    return;
-                }
-                const useBun = ONLY_BUN && !ONLY_NODE;
-                const workerCmd = useBun ? "bun" : tsxBin;
-                const runtimeLabel = useBun ? " (bun)" : "";
-                const startAll = Date.now();
-                const files = discoverTestFiles(testsDir).sort();
-                const concurrency = Math.max(1, Math.min(os.cpus().length, files.length));
+    printHeader(`RUNNING ${files.length} TEST FILES IN ${groups.size} GROUPS (${concurrency} persistent workers)${runtimeLabel}`, { banner: true });
 
-                const groups = new Map();
-                const groupRemaining = new Map();
-                for (const f of files) {
-                    const idx = f.lastIndexOf("/");
-                    const group = idx === -1 ? "root" : f.slice(0, idx);
-                    if (!groups.has(group)) {
-                        groups.set(group, []);
-                        groupRemaining.set(group, 0);
-                    }
-                    groups.get(group).push(f);
-                    groupRemaining.set(group, groupRemaining.get(group) + 1);
-                }
+    const results = new Map();
+    const failures = [];
+    const queue = [...files];
+    let done = 0;
+    let totalPass = 0;
+    let totalFail = 0;
+    let spinIdx = 0;
 
-                printHeader(`RUNNING ${files.length} TEST FILES IN ${groups.size} GROUPS (${concurrency} persistent workers)${runtimeLabel}`, { banner: true });
+    const clearSpinner = () => {
+        if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
+    };
 
-                const results = new Map();
-                const failures = [];
-                const queue = [...files];
-                let done = 0;
-                let totalPass = 0;
-                let totalFail = 0;
-                let spinIdx = 0;
+    const renderSpinner = () => {
+        if (!process.stdout.isTTY) return;
+        const frame = SPINNER_FRAMES[spinIdx++ % SPINNER_FRAMES.length];
+        process.stdout.write(`\r${frame} ${formatBar(done, files.length)} (${done}/${files.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail)`);
+    };
 
-                const clearSpinner = () => {
-                    if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
-                };
+    const spinnerTimer = process.stdout.isTTY ? setInterval(renderSpinner, 80) : null;
 
-                const renderSpinner = () => {
-                    if (!process.stdout.isTTY) return;
-                    const frame = SPINNER_FRAMES[spinIdx++ % SPINNER_FRAMES.length];
-                    process.stdout.write(`\r${frame} ${formatBar(done, files.length)} (${done}/${files.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail)`);
-                };
+    const spawnWorker = () => new Promise((resolve) => {
+        const child = spawn(workerCmd, ["--conditions=@df-script/source", workerScript], {
+            cwd: rootDir,
+            stdio: ["pipe", "pipe", "ignore"],
+            shell: process.platform === "win32",
+        });
 
-                const spinnerTimer = process.stdout.isTTY ? setInterval(renderSpinner, 80) : null;
+        const sendNext = () => {
+            if (queue.length === 0) {
+                child.stdin.end();
+                return;
+            }
+            child.stdin.write(queue.shift() + "\n");
+        };
 
-                const spawnWorker = () => new Promise((resolve) => {
-                        const child = spawn(workerCmd, ["--conditions=@df-script/source", workerScript], {
-                            cwd: rootDir,
-                            stdio: ["pipe", "pipe", "ignore"],
-                            shell: process.platform === "win32",
-                        });
+        const rl = readline.createInterface({ input: child.stdout });
+        rl.on("line", (line) => {
+            if (!line.startsWith("__RESULT__")) return;
+            const res = JSON.parse(line.slice("__RESULT__".length));
+            results.set(res.file, res);
+            if (!res.ok) failures.push(res);
+            totalPass += res.pass || 0;
+            totalFail += res.fail || 0;
+            done++;
 
-                        const sendNext = () => {
-                            if (queue.length === 0) {
-                                child.stdin.end();
-                                return;
-                            }
-                            child.stdin.write(queue.shift() + "\n");
-                        };
+            clearSpinner();
+            printResultRow(done, res.file, 0, res.ok, res.ms, String(files.length).length, { pass: res.pass || 0, fail: res.fail || 0 });
+            renderSpinner();
+            sendNext();
+        });
 
-                        const rl = readline.createInterface({ input: child.stdout });
-                        rl.on("line", (line) => {
-                            if (!line.startsWith("__RESULT__")) return;
-                            const res = JSON.parse(line.slice("__RESULT__".length));
-                            results.set(res.file, res);
-                            if (!res.ok) failures.push(res);
-                            totalPass += res.pass || 0;
-                            totalFail += res.fail || 0;
-                            done++;
+        child.on("close", () => resolve());
+        sendNext();
+    });
 
-                            clearSpinner();
-                            printResultRow(done, res.file, 0, res.ok, res.ms, String(files.length).length, { pass: res.pass || 0, fail: res.fail || 0 });
-                            renderSpinner();
-                            sendNext();
-                        });
+    await Promise.all(Array.from({ length: concurrency }, spawnWorker));
 
-                        child.on("close", () => resolve());
-                        sendNext();
-                    });
+    if (spinnerTimer) clearInterval(spinnerTimer);
+    clearSpinner();
 
-                    await Promise.all(Array.from({ length: concurrency }, spawnWorker));
-
-                    if (spinnerTimer) clearInterval(spinnerTimer);
-                    clearSpinner();
-
-                    const elapsed = ((Date.now() - startAll) / 1000).toFixed(1);
-                    const totalPassed = files.length - failures.length;
-                    console.log(RULE);
-                    console.log(`SUMMARY: ${formatBar(totalPassed, files.length)} (${totalPassed}/${files.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) in ${elapsed}s`);
-                    if (failures.length > 0) {
-                        console.error(`FAILED (${failures.length}):`);
-                        for (const f of failures) {
-                            console.error(`  - ${f.file}: ${f.error.split("\n")[0] || "non-zero exit"}`);
-                        }
-                        process.exit(1);
-                    }
-                    console.log(`ALL ${files.length} TEST FILES PASSED!`);
-                }
+    const elapsed = ((Date.now() - startAll) / 1000).toFixed(1);
+    const totalPassed = files.length - failures.length;
+    console.log(RULE);
+    console.log(`SUMMARY: ${formatBar(totalPassed, files.length)} (${totalPassed}/${files.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) in ${elapsed}s`);
+    if (failures.length > 0) {
+        console.error(`FAILED (${failures.length}):`);
+        for (const f of failures) {
+            console.error(`  - ${f.file}: ${f.error.split("\n")[0] || "non-zero exit"}`);
+        }
+        process.exit(1);
+    }
+    console.log(`ALL ${files.length} TEST FILES PASSED!`);
+}
 
 main();
