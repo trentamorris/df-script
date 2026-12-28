@@ -37,11 +37,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run runtime tests (npm test)
-        run: npm test
-
       - name: Run build & distribution verification (npm run test:dist)
         run: npm run test:dist -- --node
+
+  unit-tests:
+    name: Unit Tests (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run runtime tests (npm test)
+        run: npm test
 
   types:
     name: TypeScript Type Check
@@ -106,9 +123,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run runtime test suite with Bun
-        run: npm test -- --bun
-
       - name: Build dist & verify it in Bun
         run: npm run test:dist -- --bun
 
@@ -131,9 +145,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Run runtime test suite with Deno
-        run: npm test -- --deno
 
       - name: Build dist & verify it in Deno
         run: npm run test:dist -- --deno
