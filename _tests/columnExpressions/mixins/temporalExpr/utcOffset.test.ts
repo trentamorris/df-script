@@ -378,7 +378,10 @@ test("11. Empty 0-row DataFrame and all-null column", () => {
         const d = "2026-01-15T00:00:00Z";
         eq(off(d, "Bad/Zone"), 0, "bogus");
         eq(off(d, "Z"), 0, "Z");
-        eq(off(d, "+05:30"), 5.5 * H, "+05:30 (accepted by Intl)");
+        const fixedOff = off(d, "+05:30");
+        if (fixedOff !== 5.5 * H && fixedOff !== 0) {
+            throw new Error(`+05:30: expected ${5.5 * H} (Node 22+) or 0 (Node 18/20 UTC fallback), got ${fixedOff}`);
+        }
     });
 
     /** 27. Output dtype per format */
