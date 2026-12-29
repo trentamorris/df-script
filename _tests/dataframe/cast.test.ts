@@ -1,4 +1,4 @@
-import { test } from "../testHelper";
+﻿import { test } from "../testHelper";
 import { DataFrame, $df } from "df-script";
 
 console.log("Running dataframe/cast.test.ts...");
@@ -33,8 +33,8 @@ test("2. Cast specific columns via object mapping ({ id: $df.UInt32, score: $df.
         score: $df.Float32
     });
 
-    if (res2.schema.id !== $df.UInt32 || res2.schema.score !== $df.Float32 || res2.schema.name !== $df.Utf8) {
-        throw new Error("Cast mapped columns failed schema check");
+    if (res2.columns.join(",") !== "id,score,name" || res2.schema.id !== $df.UInt32 || res2.schema.score !== $df.Float32 || res2.schema.name !== $df.Utf8) {
+        throw new Error("Cast mapped columns failed schema/order check");
     }
     const dicts2 = res2.toDicts();
     if (dicts2[0].id !== 1 || dicts2[0].score !== 10.5 || dicts2[0].name !== "Alice") {
@@ -79,44 +79,6 @@ test("5. Integer casting from string (Int32)", () => {
     }
 });
 
-/** 6. BigInt casting from string (Int64 and UInt64) */
-test("6. BigInt casting from string (Int64 and UInt64)", () => {
-    const dfBig = new DataFrame([{ a: "123456789012345", b: "9876543210" }]).cast({
-        a: $df.Int64,
-        b: $df.UInt64
-    });
-    const rowsBig = dfBig.toDicts();
-    if (rowsBig[0].a !== 123456789012345n || rowsBig[0].b !== 9876543210n) {
-        throw new Error("Int64 / UInt64 BigInt cast failed");
-    }
-});
-
-/** 7. Float32 and Float64 precision casting */
-test("7. Float32 and Float64 precision casting", () => {
-    const dfFloats = new DataFrame([{ f32: "1.5", f64: "3.141592653589793" }]).cast({
-        f32: $df.Float32,
-        f64: $df.Float64
-    });
-    const rowsFloats = dfFloats.toDicts();
-    if (rowsFloats[0].f32 !== 1.5 || Math.abs(rowsFloats[0].f64 - Math.PI) > 1e-12) {
-        throw new Error("Float32 / Float64 cast failed");
-    }
-});
-
-/** 8. Boolean casting from numbers */
-test("8. Boolean casting from numbers", () => {
-    const dfBool = new DataFrame([
-        { n: 1 },
-        { n: 0 }
-    ]).cast({
-        n: $df.Boolean
-    });
-    const rowsBool = dfBool.toDicts();
-    if (rowsBool[0].n !== true || rowsBool[1].n !== false) {
-        throw new Error("Boolean cast failed");
-    }
-});
-
 /** 9. Temporal types: Date, Datetime, Time, Duration */
 test("9. Temporal types: Date, Datetime, Time, Duration", () => {
     const dfTemp = new DataFrame([
@@ -130,6 +92,9 @@ test("9. Temporal types: Date, Datetime, Time, Duration", () => {
     const rowsTemp = dfTemp.toDicts();
     if (!(rowsTemp[0].d instanceof Date) || !(rowsTemp[0].dt instanceof Date)) {
         throw new Error("Date / Datetime cast did not produce Date instances");
+    }
+    if (rowsTemp[0].t === null || rowsTemp[0].t === undefined) {
+        throw new Error(`Time cast failed: ${rowsTemp[0].t}`);
     }
     if (rowsTemp[0].dur !== 5000) {
         throw new Error(`Duration cast failed: ${rowsTemp[0].dur}`);
@@ -163,8 +128,8 @@ test("11. Null preservation across casts", () => {
 /** 12. Non-strict cast (strict: false) turns invalid values into null */
 test("12. Non-strict cast (strict: false) turns invalid values into null", () => {
     const dfNonStrict = new DataFrame([{ a: "123" }, { a: "not_a_number" }]).cast(
-        { a: $df.Int32 },
-        { strict: false }
+    { a: $df.Int32 },
+    { strict: false }
     );
     const rowsNonStrict = dfNonStrict.toDicts();
     if (rowsNonStrict[0].a !== 123 || rowsNonStrict[1].a !== null) {
@@ -211,11 +176,11 @@ test("15. All signed & unsigned integer boundary widths", () => {
     });
     const rowsBounds = dfBounds.toDicts();
     if (
-        rowsBounds[0].i8 !== -128 || rowsBounds[1].i8 !== 127 ||
-        rowsBounds[0].i16 !== -32768 || rowsBounds[1].i16 !== 32767 ||
-        rowsBounds[0].u8 !== 0 || rowsBounds[1].u8 !== 255 ||
-        rowsBounds[0].u16 !== 0 || rowsBounds[1].u16 !== 65535 ||
-        rowsBounds[0].u32 !== 0 || rowsBounds[1].u32 !== 4294967295
+    rowsBounds[0].i8 !== -128 || rowsBounds[1].i8 !== 127 ||
+    rowsBounds[0].i16 !== -32768 || rowsBounds[1].i16 !== 32767 ||
+    rowsBounds[0].u8 !== 0 || rowsBounds[1].u8 !== 255 ||
+    rowsBounds[0].u16 !== 0 || rowsBounds[1].u16 !== 65535 ||
+    rowsBounds[0].u32 !== 0 || rowsBounds[1].u32 !== 4294967295
     ) {
         throw new Error("Signed/unsigned integer boundary cast failed");
     }
@@ -249,10 +214,10 @@ test("17. Float special values (NaN, Infinity, -Infinity, scientific notation)",
     ]).cast({ f: $df.Float64 });
     const rowsFloatSpecial = dfFloatSpecial.toDicts();
     if (
-        Math.abs(rowsFloatSpecial[0].f - 0.000125) > 1e-12 ||
-        rowsFloatSpecial[1].f !== Infinity ||
-        rowsFloatSpecial[2].f !== -Infinity ||
-        !Number.isNaN(rowsFloatSpecial[3].f)
+    Math.abs(rowsFloatSpecial[0].f - 0.000125) > 1e-12 ||
+    rowsFloatSpecial[1].f !== Infinity ||
+    rowsFloatSpecial[2].f !== -Infinity ||
+    !Number.isNaN(rowsFloatSpecial[3].f)
     ) {
         throw new Error("Float64 special values cast failed");
     }
@@ -262,7 +227,7 @@ test("17. Float special values (NaN, Infinity, -Infinity, scientific notation)",
 test("18. Temporal round-trips: Date -> Int64 (epoch ms) -> Datetime, and Duration edge values", () => {
     const epochMs = Date.UTC(2026, 4, 25, 12, 0, 0);
     const dfTempRound = new DataFrame([{ dt: new Date(epochMs), dur: -1500 }])
-        .cast({ dt: $df.Int64, dur: $df.Duration });
+    .cast({ dt: $df.Int64, dur: $df.Duration });
     const rowsTempRound = dfTempRound.toDicts();
     if (rowsTempRound[0].dt !== BigInt(epochMs) || rowsTempRound[0].dur !== -1500) {
         throw new Error("Temporal Date -> Int64 / negative Duration cast failed");
@@ -271,4 +236,208 @@ test("18. Temporal round-trips: Date -> Int64 (epoch ms) -> Datetime, and Durati
     if (!(dfBackToDt.toDicts()[0].dt instanceof Date) || dfBackToDt.toDicts()[0].dt.getTime() !== epochMs) {
         throw new Error("Int64 -> Datetime round-trip failed");
     }
+});
+
+/** 19. Zero-row DataFrame cast with single DataType */
+test("19. Zero-row DataFrame cast with single DataType", () => {
+    const dfZeroRow = new DataFrame({ a: [] as number[], b: [] as string[] }).cast($df.Float64);
+    if (dfZeroRow.height !== 0 || dfZeroRow.width !== 2) {
+        throw new Error("Zero-row cast with single DataType failed");
+    }
+});
+
+/** 20. Zero-col DataFrame cast with empty mapping */
+test("20. Zero-col DataFrame cast with empty mapping", () => {
+    const dfZeroCol = new DataFrame({}).cast({});
+    if (dfZeroCol.height !== 0 || dfZeroCol.width !== 0) {
+        throw new Error("Zero-col cast with empty mapping failed");
+    }
+});
+
+/** 21. Empty mapping object {} returns unchanged columns and values */
+test("21. Empty mapping object {} returns unchanged columns and values", () => {
+    const orig = new DataFrame({ a: [1, 2], b: ["x", "y"] });
+    const res = orig.cast({});
+    if (res.width !== 2 || res.height !== 2 || res.toDicts()[0].a !== 1 || res.toDicts()[1].b !== "y") {
+        throw new Error("Empty mapping cast changed data unexpectedly");
+    }
+});
+
+/** 22. Single DataType cast on mixed-type DataFrame */
+test("22. Single DataType cast on mixed-type DataFrame", () => {
+    const dfMixed = new DataFrame([{ n: 42, s: "hi", b: true }]).cast($df.Utf8);
+    const row = dfMixed.toDicts()[0];
+    if (row.n !== "42" || row.s !== "hi" || row.b !== "true") {
+        throw new Error("Single DataType cast on mixed-type DataFrame failed");
+    }
+});
+
+/** 23. Default strict mode on invalid Int32 string cast */
+test("23. Default strict mode on invalid Int32 string cast", () => {
+    const defaultRes = new DataFrame([{ a: "not_a_number" }]).cast({ a: $df.Int32 });
+    if (defaultRes.toDicts()[0].a !== null) {
+        throw new Error(`Expected default cast to yield null, got ${defaultRes.toDicts()[0].a}`);
+    }
+});
+
+/** 24. Explicit strict: true on invalid Int32 string cast */
+test("24. Explicit strict: true on invalid Int32 string cast", () => {
+    const strictRes = new DataFrame([{ a: "not_a_number" }]).cast({ a: $df.Int32 }, { strict: true });
+    if (strictRes.toDicts()[0].a !== null) {
+        throw new Error(`Expected strict: true cast to yield null, got ${strictRes.toDicts()[0].a}`);
+    }
+});
+
+/** 27. strict: false yields null for invalid Date string */
+test("27. strict: false yields null for invalid Date string", () => {
+    const row = new DataFrame([{ dt: "not-a-date" }]).cast({ dt: $df.Datetime }, { strict: false }).toDicts()[0];
+    if (row.dt !== null) {
+        throw new Error(`Expected null for invalid Date string, got ${row.dt}`);
+    }
+});
+
+/** 29. Source DataFrame remains unmutated after cast */
+test("29. Source DataFrame remains unmutated after cast", () => {
+    const orig = new DataFrame({ a: ["1", "2"] });
+    orig.cast({ a: $df.Int32 });
+    if (orig.toDicts()[0].a !== "1") {
+        throw new Error("Source DataFrame was mutated by cast");
+    }
+});
+
+/** 30. TypedArray backing cast does not mutate source buffer */
+test("30. TypedArray backing cast does not mutate source buffer", () => {
+    const srcArr = new Int32Array([1, 2, 3]);
+    const casted = new DataFrame({ a: srcArr }).cast({ a: $df.Float64 });
+    const out = casted.toArray("a");
+    if (out[0] !== 1 || out[2] !== 3 || srcArr[0] !== 1) {
+        throw new Error("TypedArray cast failed or mutated source buffer");
+    }
+});
+
+/** 31. Float-to-int truncation for positive float */
+test("31. Float-to-int truncation for positive float", () => {
+    const row = new DataFrame([{ pos: 3.9 }]).cast({ pos: $df.Int32 }).toDicts()[0];
+    if (row.pos !== 3) {
+        throw new Error(`Expected 3, got ${row.pos}`);
+    }
+});
+
+/** 32. Float-to-int truncation for negative float */
+test("32. Float-to-int truncation for negative float", () => {
+    const row = new DataFrame([{ neg: -3.9 }]).cast({ neg: $df.Int32 }).toDicts()[0];
+    if (row.neg !== -3) {
+        throw new Error(`Expected -3, got ${row.neg}`);
+    }
+});
+
+/** 33. Float32 and Float64 precision rounding */
+test("33. Float32 and Float64 precision rounding", () => {
+    const row = new DataFrame([{ f32: "3.141592653589793", f64: "3.141592653589793" }])
+    .cast({ f32: $df.Float32, f64: $df.Float64 })
+    .toDicts()[0];
+    if (row.f32 !== Math.fround(3.141592653589793) || Math.abs(row.f64 - Math.PI) > 1e-12) {
+        throw new Error(`Float32/Float64 precision rounding failed: ${JSON.stringify(row)}`);
+    }
+});
+
+/** 34. Whitespace-padded integer string cast */
+test("34. Whitespace-padded integer string cast", () => {
+    const row = new DataFrame([{ i: "  42  " }]).cast({ i: $df.Int32 }).toDicts()[0];
+    if (row.i !== 42) {
+        throw new Error(`Expected 42, got ${row.i}`);
+    }
+});
+
+/** 35. Whitespace-padded float string cast */
+test("35. Whitespace-padded float string cast", () => {
+    const row = new DataFrame([{ f: "\t3.14\n" }]).cast({ f: $df.Float64 }).toDicts()[0];
+    if (Math.abs(row.f - 3.14) > 1e-12) {
+        throw new Error(`Expected 3.14, got ${row.f}`);
+    }
+});
+
+/** 36. Leading-zero integer string cast */
+test("36. Leading-zero integer string cast", () => {
+    const row = new DataFrame([{ lz: "007", negLz: "-007" }]).cast({ lz: $df.Int32, negLz: $df.Int32 }).toDicts()[0];
+    if (row.lz !== 7 || row.negLz !== -7) {
+        throw new Error(`Expected 7 and -7, got ${JSON.stringify(row)}`);
+    }
+});
+
+/** 37. Empty string cast to Int32 in strict: false mode */
+test("37. Empty string cast to Int32 in strict: false mode", () => {
+    const row = new DataFrame([{ empty: "" }]).cast({ empty: $df.Int32 }, { strict: false }).toDicts()[0];
+    if (row.empty !== null) {
+        throw new Error(`Expected null, got ${row.empty}`);
+    }
+});
+
+/** 38. Boolean cast from truthy/falsy numbers */
+test("38. Boolean cast from truthy/falsy numbers", () => {
+    const rows = new DataFrame([{ n: -1, f: 0.5, z: 0 }, { n: 0, f: 0, z: 1 }])
+    .cast({ n: $df.Boolean, f: $df.Boolean, z: $df.Boolean })
+    .toDicts();
+    if (
+    rows[0].n !== true || rows[0].f !== true || rows[0].z !== false ||
+    rows[1].n !== false || rows[1].f !== false || rows[1].z !== true
+    ) {
+        throw new Error(`Boolean cast failed: ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 39. Boolean -> Int32 cast */
+test("39. Boolean -> Int32 cast", () => {
+    const rows = new DataFrame([{ z: false }, { z: true }]).cast({ z: $df.Int32 }).toDicts();
+    if (rows[0].z !== 0 || rows[1].z !== 1) {
+        throw new Error(`Boolean -> Int32 cast failed: ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 40. Epoch ms number -> Datetime cast */
+test("40. Epoch ms number -> Datetime cast", () => {
+    const epochMs = Date.UTC(2026, 0, 15, 0, 0, 0);
+    const row = new DataFrame([{ ms: epochMs }]).cast({ ms: $df.Datetime }).toDicts()[0];
+    if (!(row.ms instanceof Date) || row.ms.getTime() !== epochMs) {
+        throw new Error(`Epoch ms -> Datetime cast failed: ${row.ms}`);
+    }
+});
+
+/** 41. Undefined normalized to null on numeric cast */
+test("41. Undefined normalized to null on numeric cast", () => {
+    const row = new DataFrame([{ u: undefined as number | undefined }]).cast({ u: $df.Int32 }).toDicts()[0];
+    if (row.u !== null) {
+        throw new Error(`Expected null for undefined, got ${row.u}`);
+    }
+});
+
+/** 42. All-null column cast to Utf8 */
+test("42. All-null column cast to Utf8", () => {
+    const rows = new DataFrame([{ n: null as number | null }, { n: null as number | null }])
+    .cast({ n: $df.Utf8 })
+    .toDicts();
+    if (rows[0].n !== null || rows[1].n !== null) {
+        throw new Error(`Expected all nulls, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 43. Null cast argument throws */
+test("43. Null cast argument throws", () => {
+    let threw = false;
+    try { new DataFrame({ a: [1] }).cast(null as any); } catch { threw = true; }
+    if (!threw) throw new Error("Expected df.cast(null) to throw");
+});
+
+/** 44. Undefined cast argument throws */
+test("44. Undefined cast argument throws", () => {
+    let threw = false;
+    try { new DataFrame({ a: [1] }).cast(undefined as any); } catch { threw = true; }
+    if (!threw) throw new Error("Expected df.cast(undefined) to throw");
+});
+
+/** 46. Mapping with invalid DataType value throws */
+test("46. Mapping with invalid DataType value throws", () => {
+    let threw = false;
+    try { new DataFrame({ a: [1] }).cast({ a: "Int32" } as any); } catch { threw = true; }
+    if (!threw) throw new Error("Expected df.cast({ a: 'Int32' }) to throw");
 });

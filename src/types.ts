@@ -199,8 +199,8 @@ export type DatetimeTimeUnit = "ms" | "us" | "ns";
  */
 export interface DayOffsetOptions extends IsBusinessDayOptions {
     /**
-     * ISO weekday numbers (`1 = Monday` ... `7 = Sunday`) considered non-business weekend days.
-     * @default [6, 7]
+     * JS weekday numbers (`0 = Sunday` ... `6 = Saturday`, as `getUTCDay()`) considered non-business days. Other values are ignored.
+     * @default []
      */
     excludeWeekdays?: number[];
     /**
@@ -511,8 +511,8 @@ export type IntoExprSeriesArg = IntoExpr[];
  */
 export interface IsBusinessDayOptions {
     /**
-     * ISO weekday numbers (`1 = Monday` ... `7 = Sunday`) considered non-business weekend days.
-     * @default [6, 7]
+     * JS weekday numbers (`0 = Sunday` ... `6 = Saturday`, as `getUTCDay()`) considered non-business days. Other values are ignored.
+     * @default [0, 6]
      */
     excludeWeekdays?: number[];
     /**

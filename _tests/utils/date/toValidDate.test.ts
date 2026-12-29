@@ -33,21 +33,16 @@ test("2. Boxed objects", () => {
 test("3. Numeric & bigint multi-scale epoch auto-detection (positive and negative)", () => {
     const baseSec = 1716200000;
     const baseMs = 1716200000000;
-    const baseUs = 1716200000000000n;
-    const baseNs = 1716200000000000000n;
-    assertEqual(toValidDate(baseSec)?.getTime(), baseMs, "toValidDate numeric seconds failed");
+    assertEqual(toValidDate(baseSec)?.getTime(), baseSec, "toValidDate numeric value treated strictly as ms");
     assertEqual(toValidDate(baseMs)?.getTime(), baseMs, "toValidDate numeric milliseconds failed");
-    assertEqual(toValidDate(baseUs)?.getTime(), baseMs, "toValidDate bigint microseconds failed");
-    assertEqual(toValidDate(baseNs)?.getTime(), baseMs, "toValidDate bigint nanoseconds failed");
-    assertEqual(toValidDate(-baseSec)?.getTime(), -baseMs, "toValidDate negative numeric seconds failed");
-    assertEqual(toValidDate(-baseUs)?.getTime(), -baseMs, "toValidDate negative bigint microseconds failed");
-    assertEqual(toValidDate(-baseNs)?.getTime(), -baseMs, "toValidDate negative bigint nanoseconds failed");
+    assertEqual(toValidDate(-baseSec)?.getTime(), -baseSec, "toValidDate negative numeric value treated strictly as ms");
+    assertEqual(toValidDate(-baseMs)?.getTime(), -baseMs, "toValidDate negative numeric milliseconds failed");
 });
 
-/** 4. BigInt negative epoch normalization */
-test("4. BigInt negative epoch normalization", () => {
+/** 4. BigInt negative epoch treated strictly as ms */
+test("4. BigInt negative epoch treated strictly as ms", () => {
     const negBigIntDate = toValidDate(-1000n);
-    assertEqual(negBigIntDate?.getTime(), -1000000, "Negative bigint epoch sec failed");
+    assertEqual(negBigIntDate?.getTime(), -1000, "Negative bigint epoch ms failed");
 });
 
 /** 5. toValidDate dateOnly: true option */

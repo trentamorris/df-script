@@ -63,7 +63,7 @@ test("5. Circular Reference Handling with custom onCircular", () => {
 
     const customCircReplacer = createSafeJsonReplacer({
         handleCircular: true,
-        onCircular: (_k, v) => ({ $ref: `#/${v.name}` })
+        onCircular: (_k, v: any) => ({ $ref: `#/${v.name}` })
     });
     const customCircSerialized = JSON.parse(JSON.stringify(circularObj, customCircReplacer));
     assertEqual(customCircSerialized.self, { $ref: "#/root" }, "custom onCircular callback override works");
@@ -176,7 +176,7 @@ test("14. Whitelist Array filtering", () => {
 test("15. Custom function replacer composition", () => {
     const multiKeyObj = { a: 1, b: 2, c: 3, d: 4 };
     const composedFnRep = createSafeJsonReplacer({
-        replacer: (k, v) => (k === "b" ? v * 10 : v)
+        replacer: (k, v: any) => (k === "b" ? v * 10 : v)
     });
     assertEqual(JSON.parse(JSON.stringify(multiKeyObj, composedFnRep)), { a: 1, b: 20, c: 3, d: 4 }, "custom function replacer mutates target key");
 });
@@ -371,21 +371,21 @@ test("33. Custom onCircular replacer", () => {
     assertEqual(
         JSON.stringify(selfCircular, createSafeJsonReplacer({
             handleCircular: true,
-            onCircular: (_k, v) => `<Ref to ${v.name}>`
+            onCircular: (_k, v: any) => `<Ref to ${v.name}>`
         })),
         '{"name":"Root","self":"<Ref to Root>"}',
         "uses custom onCircular formatter"
     );
 });
 
-/** 34. Repeated (Non-Circular) Identical Object References (Deduplicated as [Circular] by WeakSet replacer) */
-test("34. Repeated (Non-Circular) Identical Object References (Deduplicated as [Circular] by WeakSet replacer)", () => {
+/** 34. Repeated (Non-Circular) Identical Object References (Preserved by ancestor-stack replacer) */
+test("34. Repeated (Non-Circular) Identical Object References (Preserved by ancestor-stack replacer)", () => {
     const sharedLeaf = { leaf: true };
     const dagObj = { left: sharedLeaf, right: sharedLeaf };
     assertEqual(
         JSON.stringify(dagObj, createSafeJsonReplacer({ handleCircular: true })),
-        '{"left":{"leaf":true},"right":"[Circular]"}',
-        "treats repeated object instances as circular references in single pass"
+        '{"left":{"leaf":true},"right":{"leaf":true}}',
+        "preserves repeated non-circular object instances across sibling branches"
     );
 });
 
@@ -567,7 +567,7 @@ test("49. voidDateReplacement allows native toJSON to handle Date", () => {
 test("50. onTypedArray custom formatter", () => {
     assertEqual(
         JSON.stringify({ bytes: new Uint8Array([0xde, 0xad]) }, createSafeJsonReplacer({
-            onTypedArray: (arr) => Array.from(arr).map((b: any) => b.toString(16)).join("")
+            onTypedArray: (arr: any) => Array.from(arr).map((b: any) => b.toString(16)).join("")
         })),
         '{"bytes":"dead"}',
         "onTypedArray custom formatter"
@@ -665,7 +665,7 @@ test("58. Array Whitelist preserves BigInt serialization", () => {
 test("59. `this` Context Binding in custom replacer", () => {
     let rootContainerSeen = false;
     JSON.stringify({ a: 1 }, createSafeJsonReplacer({
-        replacer(k, v) {
+        replacer(this: any, k, v) {
             if (k === "a" && this.a === 1) rootContainerSeen = true;
             return v;
         }
@@ -811,7 +811,7 @@ test("73. onCustom context, returning undefined to omit property, returning prim
     let onCustomThisChecks: any[] = [];
     const customContextObj = { propA: "testA", propB: 123, propDrop: "remove" };
     const customResult = JSON.stringify(customContextObj, createSafeJsonReplacer({
-        onCustom(k, v) {
+        onCustom(this: any, k, v) {
             onCustomThisChecks.push({ k, v, hasSelf: this?.propA === "testA" });
             if (k === "propDrop") return undefined;
             if (k === "propA") return "MODIFIED_" + v;
@@ -835,8 +835,8 @@ test("74. DAG vs. Circular graphs (multiple references without cycle)", () => {
     const dag = { branchA: { item: leaf }, branchB: { item: leaf }, direct: leaf };
     assertEqual(
         JSON.stringify(dag, createSafeJsonReplacer({ handleCircular: true })),
-        '{"branchA":{"item":{"name":"sharedLeaf","val":42}},"branchB":{"item":"[Circular]"},"direct":"[Circular]"}',
-        "DAG with shared nodes is deduplicated by single-pass WeakSet circular detection"
+        '{"branchA":{"item":{"name":"sharedLeaf","val":42}},"branchB":{"item":{"name":"sharedLeaf","val":42}},"direct":{"name":"sharedLeaf","val":42}}',
+        "DAG with shared nodes is preserved by ancestor-stack circular detection"
     );
 });
 

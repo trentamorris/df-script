@@ -68,14 +68,22 @@ export function assertDeepEqual(actual: unknown, expected: unknown, label: strin
 }
 
 export function test(name: string, fn: () => void): void {
+    const isDist = typeof process !== "undefined" && process.env?.DF_DIST_JSON === "1";
     try {
         fn();
         _recordPass();
+        if (isDist) console.log("__PASS__");
     } catch (err: any) {
         const msg = err instanceof Error ? `${name}: ${err.message}` : `${name}: ${err}`;
-        _recordFail(new Error(msg));
+            if (isDist) {
+                TEST_RESULTS.failed++;
+                TEST_RESULTS.errors[name] = msg;
+                console.log(`__FAIL__${JSON.stringify(msg)}`);
+                return;
+            }
+            _recordFail(new Error(msg));
+        }
     }
-}
 
     export function resetTestResults(): void {
         TEST_RESULTS.passed = 0;
@@ -114,8 +122,8 @@ export function test(name: string, fn: () => void): void {
             const start = Date.now();
             let threw = false;
 
-            console.log = () => {};
-            console.error = () => {};
+            console.log = () => { };
+            console.error = () => { };
             try {
                 loader(path);
             } catch (err: any) {

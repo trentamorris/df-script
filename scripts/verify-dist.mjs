@@ -8,7 +8,7 @@ import { execSync, spawn } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { formatBar, printHeader, printResultRow, SPINNER_FRAMES } from "./test-format.mjs";
+import { createSpinner, formatBar, printFailures, printHeader, printResultRow, SPINNER_FRAMES } from "./test-format.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_ESM = path.join(ROOT_DIR, "build", "dist-tests.mjs");
@@ -79,108 +79,138 @@ async function _runPhase(label, fn) {
 
 printHeader("VERIFYING DIST BUILD", { banner: true });
 
-    const buildMs = await _runPhase("Building dist/ (clean, tsc, esbuild)...", () => new Promise((resolve, reject) => {
-        const child = spawn("npm run clean && tsc --emitDeclarationOnly && node scripts/build.mjs", { cwd: ROOT_DIR, shell: true });
-        let errBuf = "";
-        child.stdout.on("data", () => { });
-        child.stderr.on("data", (chunk) => { errBuf += chunk.toString(); });
-        child.on("close", (code) => {
-            if (code === 0) resolve();
-            else reject(new Error(errBuf || `Build exited with code ${code}`));
-        });
-    }));
-    printResultRow(1, "Build dist/ (clean, tsc, esbuild)", 0, true, buildMs, 1);
-
-    const bundleMs = await _runPhase("Bundling dist tests (ESM & CJS)...", async () => {
-        const mangleCache = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "build", "mangle-cache.json"), "utf8"));
-        const mangledNames = Object.keys(mangleCache).filter((k) => mangleCache[k] !== false);
-        const MANGLE_REGEX = new RegExp(`^(${mangledNames.join("|")})$`);
-        const commonBuild = {
-            entryPoints: [path.join(ROOT_DIR, "_tests", "run_all_dist_tests.ts")],
-            bundle: true,
-            mangleProps: MANGLE_REGEX,
-            mangleCache,
-            external: ["node:*"],
-            ignoreAnnotations: true,
-            logLevel: "warning",
-        };
-        await Promise.all([
-            esbuild.build({ ...commonBuild, platform: "neutral", format: "esm", outfile: OUT_ESM, plugins: [_externalPackage(OUT_ESM)] }),
-            esbuild.build({ ...commonBuild, platform: "node", format: "cjs", outfile: OUT_CJS, plugins: [_externalPackage(OUT_CJS, "require-call")] }),
-        ]);
+const buildMs = await _runPhase("Building dist/ (clean, tsc, esbuild)...", () => new Promise((resolve, reject) => {
+    const child = spawn("npm run clean && tsc --emitDeclarationOnly && node scripts/build.mjs", { cwd: ROOT_DIR, shell: true });
+    let errBuf = "";
+    child.stdout.on("data", () => { });
+    child.stderr.on("data", (chunk) => { errBuf += chunk.toString(); });
+    child.on("close", (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(errBuf || `Build exited with code ${code}`));
     });
-    printResultRow(2, "Bundle dist tests (ESM & CJS)", 0, true, bundleMs, 1);
+}));
+printResultRow(1, "Build dist/ (clean, tsc, esbuild)", 0, true, buildMs, 1);
 
-    const tasks = [];
-    for (const [runtimes, outFile, fmt] of [[ESM_RUNTIMES, OUT_ESM, "esm"], [CJS_RUNTIMES, OUT_CJS, "cjs"]]) {
-        for (let i = 0; i < runtimes.length; i++) {
-            const rt = runtimes[i];
-            if (HAS_FILTER && !((rt.id === "node" && ONLY_NODE) || (rt.id === "bun" && ONLY_BUN) || (rt.id === "deno" && ONLY_DENO))) {
-                continue;
-            }
-            if (!_isInstalled(rt.probe)) {
-                console.log(`⏭  ${rt.name} not installed, skipping`);
-                continue;
-            }
-            tasks.push({ name: rt.name, tag: `${rt.id}/${fmt}`, cmd: `${rt.run} "${outFile}"` });
+const bundleMs = await _runPhase("Bundling dist tests (ESM & CJS)...", async () => {
+    const mangleCache = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "build", "mangle-cache.json"), "utf8"));
+    const mangledNames = Object.keys(mangleCache).filter((k) => mangleCache[k] !== false);
+    const MANGLE_REGEX = new RegExp(`^(${mangledNames.join("|")})$`);
+    const commonBuild = {
+        entryPoints: [path.join(ROOT_DIR, "_tests", "run_all_dist_tests.ts")],
+        bundle: true,
+        mangleProps: MANGLE_REGEX,
+        mangleCache,
+        external: ["node:*"],
+        ignoreAnnotations: true,
+        logLevel: "warning",
+    };
+    await Promise.all([
+        esbuild.build({ ...commonBuild, platform: "neutral", format: "esm", outfile: OUT_ESM, plugins: [_externalPackage(OUT_ESM)] }),
+        esbuild.build({ ...commonBuild, platform: "node", format: "cjs", outfile: OUT_CJS, plugins: [_externalPackage(OUT_CJS, "require-call")] }),
+    ]);
+});
+printResultRow(2, "Bundle dist tests (ESM & CJS)", 0, true, bundleMs, 1);
+
+const tasks = [];
+for (const [runtimes, outFile, fmt] of [[ESM_RUNTIMES, OUT_ESM, "esm"], [CJS_RUNTIMES, OUT_CJS, "cjs"]]) {
+    for (let i = 0; i < runtimes.length; i++) {
+        const rt = runtimes[i];
+        if (HAS_FILTER && !((rt.id === "node" && ONLY_NODE) || (rt.id === "bun" && ONLY_BUN) || (rt.id === "deno" && ONLY_DENO))) {
+            continue;
+        }
+        if (!_isInstalled(rt.probe)) {
+            console.log(`⏭  ${rt.name} not installed, skipping`);
+            continue;
+        }
+        tasks.push({ name: rt.name, tag: `${rt.id}/${fmt}`, cmd: `${rt.run} "${outFile}"` });
+    }
+}
+tasks.push({
+    name: "Shipped .d.ts declarations",
+    tag: "tsc/dts",
+    cmd: "npx tsc --target ES2022 --module ESNext --moduleResolution bundler --strict --noEmit --skipLibCheck --rootDir . _tests/dataframe/select.test-d.ts _tests/dataframe/withColumns.test-d.ts _tests/functions/readJson.test-d.ts",
+});
+
+printHeader(`RUNNING ${tasks.length} DIST CHECKS IN PARALLEL`);
+
+const EXPECTED_RUNNING_LINES = 350;
+
+const startAll = Date.now();
+const maxName = tasks.reduce((max, t) => (t.name.length > max ? t.name.length : max), 0);
+const progress = tasks.map(() => 0);
+const seenCounts = tasks.map(() => 0);
+const currentFiles = tasks.map(() => "");
+const currentStarts = tasks.map(() => 0);
+const currentPass = tasks.map(() => 0);
+const currentFail = tasks.map(() => 0);
+const runtimePass = tasks.map(() => 0);
+const runtimeFail = tasks.map(() => 0);
+const allFailures = [];
+let totalPass = 0;
+let totalFail = 0;
+let done = 0;
+
+const spinner = createSpinner((frame) => {
+    const elapsed = ((Date.now() - startAll) / 1000).toFixed(1);
+    const totalSeen = seenCounts.reduce((sum, s) => sum + s, 0);
+    const totalExpected = tasks.length * EXPECTED_RUNNING_LINES;
+    const lines = [];
+    for (let idx = 0; idx < tasks.length; idx++) {
+        if (currentFiles[idx]) {
+            const countStr = currentFail[idx] > 0
+                ? ` (${currentPass[idx]} pass, ${currentFail[idx]} fail)`
+                : (currentPass[idx] > 0 ? ` (${currentPass[idx]} pass)` : "");
+            lines.push(`  [${tasks[idx].tag}] ${currentFiles[idx]}${countStr}`);
         }
     }
-    tasks.push({
-        name: "Shipped .d.ts declarations",
-        tag: "tsc/dts",
-        cmd: "npx tsc --target ES2022 --module ESNext --moduleResolution bundler --strict --noEmit --skipLibCheck --rootDir . _tests/dataframe/select.test-d.ts _tests/dataframe/withColumns.test-d.ts _tests/functions/readJson.test-d.ts",
-    });
-
-    printHeader(`RUNNING ${tasks.length} DIST CHECKS IN PARALLEL`);
-
-    const EXPECTED_RUNNING_LINES = 350;
-
-    const startAll = Date.now();
-    const maxName = tasks.reduce((max, t) => (t.name.length > max ? t.name.length : max), 0);
-    const progress = tasks.map(() => 0);
-    const currentFiles = tasks.map(() => "");
-    const currentStarts = tasks.map(() => 0);
-    let done = 0;
-    let spinIdx = 0;
-
-    const renderSpinner = () => {
-        if (!isTTY) return;
-        const frame = SPINNER_FRAMES[spinIdx++ % SPINNER_FRAMES.length];
-        const elapsed = ((Date.now() - startAll) / 1000).toFixed(1);
-        const avg = progress.reduce((sum, p) => sum + p, 0) / tasks.length;
-        process.stdout.write(`\r\x1b[K${frame} ${formatBar(avg, 1)} (${done}/${tasks.length}) ${elapsed}s`);
+    return {
+        lines,
+        status: `${frame} ${formatBar(totalSeen, totalExpected)} (${totalSeen}/${totalExpected} files | ${done}/${tasks.length} runtimes | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) ${elapsed}s`
     };
-    const clearSpinner = () => {
-        if (!isTTY) return;
-        process.stdout.write("\r\x1b[K");
-    };
+}, { intervalMs: 100 });
+const clearSpinner = spinner.clear;
+const renderSpinner = spinner.render;
+spinner.start();
 
-    const spinnerTimer = isTTY ? setInterval(renderSpinner, 100) : null;
-    renderSpinner();
+const results = await Promise.all(
+    tasks.map(
+        (task, i) =>
+            new Promise((resolve) => {
+                const start = Date.now();
+                const child = spawn(task.cmd, { cwd: ROOT_DIR, shell: true, env: { ...process.env, DF_DIST_JSON: "1" } });
+                let output = "";
+                let stderrBuf = "";
+                let seen = 0;
+                let lineBuf = "";
+                let lastFile = "";
+                let lastStart = start;
+                const tag = `[${task.tag}]`.padEnd(10, " ");
 
-    const results = await Promise.all(
-        tasks.map(
-            (task, i) =>
-                new Promise((resolve) => {
-                    const start = Date.now();
-                    const child = spawn(task.cmd, { cwd: ROOT_DIR, shell: true, env: { ...process.env, DF_DIST_JSON: "1" } });
-                    let output = "";
-                    let seen = 0;
-                    let lineBuf = "";
-                    let lastFile = "";
-                    let lastStart = start;
-                    const tag = `[${task.tag}]`.padEnd(10, " ");
-
-                    child.stdout.on("data", (chunk) => {
-                        const text = chunk.toString();
-                        output += text;
-                        lineBuf += text;
-                        const lines = lineBuf.split(/\r?\n/);
-                        lineBuf = lines.pop() ?? "";
-                        for (const line of lines) {
-                            if (line.startsWith("__RESULT__")) {
+                child.stdout.on("data", (chunk) => {
+                    const text = chunk.toString();
+                    output += text;
+                    lineBuf += text;
+                    const lines = lineBuf.split(/\r?\n/);
+                    lineBuf = lines.pop() ?? "";
+                    for (const line of lines) {
+                            if (line === "__PASS__") {
+                                currentPass[i]++;
+                                runtimePass[i]++;
+                                totalPass++;
+                            } else if (line.startsWith("__FAIL__")) {
+                                currentFail[i]++;
+                                runtimeFail[i]++;
+                                totalFail++;
+                                const raw = line.slice("__FAIL__".length);
+                                let msg = "";
+                                if (raw) {
+                                    try { msg = JSON.parse(raw); } catch { msg = raw; }
+                                }
+                                allFailures.push({ tag: `[${task.tag}]`, file: lastFile, msg });
+                            } else if (line.startsWith("__RESULT__")) {
                                 const r = JSON.parse(line.slice("__RESULT__".length));
                                 seen++;
+                                seenCounts[i] = seen;
                                 progress[i] = Math.min(0.99, seen / EXPECTED_RUNNING_LINES);
                                 clearSpinner();
                                 printResultRow(tag, r.file, 0, r.ok, r.ms, 0, { pass: r.pass || 0, fail: r.fail || 0 });
@@ -189,57 +219,67 @@ printHeader("VERIFYING DIST BUILD", { banner: true });
                                 const now = Date.now();
                                 if (lastFile) {
                                     clearSpinner();
-                                    printResultRow(tag, lastFile, 0, true, now - lastStart, 0);
+                                    printResultRow(tag, lastFile, 0, currentFail[i] === 0, now - lastStart, 0, { pass: currentPass[i], fail: currentFail[i] });
                                     renderSpinner();
                                 }
                                 seen++;
+                                seenCounts[i] = seen;
                                 progress[i] = Math.min(0.99, seen / EXPECTED_RUNNING_LINES);
                                 lastFile = line.slice("Running ".length).replace(/\.\.\.$/, "");
                                 lastStart = now;
                                 currentFiles[i] = lastFile;
                                 currentStarts[i] = now;
+                                currentPass[i] = 0;
+                                currentFail[i] = 0;
                             }
                         }
                     });
-                    child.stderr.on("data", (chunk) => {
-                        output += chunk.toString();
-                    });
+                child.stderr.on("data", (chunk) => {
+                    const text = chunk.toString();
+                    stderrBuf += text;
+                    output += text;
+                });
 
-                    child.on("close", (code) => {
-                        progress[i] = 1;
-                        currentFiles[i] = "";
-                        done++;
-                        const ok = code === 0;
-                        if (lastFile) {
-                            clearSpinner();
-                            printResultRow(tag, lastFile, 0, ok, Date.now() - lastStart, 0);
-                            renderSpinner();
-                        }
-                        const res = { name: task.name, ok, ms: Date.now() - start, output: output.trim() };
-                        resolve(res);
-                    });
-                })
-        )
-    );
+                child.on("close", (code) => {
+                    progress[i] = 1;
+                    currentFiles[i] = "";
+                    done++;
+                    const ok = code === 0;
+                    if (lastFile) {
+                        clearSpinner();
+                        printResultRow(tag, lastFile, 0, ok, Date.now() - lastStart, 0);
+                        renderSpinner();
+                    }
+                    const res = { name: task.name, ok, ms: Date.now() - start, output: output.trim(), stderr: stderrBuf.trim() };
+                    resolve(res);
+                });
+            })
+    )
+);
 
-    if (spinnerTimer) clearInterval(spinnerTimer);
-    clearSpinner();
+spinner.stop();
 
-    let failed = 0;
-    printHeader(`SUMMARY`);
+let failed = 0;
+printHeader(`SUMMARY`);
+for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    printResultRow(i + 1, r.name, maxName, r.ok, r.ms, 1, { pass: runtimePass[i], fail: runtimeFail[i] });
+    if (!r.ok) failed++;
+}
+
+printHeader(`TOTAL: ${results.length - failed}/${results.length} passed | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail (${Date.now() - startAll}ms)`);
+
+if (allFailures.length > 0) {
+    printFailures(allFailures.map((f) => `${f.file ? `${f.tag} ${f.file}` : f.tag}: ${f.msg || "failed"}`));
+} else if (failed > 0) {
+    const lines = [];
     for (let i = 0; i < results.length; i++) {
         const r = results[i];
-        printResultRow(i + 1, r.name, maxName, r.ok, r.ms);
-        if (!r.ok) failed++;
+        if (r.ok) continue;
+        const firstErr = (r.stderr || r.output || "").split(/\r?\n/).find((l) => l.trim().length > 0) || "non-zero exit";
+        lines.push(`[${tasks[i].tag}]: ${firstErr.trim()}`);
     }
+    printFailures(lines);
+}
 
-    printHeader(`TOTAL: ${results.length - failed}/${results.length} passed (${Date.now() - startAll}ms)`);
-
-    for (let i = 0; i < results.length; i++) {
-        const r = results[i];
-        if (!r.ok && r.output) {
-            console.error(`\n--- ${r.name} ---\n${r.output}`);
-        }
-    }
-
-    process.exit(failed > 0 ? 1 : 0);
+process.exit(failed > 0 ? 1 : 0);

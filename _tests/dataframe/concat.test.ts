@@ -93,11 +93,16 @@ test("8. Generalized instance vertical concat with single DataFrame", () => {
     }
 });
 
-/** 9. Generalized top-level diagonal concat with DataFrames */
-test("9. Generalized top-level diagonal concat with DataFrames", () => {
-    const dfGen4 = $df.concat([df1, $df.dataFrame({ id: [2], name: ["Bob"] })], { how: "diagonal" });
-    if (dfGen4.height !== 2 || dfGen4.toDicts()[1].name !== "Bob") {
-        throw new Error("Generalized top-level concat with DataFrames failed");
+/** 9. Generalized top-level diagonal concat with different schemas */
+test("9. Generalized top-level diagonal concat with different schemas", () => {
+    const dfGen4 = $df.concat([df1, $df.dataFrame({ id: [2], score: [99.5] })], { how: "diagonal" });
+    if (dfGen4.height !== 2) throw new Error("Generalized top-level diagonal concat height mismatch");
+    const rows = dfGen4.toDicts() as any[];
+    if (rows[0].id !== 1 || rows[0].name !== "Alice" || rows[0].score !== null) {
+        throw new Error("Generalized diagonal concat row 0 mismatch");
+    }
+    if (rows[1].id !== 2 || rows[1].name !== null || rows[1].score !== 99.5) {
+        throw new Error("Generalized diagonal concat row 1 mismatch");
     }
 });
 
@@ -118,9 +123,9 @@ test("11. Defensive verification: concat([df, null]) throws", () => {
     try {
         $df.concat([df1, null as any]);
     } catch (e: any) {
-        if (e.message.includes("expected DataFrame")) threw = true;
+        if (e.name === "DataFrameError" && e.message.includes("index 1") && e.message.includes("expected DataFrame")) threw = true;
     }
-    if (!threw) throw new Error("Expected concat([df, null]) to throw");
+    if (!threw) throw new Error("Expected concat([df, null]) to throw DataFrameError at index 1");
 });
 
 /** 12. Defensive verification: non-DataFrame array element throws */
@@ -129,9 +134,9 @@ test("12. Defensive verification: non-DataFrame array element throws", () => {
     try {
         $df.concat([{ a: [1] } as any]);
     } catch (e: any) {
-        if (e.message.includes("expected DataFrame")) threw = true;
+        if (e.name === "DataFrameError" && e.message.includes("index 0") && e.message.includes("expected DataFrame")) threw = true;
     }
-    if (!threw) throw new Error("Expected non-DataFrame item to throw");
+    if (!threw) throw new Error("Expected non-DataFrame item to throw DataFrameError at index 0");
 });
 
 /** 13. Defensive verification: invalid input type throws */
@@ -246,6 +251,12 @@ test("19. Zero-Row TypedArray DataFrames Stacked with Non-Empty Typed DataFrames
 
 /** 20. All-Zero Height DataFrames Vertical & Diagonal (Preserving Schema) */
 test("20. All-Zero Height DataFrames Vertical & Diagonal (Preserving Schema)", () => {
+    const dfAllZeroVert = $df.concat([
+        new DataFrame({ colA: new Int32Array(0) }),
+        new DataFrame({ colA: new Int32Array(0) })
+    ], { how: "vertical" });
+    if (dfAllZeroVert.height !== 0) throw new Error("All-zero vertical concat should have height 0");
+
     const dfAllZeroDiag = $df.concat([
         new DataFrame({ colA: new Int32Array(0) }),
         new DataFrame({ colB: [] as string[] }),
@@ -294,6 +305,15 @@ test("22. BigInt64Array and Uint8ClampedArray Binary Precision Stack", () => {
     if (bigRows[0].id !== 9007199254740993n || bigRows[2].id !== 9007199254740997n) {
         throw new Error("BigInt64Array stack precision loss");
     }
+
+    const u8c1 = new DataFrame({ px: new Uint8ClampedArray([0, 128]) });
+    const u8c2 = new DataFrame({ px: new Uint8ClampedArray([255]) });
+    const u8cStack = $df.concat([u8c1, u8c2], { how: "vertical" });
+    if (u8cStack.height !== 3) throw new Error("Uint8ClampedArray stack height mismatch");
+    const u8cRows = u8cStack.toDicts() as any[];
+    if (u8cRows[0].px !== 0 || u8cRows[1].px !== 128 || u8cRows[2].px !== 255) {
+        throw new Error("Uint8ClampedArray stack value mismatch");
+    }
 });
 
 /** 23. Strict Schema Incompatibility Detection in Vertical Stacking */
@@ -338,6 +358,11 @@ test("25. Large Scale Chained Concat Stress Test (100 DataFrames)", () => {
     const dfMassive = $df.concat(manyDfs, { how: "vertical" });
     if (dfMassive.height !== 200) throw new Error("100-DataFrame vertical concat height mismatch");
     const massRows = dfMassive.toDicts() as any[];
+    for (let i = 0; i < 200; i++) {
+        if (massRows[i].seq !== i || massRows[i].label !== `label_${i}`) {
+            throw new Error(`100-DataFrame concat mismatch at row ${i}`);
+        }
+    }
 });
 
 /** 26. Temporal & Duration Precision Preservation Across Vertical & Diagonal Concat */
@@ -351,6 +376,12 @@ test("26. Temporal & Duration Precision Preservation Across Vertical & Diagonal 
     const tempRows = dfTemporalStack.toDicts() as any[];
     if (tempRows[0].ts.getTime() !== date1.getTime() || tempRows[1].ts.getTime() !== date2.getTime() || tempRows[1].dur !== 120000) {
         throw new Error("Temporal stack precision or object preservation mismatch");
+    }
+
+    const dfTemporalDiag = $df.concat([dfTemporal1, new DataFrame({ ts: [date2], extra: [true] })], { how: "diagonal" });
+    const tempDiagRows = dfTemporalDiag.toDicts() as any[];
+    if (tempDiagRows[0].ts.getTime() !== date1.getTime() || tempDiagRows[0].extra !== null || tempDiagRows[1].dur !== null) {
+        throw new Error("Temporal diagonal concat precision or null-fill mismatch");
     }
 });
 
@@ -394,22 +425,28 @@ test("29. Binary / Uint8Array Buffer Preservation Across Vertical & Diagonal Con
     if (binRows[0].raw[1] !== 2 || binRows[1].raw[2] !== 6) {
         throw new Error("Binary Uint8Array content preservation mismatch");
     }
+
+    const dfBinDiag = $df.concat([dfBin1, new DataFrame({ raw: [u8_2], tag: ["b"] })], { how: "diagonal" });
+    const binDiagRows = dfBinDiag.toDicts() as any[];
+    if (binDiagRows[0].raw[1] !== 2 || binDiagRows[0].tag !== null || binDiagRows[1].raw[2] !== 6 || binDiagRows[1].tag !== "b") {
+        throw new Error("Binary diagonal concat mismatch");
+    }
 });
 
 /** 30. All Float32Array, Int16Array, and Uint32Array Variants Stacking */
 test("30. All Float32Array, Int16Array, and Uint32Array Variants Stacking", () => {
-    const dfF32_1 = new DataFrame({ f32: new Float32Array([1.5, 2.5]), i16: new Int16Array([100, 200]) });
-    const dfF32_2 = new DataFrame({ f32: new Float32Array([3.5, 4.5]), i16: new Int16Array([300, 400]) });
+    const dfF32_1 = new DataFrame({ f32: new Float32Array([1.5, 2.5]), i16: new Int16Array([100, 200]), u32: new Uint32Array([10, 4000000000]) });
+    const dfF32_2 = new DataFrame({ f32: new Float32Array([3.5, 4.5]), i16: new Int16Array([300, 400]), u32: new Uint32Array([20, 4294967295]) });
     const dfTypedVariants = $df.concat([dfF32_1, dfF32_2], { how: "vertical" });
     if (dfTypedVariants.height !== 4) throw new Error("Typed variants stack height mismatch");
     const f32Rows = dfTypedVariants.toDicts() as any[];
-    if (f32Rows[0].f32 !== 1.5 || f32Rows[3].f32 !== 4.5 || f32Rows[3].i16 !== 400) {
+    if (f32Rows[0].f32 !== 1.5 || f32Rows[3].f32 !== 4.5 || f32Rows[3].i16 !== 400 || f32Rows[1].u32 !== 4000000000 || f32Rows[3].u32 !== 4294967295) {
         throw new Error("Typed variants value mismatch");
     }
 });
 
-/** 31. Polymorphic Input Mix (DataFrame + ColumnDict + Array of RowRecords) in Single Concat */
-test("31. Polymorphic Input Mix (DataFrame + ColumnDict + Array of RowRecords) in Single Concat", () => {
+/** 31. Mixed DataFrame Construction Styles (new DataFrame + $df.dataFrame with ColumnDict & RowRecords) in Single Concat */
+test("31. Mixed DataFrame Construction Styles (new DataFrame + $df.dataFrame with ColumnDict & RowRecords) in Single Concat", () => {
     const mixedInputConcat = $df.concat([
         new DataFrame({ a: [1], b: ["first"] }),
         $df.dataFrame({ a: [2], b: ["second"] }),
@@ -436,5 +473,198 @@ test("32. Chained Concat with Post-Concat DataFrame Operations (Filter, Select, 
     const chainRows = chainedResult.toDicts() as any[];
     if (chainRows[0].name !== "C" || chainRows[0].score !== 95 || chainRows[2].name !== "A" || chainRows[2].score !== 50) {
         throw new Error("Post-concat pipeline results mismatch");
+    }
+});
+
+/** 33. Empty array input: $df.concat([]) */
+test("33. Empty array input: $df.concat([])", () => {
+    const dfEmpty = $df.concat([]);
+    if (dfEmpty.height !== 0 || dfEmpty.width !== 0) {
+        throw new Error("Expected empty DataFrame for $df.concat([])");
+    }
+});
+
+/** 34. All-zero-row vertical concat */
+test("34. All-zero-row vertical concat", () => {
+    const e1 = new DataFrame({ a: [] as number[], b: [] as string[] });
+    const e2 = new DataFrame({ a: [] as number[], b: [] as string[] });
+    const res = $df.concat([e1, e2], { how: "vertical" });
+    if (res.height !== 0 || res.width !== 0) {
+        throw new Error("Expected 0x0 DataFrame for all-zero-row vertical concat");
+    }
+});
+
+/** 35. Vertical column count mismatch error */
+test("35. Vertical column count mismatch error", () => {
+    const a = new DataFrame({ x: [1], y: [2] });
+    const b = new DataFrame({ x: [3] });
+    let threw = false;
+    try {
+        $df.concat([a, b], { how: "vertical" });
+    } catch (e: any) {
+        if (e.name === "DataFrameError" && e.message.includes("Column count mismatch")) threw = true;
+    }
+    if (!threw) throw new Error("Expected vertical column count mismatch error");
+});
+
+/** 36. Vertical column name/order mismatch error */
+test("36. Vertical column name/order mismatch error", () => {
+    const a = new DataFrame({ a: [1], b: [2] });
+    const b = new DataFrame({ b: [2], a: [1] });
+    let threw = false;
+    try {
+        $df.concat([a, b], { how: "vertical" });
+    } catch (e: any) {
+        if (e.name === "DataFrameError" && e.message.includes("Schema mismatch")) threw = true;
+    }
+    if (!threw) throw new Error("Expected vertical column name/order mismatch error");
+});
+
+/** 37. Horizontal duplicate column name error */
+test("37. Horizontal duplicate column name error", () => {
+    const a = new DataFrame({ dup: [1] });
+    const b = new DataFrame({ dup: [2] });
+    let threw = false;
+    try {
+        $df.concat([a, b], { how: "horizontal" });
+    } catch (e: any) {
+        if (e.name === "DataFrameError" && e.message.includes("Duplicate column name")) threw = true;
+    }
+    if (!threw) throw new Error("Expected horizontal duplicate column name error");
+});
+
+/** 38. Horizontal single DataFrame */
+test("38. Horizontal single DataFrame", () => {
+    const a = new DataFrame({ x: new Int32Array([1, 2]) });
+    const res = $df.concat([a], { how: "horizontal" });
+    if (res.height !== 2 || res.width !== 1) throw new Error("Horizontal single DataFrame shape mismatch");
+    const rows = res.toDicts() as any[];
+    if (rows[0].x !== 1 || rows[1].x !== 2) throw new Error("Horizontal single DataFrame values mismatch");
+});
+
+/** 39. Special numeric values (NaN, -0, Infinity, -Infinity) in vertical, horizontal, and diagonal */
+test("39. Special numeric values (NaN, -0, Infinity, -Infinity) in vertical, horizontal, and diagonal", () => {
+    const s1 = new DataFrame({ n: [NaN, -0] });
+    const s2 = new DataFrame({ n: [Infinity, -Infinity] });
+    const vert = $df.concat([s1, s2], { how: "vertical" }).toDicts() as any[];
+    if (!Number.isNaN(vert[0].n) || !Object.is(vert[1].n, -0) || vert[2].n !== Infinity || vert[3].n !== -Infinity) {
+        throw new Error("Special numeric values mismatch in vertical concat");
+    }
+
+    const horiz = $df.concat([new DataFrame({ a: [NaN, -0] }), new DataFrame({ b: [Infinity, -Infinity] })], { how: "horizontal" }).toDicts() as any[];
+    if (!Number.isNaN(horiz[0].a) || !Object.is(horiz[1].a, -0) || horiz[0].b !== Infinity || horiz[1].b !== -Infinity) {
+        throw new Error("Special numeric values mismatch in horizontal concat");
+    }
+
+    const diag = $df.concat([s1, new DataFrame({ m: [Infinity, -Infinity] })], { how: "diagonal" }).toDicts() as any[];
+    if (!Number.isNaN(diag[0].n) || !Object.is(diag[1].n, -0) || diag[2].m !== Infinity || diag[3].m !== -Infinity) {
+        throw new Error("Special numeric values mismatch in diagonal concat");
+    }
+});
+
+/** 40. undefined vs null in vertical, horizontal, and diagonal */
+test("40. undefined vs null in vertical, horizontal, and diagonal", () => {
+    const u1 = new DataFrame({ a: [undefined, null] });
+    const u2 = new DataFrame({ a: [null, undefined] });
+    const vert = $df.concat([u1, u2], { how: "vertical" }).toDicts() as any[];
+    if (vert[0].a !== null || vert[1].a !== null || vert[2].a !== null || vert[3].a !== null) {
+        throw new Error("undefined vs null mismatch in vertical concat");
+    }
+
+    const horiz = $df.concat([u1, new DataFrame({ b: [null, undefined] })], { how: "horizontal" }).toDicts() as any[];
+    if (horiz[0].a !== null || horiz[1].a !== null || horiz[0].b !== null || horiz[1].b !== null) {
+        throw new Error("undefined vs null mismatch in horizontal concat");
+    }
+
+    const diag = $df.concat([u1, new DataFrame({ b: [undefined] })], { how: "diagonal" }).toDicts() as any[];
+    if (diag[0].a !== null || diag[0].b !== null || diag[2].a !== null || diag[2].b !== null) {
+        throw new Error("undefined vs null mismatch in diagonal concat");
+    }
+});
+
+/** 41. Non-mutation / isolation check on original DataFrames */
+test("41. Non-mutation / isolation check on original DataFrames", () => {
+    const orig1 = new DataFrame({ a: [1, 2], b: ["x", "y"] });
+    const orig2 = new DataFrame({ a: [3], b: ["z"] });
+    const stacked = $df.concat([orig1, orig2], { how: "vertical" });
+    if (orig1.height !== 2 || orig2.height !== 1 || stacked.height !== 3) {
+        throw new Error("Original DataFrame heights mutated");
+    }
+    const origRows1 = orig1.toDicts() as any[];
+    if (origRows1[0].a !== 1 || origRows1[1].b !== "y") {
+        throw new Error("Original DataFrame values mutated");
+    }
+});
+
+/** 42. Self-concat ($df.concat([df, df]) vertical succeeds & horizontal throws duplicate column) */
+test("42. Self-concat ($df.concat([df, df]) vertical succeeds & horizontal throws duplicate column)", () => {
+    const selfVert = $df.concat([df1, df1], { how: "vertical" });
+    if (selfVert.height !== 2 || selfVert.toDicts()[0].id !== 1 || selfVert.toDicts()[1].id !== 1) {
+        throw new Error("Self vertical concat failed");
+    }
+    let threw = false;
+    try {
+        $df.concat([df1, df1], { how: "horizontal" });
+    } catch (e: any) {
+        if (e.name === "DataFrameError" && e.message.includes("Duplicate column name")) threw = true;
+    }
+    if (!threw) throw new Error("Expected self horizontal concat to throw duplicate column error");
+});
+
+/** 43. Prototype-property / special column names (__proto__, constructor, toString, "", unicode) */
+test("43. Prototype-property / special column names (__proto__, constructor, toString, \"\", unicode)", () => {
+    const colNames = ["constructor", "toString", "", "col_🚀_é"];
+    const obj1: Record<string, any[]> = {};
+    const obj2: Record<string, any[]> = {};
+    for (const k of colNames) {
+        obj1[k] = [1];
+        obj2[k] = [2];
+    }
+    Object.defineProperty(obj1, "__proto__", { value: [1], enumerable: true, configurable: true, writable: true });
+    Object.defineProperty(obj2, "__proto__", { value: [2], enumerable: true, configurable: true, writable: true });
+    const sp1 = new DataFrame(obj1);
+    const sp2 = new DataFrame(obj2);
+    const res = $df.concat([sp1, sp2], { how: "vertical" });
+    if (res.height !== 2) throw new Error("Special column names vertical concat height mismatch");
+    const rows = res.toDicts() as any[];
+    if (rows[0].constructor !== 1 || rows[1].toString !== 2 || rows[0][""] !== 1 || rows[1]["col_🚀_é"] !== 2) {
+        throw new Error("Special column names values mismatch");
+    }
+});
+
+/** 44. Invalid how option returns undefined (current runtime behavior) */
+test("44. Invalid how option returns undefined (current runtime behavior)", () => {
+    const res = $df.concat([df1, df2], { how: "invalid" as any });
+    if (res !== undefined) {
+        throw new Error("Expected undefined for unrecognized how option");
+    }
+});
+
+/** 45. Default how option (omitted { how }) defaults to vertical */
+test("45. Default how option (omitted { how }) defaults to vertical", () => {
+    const res = $df.concat([df1, df2]);
+    if (res.height !== 2 || res.toDicts()[0].name !== "Alice" || res.toDicts()[1].name !== "Bob") {
+        throw new Error("Default how option should behave as vertical concat");
+    }
+});
+
+/** 46. Diagonal concat schema fallback to Utf8 on all-null/missing type */
+test("46. Diagonal concat schema fallback to Utf8 on all-null/missing type", () => {
+    const d1 = DataFrame._createDirect({ a: [null, null] }, {}, 2);
+    const d2 = new DataFrame({ b: [1] });
+    const res = $df.concat([d1, d2], { how: "diagonal" });
+    if (!res.schema.a || res.schema.a.name !== "Utf8") {
+        throw new Error(`Expected schema.a fallback to Utf8, got ${res.schema.a?.name}`);
+    }
+});
+
+/** 47. Instance-level df.concat([df2, df3], ...) with multiple DataFrames */
+test("47. Instance-level df.concat([df2, df3], ...) with multiple DataFrames", () => {
+    const df3 = new DataFrame([{ id: 3, name: "Charlie" }]);
+    const res = df1.concat([df2, df3], { how: "vertical" });
+    if (res.height !== 3) throw new Error("Instance-level multi-DF concat height mismatch");
+    const rows = res.toDicts() as any[];
+    if (rows[0].name !== "Alice" || rows[1].name !== "Bob" || rows[2].name !== "Charlie") {
+        throw new Error("Instance-level multi-DF concat values mismatch");
     }
 });

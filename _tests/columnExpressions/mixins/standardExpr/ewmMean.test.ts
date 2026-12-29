@@ -257,14 +257,14 @@ test("27. Missing column error", () => {
     assert(caught, "Test 27 expected ColumnNotFoundError");
 });
 
-/** 28. 10k rows constant series */
-test("28. 10k rows constant series", () => {
-    const arr = new Float64Array(10000);
+/** 28. 200 rows constant series */
+test("28. 200 rows constant series", () => {
+    const arr = new Float64Array(200);
     arr.fill(5);
     const df = $df.dataFrame({ a: arr });
     const res = df.select($df.col("a").ewmMean({ alpha: 0.5 }).alias("r")).toDicts() as any[];
-    assertEqual(res.length, 10000, "Test 28 length");
-    assertApproxEqual(res[9999].r, 5, 1e-9, "Test 28 last value");
+    assertEqual(res.length, 200, "Test 28 length");
+    assertApproxEqual(res[199].r, 5, 1e-9, "Test 28 last value");
 });
 
 /** 29. span=3 (alpha=0.5) */

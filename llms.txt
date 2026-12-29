@@ -9,6 +9,7 @@
 - **Interactive Documentation**: [https://df-script.js.org](https://df-script.js.org)
 - **In-Browser Notebook**: [https://df-script.js.org/notebook](https://df-script.js.org/notebook)
 - **Repository**: [https://github.com/trentamorris/df-script](https://github.com/trentamorris/df-script)
+- **LLM Summary (Markdown)**: [llms.txt](https://df-script.js.org/llms.txt)
 - **Full LLM Reference (Markdown)**: [llms-full.txt](https://df-script.js.org/llms-full.txt)
 - **Raw API Schema (JSON)**: [docs.json](https://df-script.js.org/docs.json)
 
@@ -600,7 +601,7 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.dt.monthEnd`**](https://df-script.js.org/docs/TemporalExpr.monthEnd) | Returns a Datetime column shifted to the last calendar day of the month at 00:00:00.000 UTC. |
 | [**`.dt.monthStart`**](https://df-script.js.org/docs/TemporalExpr.monthStart) | Returns a Datetime column shifted to the first calendar day of the month at 00:00:00.000 UTC. |
 | [**`.dt.nanosecond`**](https://df-script.js.org/docs/TemporalExpr.nanosecond) | Extracts the nanosecond component (0-999,000,000) scaled from Datetime millisecond precision. |
-| [**`.dt.offsetDay`**](https://df-script.js.org/docs/TemporalExpr.offsetDay) | Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ days: n }) and expression addition math under the hood. |
+| [**`.dt.offsetDay`**](https://df-script.js.org/docs/TemporalExpr.offsetDay) | Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ d: n }) and expression addition math under the hood. |
 | [**`.dt.ordinalDay`**](https://df-script.js.org/docs/TemporalExpr.ordinalDay) | Extracts the day of the year (1-366) from a Datetime column. |
 | [**`.dt.quarter`**](https://df-script.js.org/docs/TemporalExpr.quarter) | Extracts the calendar quarter of the year (1-4) from a Datetime column. |
 | [**`.dt.replace`**](https://df-script.js.org/docs/TemporalExpr.replace) | Replaces specific date and time components (`year`, `month`, `day`, `hour`, `minute`, `second`, `ms`, `timeZone`) of a Datetime column. Unspecified components are preserved from the original value. When `timeZone` is provided in options, components are interpreted in that timezone. Note: `month` is 1-indexed (1 = January, 12 = December); `day` is 1-indexed (1-31). |
@@ -668,6 +669,19 @@ All column expressions inherit from `ColumnExpr` / `ExprBase` and support fluent
 | [**`.struct.renameFields`**](https://df-script.js.org/docs/StructExpr.renameFields) | Renames existing field keys inside structured object columns. |
 | [**`.struct.unnest`**](https://df-script.js.org/docs/StructExpr.unnest) | Expands nested struct attributes into distinct columns in the DataFrame schema. |
 | [**`.struct.withFields`**](https://df-script.js.org/docs/StructExpr.withFields) | Inserts or updates fields inside structured object columns. |
+
+---
+
+---
+
+## Testing
+
+```bash
+npm test              # Run all unit tests (source)
+npm run test:dist     # Build dist/ and run tests across Node & Bun (ESM/CJS)
+npm run test:types    # Run compile-time type tests (*.test-d.ts)
+npm run test:browser  # Build and run browser test suite
+```
 
 ---
 

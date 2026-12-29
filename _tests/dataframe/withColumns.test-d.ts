@@ -1,4 +1,4 @@
-import type { DataFrame } from "df-script";
+import type { DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../testTypeHelper";
 import { $df } from "df-script";
 
@@ -98,4 +98,171 @@ declare const df: DataFrame<BaseUser>;
 /** 13. Negative type tests */ {
     // @ts-expect-error - invalid argument type to withColumns
     df.withColumns(123);
+}
+
+/** 14. Object map argument with expression values */ {
+    const dfObj = df.withColumns<{ doubled: number; label: string }>({
+        doubled: $df.col("id").mul(2),
+        label: $df.col("username")
+    });
+    type _Test14_ObjMap = Expect<Equal<typeof dfObj, DataFrame<BaseUser & { doubled: number; label: string }>>>;
+}
+
+/** 15. Object map argument with literal values */ {
+    const dfObjLit = df.withColumns<{ flag: boolean; count: number }>({
+        flag: true,
+        count: 0
+    });
+    type _Test15_ObjLit = Expect<Equal<typeof dfObjLit, DataFrame<BaseUser & { flag: boolean; count: number }>>>;
+}
+
+/** 16. Array argument containing expressions */ {
+    const dfArr = df.withColumns<{ doubled: number; tripled: number }>([
+        $df.col("id").mul(2).alias("doubled"),
+        $df.col("id").mul(3).alias("tripled")
+    ]);
+    type _Test16_ArrExpr = Expect<Equal<typeof dfArr, DataFrame<BaseUser & { doubled: number; tripled: number }>>>;
+}
+
+/** 17. Mixed array argument with column name, expression, and object map */ {
+    const dfMixed = df.withColumns<{ extra: number; mapped: string }>([
+        "id",
+        $df.lit(1).alias("extra"),
+        { mapped: $df.lit("ok") }
+    ]);
+    type _Test17_MixedArr = Expect<Equal<typeof dfMixed, DataFrame<BaseUser & { extra: number; mapped: string }>>>;
+}
+
+/** 18. String column name argument is accepted */ {
+    const dfStr = df.withColumns("id", "username");
+    type _Test18_StrArg = Expect<Equal<
+        (typeof dfStr extends DataFrame<infer R> ? R["id"] : never),
+        number
+    >>;
+}
+
+/** 19. Empty array argument preserves schema */ {
+    const dfEmptyArr = df.withColumns([]);
+    type _Test19_EmptyArr = Expect<Equal<
+        (typeof dfEmptyArr extends DataFrame<infer R> ? R["username"] : never),
+        string
+    >>;
+}
+
+/** 20. Empty object map argument preserves schema */ {
+    const dfEmptyObj = df.withColumns({});
+    type _Test20_EmptyObj = Expect<Equal<
+        (typeof dfEmptyObj extends DataFrame<infer R> ? R["isActive"] : never),
+        boolean
+    >>;
+}
+
+/** 21. Explicit empty generic <{}> preserves exact BaseUser schema */ {
+    const dfEmptyGen = df.withColumns<{}>($df.lit(1).alias("temp"));
+    type _Test21_EmptyGen = Expect<Equal<typeof dfEmptyGen, DataFrame<BaseUser & {}>>>;
+}
+
+/** 22. Empty DataFrame DataFrame<{}> extended with new columns */ {
+    const dfEmpty: DataFrame<{}> = null!;
+    const dfEmptyExt = dfEmpty.withColumns<{ a: number; b: string }>(
+        $df.lit(1).alias("a"),
+        $df.lit("x").alias("b")
+    );
+    type _Test22_EmptyDf = Expect<Equal<typeof dfEmptyExt, DataFrame<{} & { a: number; b: string }>>>;
+}
+
+/** 23. Untyped DataFrame<RowRecord> extended with typed column */ {
+    const dfRec: DataFrame<RowRecord> = null!;
+    const dfRecExt = dfRec.withColumns<{ score: number }>($df.lit(10).alias("score"));
+    type ScoreType = typeof dfRecExt extends DataFrame<infer R> ? R["score"] : never;
+    type _Test23_RowRecord = Expect<Equal<ScoreType, number>>;
+}
+
+/** 24. Nullable and optional fields in NewCols */ {
+    const dfNullOpt = df.withColumns<{ note?: string; deletedAt: Date | null }>(
+        $df.lit(null).alias("deletedAt")
+    );
+    type DeletedAtType = typeof dfNullOpt extends DataFrame<infer R> ? R["deletedAt"] : never;
+    type NoteType = typeof dfNullOpt extends DataFrame<infer R> ? R["note"] : never;
+    type _Test24_DeletedAt = Expect<Equal<DeletedAtType, Date | null>>;
+    type _Test24_Note = Expect<Equal<NoteType, string | undefined>>;
+}
+
+/** 25. Base DataFrame with nullable/optional columns preserves them */ {
+    interface NullableUser {
+        id: number;
+        nickname?: string | null;
+    }
+    const dfNullable: DataFrame<NullableUser> = null!;
+    const dfExt = dfNullable.withColumns<{ verified: boolean }>($df.lit(true).alias("verified"));
+    type NickType = typeof dfExt extends DataFrame<infer R> ? R["nickname"] : never;
+    type _Test25_BaseNullable = Expect<Equal<NickType, string | null | undefined>>;
+}
+
+/** 26. Invalid boolean argument type */ {
+    // @ts-expect-error - boolean is not a valid SelectArg
+    df.withColumns(true);
+}
+
+/** 27. Invalid null argument type */ {
+    // @ts-expect-error - null is not a valid SelectArg
+    df.withColumns(null);
+}
+
+/** 28. Invalid undefined argument type */ {
+    // @ts-expect-error - undefined is not a valid SelectArg
+    df.withColumns(undefined);
+}
+
+/** 29. Invalid symbol argument type */ {
+    // @ts-expect-error - symbol is not a valid SelectArg
+    df.withColumns(Symbol("col"));
+}
+
+/** 30. Array containing number element is accepted due to RowRecord compatibility */ {
+    const dfArrNum = df.withColumns([123]);
+    type _Test30_ArrNum = Expect<Equal<
+        (typeof dfArrNum extends DataFrame<infer R> ? R["id"] : never),
+        number
+    >>;
+}
+
+/** 31. Invalid generic constraint: primitive string does not satisfy RowRecord */ {
+    // @ts-expect-error - string does not satisfy RowRecord
+    df.withColumns<string>($df.lit("a").alias("a"));
+}
+
+/** 32. Invalid generic constraint: number does not satisfy RowRecord */ {
+    // @ts-expect-error - number does not satisfy RowRecord
+    df.withColumns<number>($df.lit(1).alias("a"));
+}
+
+/** 33. Invalid generic constraint: null does not satisfy RowRecord */ {
+    // @ts-expect-error - null does not satisfy RowRecord
+    df.withColumns<null>($df.lit(null).alias("a"));
+}
+
+/** 34. Array type generic satisfies RowRecord in TypeScript */ {
+    const dfArrGen = df.withColumns<number[]>($df.lit([1]).alias("a"));
+    type _Test34_ArrGen = Expect<Equal<typeof dfArrGen, DataFrame<BaseUser & number[]>>>;
+}
+
+/** 35. Triple sequential chaining accumulates all columns */ {
+    const dfTriple = df
+        .withColumns<{ a: number }>($df.lit(1).alias("a"))
+        .withColumns<{ b: string }>($df.lit("b").alias("b"))
+        .withColumns<{ c: boolean }>($df.lit(true).alias("c"));
+    type _Test35_TripleChain = Expect<Equal<
+        typeof dfTriple,
+        DataFrame<BaseUser & { a: number } & { b: string } & { c: boolean }>
+    >>;
+}
+
+/** 36. Readonly array/tuple argument is accepted */ {
+    const ro = [$df.col("id").alias("x")] as const;
+    const dfRo = df.withColumns(ro);
+    type _Test36_Readonly = Expect<Equal<
+        (typeof dfRo extends DataFrame<infer R> ? R["id"] : never),
+        number
+    >>;
 }

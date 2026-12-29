@@ -92,7 +92,7 @@ export function createSafeJsonReplacer(options: SafeJsonReplacerOptions = {}) {
         ? new Set(options.replacer.map(String))
         : null;
 
-    let seen = options.handleCircular ? new WeakSet<object>() : null;
+    const ancestors: object[] | null = options.handleCircular ? [] : null;
 
     return function replacer(this: unknown, k: string, v: unknown): unknown {
         let val = v;
@@ -121,10 +121,14 @@ export function createSafeJsonReplacer(options: SafeJsonReplacerOptions = {}) {
             return val;
         }
 
-        if (seen && (isObj(unboxed) || Array.isArray(unboxed))) {
-            if (k === "") seen = new WeakSet();
-            if (seen.has(unboxed)) return options.onCircular ? options.onCircular.call(this, k, unboxed) : "[Circular]";
-            seen.add(unboxed);
+        if (ancestors && (isObj(unboxed) || Array.isArray(unboxed))) {
+            while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+                ancestors.pop();
+            }
+            if (ancestors.includes(unboxed)) {
+                return options.onCircular ? options.onCircular.call(this, k, unboxed) : "[Circular]";
+            }
+            ancestors.push(unboxed);
         }
 
         if (typeof unboxed === "bigint") {

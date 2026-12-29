@@ -201,3 +201,344 @@ test("13. Boolean comparison expression", () => {
     }
 });
 
+/** 14. Empty DataFrame (0 rows, 0 cols) adding static values and literals evaluates to 1 row */
+test("14. Empty DataFrame (0 rows, 0 cols) adding static values and literals evaluates to 1 row", () => {
+    const dfZero = new DataFrame([]);
+    const res = dfZero.withColumns({ a: 1, b: $df.lit("x") });
+    if (res.height !== 1 || res.width !== 2) {
+        throw new Error(`Expected height 1 and width 2, got ${res.height}x${res.width}`);
+    }
+    if (res.schema.a === undefined || res.schema.b === undefined) {
+        throw new Error("Expected schema to include newly added columns on 0x0 DataFrame");
+    }
+    const rows = res.toDicts() as any[];
+    if (rows[0].a !== null || rows[0].b !== null) {
+        throw new Error(`Expected { a: null, b: null }, got ${JSON.stringify(rows[0])}`);
+    }
+});
+
+/** 15. Empty object and empty array arguments preserve original DataFrame */
+test("15. Empty object and empty array arguments preserve original DataFrame", () => {
+    const resObj = df.withColumns({});
+    const resArr = df.withColumns([]);
+    if (resObj.height !== 2 || resObj.width !== 2) {
+        throw new Error("withColumns({}) did not preserve DataFrame");
+    }
+    if (resArr.height !== 2 || resArr.width !== 2) {
+        throw new Error("withColumns([]) did not preserve DataFrame");
+    }
+    const rows = resObj.toDicts() as any[];
+    if (rows[0].name !== "Alice" || rows[1].age !== 25) {
+        throw new Error("withColumns({}) altered data");
+    }
+});
+
+/** 16. Overwriting an existing column with a different dtype */
+test("16. Overwriting an existing column with a different dtype", () => {
+    const resStr = df.withColumns({ age: $df.col("name") });
+    const rowsStr = resStr.toDicts() as any[];
+    if (rowsStr[0].age !== "Alice" || rowsStr[1].age !== "Bob") {
+        throw new Error(`Expected string ages, got ${JSON.stringify(rowsStr)}`);
+    }
+    const resNumToBool = df.withColumns({ age: $df.col("age").gt(26) });
+    const rowsBool = resNumToBool.toDicts() as any[];
+    if (rowsBool[0].age !== true || rowsBool[1].age !== false) {
+        throw new Error(`Expected boolean ages, got ${JSON.stringify(rowsBool)}`);
+    }
+});
+
+/** 17. Column order preservation when overwriting existing columns and appending new ones */
+test("17. Column order preservation when overwriting existing columns and appending new ones", () => {
+    const res = df.withColumns({
+        name: $df.col("name").str.toUpperCase(),
+        extra: 1
+    });
+    const cols = res.columns as string[];
+    if (cols.join(",") !== "name,age,extra") {
+        throw new Error(`Expected column order name,age,extra, got ${cols.join(",")}`);
+    }
+});
+
+/** 18. Duplicate output column names / alias collisions (last one wins) */
+test("18. Duplicate output column names / alias collisions (last one wins)", () => {
+    const res = df.withColumns(
+        $df.lit(1).alias("dup"),
+        $df.lit(2).alias("dup"),
+        $df.lit(3).alias("dup")
+    );
+    if (res.width !== 3) {
+        throw new Error(`Expected width 3 after alias collision, got ${res.width}`);
+    }
+    const rows = res.toDicts() as any[];
+    if (rows[0].dup !== 3 || rows[1].dup !== 3) {
+        throw new Error(`Expected last alias value 3, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 19. Alias collision between record and trailing expression (last one wins) */
+test("19. Alias collision between record and trailing expression (last one wins)", () => {
+    const res = df.withColumns(
+        { score: 10 },
+        $df.lit(99).alias("score")
+    );
+    const rows = res.toDicts() as any[];
+    if (rows[0].score !== 99 || rows[1].score !== 99) {
+        throw new Error(`Expected trailing expression value 99, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 20. Expression referencing a newly added column in the same withColumns call throws */
+test("20. Expression referencing a newly added column in the same withColumns call throws", () => {
+    let threw = false;
+    try {
+        df.withColumns(
+            $df.col("age").add(1).alias("a1"),
+            $df.col("a1").mul(2).alias("a2")
+        );
+    } catch {
+        threw = true;
+    }
+    if (!threw) {
+        throw new Error("Expected referencing a newly added column in same withColumns to throw");
+    }
+});
+
+/** 21. Expression referencing a non-existent column throws */
+test("21. Expression referencing a non-existent column throws", () => {
+    let threw = false;
+    try {
+        df.withColumns({ bad: $df.col("doesNotExist").add(1) });
+    } catch {
+        threw = true;
+    }
+    if (!threw) {
+        throw new Error("Expected referencing non-existent column to throw");
+    }
+});
+
+/** 22. Scalar broadcasting of undefined, NaN, -0, and Infinity */
+test("22. Scalar broadcasting of undefined, NaN, -0, and Infinity", () => {
+    const res = df.withColumns({
+        u: undefined as any,
+        nan: NaN,
+        negZero: -0,
+        inf: Infinity,
+        negInf: -Infinity
+    });
+    const rows = res.toDicts() as any[];
+    if (rows[0].u !== null && rows[0].u !== undefined) {
+        throw new Error(`Expected null or undefined for u, got ${rows[0].u}`);
+    }
+    if (!Number.isNaN(rows[0].nan) && rows[0].nan !== null) {
+        throw new Error(`Expected NaN or null for nan, got ${rows[0].nan}`);
+    }
+    if (rows[0].negZero !== 0) {
+        throw new Error(`Expected 0/-0 for negZero, got ${rows[0].negZero}`);
+    }
+    if (rows[0].inf !== Infinity || rows[0].negInf !== -Infinity) {
+        throw new Error(`Expected Infinity/-Infinity, got ${rows[0].inf}, ${rows[0].negInf}`);
+    }
+});
+
+/** 23. Scalar broadcasting of BigInt, Date, boolean, and empty string */
+test("23. Scalar broadcasting of BigInt, Date, boolean, and empty string", () => {
+    const d = new Date("2025-01-01T00:00:00.000Z");
+    const res = df.withColumns({
+        big: BigInt(42),
+        dt: d,
+        flag: false,
+        emptyStr: ""
+    });
+    const rows = res.toDicts() as any[];
+    if (rows[0].big !== BigInt(42)) {
+        throw new Error(`Expected BigInt 42, got ${rows[0].big}`);
+    }
+    if (!(rows[0].dt instanceof Date) || rows[0].dt.getTime() !== d.getTime()) {
+        throw new Error(`Expected Date ${d.toISOString()}, got ${rows[0].dt}`);
+    }
+    if (rows[0].flag !== false || rows[1].flag !== false) {
+        throw new Error("Expected boolean false broadcast");
+    }
+    if (rows[0].emptyStr !== "" || rows[1].emptyStr !== "") {
+        throw new Error("Expected empty string broadcast");
+    }
+});
+
+/** 24. All-null derived column via null and $df.lit(null) */
+test("24. All-null derived column via null and $df.lit(null)", () => {
+    const res = df.withColumns({
+        n1: null,
+        n2: $df.lit(null)
+    });
+    const rows = res.toDicts() as any[];
+    if (rows[0].n1 !== null || rows[1].n1 !== null || rows[0].n2 !== null || rows[1].n2 !== null) {
+        throw new Error(`Expected all nulls, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 25. Plain array in record is broadcast as an array literal to every row */
+test("25. Plain array in record is broadcast as an array literal to every row", () => {
+    const res = df.withColumns({ arr: [100, 200] });
+    const rows = res.toDicts() as any[];
+    if (
+        !Array.isArray(rows[0].arr) ||
+        rows[0].arr[0] !== 100 ||
+        rows[0].arr[1] !== 200 ||
+        !Array.isArray(rows[1].arr) ||
+        rows[1].arr[0] !== 100 ||
+        rows[1].arr[1] !== 200
+    ) {
+        throw new Error(`Expected broadcast array [100, 200], got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 26. TypedArray in record is broadcast as a literal value to every row */
+test("26. TypedArray in record is broadcast as a literal value to every row", () => {
+    const res = df.withColumns({
+        i32: new Int32Array([7, 8]),
+        f64: new Float64Array([1.5, 2.5])
+    });
+    const rows = res.toDicts() as any[];
+    if (
+        rows[0].i32[0] !== 7 ||
+        rows[0].i32[1] !== 8 ||
+        rows[1].i32[0] !== 7 ||
+        rows[0].f64[0] !== 1.5 ||
+        rows[1].f64[1] !== 2.5
+    ) {
+        throw new Error(`Expected broadcast TypedArray values, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 27. Plain array of mismatched length is also broadcast as an array literal */
+test("27. Plain array of mismatched length is also broadcast as an array literal", () => {
+    const res = df.withColumns({ badArr: [1, 2, 3] });
+    const rows = res.toDicts() as any[];
+    if (rows[0].badArr.length !== 3 || rows[1].badArr.length !== 3) {
+        throw new Error(`Expected broadcast array of length 3, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 28. TypedArray of mismatched length is also broadcast as a literal value */
+test("28. TypedArray of mismatched length is also broadcast as a literal value", () => {
+    const res = df.withColumns({ badTyped: new Int32Array([1, 2, 3, 4]) });
+    const rows = res.toDicts() as any[];
+    if (rows[0].badTyped.length !== 4 || rows[1].badTyped.length !== 4) {
+        throw new Error(`Expected broadcast TypedArray of length 4, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 29. Special column names: empty string maps to *literal* and unicode keys are preserved */
+test("29. Special column names: empty string maps to *literal* and unicode keys are preserved", () => {
+    const res = df.withColumns({
+        "": "emptyKey",
+        "日本語": 123,
+        "café": true,
+        "🚀": "rocket"
+    });
+    const rows = res.toDicts() as any[];
+    if (
+        rows[0]["*literal*"] !== "emptyKey" ||
+        rows[0]["日本語"] !== 123 ||
+        rows[0]["café"] !== true ||
+        rows[0]["🚀"] !== "rocket"
+    ) {
+        throw new Error(`Special column names failed: ${JSON.stringify(rows[0])}`);
+    }
+});
+
+/** 30. Prototype-property column names: constructor and toString */
+test("30. Prototype-property column names: constructor and toString", () => {
+    const res = df.withColumns(
+        $df.lit("ctor").alias("constructor"),
+        $df.lit("tostr").alias("toString")
+    );
+    const cols = res.columns as string[];
+    if (!cols.includes("constructor") || !cols.includes("toString")) {
+        throw new Error(`Missing prototype-property column names in ${cols.join(",")}`);
+    }
+    const rows = res.toDicts() as any[];
+    if (rows[0].constructor !== "ctor" || rows[0].toString !== "tostr") {
+        throw new Error(`Prototype-property values mismatch: ${JSON.stringify(rows[0])}`);
+    }
+});
+
+/** 31. Column name __proto__ via alias expression is safely ignored */
+test("31. Column name __proto__ via alias expression is safely ignored", () => {
+    const res = df.withColumns($df.lit("safe").alias("__proto__"));
+    const cols = res.columns as string[];
+    if (cols.includes("__proto__") || cols.join(",") !== "name,age") {
+        throw new Error(`Expected __proto__ to be ignored and columns name,age, got ${cols.join(",")}`);
+    }
+});
+
+/** 32. Deeply chained withColumns calls */
+test("32. Deeply chained withColumns calls", () => {
+    const res = df
+        .withColumns({ c1: $df.col("age").add(1) })
+        .withColumns({ c2: $df.col("c1").add(1) })
+        .withColumns({ c3: $df.col("c2").add(1) })
+        .withColumns({ c4: $df.col("c3").add(1) })
+        .withColumns({ c5: $df.col("c4").add(1) });
+    const rows = res.toDicts() as any[];
+    if (rows[0].c5 !== 35 || rows[1].c5 !== 30) {
+        throw new Error(`Expected c5 values 35, 30, got ${rows[0].c5}, ${rows[1].c5}`);
+    }
+});
+
+/** 33. Overwriting a column using itself and another column */
+test("33. Overwriting a column using itself and another column", () => {
+    const dfNum = new DataFrame([
+        { a: 10, b: 3 },
+        { a: 20, b: 5 }
+    ]);
+    const res = dfNum.withColumns({
+        a: $df.col("a").add($df.col("b"))
+    });
+    const rows = res.toDicts() as any[];
+    if (rows[0].a !== 13 || rows[1].a !== 25 || rows[0].b !== 3 || rows[1].b !== 5) {
+        throw new Error(`Expected 13, 25, got ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 34. Non-mutation of original DataFrame data values when overwriting a column */
+test("34. Non-mutation of original DataFrame data values when overwriting a column", () => {
+    df.withColumns({ age: 0, name: "OVERWRITTEN" });
+    const rows = df.toDicts() as any[];
+    if (rows[0].age !== 30 || rows[1].age !== 25 || rows[0].name !== "Alice" || rows[1].name !== "Bob") {
+        throw new Error(`Original DataFrame data was mutated: ${JSON.stringify(rows)}`);
+    }
+});
+
+/** 35. Empty DataFrame with schema (0 rows, non-zero cols) adding derived and literal columns */
+test("35. Empty DataFrame with schema (0 rows, non-zero cols) adding derived and literal columns", () => {
+    const dfEmptyWithSchema = df.slice(0, 0);
+    const res = dfEmptyWithSchema.withColumns({
+        doubled: $df.col("age").mul(2),
+        note: "empty"
+    });
+    if (res.height !== 0 || res.width !== 4) {
+        throw new Error(`Expected 0x4, got ${res.height}x${res.width}`);
+    }
+    if (res.schema.doubled === undefined || res.schema.note === undefined) {
+        throw new Error("Expected new columns in schema for empty DataFrame");
+    }
+});
+
+/** 36. Wide withColumns adding 50 columns at once */
+test("36. Wide withColumns adding 50 columns at once", () => {
+    const spec: Record<string, any> = {};
+    for (let i = 0; i < 50; i++) {
+        spec[`col_${i}`] = i;
+    }
+    const res = df.withColumns(spec);
+    if (res.width !== 52) {
+        throw new Error(`Expected width 52, got ${res.width}`);
+    }
+    const rows = res.toDicts() as any[];
+    if (rows[0].col_0 !== 0 || rows[0].col_49 !== 49) {
+        throw new Error("Wide withColumns values mismatch");
+    }
+});
+
+

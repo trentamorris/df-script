@@ -35,6 +35,19 @@ import "./functions/when.test.ts";
 // 4. DataTypes
 import "./datatypes/dataTypes.test.ts";
 
+declare const process: any;
+import { TEST_RESULTS } from "./testHelper.ts";
+
 console.log("=========================================");
+if (TEST_RESULTS.failed > 0) {
+    console.error(`FAILED (${TEST_RESULTS.failed}):`);
+    for (const [name, msg] of Object.entries(TEST_RESULTS.errors)) {
+        console.error(`  - ${msg}`);
+    }
+    if (typeof process !== "undefined" && typeof process.exit === "function") {
+        process.exit(1);
+    }
+    throw new Error(`${TEST_RESULTS.failed} test(s) failed`);
+}
 console.log("🎉 ALL DIST TESTS FINISHED!");
 console.log("=========================================");

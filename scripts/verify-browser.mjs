@@ -3,7 +3,7 @@ import { execSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { formatBar, printHeader, printResultRow, RULE } from "./test-format.mjs";
+import { createSpinner, formatBar, printFailures, printHeader, printResultRow, RULE } from "./test-format.mjs";
 import { collectBrowserTestFiles, writePerFileTestEntry } from "./generate-test-entry.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -14,7 +14,7 @@ const rootDir = path.resolve(__dirname, "..");
 const testsDir = path.join(rootDir, "_tests");
 const browserFiles = collectBrowserTestFiles(path.join(testsDir, "run_all_browser_tests.ts"), testsDir);
 const entryPath = path.join(rootDir, "dist", "browser-per-file-entry.js");
-writePerFileTestEntry(entryPath, testsDir, browserFiles, { collectMode: true });
+writePerFileTestEntry(entryPath, testsDir, browserFiles, { collectMode: false });
 
 process.stdout.write("▶ Bundling full test suite for browser runtime via esbuild... ");
 const bundlePath = path.join(rootDir, "dist", "browser-test-bundle.js");
@@ -51,10 +51,23 @@ if (browsers.length === 0) {
 printHeader(`RUNNING BROWSER TEST SUITE (${browsers.map((b) => b.id).join(", ")})`, { banner: true });
 
 async function runBrowserTestSuite(browserMeta) {
-  process.stdout.write(`\n▶ Running full test suite in ${browserMeta.name}...\n`);
-
   let browser;
   const startedAt = Date.now();
+  const pad = String(browserFiles.length).length;
+  const failures = [];
+  let done = 0;
+  let totalPass = 0;
+  let totalFail = 0;
+  let currentFile = "";
+  const spinner = createSpinner((frame) => {
+    const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
+    const lines = currentFile ? [`  [${browserMeta.id}] ${currentFile}`] : [];
+    return {
+      lines,
+      status: `${frame} ${formatBar(done, browserFiles.length)} (${done}/${browserFiles.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) ${elapsed}s`
+    };
+  }, { intervalMs: 100 });
+  spinner.start();
   try {
     browser = await browserMeta.launcher.launch({ headless: true });
     const context = await browser.newContext();
@@ -62,10 +75,25 @@ async function runBrowserTestSuite(browserMeta) {
 
     const errors = [];
 
-    // Capture browser console logs, error messages and uncaught exceptions
+    // Stream per-file results live as each test finishes
     page.on("console", (msg) => {
+      const text = msg.text();
+      if (text.startsWith("__RESULT__")) {
+        const r = JSON.parse(text.slice("__RESULT__".length));
+        if (!r.ok) failures.push(r);
+        totalPass += r.pass || 0;
+        totalFail += r.fail || 0;
+        done++;
+        currentFile = r.file;
+        spinner.clear();
+        printResultRow(done, r.file, 0, r.ok, r.ms, pad, { pass: r.pass || 0, fail: r.fail || 0 });
+        spinner.render();
+        return;
+      }
       if (msg.type() === "error") {
-        console.error(`  [Browser Error] ${msg.text()}`);
+        spinner.clear();
+        console.error(`  [Browser Error] ${text}`);
+        spinner.render();
       }
     });
 
@@ -73,48 +101,27 @@ async function runBrowserTestSuite(browserMeta) {
       errors.push(err.message || String(err));
     });
 
-      const results = await page.evaluate((code) => {
-        // Mock Node process.exit in browser context to catch any test failure exit
+      await page.evaluate((code) => {
         window.process = {
-          exit(code) {
-            if (code && code !== 0) {
-              throw new Error(`Test suite called process.exit(${code})`);
-            }
-          }
+        exit() { }
         };
-
-        // Execute entire bundled test suite inside browser DOM and return per-file results
-        globalThis.__dfBrowserResults = [];
         const runner = new Function(code);
         runner();
-        return globalThis.__dfBrowserResults;
       }, browserBundleCode);
+
+      spinner.stop();
 
       if (errors.length > 0) {
         throw new Error(`Browser test execution encountered ${errors.length} error(s):\n  - ${errors.join("\n  - ")}`);
       }
 
-      const pad = String(results.length).length;
-      const failures = [];
-      let totalPass = 0;
-      let totalFail = 0;
-      for (let i = 0; i < results.length; i++) {
-        const r = results[i];
-        if (!r.ok) failures.push(r);
-        totalPass += r.pass || 0;
-        totalFail += r.fail || 0;
-        printResultRow(i + 1, r.file, 0, r.ok, r.ms, pad, { pass: r.pass || 0, fail: r.fail || 0 });
-      }
       const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
-      const totalPassed = results.length - failures.length;
+      const totalPassed = done - failures.length;
       console.log(RULE);
-      console.log(`SUMMARY (${browserMeta.id}): ${formatBar(totalPassed, results.length)} (${totalPassed}/${results.length} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) in ${elapsed}s`);
+      console.log(`SUMMARY (${browserMeta.id}): ${formatBar(totalPassed, done)} (${totalPassed}/${done} files | ${totalPass.toLocaleString()} pass, ${totalFail.toLocaleString()} fail) in ${elapsed}s`);
       await browser.close();
       if (failures.length > 0) {
-        console.error(`FAILED (${failures.length}):`);
-        for (const f of failures) {
-          console.error(`  - ${f.file}: ${f.error.split("\n")[0] || "failed"}`);
-        }
+        printFailures(failures.map((f) => `${f.file}: ${f.error.split("\n")[0] || "failed"}`));
         return false;
       }
       return true;

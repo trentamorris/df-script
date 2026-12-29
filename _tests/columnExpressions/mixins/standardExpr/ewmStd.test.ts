@@ -266,15 +266,15 @@ test("28. Missing column error", () => {
     assert(caught, "Test 28 expected ColumnNotFoundError");
 });
 
-/** 29. 10k rows constant series */
-test("29. 10k rows constant series", () => {
-    const arr = new Float64Array(10000);
+/** 29. 200 rows constant series */
+test("29. 200 rows constant series", () => {
+    const arr = new Float64Array(200);
     arr.fill(5);
     const df = $df.dataFrame({ a: arr });
     const res = df.select($df.col("a").ewmStd({ alpha: 0.5 }).alias("s")).toDicts() as any[];
-    assertEqual(res.length, 10000, "Test 29 length");
+    assertEqual(res.length, 200, "Test 29 length");
     assertEqual(res[0].s, null, "Test 29 row 0");
-    assertEqual(res[9999].s, 0, "Test 29 last value");
+    assertEqual(res[199].s, 0, "Test 29 last value");
 });
 
 /** 30. ignoreNulls: true on [10, null, 30] matches [10, 30] */

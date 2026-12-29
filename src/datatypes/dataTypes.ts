@@ -11,7 +11,8 @@ import {
     toValidTime
 } from "../utils";
 import {
- RowRecord, DatetimeTimeUnit } from "../types";
+    RowRecord, DatetimeTimeUnit
+} from "../types";
 
 export abstract class DataType<T = unknown> {
     abstract readonly name: string;

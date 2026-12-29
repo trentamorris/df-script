@@ -1,6 +1,6 @@
 import { isObj, isPlainObj, isRegExp, isValidDateObj, isSet, isMap, isSafeObjPropertyKey, unboxPrimitiveObj } from "./object";
 import { isTypedArray, toValidArray } from "./array";
-import { isValidNumber, isValidInt } from "./number";
+import { isValidNumber } from "./number";
 import {
     STRICT_B64_REGEX,
     HEX_REGEX,

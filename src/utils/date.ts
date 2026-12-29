@@ -4,7 +4,7 @@ import type { DateDirective } from "./types";
 import { ComputeError } from "../exceptions";
 import { isValidDateObj, unboxPrimitiveObj } from "./object";
 import { isValidInt } from "./number";
-import { MS_PER_SECOND, MS_PER_MINUTE, MS_PER_DAY, US_PER_MS, NS_PER_MS, US_PER_MS_BI, NS_PER_MS_BI } from "../constants";
+import { MS_PER_SECOND, MS_PER_MINUTE, MS_PER_DAY, US_PER_MS_BI, NS_PER_MS_BI } from "../constants";
 import {
     TIME_PREFIX_REGEX,
     ZONE_OFFSET_REGEX
@@ -158,7 +158,7 @@ export function toValidDate(input: unknown, options?: { dateOnly?: boolean }): D
     if (isValidDateObj(cleanInput)) {
         d = cleanInput;
     } else if (typeof cleanInput === "number" || typeof cleanInput === "bigint") {
-        d = new Date(_normalizeEpochToMs(cleanInput));
+        d = new Date(Number(cleanInput));
     } else if (typeof cleanInput === "string") {
         const s = cleanInput.trim();
         if (s.length === 0) return null;
@@ -204,21 +204,6 @@ export function toEpoch(d: Date, unit: TimeUnit = "ms"): number | bigint {
         case "us": return BigInt(ms) * US_PER_MS_BI;
         case "ns": return BigInt(ms) * NS_PER_MS_BI;
     }
-}
-function _normalizeEpochToMs(n: number | bigint): number {
-    if (typeof n === "bigint") {
-        const abs = n < 0n ? -n : n;
-        if (abs <= 30_000_000_000n) return Number(n) * MS_PER_SECOND;
-        if (abs <= 100_000_000_000_000n) return Number(n);
-        if (abs <= 100_000_000_000_000_000n) return Number(n / US_PER_MS_BI);
-        return Number(n / NS_PER_MS_BI);
-    }
-
-    const abs = Math.abs(n);
-    if (abs <= 3e10) return n * MS_PER_SECOND;
-    if (abs <= 1e14) return n;
-    if (abs <= 1e17) return Math.floor(n / US_PER_MS);
-    return Math.floor(n / NS_PER_MS);
 }
 
 function _getOrdinalDay(d: Date): number | null {
@@ -593,7 +578,7 @@ export function replaceDateComponents(
     d: Date,
     opts: ReplaceDateOptions = {}
 ): Date {
-    const p = _getDateTimeParts(d, opts?.timeZone ?? undefined);
+    const p = _getDateTimeParts(d, opts?.timeZone ?? "UTC");
     const year = opts?.year ?? p.year;
     const month = _resolveOffset(opts?.month, p.month, 12, true) - 1;
     const daysInMonth = createUTCDate(year, month + 1, 0).getUTCDate();

@@ -67,7 +67,6 @@ Creates an expression targeting all columns in the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.all
-- Tests (2): `_tests/functions/all.test.ts`
 - Type Tests (3): `_tests/functions/all.test-d.ts`
 
 #### Signature
@@ -94,7 +93,6 @@ Returns the first non-null value among the specified expressions.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.coalesce
-- Tests (3): `_tests/functions/coalesce.test.ts`
 - Type Tests (3): `_tests/functions/coalesce.test-d.ts`
 
 #### Signature
@@ -124,7 +122,6 @@ Creates a column expression referencing one or more columns by name, regular exp
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.col
-- Tests (4): `_tests/functions/col.test.ts`
 - Type Tests (4): `_tests/functions/col.test-d.ts`
 
 #### Signature
@@ -159,7 +156,6 @@ Concatenates items vertically, horizontally, or diagonally.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.concat
-- Tests (36): `_tests/functions/concat.test.ts`
 - Type Tests (2): `_tests/functions/concat.test-d.ts`
 
 #### Signature
@@ -201,7 +197,6 @@ Constructs a new DataFrame from an array of row records or a column dictionary.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.dataFrame
-- Tests (10): `_tests/functions/dataFrame.test.ts`
 - Type Tests (8): `_tests/functions/dataFrame.test-d.ts`
 
 #### Signature
@@ -237,7 +232,6 @@ Constructs a Duration expression column from numeric values, string intervals, c
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.duration
-- Tests (22): `_tests/functions/duration.test.ts`
 - Type Tests (7): `_tests/functions/duration.test-d.ts`
 
 #### Signature
@@ -251,7 +245,7 @@ $df.duration(options: DurationArg = {}): ColumnExpr<number>
 #### Examples
 ```typescript
 const df = $df.dataFrame({ date: ["2026-05-20T10:00:00.123Z"] });
-df.select($df.col("date").cast($df.Datetime).add($df.duration({ days: 1 })).alias("plus_1_day"));
+df.select($df.col("date").cast($df.Datetime).add($df.duration({ d: 1 })).alias("plus_1_day"));
 ```
 
 ```typescript
@@ -267,7 +261,6 @@ Creates an expression referencing the current element(s) of an array during eval
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.element
-- Tests (9): `_tests/functions/element.test.ts`
 - Type Tests (4): `_tests/functions/element.test-d.ts`
 
 #### Signature
@@ -294,7 +287,6 @@ Creates an expression targeting all columns except the specified ones.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.exclude
-- Tests (12): `_tests/functions/exclude.test.ts`
 - Type Tests (5): `_tests/functions/exclude.test-d.ts`
 
 #### Signature
@@ -324,7 +316,6 @@ Combines multiple columns or expressions horizontally into an array per row, all
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.horizontal
-- Tests (31): `_tests/functions/horizontal.test.ts`
 - Type Tests (5): `_tests/functions/horizontal.test-d.ts`
 
 #### Signature
@@ -354,7 +345,6 @@ Aggregates values of a column into a list within each group.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.implode
-- Tests (12): `_tests/functions/implode.test.ts`
 - Type Tests (5): `_tests/functions/implode.test-d.ts`
 
 #### Signature
@@ -379,7 +369,6 @@ Creates a literal column expression that repeats the given value for all rows.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.lit
-- Tests (14): `_tests/functions/lit.test.ts`
 - Type Tests (7): `_tests/functions/lit.test-d.ts`
 
 #### Signature
@@ -413,7 +402,6 @@ Reads a CSV string and constructs a DataFrame. Automatically infers column data 
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.readCsv
-- Tests (19): `_tests/functions/readCsv.test.ts`
 - Type Tests (7): `_tests/functions/readCsv.test-d.ts`
 
 #### Signature
@@ -445,7 +433,6 @@ Parses JSON content (JSON or NDJSON) and loads it into a new DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.readJson
-- Tests (15): `_tests/functions/readJson.test.ts`
 - Type Tests (6): `_tests/functions/readJson.test-d.ts`
 
 #### Signature
@@ -473,7 +460,7 @@ Creates a column expression that generates a range of values. If mode is "cumula
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.seqRange
-- Tests (13): `_tests/functions/seqRange.test.ts`
+- Tests (3): `_tests/functions/seqRange.test.ts`
 - Type Tests (5): `_tests/functions/seqRange.test-d.ts`
 
 #### Signature
@@ -507,7 +494,6 @@ Packages multiple expressions into a structured object column.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.struct
-- Tests (3): `_tests/functions/struct.test.ts`
 - Type Tests (5): `_tests/functions/struct.test-d.ts`
 
 #### Signature
@@ -541,7 +527,6 @@ Provides conditional branch evaluations inside column expressions.
 
 #### Links
 - Docs: https://df-script.js.org/docs/$df.when
-- Tests (24): `_tests/functions/when.test.ts`
 - Type Tests (4): `_tests/functions/when.test-d.ts`
 
 #### Signature
@@ -583,8 +568,7 @@ Casts columns in the DataFrame to the specified data type(s).
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.cast
-- Tests (18): `_tests/dataframe/cast.test.ts`
-- Type Tests (6): `_tests/dataframe/cast.test-d.ts`
+- Type Tests (11): `_tests/dataframe/cast.test-d.ts`
 
 #### Signature
 ```typescript
@@ -622,7 +606,6 @@ Creates a deep copy of the current DataFrame instance, duplicating all underlyin
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.clone
-- Tests (8): `_tests/dataframe/clone.test.ts`
 - Type Tests (3): `_tests/dataframe/clone.test-d.ts`
 
 #### Signature
@@ -644,7 +627,6 @@ Gets array of column names in the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.columns
-- Tests (2): `_tests/dataframe/columns.test.ts`
 - Type Tests (3): `_tests/dataframe/columns.test-d.ts`
 
 #### Signature
@@ -666,8 +648,7 @@ Concatenates items vertically, horizontally, or diagonally.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.concat
-- Tests (32): `_tests/dataframe/concat.test.ts`
-- Type Tests (14): `_tests/dataframe/concat.test-d.ts`
+- Type Tests (40): `_tests/dataframe/concat.test-d.ts`
 
 #### Signature
 ```typescript
@@ -708,7 +689,6 @@ Drops specified columns from the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.drop
-- Tests (7): `_tests/dataframe/drop.test.ts`
 - Type Tests (3): `_tests/dataframe/drop.test-d.ts`
 
 #### Signature
@@ -733,7 +713,6 @@ Gets array of registered column DataTypes matching current schema order.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.dtypes
-- Tests (1): `_tests/dataframe/dtypes.test.ts`
 - Type Tests (3): `_tests/dataframe/dtypes.test-d.ts`
 
 #### Signature
@@ -755,7 +734,6 @@ Compares this DataFrame with another for equality. Checks shape, column names, c
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.equals
-- Tests (35): `_tests/dataframe/equals.test.ts`
 - Type Tests (6): `_tests/dataframe/equals.test-d.ts`
 
 #### Signature
@@ -791,7 +769,6 @@ Explodes an array column into multiple rows, replicating non-target row attribut
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.explode
-- Tests (27): `_tests/dataframe/explode.test.ts`
 - Type Tests (6): `_tests/dataframe/explode.test-d.ts`
 
 #### Signature
@@ -825,7 +802,6 @@ Fills targeted values ("null", "nan", "all", or a specific scalar) across column
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.fill
-- Tests (29): `_tests/dataframe/fill.test.ts`
 - Type Tests (3): `_tests/dataframe/fill.test-d.ts`
 
 #### Signature
@@ -869,7 +845,6 @@ Filters rows matching boolean column expressions or predicate callbacks.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.filter
-- Tests (46): `_tests/dataframe/filter.test.ts`
 - Type Tests (6): `_tests/dataframe/filter.test-d.ts`
 - Benchmarks (4): `_tests/dataframe/filter.bench.ts`
 
@@ -913,7 +888,6 @@ Groups rows by key columns or column expressions to prepare for aggregations.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.groupBy
-- Tests (51): `_tests/dataframe/groupBy.test.ts`
 - Type Tests (10): `_tests/dataframe/groupBy.test-d.ts`
 - Benchmarks (4): `_tests/dataframe/groupBy.bench.ts`
 
@@ -952,8 +926,8 @@ Groups dynamically based on a time or integer index column over sliding / steppi
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.groupByDynamic
-- Tests (129): `_tests/dataframe/groupByDynamic.test.ts`
 - Type Tests (7): `_tests/dataframe/groupByDynamic.test-d.ts`
+- Benchmarks (2): `_tests/dataframe/groupByDynamic.bench.ts`
 
 #### Signature
 ```typescript
@@ -996,7 +970,6 @@ Gets height (total row count) of the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.height
-- Tests (8): `_tests/dataframe/height.test.ts`
 - Type Tests (3): `_tests/dataframe/height.test-d.ts`
 
 #### Signature
@@ -1018,7 +991,6 @@ Inserts a new column at a specific ordinal index position.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.insertColumn
-- Tests (23): `_tests/dataframe/insertColumn.test.ts`
 - Type Tests (10): `_tests/dataframe/insertColumn.test-d.ts`
 
 #### Signature
@@ -1049,7 +1021,6 @@ Retrieves a single scalar cell value by row and column position or name.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.item
-- Tests (11): `_tests/dataframe/item.test.ts`
 - Type Tests (8): `_tests/dataframe/item.test-d.ts`
 
 #### Signature
@@ -1078,7 +1049,6 @@ Yields a generator iterating over raw column arrays.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.iterColumns
-- Tests (4): `_tests/dataframe/iterColumns.test.ts`
 - Type Tests (3): `_tests/dataframe/iterColumns.test-d.ts`
 
 #### Signature
@@ -1100,7 +1070,6 @@ Yields a generator iterating over rows as tuples or named objects.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.iterRows
-- Tests (3): `_tests/dataframe/iterRows.test.ts`
 - Type Tests (3): `_tests/dataframe/iterRows.test-d.ts`
 
 #### Signature
@@ -1125,7 +1094,6 @@ Joins two DataFrames on key columns using a specified join strategy.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.join
-- Tests (122): `_tests/dataframe/join.test.ts`
 - Type Tests (8): `_tests/dataframe/join.test-d.ts`
 - Benchmarks (3): `_tests/dataframe/join.bench.ts`
 
@@ -1189,7 +1157,6 @@ Similar to a left join, but instead of exact key equality, matches the nearest k
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.joinAsof
-- Tests (16): `_tests/dataframe/joinAsof.test.ts`
 - Type Tests (7): `_tests/dataframe/joinAsof.test-d.ts`
 - Benchmarks (2): `_tests/dataframe/joinAsof.bench.ts`
 
@@ -1236,7 +1203,7 @@ Evaluates one or more boolean expressions across combined rows from both DataFra
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.joinWhere
-- Tests (28): `_tests/dataframe/joinWhere.test.ts`
+- Tests (1): `_tests/dataframe/joinWhere.test.ts`
 - Type Tests (8): `_tests/dataframe/joinWhere.test-d.ts`
 - Benchmarks (2): `_tests/dataframe/joinWhere.bench.ts`
 
@@ -1290,7 +1257,6 @@ Limits the output to N rows starting from offset.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.limit
-- Tests (10): `_tests/dataframe/limit.test.ts`
 - Type Tests (6): `_tests/dataframe/limit.test-d.ts`
 
 #### Signature
@@ -1329,7 +1295,6 @@ Splits a DataFrame into sub-DataFrames partitioned by column names or expression
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.partitionBy
-- Tests (6): `_tests/dataframe/partitionBy.test.ts`
 - Type Tests (3): `_tests/dataframe/partitionBy.test-d.ts`
 
 #### Signature
@@ -1358,8 +1323,7 @@ Pivots columns from long format to a wide datagrid structure.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.pivot
-- Tests (9): `_tests/dataframe/pivot.test.ts`
-- Type Tests (5): `_tests/dataframe/pivot.test-d.ts`
+- Type Tests (23): `_tests/dataframe/pivot.test-d.ts`
 
 #### Signature
 ```typescript
@@ -1388,7 +1352,6 @@ Renames columns based on a key-value mapping dictionary.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.rename
-- Tests (4): `_tests/dataframe/rename.test.ts`
 - Type Tests (6): `_tests/dataframe/rename.test-d.ts`
 
 #### Signature
@@ -1413,7 +1376,6 @@ Reverses the row ordering of the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.reverse
-- Tests (3): `_tests/dataframe/reverse.test.ts`
 - Type Tests (3): `_tests/dataframe/reverse.test-d.ts`
 
 #### Signature
@@ -1435,7 +1397,6 @@ Gets current DataFrameSchema dictionary mapping column names to DataType.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.schema
-- Tests (6): `_tests/dataframe/schema.test.ts`
 - Type Tests (3): `_tests/dataframe/schema.test-d.ts`
 
 #### Signature
@@ -1457,7 +1418,6 @@ Selects specific columns or evaluates column expressions.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.select
-- Tests (57): `_tests/dataframe/select.test.ts`
 - Type Tests (13): `_tests/dataframe/select.test-d.ts`
 - Benchmarks (8): `_tests/dataframe/select.bench.ts`
 
@@ -1488,7 +1448,6 @@ Gets DataFrame dimensions as [height, width] tuple.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.shape
-- Tests (2): `_tests/dataframe/shape.test.ts`
 - Type Tests (3): `_tests/dataframe/shape.test-d.ts`
 
 #### Signature
@@ -1510,7 +1469,6 @@ Slices a subset range of rows between start and end index.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.slice
-- Tests (7): `_tests/dataframe/slice.test.ts`
 - Type Tests (3): `_tests/dataframe/slice.test-d.ts`
 
 #### Signature
@@ -1544,7 +1502,6 @@ Sorts DataFrame rows by one or more column expressions or custom sorters.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.sort
-- Tests (20): `_tests/dataframe/sort.test.ts`
 - Type Tests (6): `_tests/dataframe/sort.test-d.ts`
 - Benchmarks (3): `_tests/dataframe/sort.bench.ts`
 
@@ -1580,7 +1537,6 @@ Evaluates a column expression or retrieves column values as a raw JavaScript arr
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.toArray
-- Tests (10): `_tests/dataframe/toArray.test.ts`
 - Type Tests (11): `_tests/dataframe/toArray.test-d.ts`
 
 #### Signature
@@ -1605,7 +1561,6 @@ Converts columns into a JavaScript dictionary mapping column keys to raw arrays.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.toDict
-- Tests (1): `_tests/dataframe/toDict.test.ts`
 - Type Tests (3): `_tests/dataframe/toDict.test-d.ts`
 
 #### Signature
@@ -1627,7 +1582,6 @@ Converts rows into an array of JavaScript objects.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.toDicts
-- Tests (8): `_tests/dataframe/toDicts.test.ts`
 - Type Tests (3): `_tests/dataframe/toDicts.test-d.ts`
 
 #### Signature
@@ -1649,7 +1603,6 @@ Transposes rows into columns and columns into rows.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.transpose
-- Tests (32): `_tests/dataframe/transpose.test.ts`
 - Type Tests (4): `_tests/dataframe/transpose.test-d.ts`
 
 #### Signature
@@ -1674,7 +1627,6 @@ Filters distinct unique rows matching target key columns.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.unique
-- Tests (11): `_tests/dataframe/unique.test.ts`
 - Type Tests (6): `_tests/dataframe/unique.test-d.ts`
 
 #### Signature
@@ -1704,7 +1656,6 @@ Unpivots a wide DataFrame into a long format structure.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.unpivot
-- Tests (13): `_tests/dataframe/unpivot.test.ts`
 - Type Tests (5): `_tests/dataframe/unpivot.test-d.ts`
 
 #### Signature
@@ -1734,7 +1685,6 @@ Unstacks selected columns into multiple wide columns of size `step`. Reshapes da
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.unstack
-- Tests (25): `_tests/dataframe/unstack.test.ts`
 - Type Tests (5): `_tests/dataframe/unstack.test-d.ts`
 
 #### Signature
@@ -1763,7 +1713,6 @@ Gets width (total column count) of the DataFrame.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.width
-- Tests (4): `_tests/dataframe/width.test.ts`
 - Type Tests (3): `_tests/dataframe/width.test-d.ts`
 
 #### Signature
@@ -1785,8 +1734,7 @@ Adds new columns or updates existing ones using column expressions.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.withColumns
-- Tests (13): `_tests/dataframe/withColumns.test.ts`
-- Type Tests (13): `_tests/dataframe/withColumns.test-d.ts`
+- Type Tests (36): `_tests/dataframe/withColumns.test-d.ts`
 - Benchmarks (9): `_tests/dataframe/withColumns.bench.ts`
 
 #### Signature
@@ -1819,7 +1767,6 @@ Appends an incremental index column.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.withRowIndex
-- Tests (3): `_tests/dataframe/withRowIndex.test.ts`
 - Type Tests (9): `_tests/dataframe/withRowIndex.test-d.ts`
 
 #### Signature
@@ -1848,8 +1795,9 @@ Writes DataFrame to CSV format string or file/stream target.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.writeCsv
-- Tests (18): `_tests/dataframe/writeCsv.test.ts`
-- Type Tests (4): `_tests/dataframe/writeCsv.test-d.ts`
+- Tests (39): `_tests/dataframe/writeCsv.test.ts`
+- Type Tests (19): `_tests/dataframe/writeCsv.test-d.ts`
+- Benchmarks (2): `_tests/dataframe/writeCsv.bench.ts`
 
 #### Signature
 ```typescript
@@ -1880,8 +1828,8 @@ Writes DataFrame rows to JSON format string or file/stream target.
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataFrame.writeJson
-- Tests (7): `_tests/dataframe/writeJson.test.ts`
-- Type Tests (5): `_tests/dataframe/writeJson.test-d.ts`
+- Type Tests (36): `_tests/dataframe/writeJson.test-d.ts`
+- Benchmarks (3): `_tests/dataframe/writeJson.bench.ts`
 
 #### Signature
 ```typescript
@@ -1916,7 +1864,6 @@ Aggregates grouped partitions using aggregation column expressions.
 
 #### Links
 - Docs: https://df-script.js.org/docs/GroupedData.agg
-- Tests (25): `_tests/dataframe/grouped/agg.test.ts`
 - Type Tests (5): `_tests/dataframe/grouped/agg.test-d.ts`
 
 #### Signature
@@ -1955,7 +1902,6 @@ Converts group keys back into a single distinct DataFrame without aggregations.
 
 #### Links
 - Docs: https://df-script.js.org/docs/GroupedData.toDataframe
-- Tests (2): `_tests/dataframe/grouped/toDataframe.test.ts`
 - Type Tests (4): `_tests/dataframe/grouped/toDataframe.test-d.ts`
 
 #### Signature
@@ -1981,7 +1927,6 @@ Computes the absolute value of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.abs
-- Tests (56): `_tests/columnExpressions/mixins/standardExpr/abs.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/abs.test-d.ts`
 
 ##### Signature
@@ -2016,7 +1961,6 @@ Adds a scalar value or another column expression.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.add
-- Tests (63): `_tests/columnExpressions/mixins/standardExpr/add.test.ts`
 - Type Tests (16): `_tests/columnExpressions/mixins/standardExpr/add.test-d.ts`
 
 ##### Signature
@@ -2054,7 +1998,6 @@ Renames the output expression column key.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.alias
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/alias.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/alias.test-d.ts`
 
 ##### Signature
@@ -2079,7 +2022,6 @@ Aggregation: Returns true if all values in the group are truthy.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.all
-- Tests (63): `_tests/columnExpressions/mixins/standardExpr/all.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/all.test-d.ts`
 
 ##### Signature
@@ -2103,7 +2045,6 @@ In Kleene 3-valued logic: - `false` AND anything is `false`. - `true` AND `true`
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.and
-- Tests (58): `_tests/columnExpressions/mixins/standardExpr/and.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/standardExpr/and.test-d.ts`
 
 ##### Signature
@@ -2128,7 +2069,6 @@ Aggregation: Checks if any value in the group is truthy.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.any
-- Tests (59): `_tests/columnExpressions/mixins/standardExpr/any.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/any.test-d.ts`
 
 ##### Signature
@@ -2150,7 +2090,7 @@ Computes the mathematical arccosine (inverse cosine) of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arccos
-- Tests (56): `_tests/columnExpressions/mixins/standardExpr/arccos.test.ts`
+- Tests (3): `_tests/columnExpressions/mixins/standardExpr/arccos.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/arccos.test-d.ts`
 
 ##### Signature
@@ -2185,7 +2125,6 @@ Computes the hyperbolic arccosine of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arccosh
-- Tests (50): `_tests/columnExpressions/mixins/standardExpr/arccosh.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/arccosh.test-d.ts`
 
 ##### Signature
@@ -2220,7 +2159,6 @@ Computes the arcsine of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arcsin
-- Tests (56): `_tests/columnExpressions/mixins/standardExpr/arcsin.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/arcsin.test-d.ts`
 
 ##### Signature
@@ -2255,7 +2193,6 @@ Computes the hyperbolic arcsine of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arcsinh
-- Tests (48): `_tests/columnExpressions/mixins/standardExpr/arcsinh.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/arcsinh.test-d.ts`
 
 ##### Signature
@@ -2290,7 +2227,6 @@ Computes the arctangent of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arctan
-- Tests (51): `_tests/columnExpressions/mixins/standardExpr/arctan.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/arctan.test-d.ts`
 
 ##### Signature
@@ -2325,7 +2261,7 @@ Computes the quadrant-aware arctangent of two values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arctan2
-- Tests (58): `_tests/columnExpressions/mixins/standardExpr/arctan2.test.ts`
+- Tests (4): `_tests/columnExpressions/mixins/standardExpr/arctan2.test.ts`
 - Type Tests (19): `_tests/columnExpressions/mixins/standardExpr/arctan2.test-d.ts`
 
 ##### Signature
@@ -2363,7 +2299,6 @@ Computes the hyperbolic arctangent of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.arctanh
-- Tests (53): `_tests/columnExpressions/mixins/standardExpr/arctanh.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/arctanh.test-d.ts`
 
 ##### Signature
@@ -2398,7 +2333,6 @@ Aggregation: Finds the index of the maximum value in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.argMax
-- Tests (30): `_tests/columnExpressions/mixins/standardExpr/argMax.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/argMax.test-d.ts`
 
 ##### Signature
@@ -2420,7 +2354,6 @@ Aggregation: Finds the index of the minimum value in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.argMin
-- Tests (30): `_tests/columnExpressions/mixins/standardExpr/argMin.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/argMin.test-d.ts`
 
 ##### Signature
@@ -2442,7 +2375,6 @@ Checks if values fall inside lower and upper boundaries.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.between
-- Tests (51): `_tests/columnExpressions/mixins/standardExpr/between.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/between.test-d.ts`
 
 ##### Signature
@@ -2473,7 +2405,6 @@ Aggregation: Computes bitwise AND across all elements in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.bitwiseAnd
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/bitwiseAnd.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/standardExpr/bitwiseAnd.test-d.ts`
 
 ##### Signature
@@ -2495,7 +2426,6 @@ Aggregation: Computes bitwise OR across all elements in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.bitwiseOr
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/bitwiseOr.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/standardExpr/bitwiseOr.test-d.ts`
 
 ##### Signature
@@ -2517,7 +2447,6 @@ Aggregation: Computes bitwise XOR across all elements in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.bitwiseXor
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/bitwiseXor.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/standardExpr/bitwiseXor.test-d.ts`
 
 ##### Signature
@@ -2539,7 +2468,6 @@ Coerces the column data type to another type.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cast
-- Tests (38): `_tests/columnExpressions/mixins/standardExpr/cast.test.ts`
 - Type Tests (42): `_tests/columnExpressions/mixins/standardExpr/cast.test-d.ts`
 
 ##### Signature
@@ -2568,7 +2496,6 @@ Computes the cube root of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cbrt
-- Tests (42): `_tests/columnExpressions/mixins/standardExpr/cbrt.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/cbrt.test-d.ts`
 
 ##### Signature
@@ -2600,7 +2527,6 @@ Rounds column values up to the nearest integer.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ceil
-- Tests (69): `_tests/columnExpressions/mixins/standardExpr/ceil.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/ceil.test-d.ts`
 
 ##### Signature
@@ -2632,7 +2558,6 @@ Clamps column values between lower and upper numeric thresholds.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.clip
-- Tests (47): `_tests/columnExpressions/mixins/standardExpr/clip.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/clip.test-d.ts`
 
 ##### Signature
@@ -2671,7 +2596,6 @@ Returns absolute value of expr with the sign of other.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.copySign
-- Tests (46): `_tests/columnExpressions/mixins/standardExpr/copySign.test.ts`
 - Type Tests (15): `_tests/columnExpressions/mixins/standardExpr/copySign.test-d.ts`
 
 ##### Signature
@@ -2708,7 +2632,7 @@ Computes the sample Pearson product-moment correlation coefficient $r \in [-1, 1
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.corr
-- Tests (61): `_tests/columnExpressions/mixins/standardExpr/corr.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/corr.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/corr.test-d.ts`
 
 ##### Signature
@@ -2733,7 +2657,7 @@ Computes the cosine of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cos
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/cos.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/cos.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/cos.test-d.ts`
 
 ##### Signature
@@ -2765,7 +2689,7 @@ Computes the hyperbolic cosine of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cosh
-- Tests (40): `_tests/columnExpressions/mixins/standardExpr/cosh.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/cosh.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/cosh.test-d.ts`
 
 ##### Signature
@@ -2797,7 +2721,7 @@ Computes the cotangent of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cot
-- Tests (45): `_tests/columnExpressions/mixins/standardExpr/cot.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/standardExpr/cot.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/cot.test-d.ts`
 
 ##### Signature
@@ -2832,7 +2756,6 @@ Aggregation: Returns the count of records inside the group or column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.count
-- Tests (53): `_tests/columnExpressions/mixins/standardExpr/count.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/count.test-d.ts`
 
 ##### Signature
@@ -2859,7 +2782,7 @@ Computes sample covariance with $N - 1$ degrees of freedom using a single-pass, 
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cov
-- Tests (43): `_tests/columnExpressions/mixins/standardExpr/cov.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/standardExpr/cov.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/cov.test-d.ts`
 
 ##### Signature
@@ -2884,7 +2807,6 @@ Window: Computes cumulative count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cumCount
-- Tests (61): `_tests/columnExpressions/mixins/standardExpr/cumCount.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/standardExpr/cumCount.test-d.ts`
 
 ##### Signature
@@ -2909,7 +2831,6 @@ Window: Computes cumulative maximum value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cumMax
-- Tests (58): `_tests/columnExpressions/mixins/standardExpr/cumMax.test.ts`
 - Type Tests (15): `_tests/columnExpressions/mixins/standardExpr/cumMax.test-d.ts`
 
 ##### Signature
@@ -2934,7 +2855,6 @@ Window: Computes cumulative minimum value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cumMin
-- Tests (58): `_tests/columnExpressions/mixins/standardExpr/cumMin.test.ts`
 - Type Tests (15): `_tests/columnExpressions/mixins/standardExpr/cumMin.test-d.ts`
 
 ##### Signature
@@ -2959,7 +2879,7 @@ Window: Computes cumulative product of values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cumProd
-- Tests (51): `_tests/columnExpressions/mixins/standardExpr/cumProd.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/standardExpr/cumProd.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/cumProd.test-d.ts`
 
 ##### Signature
@@ -2984,7 +2904,6 @@ Window: Computes cumulative sum of values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.cumSum
-- Tests (39): `_tests/columnExpressions/mixins/standardExpr/cumSum.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/cumSum.test-d.ts`
 
 ##### Signature
@@ -3009,7 +2928,7 @@ Converts angles from radians to degrees.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.degrees
-- Tests (52): `_tests/columnExpressions/mixins/standardExpr/degrees.test.ts`
+- Tests (4): `_tests/columnExpressions/mixins/standardExpr/degrees.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/standardExpr/degrees.test-d.ts`
 
 ##### Signature
@@ -3041,7 +2960,6 @@ Divides column values by a scalar or another column expression.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.div
-- Tests (53): `_tests/columnExpressions/mixins/standardExpr/div.test.ts`
 - Type Tests (19): `_tests/columnExpressions/mixins/standardExpr/div.test-d.ts`
 
 ##### Signature
@@ -3081,7 +2999,7 @@ Computes $\mathbf{x} \cdot \mathbf{y} = \sum_{i} x_i y_i$. Pairs containing `nul
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.dot
-- Tests (46): `_tests/columnExpressions/mixins/standardExpr/dot.test.ts`
+- Tests (5): `_tests/columnExpressions/mixins/standardExpr/dot.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/dot.test-d.ts`
 
 ##### Signature
@@ -3106,7 +3024,6 @@ Aggregation: Computes the Shannon entropy of a column or group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.entropy
-- Tests (38): `_tests/columnExpressions/mixins/standardExpr/entropy.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/entropy.test-d.ts`
 
 ##### Signature
@@ -3133,7 +3050,6 @@ Evaluates strict equality (`===`) between this column and `val`. Under standard 
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.eq
-- Tests (74): `_tests/columnExpressions/mixins/standardExpr/eq.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/eq.test-d.ts`
 
 ##### Signature
@@ -3160,7 +3076,6 @@ Returns `true` if both values are identical, or if both values are nullish (`nul
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.eqMissing
-- Tests (74): `_tests/columnExpressions/mixins/standardExpr/eqMissing.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/eqMissing.test-d.ts`
 
 ##### Signature
@@ -3185,7 +3100,7 @@ Window: Computes exponentially weighted moving kurtosis.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmKurt
-- Tests (39): `_tests/columnExpressions/mixins/standardExpr/ewmKurt.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/standardExpr/ewmKurt.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/ewmKurt.test-d.ts`
 
 ##### Signature
@@ -3210,7 +3125,6 @@ Window: Computes exponentially weighted moving average (mean).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmMean
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/ewmMean.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/ewmMean.test-d.ts`
 
 ##### Signature
@@ -3235,7 +3149,7 @@ Window: Computes exponentially weighted moving skewness.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmSkew
-- Tests (40): `_tests/columnExpressions/mixins/standardExpr/ewmSkew.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/ewmSkew.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/ewmSkew.test-d.ts`
 
 ##### Signature
@@ -3260,7 +3174,7 @@ Window: Computes exponentially weighted moving standard deviation.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmStd
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/ewmStd.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/ewmStd.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/ewmStd.test-d.ts`
 
 ##### Signature
@@ -3285,7 +3199,7 @@ Window: Computes exponentially weighted moving sum.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmSum
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/ewmSum.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/ewmSum.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/ewmSum.test-d.ts`
 
 ##### Signature
@@ -3310,7 +3224,7 @@ Window: Computes exponentially weighted moving variance.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ewmVariance
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/ewmVariance.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/ewmVariance.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/ewmVariance.test-d.ts`
 
 ##### Signature
@@ -3335,7 +3249,6 @@ Computes natural exponent (e^x) of the column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.exp
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/exp.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/exp.test-d.ts`
 
 ##### Signature
@@ -3367,7 +3280,6 @@ Computes e^x - 1 for each element in the column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.expm1
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/expm1.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/expm1.test-d.ts`
 
 ##### Signature
@@ -3399,7 +3311,6 @@ Replaces targeted values ("null", "nan", or "all") with a specified value or str
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.fill
-- Tests (60): `_tests/columnExpressions/mixins/standardExpr/fill.test.ts`
 - Type Tests (13): `_tests/columnExpressions/mixins/standardExpr/fill.test-d.ts`
 
 ##### Signature
@@ -3428,7 +3339,6 @@ Filters elements of the column expression where the predicate evaluates to truth
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.filter
-- Tests (52): `_tests/columnExpressions/mixins/standardExpr/filter.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/filter.test-d.ts`
 
 ##### Signature
@@ -3453,7 +3363,6 @@ Aggregation: Finds the first value in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.first
-- Tests (50): `_tests/columnExpressions/mixins/standardExpr/first.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/first.test-d.ts`
 
 ##### Signature
@@ -3475,7 +3384,6 @@ Rounds column values down to the nearest integer.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.floor
-- Tests (68): `_tests/columnExpressions/mixins/standardExpr/floor.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/floor.test-d.ts`
 
 ##### Signature
@@ -3507,7 +3415,6 @@ Performs integer division floor(x / y) on column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.floorDiv
-- Tests (72): `_tests/columnExpressions/mixins/standardExpr/floorDiv.test.ts`
 - Type Tests (18): `_tests/columnExpressions/mixins/standardExpr/floorDiv.test-d.ts`
 
 ##### Signature
@@ -3545,7 +3452,6 @@ Boolean comparison: Returns true if greater than or equal to argument.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.ge
-- Tests (63): `_tests/columnExpressions/mixins/standardExpr/ge.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/ge.test-d.ts`
 
 ##### Signature
@@ -3570,7 +3476,6 @@ Boolean comparison: Returns true if column value is greater than argument.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.gt
-- Tests (64): `_tests/columnExpressions/mixins/standardExpr/gt.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/gt.test-d.ts`
 
 ##### Signature
@@ -3595,7 +3500,7 @@ Computes the hypotenuse sqrt(x^2 + y^2) of two values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.hypot
-- Tests (55): `_tests/columnExpressions/mixins/standardExpr/hypot.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/standardExpr/hypot.test.ts`
 - Type Tests (18): `_tests/columnExpressions/mixins/standardExpr/hypot.test-d.ts`
 
 ##### Signature
@@ -3630,7 +3535,6 @@ Aggregation: Combines all values in the group into a single array/list cell.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.implode
-- Tests (42): `_tests/columnExpressions/mixins/standardExpr/implode.test.ts`
 - Type Tests (25): `_tests/columnExpressions/mixins/standardExpr/implode.test-d.ts`
 
 ##### Signature
@@ -3652,7 +3556,6 @@ Determines if floating-point values are approximately equal within tolerances.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isClose
-- Tests (42): `_tests/columnExpressions/mixins/standardExpr/isClose.test.ts`
 - Type Tests (11): `_tests/columnExpressions/mixins/standardExpr/isClose.test-d.ts`
 
 ##### Signature
@@ -3694,7 +3597,6 @@ Checks if values are finite numbers (not NaN or Infinity).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isFinite
-- Tests (26): `_tests/columnExpressions/mixins/standardExpr/isFinite.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/isFinite.test-d.ts`
 
 ##### Signature
@@ -3716,7 +3618,6 @@ Checks if column values are members of a specified array or list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isIn
-- Tests (31): `_tests/columnExpressions/mixins/standardExpr/isIn.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/isIn.test-d.ts`
 
 ##### Signature
@@ -3741,7 +3642,6 @@ Checks if values are positive or negative Infinity.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isInfinite
-- Tests (36): `_tests/columnExpressions/mixins/standardExpr/isInfinite.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/isInfinite.test-d.ts`
 
 ##### Signature
@@ -3763,7 +3663,6 @@ Checks if column values match the N-th distinct value by positive or negative in
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isNDistinct
-- Tests (48): `_tests/columnExpressions/mixins/standardExpr/isNDistinct.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/isNDistinct.test-d.ts`
 
 ##### Signature
@@ -3792,7 +3691,6 @@ Checks if values are NaN.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isNan
-- Tests (37): `_tests/columnExpressions/mixins/standardExpr/isNan.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/isNan.test-d.ts`
 
 ##### Signature
@@ -3814,7 +3712,6 @@ Checks if column values are null, undefined, or missing.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isNull
-- Tests (42): `_tests/columnExpressions/mixins/standardExpr/isNull.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/isNull.test-d.ts`
 
 ##### Signature
@@ -3836,7 +3733,6 @@ Checks if values occur exactly once in the column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.isUnique
-- Tests (33): `_tests/columnExpressions/mixins/standardExpr/isUnique.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/isUnique.test-d.ts`
 
 ##### Signature
@@ -3858,7 +3754,7 @@ Aggregation: Computes the kurtosis (peakedness/tailedness) of a numeric column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.kurtosis
-- Tests (56): `_tests/columnExpressions/mixins/standardExpr/kurtosis.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/standardExpr/kurtosis.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/kurtosis.test-d.ts`
 
 ##### Signature
@@ -3883,7 +3779,6 @@ Window: Shifts values down by offset, filling missing slots with default value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.lag
-- Tests (62): `_tests/columnExpressions/mixins/standardExpr/lag.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/standardExpr/lag.test-d.ts`
 
 ##### Signature
@@ -3934,7 +3829,6 @@ Boolean comparison: Returns true if less than or equal to argument.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.le
-- Tests (59): `_tests/columnExpressions/mixins/standardExpr/le.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/le.test-d.ts`
 
 ##### Signature
@@ -3959,7 +3853,7 @@ Window: Shifts values up by offset, filling missing slots with default value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.lead
-- Tests (59): `_tests/columnExpressions/mixins/standardExpr/lead.test.ts`
+- Tests (42): `_tests/columnExpressions/mixins/standardExpr/lead.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/standardExpr/lead.test-d.ts`
 
 ##### Signature
@@ -3988,7 +3882,7 @@ Computes the logarithm of positive values with a specified base.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.log
-- Tests (76): `_tests/columnExpressions/mixins/standardExpr/log.test.ts`
+- Tests (53): `_tests/columnExpressions/mixins/standardExpr/log.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/standardExpr/log.test-d.ts`
 
 ##### Signature
@@ -4026,7 +3920,6 @@ Computes natural logarithm of 1 + x.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.log1p
-- Tests (52): `_tests/columnExpressions/mixins/standardExpr/log1p.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/standardExpr/log1p.test-d.ts`
 
 ##### Signature
@@ -4061,7 +3954,6 @@ Boolean comparison: Returns true if less than argument.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.lt
-- Tests (56): `_tests/columnExpressions/mixins/standardExpr/lt.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/lt.test-d.ts`
 
 ##### Signature
@@ -4086,7 +3978,6 @@ Aggregation: Finds the maximum value in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.max
-- Tests (45): `_tests/columnExpressions/mixins/standardExpr/max.test.ts`
 - Type Tests (17): `_tests/columnExpressions/mixins/standardExpr/max.test-d.ts`
 
 ##### Signature
@@ -4177,7 +4068,6 @@ Aggregation: Finds the minimum value in the group.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.min
-- Tests (41): `_tests/columnExpressions/mixins/standardExpr/min.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/min.test-d.ts`
 
 ##### Signature
@@ -4262,7 +4152,6 @@ Aggregation: Finds the statistical mode (most frequent value).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.mode
-- Tests (43): `_tests/columnExpressions/mixins/standardExpr/mode.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/mode.test-d.ts`
 
 ##### Signature
@@ -4366,7 +4255,6 @@ Aggregation: Finds the minimum value in the group, taking NaN values into accoun
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.nanMin
-- Tests (44): `_tests/columnExpressions/mixins/standardExpr/nanMin.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/standardExpr/nanMin.test-d.ts`
 
 ##### Signature
@@ -4457,7 +4345,6 @@ Executes a window aggregation partitioned by column keys.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.over
-- Tests (64): `_tests/columnExpressions/mixins/standardExpr/over.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/standardExpr/over.test-d.ts`
 
 ##### Signature
@@ -4495,7 +4382,7 @@ Raises column values to the specified power.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.pow
-- Tests (55): `_tests/columnExpressions/mixins/standardExpr/pow.test.ts`
+- Tests (27): `_tests/columnExpressions/mixins/standardExpr/pow.test.ts`
 - Type Tests (18): `_tests/columnExpressions/mixins/standardExpr/pow.test-d.ts`
 
 ##### Signature
@@ -4552,7 +4439,6 @@ Aggregation: Computes the specific quantile values (0.0 to 1.0).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.quantile
-- Tests (60): `_tests/columnExpressions/mixins/standardExpr/quantile.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/quantile.test-d.ts`
 
 ##### Signature
@@ -4577,7 +4463,6 @@ Converts angles from degrees to radians.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.radians
-- Tests (27): `_tests/columnExpressions/mixins/standardExpr/radians.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/standardExpr/radians.test-d.ts`
 
 ##### Signature
@@ -4609,7 +4494,6 @@ Fills sequence with pseudo-random generated floats or integers.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rand
-- Tests (25): `_tests/columnExpressions/mixins/standardExpr/rand.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/standardExpr/rand.test-d.ts`
 
 ##### Signature
@@ -4638,7 +4522,6 @@ Window: Computes rank within group partition.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rank
-- Tests (28): `_tests/columnExpressions/mixins/standardExpr/rank.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/standardExpr/rank.test-d.ts`
 
 ##### Signature
@@ -4665,7 +4548,6 @@ Reverses the order of values in the column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.reverse
-- Tests (19): `_tests/columnExpressions/mixins/standardExpr/reverse.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/standardExpr/reverse.test-d.ts`
 
 ##### Signature
@@ -4687,7 +4569,6 @@ Window: Computes a rolling window reduction using a ColumnExpression or a custom
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rolling
-- Tests (94): `_tests/columnExpressions/mixins/standardExpr/rolling.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rolling.test-d.ts`
 
 ##### Signature
@@ -4716,7 +4597,6 @@ Window: Computes rolling window maximum value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingMax
-- Tests (31): `_tests/columnExpressions/mixins/standardExpr/rollingMax.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/standardExpr/rollingMax.test-d.ts`
 
 ##### Signature
@@ -4741,7 +4621,6 @@ Window: Computes rolling window mean average.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingMean
-- Tests (27): `_tests/columnExpressions/mixins/standardExpr/rollingMean.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rollingMean.test-d.ts`
 
 ##### Signature
@@ -4766,7 +4645,6 @@ Window: Computes rolling window median value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingMedian
-- Tests (30): `_tests/columnExpressions/mixins/standardExpr/rollingMedian.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rollingMedian.test-d.ts`
 
 ##### Signature
@@ -4845,7 +4723,6 @@ Window: Computes rolling window rank.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingRank
-- Tests (25): `_tests/columnExpressions/mixins/standardExpr/rollingRank.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rollingRank.test-d.ts`
 
 ##### Signature
@@ -4870,7 +4747,6 @@ Window: Computes rolling window standard deviation.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingStd
-- Tests (24): `_tests/columnExpressions/mixins/standardExpr/rollingStd.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rollingStd.test-d.ts`
 
 ##### Signature
@@ -4895,7 +4771,6 @@ Window: Computes rolling window sum.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rollingSum
-- Tests (22): `_tests/columnExpressions/mixins/standardExpr/rollingSum.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/rollingSum.test-d.ts`
 
 ##### Signature
@@ -4920,7 +4795,6 @@ Rounds values to a specific scale of decimal digits.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.round
-- Tests (27): `_tests/columnExpressions/mixins/standardExpr/round.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/standardExpr/round.test-d.ts`
 
 ##### Signature
@@ -4955,7 +4829,6 @@ Rounds values to a specific number of significant figures.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.roundSigFigs
-- Tests (23): `_tests/columnExpressions/mixins/standardExpr/roundSigFigs.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/roundSigFigs.test-d.ts`
 
 ##### Signature
@@ -4990,7 +4863,6 @@ Window: Computes 1-indexed row number count within group partitions.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.rowNumber
-- Tests (22): `_tests/columnExpressions/mixins/standardExpr/rowNumber.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/standardExpr/rowNumber.test-d.ts`
 
 ##### Signature
@@ -5366,7 +5238,6 @@ Truncates fractional digits of column values.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.trunc
-- Tests (75): `_tests/columnExpressions/mixins/standardExpr/trunc.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/trunc.test-d.ts`
 
 ##### Signature
@@ -5398,7 +5269,6 @@ Aggregation: Computes sample variance.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StandardExpr.variance
-- Tests (24): `_tests/columnExpressions/mixins/standardExpr/variance.test.ts`
 - Type Tests (12): `_tests/columnExpressions/mixins/standardExpr/variance.test-d.ts`
 
 ##### Signature
@@ -5472,7 +5342,6 @@ Concatenates string elements with another string value or expression.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.concat
-- Tests (45): `_tests/columnExpressions/mixins/stringExpr/concat.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/concat.test-d.ts`
 
 ##### Signature
@@ -5497,7 +5366,7 @@ Checks if a string contains the search substring pattern (supports Regex).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.contains
-- Tests (69): `_tests/columnExpressions/mixins/stringExpr/contains.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/contains.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/contains.test-d.ts`
 
 ##### Signature
@@ -5522,7 +5391,6 @@ Checks if a string contains any of the search patterns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.containsAny
-- Tests (46): `_tests/columnExpressions/mixins/stringExpr/containsAny.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/containsAny.test-d.ts`
 
 ##### Signature
@@ -5547,7 +5415,7 @@ Counts occurrences of a substring or regular expression match in each string ele
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.countMatches
-- Tests (60): `_tests/columnExpressions/mixins/stringExpr/countMatches.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/stringExpr/countMatches.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/countMatches.test-d.ts`
 
 ##### Signature
@@ -5575,7 +5443,6 @@ Decodes hex or base64 encoded string column values into string.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.decode
-- Tests (45): `_tests/columnExpressions/mixins/stringExpr/decode.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/decode.test-d.ts`
 
 ##### Signature
@@ -5603,7 +5470,6 @@ Decodes Uniform Resource Identifier (URI) components.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.decodeUriComponent
-- Tests (37): `_tests/columnExpressions/mixins/stringExpr/decodeUriComponent.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/stringExpr/decodeUriComponent.test-d.ts`
 
 ##### Signature
@@ -5625,7 +5491,6 @@ Encodes string column values into hex or base64.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.encode
-- Tests (40): `_tests/columnExpressions/mixins/stringExpr/encode.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/stringExpr/encode.test-d.ts`
 
 ##### Signature
@@ -5653,7 +5518,6 @@ Encodes Uniform Resource Identifier (URI) components.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.encodeUriComponent
-- Tests (33): `_tests/columnExpressions/mixins/stringExpr/encodeUriComponent.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/stringExpr/encodeUriComponent.test-d.ts`
 
 ##### Signature
@@ -5675,7 +5539,7 @@ Checks if string ends with a suffix.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.endsWith
-- Tests (42): `_tests/columnExpressions/mixins/stringExpr/endsWith.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/endsWith.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/endsWith.test-d.ts`
 
 ##### Signature
@@ -5700,7 +5564,7 @@ Escapes special regular expression characters in string elements.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.escapeRegex
-- Tests (60): `_tests/columnExpressions/mixins/stringExpr/escapeRegex.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/escapeRegex.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/escapeRegex.test-d.ts`
 
 ##### Signature
@@ -5722,7 +5586,6 @@ Splits strings into lists of single characters.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.explode
-- Tests (37): `_tests/columnExpressions/mixins/stringExpr/explode.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/explode.test-d.ts`
 
 ##### Signature
@@ -5744,7 +5607,6 @@ Extracts a captured group from the first regex match.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.extract
-- Tests (56): `_tests/columnExpressions/mixins/stringExpr/extract.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/stringExpr/extract.test-d.ts`
 
 ##### Signature
@@ -5773,7 +5635,7 @@ Extracts all occurrences matching a regular expression pattern.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.extractAll
-- Tests (51): `_tests/columnExpressions/mixins/stringExpr/extractAll.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/extractAll.test.ts`
 - Type Tests (11): `_tests/columnExpressions/mixins/stringExpr/extractAll.test-d.ts`
 
 ##### Signature
@@ -5802,7 +5664,6 @@ Extracts all captured groups from the first regex match into a structured object
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.extractGroups
-- Tests (39): `_tests/columnExpressions/mixins/stringExpr/extractGroups.test.ts`
 - Type Tests (11): `_tests/columnExpressions/mixins/stringExpr/extractGroups.test-d.ts`
 
 ##### Signature
@@ -5830,7 +5691,6 @@ Extracts the first regex match for each pattern in a list of patterns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.extractMany
-- Tests (48): `_tests/columnExpressions/mixins/stringExpr/extractMany.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/stringExpr/extractMany.test-d.ts`
 
 ##### Signature
@@ -5859,7 +5719,6 @@ Return the byte offset of the first substring matching a pattern. Returns null i
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.find
-- Tests (62): `_tests/columnExpressions/mixins/stringExpr/find.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/find.test-d.ts`
 
 ##### Signature
@@ -5888,7 +5747,6 @@ Return the starting byte offset of each match for multiple patterns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.findMany
-- Tests (56): `_tests/columnExpressions/mixins/stringExpr/findMany.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/findMany.test-d.ts`
 
 ##### Signature
@@ -5917,7 +5775,6 @@ Joins a list of string elements into a single string using a delimiter. Accepts 
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.join
-- Tests (36): `_tests/columnExpressions/mixins/stringExpr/join.test.ts`
 - Type Tests (13): `_tests/columnExpressions/mixins/stringExpr/join.test-d.ts`
 
 ##### Signature
@@ -5946,7 +5803,6 @@ Decodes JSON string elements into parsed values (objects, arrays, or primitives)
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.jsonDecode
-- Tests (56): `_tests/columnExpressions/mixins/stringExpr/jsonDecode.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/jsonDecode.test-d.ts`
 
 ##### Signature
@@ -5981,7 +5837,7 @@ Extracts fields or array elements from JSON strings using JSONPath syntax.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.jsonPathMatch
-- Tests (55): `_tests/columnExpressions/mixins/stringExpr/jsonPathMatch.test.ts`
+- Tests (5): `_tests/columnExpressions/mixins/stringExpr/jsonPathMatch.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/jsonPathMatch.test-d.ts`
 
 ##### Signature
@@ -6006,7 +5862,6 @@ Returns string length in UTF-8 encoded bytes.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.lenBytes
-- Tests (41): `_tests/columnExpressions/mixins/stringExpr/lenBytes.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/lenBytes.test-d.ts`
 
 ##### Signature
@@ -6028,7 +5883,6 @@ Returns string length in character count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.lenChars
-- Tests (40): `_tests/columnExpressions/mixins/stringExpr/lenChars.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/lenChars.test-d.ts`
 
 ##### Signature
@@ -6050,7 +5904,6 @@ Normalizes Unicode strings using standard normalization forms (NFC, NFD, NFKC, N
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.normalize
-- Tests (54): `_tests/columnExpressions/mixins/stringExpr/normalize.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/stringExpr/normalize.test-d.ts`
 
 ##### Signature
@@ -6075,7 +5928,6 @@ Pads end of strings to specified width.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.padEnd
-- Tests (54): `_tests/columnExpressions/mixins/stringExpr/padEnd.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/padEnd.test-d.ts`
 
 ##### Signature
@@ -6104,7 +5956,6 @@ Pads start of strings to specified width.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.padStart
-- Tests (51): `_tests/columnExpressions/mixins/stringExpr/padStart.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/padStart.test-d.ts`
 
 ##### Signature
@@ -6133,7 +5984,7 @@ Replaces the first occurrence matching a string pattern.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.replace
-- Tests (60): `_tests/columnExpressions/mixins/stringExpr/replace.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/replace.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/replace.test-d.ts`
 
 ##### Signature
@@ -6164,7 +6015,7 @@ Replaces all occurrences matching a string pattern or global regular expression.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.replaceAll
-- Tests (59): `_tests/columnExpressions/mixins/stringExpr/replaceAll.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/stringExpr/replaceAll.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/replaceAll.test-d.ts`
 
 ##### Signature
@@ -6195,7 +6046,6 @@ Replaces multiple string patterns simultaneously or sequentially with their resp
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.replaceMany
-- Tests (62): `_tests/columnExpressions/mixins/stringExpr/replaceMany.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/replaceMany.test-d.ts`
 
 ##### Signature
@@ -6226,7 +6076,6 @@ Reverses characters in each string element.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.reverse
-- Tests (49): `_tests/columnExpressions/mixins/stringExpr/reverse.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/reverse.test-d.ts`
 
 ##### Signature
@@ -6248,7 +6097,6 @@ Extracts a substring slice using start offset and length.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.slice
-- Tests (41): `_tests/columnExpressions/mixins/stringExpr/slice.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/slice.test-d.ts`
 
 ##### Signature
@@ -6277,7 +6125,6 @@ Splits strings into lists by delimiter with optional regex, limit, inclusive, ex
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.split
-- Tests (46): `_tests/columnExpressions/mixins/stringExpr/split.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/split.test-d.ts`
 
 ##### Signature
@@ -6316,7 +6163,6 @@ Checks if string starts with a prefix.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.startsWith
-- Tests (33): `_tests/columnExpressions/mixins/stringExpr/startsWith.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/stringExpr/startsWith.test-d.ts`
 
 ##### Signature
@@ -6341,7 +6187,6 @@ Strips matching prefix substring from start of string.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.stripPrefix
-- Tests (35): `_tests/columnExpressions/mixins/stringExpr/stripPrefix.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/stringExpr/stripPrefix.test-d.ts`
 
 ##### Signature
@@ -6366,7 +6211,6 @@ Strips matching suffix substring from end of string.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.stripSuffix
-- Tests (30): `_tests/columnExpressions/mixins/stringExpr/stripSuffix.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/stripSuffix.test-d.ts`
 
 ##### Signature
@@ -6391,7 +6235,6 @@ Parses date/time string into Datetime.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.strptime
-- Tests (118): `_tests/columnExpressions/mixins/stringExpr/strptime.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/stringExpr/strptime.test-d.ts`
 - Benchmarks (1): `_tests/columnExpressions/mixins/stringExpr/strptime.bench.ts`
 
@@ -6440,7 +6283,6 @@ Converts string casing to camelCase.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toCamelCase
-- Tests (36): `_tests/columnExpressions/mixins/stringExpr/toCamelCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toCamelCase.test-d.ts`
 
 ##### Signature
@@ -6462,7 +6304,6 @@ Parses string into a UTC-midnight `Date` object (`dateOnly: true`), returning `n
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toDate
-- Tests (38): `_tests/columnExpressions/mixins/stringExpr/toDate.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/stringExpr/toDate.test-d.ts`
 - Benchmarks (1): `_tests/columnExpressions/mixins/stringExpr/toDate.bench.ts`
 
@@ -6495,7 +6336,6 @@ Parses string into a `Date` object preserving time and timezone information, ret
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toDatetime
-- Tests (38): `_tests/columnExpressions/mixins/stringExpr/toDatetime.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/stringExpr/toDatetime.test-d.ts`
 - Benchmarks (1): `_tests/columnExpressions/mixins/stringExpr/toDatetime.bench.ts`
 
@@ -6528,7 +6368,6 @@ Converts string into numeric decimal representation.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toDecimal
-- Tests (43): `_tests/columnExpressions/mixins/stringExpr/toDecimal.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toDecimal.test-d.ts`
 
 ##### Signature
@@ -6557,7 +6396,6 @@ Parses string into integer number.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toInteger
-- Tests (40): `_tests/columnExpressions/mixins/stringExpr/toInteger.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/stringExpr/toInteger.test-d.ts`
 
 ##### Signature
@@ -6579,7 +6417,6 @@ Converts string casing to kebab-case.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toKebabCase
-- Tests (36): `_tests/columnExpressions/mixins/stringExpr/toKebabCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toKebabCase.test-d.ts`
 
 ##### Signature
@@ -6601,7 +6438,6 @@ Converts all string elements in the column to lowercase.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toLowerCase
-- Tests (27): `_tests/columnExpressions/mixins/stringExpr/toLowerCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toLowerCase.test-d.ts`
 
 ##### Signature
@@ -6623,7 +6459,6 @@ Converts string casing to PascalCase.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toPascalCase
-- Tests (36): `_tests/columnExpressions/mixins/stringExpr/toPascalCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toPascalCase.test-d.ts`
 
 ##### Signature
@@ -6645,7 +6480,6 @@ Converts string casing to snake_case.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toSnakeCase
-- Tests (36): `_tests/columnExpressions/mixins/stringExpr/toSnakeCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toSnakeCase.test-d.ts`
 
 ##### Signature
@@ -6667,7 +6501,6 @@ Parses string into time component representation.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toTime
-- Tests (43): `_tests/columnExpressions/mixins/stringExpr/toTime.test.ts`
 - Type Tests (3): `_tests/columnExpressions/mixins/stringExpr/toTime.test-d.ts`
 
 ##### Signature
@@ -6689,7 +6522,6 @@ Converts string casing to Title Case.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toTitleCase
-- Tests (34): `_tests/columnExpressions/mixins/stringExpr/toTitleCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toTitleCase.test-d.ts`
 
 ##### Signature
@@ -6711,7 +6543,6 @@ Converts all string elements in the column to uppercase.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.toUpperCase
-- Tests (27): `_tests/columnExpressions/mixins/stringExpr/toUpperCase.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/stringExpr/toUpperCase.test-d.ts`
 
 ##### Signature
@@ -6733,7 +6564,6 @@ Trims leading and trailing characters (whitespace by default) from each string e
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StringExpr.trim
-- Tests (85): `_tests/columnExpressions/mixins/stringExpr/trim.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/stringExpr/trim.test-d.ts`
 
 ##### Signature
@@ -6764,7 +6594,6 @@ Casts the schema time unit of a Datetime column (`"ms"`, `"us"`, `"ns"`). This i
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.castTimeUnit
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/castTimeUnit.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/castTimeUnit.test-d.ts`
 
 ##### Signature
@@ -6789,7 +6618,6 @@ Extracts the 1-indexed century component (e.g. 21 for 2026) from a Datetime colu
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.century
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/century.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/century.test-d.ts`
 
 ##### Signature
@@ -6814,7 +6642,6 @@ Converts a Datetime column to a different IANA timezone. Preserves the exact UTC
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.convertTimeZone
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/convertTimeZone.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/convertTimeZone.test-d.ts`
 
 ##### Signature
@@ -6842,7 +6669,6 @@ Extracts the Date object component from a Datetime column, truncating time to 00
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.date
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/date.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/date.test-d.ts`
 
 ##### Signature
@@ -6864,7 +6690,6 @@ Extracts the calendar day component (1-31) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.day
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/day.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/day.test-d.ts`
 
 ##### Signature
@@ -6889,7 +6714,6 @@ Extracts the total number of days in the month (28-31) for each Datetime value.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.daysInMonth
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/daysInMonth.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/daysInMonth.test-d.ts`
 
 ##### Signature
@@ -6914,7 +6738,6 @@ Extracts the local hour component (0-23) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.hour
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/hour.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/hour.test-d.ts`
 
 ##### Signature
@@ -6939,7 +6762,6 @@ Evaluates whether each Datetime value falls on a business day. Supports custom w
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.isBusinessDay
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/isBusinessDay.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/isBusinessDay.test-d.ts`
 
 ##### Signature
@@ -6964,7 +6786,6 @@ Checks if the calendar year of a Datetime value is a leap year (366 days).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.isLeapYear
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/isLeapYear.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/isLeapYear.test-d.ts`
 
 ##### Signature
@@ -6989,7 +6810,6 @@ Extracts the ISO 8601 week-numbering year from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.isoYear
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/isoYear.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/isoYear.test-d.ts`
 
 ##### Signature
@@ -7014,7 +6834,6 @@ Extracts the microsecond component (0-999,000) scaled from Datetime millisecond 
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.microsecond
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/microsecond.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/microsecond.test-d.ts`
 
 ##### Signature
@@ -7039,7 +6858,6 @@ Extracts the 1-indexed millennium component index (e.g. 3 for the year 2026) fro
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.millennium
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/millennium.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/millennium.test-d.ts`
 
 ##### Signature
@@ -7064,7 +6882,6 @@ Extracts the millisecond component (0-999) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.millisecond
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/millisecond.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/millisecond.test-d.ts`
 
 ##### Signature
@@ -7089,7 +6906,6 @@ Extracts the minute component (0-59) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.minute
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/minute.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/minute.test-d.ts`
 
 ##### Signature
@@ -7114,7 +6930,6 @@ Extracts the calendar month component (1-12) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.month
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/month.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/month.test-d.ts`
 
 ##### Signature
@@ -7139,7 +6954,6 @@ Returns a Datetime column shifted to the last calendar day of the month at 00:00
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.monthEnd
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/monthEnd.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/monthEnd.test-d.ts`
 
 ##### Signature
@@ -7161,7 +6975,6 @@ Returns a Datetime column shifted to the first calendar day of the month at 00:0
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.monthStart
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/monthStart.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/monthStart.test-d.ts`
 
 ##### Signature
@@ -7183,7 +6996,6 @@ Extracts the nanosecond component (0-999,000,000) scaled from Datetime milliseco
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.nanosecond
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/nanosecond.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/nanosecond.test-d.ts`
 
 ##### Signature
@@ -7204,11 +7016,10 @@ df.withColumns($df.col("ts").dt.nanosecond().alias("ns"));
 
 #### $df.col().dt.offsetDay()
 
-Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ days: n }) and expression addition math under the hood.
+Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression). Reuses $df.duration({ d: n }) and expression addition math under the hood.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.offsetDay
-- Tests (23): `_tests/columnExpressions/mixins/temporalExpr/offsetDay.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/offsetDay.test-d.ts`
 
 ##### Signature
@@ -7237,7 +7048,6 @@ Extracts the day of the year (1-366) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.ordinalDay
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/ordinalDay.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/ordinalDay.test-d.ts`
 
 ##### Signature
@@ -7262,7 +7072,6 @@ Extracts the calendar quarter of the year (1-4) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.quarter
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/quarter.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/quarter.test-d.ts`
 
 ##### Signature
@@ -7287,7 +7096,6 @@ Replaces specific date and time components (`year`, `month`, `day`, `hour`, `min
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.replace
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/replace.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/replace.test-d.ts`
 
 ##### Signature
@@ -7312,7 +7120,6 @@ Extracts the second component (0-59) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.second
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/second.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/second.test-d.ts`
 
 ##### Signature
@@ -7334,7 +7141,6 @@ Formats Datetime values into custom formatted strings using strftime directive p
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.strftime
-- Tests (40): `_tests/columnExpressions/mixins/temporalExpr/strftime.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/temporalExpr/strftime.test-d.ts`
 
 ##### Signature
@@ -7382,7 +7188,6 @@ Extracts the time component formatted string (`"HH:MM:SS.mmm"`) from a Datetime 
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.time
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/time.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/time.test-d.ts`
 
 ##### Signature
@@ -7404,7 +7209,6 @@ Returns the epoch duration timestamp offset in the specified time resolution uni
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.timestamp
-- Tests (4): `_tests/columnExpressions/mixins/temporalExpr/timestamp.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/timestamp.test-d.ts`
 
 ##### Signature
@@ -7429,7 +7233,6 @@ Converts a Duration value (in milliseconds) to total days count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalDays
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalDays.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalDays.test-d.ts`
 
 ##### Signature
@@ -7440,7 +7243,7 @@ $df.col(<column_name>).dt.totalDays(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
+df.withColumns($df.duration({ d: 2 }).dt.totalDays().alias("days"));
 ```
 
 ---
@@ -7451,7 +7254,6 @@ Converts a Duration value (in milliseconds) to total hours count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalHours
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalHours.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalHours.test-d.ts`
 
 ##### Signature
@@ -7462,7 +7264,7 @@ $df.col(<column_name>).dt.totalHours(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
+df.withColumns($df.duration({ d: 2 }).dt.totalHours().alias("hrs"));
 ```
 
 ---
@@ -7473,7 +7275,6 @@ Converts Duration to microsecond count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalMicroseconds
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalMicroseconds.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalMicroseconds.test-d.ts`
 
 ##### Signature
@@ -7484,7 +7285,7 @@ $df.col(<column_name>).dt.totalMicroseconds(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
+df.withColumns($df.duration({ d: 2 }).dt.totalMicroseconds().alias("us"));
 ```
 
 ---
@@ -7495,7 +7296,6 @@ Converts Duration to millisecond count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalMilliseconds
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalMilliseconds.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalMilliseconds.test-d.ts`
 
 ##### Signature
@@ -7506,7 +7306,7 @@ $df.col(<column_name>).dt.totalMilliseconds(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
+df.withColumns($df.duration({ d: 2 }).dt.totalMilliseconds().alias("ms"));
 ```
 
 ---
@@ -7517,7 +7317,6 @@ Converts Duration to floating point minutes.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalMinutes
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalMinutes.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalMinutes.test-d.ts`
 
 ##### Signature
@@ -7528,7 +7327,7 @@ $df.col(<column_name>).dt.totalMinutes(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
+df.withColumns($df.duration({ d: 2 }).dt.totalMinutes().alias("mins"));
 ```
 
 ---
@@ -7539,7 +7338,6 @@ Converts Duration to nanosecond count.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalNanoseconds
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalNanoseconds.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalNanoseconds.test-d.ts`
 
 ##### Signature
@@ -7550,7 +7348,7 @@ $df.col(<column_name>).dt.totalNanoseconds(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
+df.withColumns($df.duration({ d: 2 }).dt.totalNanoseconds().alias("ns"));
 ```
 
 ---
@@ -7561,7 +7359,6 @@ Converts Duration to floating point seconds.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.totalSeconds
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/totalSeconds.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/totalSeconds.test-d.ts`
 
 ##### Signature
@@ -7572,7 +7369,7 @@ $df.col(<column_name>).dt.totalSeconds(): ColumnExpr < number >
 ##### Examples
 ```typescript
 const df = $df.dataFrame({ a: [1] });
-df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
+df.withColumns($df.duration({ d: 2 }).dt.totalSeconds().alias("secs"));
 ```
 
 ---
@@ -7583,7 +7380,6 @@ Returns the UTC offset of a timezone for a given Datetime value. Supports return
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.utcOffset
-- Tests (3): `_tests/columnExpressions/mixins/temporalExpr/utcOffset.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/utcOffset.test-d.ts`
 
 ##### Signature
@@ -7612,7 +7408,6 @@ Extracts the ISO 8601 week number (1-53) from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.week
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/week.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/week.test-d.ts`
 
 ##### Signature
@@ -7637,7 +7432,6 @@ Extracts weekday component (1=Monday, 7=Sunday).
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.weekday
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/weekday.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/weekday.test-d.ts`
 
 ##### Signature
@@ -7662,7 +7456,6 @@ Extracts the year component from a Datetime column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/TemporalExpr.year
-- Tests (1): `_tests/columnExpressions/mixins/temporalExpr/year.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/temporalExpr/year.test-d.ts`
 
 ##### Signature
@@ -7689,7 +7482,7 @@ Applies an aggregation expression or element-wise calculation over each array ce
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.agg
-- Tests (54): `_tests/columnExpressions/mixins/arrayExpr/agg.test.ts`
+- Tests (1): `_tests/columnExpressions/mixins/arrayExpr/agg.test.ts`
 - Type Tests (22): `_tests/columnExpressions/mixins/arrayExpr/agg.test-d.ts`
 
 ##### Signature
@@ -7714,7 +7507,6 @@ Returns true if all items in nested list cells are truthy.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.all
-- Tests (29): `_tests/columnExpressions/mixins/arrayExpr/all.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/all.test-d.ts`
 
 ##### Signature
@@ -7736,7 +7528,6 @@ Returns true if any item in nested list cells is truthy.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.any
-- Tests (30): `_tests/columnExpressions/mixins/arrayExpr/any.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/any.test-d.ts`
 
 ##### Signature
@@ -7758,7 +7549,6 @@ Finds the index of the maximum value in each array.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.argMax
-- Tests (35): `_tests/columnExpressions/mixins/arrayExpr/argMax.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/arrayExpr/argMax.test-d.ts`
 
 ##### Signature
@@ -7780,7 +7570,6 @@ Finds the index of the minimum value in each array.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.argMin
-- Tests (35): `_tests/columnExpressions/mixins/arrayExpr/argMin.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/arrayExpr/argMin.test-d.ts`
 
 ##### Signature
@@ -7802,7 +7591,6 @@ Checks if nested lists contain item.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.contains
-- Tests (13): `_tests/columnExpressions/mixins/arrayExpr/contains.test.ts`
 - Type Tests (14): `_tests/columnExpressions/mixins/arrayExpr/contains.test-d.ts`
 
 ##### Signature
@@ -7827,7 +7615,6 @@ Checks if nested lists contain all elements in items.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.containsAll
-- Tests (18): `_tests/columnExpressions/mixins/arrayExpr/containsAll.test.ts`
 - Type Tests (13): `_tests/columnExpressions/mixins/arrayExpr/containsAll.test-d.ts`
 
 ##### Signature
@@ -7852,7 +7639,6 @@ Checks if nested lists contain any element in items.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.containsAny
-- Tests (17): `_tests/columnExpressions/mixins/arrayExpr/containsAny.test.ts`
 - Type Tests (13): `_tests/columnExpressions/mixins/arrayExpr/containsAny.test-d.ts`
 
 ##### Signature
@@ -7877,7 +7663,6 @@ Counts occurrence frequency of item inside nested lists.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.countMatches
-- Tests (17): `_tests/columnExpressions/mixins/arrayExpr/countMatches.test.ts`
 - Type Tests (11): `_tests/columnExpressions/mixins/arrayExpr/countMatches.test-d.ts`
 
 ##### Signature
@@ -7906,7 +7691,7 @@ Evaluates subExpr element-wise across array lists.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.eval
-- Tests (46): `_tests/columnExpressions/mixins/arrayExpr/eval.test.ts`
+- Tests (2): `_tests/columnExpressions/mixins/arrayExpr/eval.test.ts`
 - Type Tests (31): `_tests/columnExpressions/mixins/arrayExpr/eval.test-d.ts`
 
 ##### Signature
@@ -7931,7 +7716,6 @@ Expands lists into row-wise elements and produces an index mapping for DataFrame
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.explode
-- Tests (27): `_tests/columnExpressions/mixins/arrayExpr/explode.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/explode.test-d.ts`
 
 ##### Signature
@@ -7956,7 +7740,6 @@ Filters elements of list columns matching a boolean sub-expression.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.filter
-- Tests (51): `_tests/columnExpressions/mixins/arrayExpr/filter.test.ts`
 - Type Tests (13): `_tests/columnExpressions/mixins/arrayExpr/filter.test-d.ts`
 
 ##### Signature
@@ -7981,7 +7764,6 @@ Returns the first element of each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.first
-- Tests (26): `_tests/columnExpressions/mixins/arrayExpr/first.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/first.test-d.ts`
 
 ##### Signature
@@ -8006,7 +7788,6 @@ Gathers specific indices from each nested list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.gather
-- Tests (25): `_tests/columnExpressions/mixins/arrayExpr/gather.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/arrayExpr/gather.test-d.ts`
 
 ##### Signature
@@ -8035,7 +7816,6 @@ Gather element slices with custom steps.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.gatherEvery
-- Tests (21): `_tests/columnExpressions/mixins/arrayExpr/gatherEvery.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/gatherEvery.test-d.ts`
 
 ##### Signature
@@ -8060,7 +7840,6 @@ Extracts a single list element by its index position.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.get
-- Tests (37): `_tests/columnExpressions/mixins/arrayExpr/get.test.ts`
 - Type Tests (7): `_tests/columnExpressions/mixins/arrayExpr/get.test-d.ts`
 
 ##### Signature
@@ -8094,7 +7873,6 @@ Joins elements of list columns into a single string column.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.join
-- Tests (70): `_tests/columnExpressions/mixins/arrayExpr/join.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/join.test-d.ts`
 
 ##### Signature
@@ -8128,7 +7906,6 @@ Returns the last element of each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.last
-- Tests (30): `_tests/columnExpressions/mixins/arrayExpr/last.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/last.test-d.ts`
 
 ##### Signature
@@ -8153,7 +7930,6 @@ Returns the length of each list inside the column cell.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.len
-- Tests (44): `_tests/columnExpressions/mixins/arrayExpr/len.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/len.test-d.ts`
 
 ##### Signature
@@ -8175,7 +7951,6 @@ Returns the maximum value of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.max
-- Tests (43): `_tests/columnExpressions/mixins/arrayExpr/max.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/max.test-d.ts`
 
 ##### Signature
@@ -8197,7 +7972,6 @@ Returns average of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.mean
-- Tests (47): `_tests/columnExpressions/mixins/arrayExpr/mean.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/mean.test-d.ts`
 
 ##### Signature
@@ -8219,7 +7993,6 @@ Returns statistical median inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.median
-- Tests (43): `_tests/columnExpressions/mixins/arrayExpr/median.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/median.test-d.ts`
 
 ##### Signature
@@ -8241,7 +8014,6 @@ Returns minimum of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.min
-- Tests (48): `_tests/columnExpressions/mixins/arrayExpr/min.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/min.test-d.ts`
 
 ##### Signature
@@ -8263,7 +8035,6 @@ Returns the mode value inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.mode
-- Tests (52): `_tests/columnExpressions/mixins/arrayExpr/mode.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/mode.test-d.ts`
 
 ##### Signature
@@ -8285,7 +8056,6 @@ Returns the unique count of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.nUnique
-- Tests (57): `_tests/columnExpressions/mixins/arrayExpr/nUnique.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/nUnique.test-d.ts`
 
 ##### Signature
@@ -8310,7 +8080,6 @@ Reverses elements of list columns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.reverse
-- Tests (41): `_tests/columnExpressions/mixins/arrayExpr/reverse.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/reverse.test-d.ts`
 
 ##### Signature
@@ -8332,7 +8101,6 @@ Shifts elements of list columns by N offsets.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.shift
-- Tests (51): `_tests/columnExpressions/mixins/arrayExpr/shift.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/arrayExpr/shift.test-d.ts`
 
 ##### Signature
@@ -8360,7 +8128,6 @@ Slices nested list arrays.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.slice
-- Tests (80): `_tests/columnExpressions/mixins/arrayExpr/slice.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/arrayExpr/slice.test-d.ts`
 
 ##### Signature
@@ -8394,7 +8161,6 @@ Sorts elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.sort
-- Tests (69): `_tests/columnExpressions/mixins/arrayExpr/sort.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/arrayExpr/sort.test-d.ts`
 
 ##### Signature
@@ -8419,7 +8185,6 @@ Splices elements in list cells.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.splice
-- Tests (61): `_tests/columnExpressions/mixins/arrayExpr/splice.test.ts`
 - Type Tests (10): `_tests/columnExpressions/mixins/arrayExpr/splice.test-d.ts`
 
 ##### Signature
@@ -8450,7 +8215,6 @@ Returns sample standard deviation of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.std
-- Tests (71): `_tests/columnExpressions/mixins/arrayExpr/std.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/std.test-d.ts`
 
 ##### Signature
@@ -8472,7 +8236,6 @@ Returns sum of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.sum
-- Tests (69): `_tests/columnExpressions/mixins/arrayExpr/sum.test.ts`
 - Type Tests (5): `_tests/columnExpressions/mixins/arrayExpr/sum.test-d.ts`
 
 ##### Signature
@@ -8494,7 +8257,6 @@ Converts list column elements to struct columns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.toStruct
-- Tests (63): `_tests/columnExpressions/mixins/arrayExpr/toStruct.test.ts`
 - Type Tests (8): `_tests/columnExpressions/mixins/arrayExpr/toStruct.test-d.ts`
 
 ##### Signature
@@ -8519,7 +8281,6 @@ Returns each list with unique elements only.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.unique
-- Tests (63): `_tests/columnExpressions/mixins/arrayExpr/unique.test.ts`
 - Type Tests (9): `_tests/columnExpressions/mixins/arrayExpr/unique.test-d.ts`
 
 ##### Signature
@@ -8544,7 +8305,6 @@ Returns sample variance of elements inside each list.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/ArrayExpr.variance
-- Tests (64): `_tests/columnExpressions/mixins/arrayExpr/variance.test.ts`
 - Type Tests (6): `_tests/columnExpressions/mixins/arrayExpr/variance.test-d.ts`
 
 ##### Signature
@@ -8568,7 +8328,6 @@ Extracts a sub-field property value from nested objects/struct columns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StructExpr.field
-- Tests (15): `_tests/columnExpressions/mixins/structExpr/field.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/structExpr/field.test-d.ts`
 
 ##### Signature
@@ -8593,7 +8352,6 @@ Renames existing field keys inside structured object columns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StructExpr.renameFields
-- Tests (11): `_tests/columnExpressions/mixins/structExpr/renameFields.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/structExpr/renameFields.test-d.ts`
 
 ##### Signature
@@ -8618,7 +8376,6 @@ Expands nested struct attributes into distinct columns in the DataFrame schema.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StructExpr.unnest
-- Tests (9): `_tests/columnExpressions/mixins/structExpr/unnest.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/structExpr/unnest.test-d.ts`
 
 ##### Signature
@@ -8640,7 +8397,6 @@ Inserts or updates fields inside structured object columns.
 
 ##### Links
 - Docs: https://df-script.js.org/docs/StructExpr.withFields
-- Tests (15): `_tests/columnExpressions/mixins/structExpr/withFields.test.ts`
 - Type Tests (4): `_tests/columnExpressions/mixins/structExpr/withFields.test-d.ts`
 
 ##### Signature
@@ -8659,6 +8415,43 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 
 ---
 
+### String
+
+#### $df.col().decodeString()
+
+Decodes hex or base64 encoded string back to standard UTF-8 string.
+
+##### Links
+- Docs: https://df-script.js.org/docs/String.decodeString
+
+##### Signature
+```typescript
+$df.col(<column_name>).decodeString(
+  str: string | null | undefined,
+  encoding: StringEncoding,
+  options: { strict?: boolean } = {}
+): string | null
+```
+
+---
+
+#### $df.col().encodeString()
+
+Encodes string to hex or base64 based on specified encoding option.
+
+##### Links
+- Docs: https://df-script.js.org/docs/String.encodeString
+
+##### Signature
+```typescript
+$df.col(<column_name>).encodeString(
+  str: string | null | undefined,
+  encoding: StringEncoding
+): string | null
+```
+
+---
+
 ## Data Types
 
 > Shorthand constants/factories on `$df`: `$df.Int8`, `$df.Int16`, `$df.Int32`, `$df.Int64`, `$df.UInt8`, `$df.UInt16`, `$df.UInt32`, `$df.UInt64`, `$df.Float32`, `$df.Float64`, `$df.Boolean`, `$df.Utf8`, `$df.Binary`, `$df.Date`, `$df.Datetime`, `$df.Time`, `$df.Duration`, `$df.Decimal`, `$df.Array`, `$df.Struct`, `$df.Object`, `$df.Null`.
@@ -8670,7 +8463,6 @@ df.withColumns($df.col("user").struct.withFields({ is_active: $df.lit(true) }).a
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.ArrayType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8688,7 +8480,6 @@ new ArrayType<TInner = unknown>(innerType: RegisteredDataType & DataType<TInner>
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.BinaryType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8703,7 +8494,6 @@ new BinaryType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.BooleanType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8718,7 +8508,6 @@ new BooleanType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.DateType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8733,7 +8522,6 @@ new DateType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.DatetimeType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8755,7 +8543,6 @@ new DatetimeType(
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.DecimalType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8777,7 +8564,6 @@ new DecimalType(
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.DurationType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8795,7 +8581,6 @@ new DurationType(timeUnit: DatetimeTimeUnit = "ms")
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Float32Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8810,7 +8595,6 @@ new Float32Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Float64Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8825,7 +8609,6 @@ new Float64Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.FloatDataType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8840,7 +8623,6 @@ new FloatDataType<T = number | null>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Int16Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8855,7 +8637,6 @@ new Int16Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Int32Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8870,7 +8651,6 @@ new Int32Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Int64Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8885,7 +8665,6 @@ new Int64Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Int8Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8900,7 +8679,6 @@ new Int8Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.IntegerDataType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8915,7 +8693,6 @@ new IntegerDataType<T = number | null>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.NestedDataType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8930,7 +8707,6 @@ new NestedDataType<T = unknown>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.NullType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8945,7 +8721,6 @@ new NullType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.NumericDataType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8960,7 +8735,6 @@ new NumericDataType<T = number | null>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.ObjectType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8975,7 +8749,6 @@ new ObjectType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.SignedIntegerType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -8990,7 +8763,6 @@ new SignedIntegerType<T = number | null>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.StructType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9008,7 +8780,6 @@ new StructType<TFields extends RowRecord = RowRecord>(fields: { [K in keyof TFie
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.TemporalDataType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9023,7 +8794,6 @@ new TemporalDataType<T = unknown>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.TimeType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9038,7 +8808,6 @@ new TimeType()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.UInt16Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9053,7 +8822,6 @@ new UInt16Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.UInt32Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9068,7 +8836,6 @@ new UInt32Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.UInt64Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9083,7 +8850,6 @@ new UInt64Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.UInt8Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9098,7 +8864,6 @@ new UInt8Type()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.UnsignedIntegerType
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9113,7 +8878,6 @@ new UnsignedIntegerType<T = number | null>()
 
 #### Links
 - Docs: https://df-script.js.org/docs/DataTypes.Utf8Type
-- Tests (29): `_tests/datatypes/dataTypes.test.ts`
 
 #### Signature
 ```typescript
@@ -9130,7 +8894,6 @@ Error thrown when a specified column name does not exist in the DataFrame schema
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.ColumnNotFoundError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9152,7 +8915,6 @@ Error thrown during expression evaluation or element-wise calculations.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.ComputeError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9170,7 +8932,6 @@ Base exception class for all df-script errors.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.DFScriptError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9188,7 +8949,6 @@ General error thrown during DataFrame instantiation or execution.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.DataFrameError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9206,7 +8966,6 @@ Error thrown during file I/O or streaming operations.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.IOStreamError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9224,7 +8983,6 @@ Error thrown when a parameter or argument provided to a function is invalid.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.InvalidArgumentError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9242,7 +9000,6 @@ Error thrown when schema definitions, coercions, or data types are invalid.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.SchemaError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9260,7 +9017,6 @@ Error thrown when shape dimensions or column heights mismatch.
 
 #### Links
 - Docs: https://df-script.js.org/docs/Exceptions.ShapeError
-- Tests (12): `_tests/exceptions/exceptions.test.ts`
 
 #### Signature
 ```typescript
@@ -9507,8 +9263,8 @@ export type DatetimeTimeUnit = "ms" | "us" | "ns";
 ```typescript
 export interface DayOffsetOptions extends IsBusinessDayOptions {
     /**
-     * ISO weekday numbers (`1 = Monday` ... `7 = Sunday`) considered non-business weekend days.
-     * @default [6, 7]
+     * JS weekday numbers (`0 = Sunday` ... `6 = Saturday`, as `getUTCDay()`) considered non-business days. Other values are ignored.
+     * @default []
      */
     excludeWeekdays?: number[];
     /**
@@ -9537,21 +9293,21 @@ export type DurationComponentArg = IntoExpr | number;
 ```typescript
 export interface DurationOptions {
     /** Number of days or column expression. */
-    days?: DurationComponentArg;
+    d?: DurationComponentArg;
     /** Number of hours or column expression. */
-    hours?: DurationComponentArg;
-    /** Number of microseconds or column expression. */
-    microseconds?: DurationComponentArg;
-    /** Number of milliseconds or column expression. */
-    milliseconds?: DurationComponentArg;
+    h?: DurationComponentArg;
     /** Number of minutes or column expression. */
-    minutes?: DurationComponentArg;
+    m?: DurationComponentArg;
+    /** Number of milliseconds or column expression. */
+    ms?: DurationComponentArg;
     /** Number of nanoseconds or column expression. */
-    nanoseconds?: DurationComponentArg;
+    ns?: DurationComponentArg;
     /** Number of seconds or column expression. */
-    seconds?: DurationComponentArg;
+    s?: DurationComponentArg;
+    /** Number of microseconds or column expression. */
+    us?: DurationComponentArg;
     /** Number of weeks or column expression. */
-    weeks?: DurationComponentArg;
+    w?: DurationComponentArg;
 }
 ```
 
@@ -10065,8 +9821,8 @@ export type IntoExprSeriesArg = IntoExpr[];
 ```typescript
 export interface IsBusinessDayOptions {
     /**
-     * ISO weekday numbers (`1 = Monday` ... `7 = Sunday`) considered non-business weekend days.
-     * @default [6, 7]
+     * JS weekday numbers (`0 = Sunday` ... `6 = Saturday`, as `getUTCDay()`) considered non-business days. Other values are ignored.
+     * @default [0, 6]
      */
     excludeWeekdays?: number[];
     /**

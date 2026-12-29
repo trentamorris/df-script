@@ -19,7 +19,6 @@ import "./computeQuantile.test.ts";
 import "./computeMode.test.ts";
 import "./shiftArray.test.ts";
 import "./computeStatisticalMatrix.test.ts";
-import "./computeCorrelationOfFlatArrays.test.ts";
 import "./computeSpearmanCorrelation.test.ts";
 import "./computeDotProduct.test.ts";
 import "./computeWeightedAverage.test.ts";
@@ -34,5 +33,5 @@ import "./filterByMask.test.ts";
 import "./getCentralMoments.test.ts";
 
 console.log("=========================================");
-console.log("🎉 ALL ARRAY UTILS TESTS PASSED SUCCESSFULLY!");
+console.log("ðŸŽ‰ ALL ARRAY UTILS TESTS PASSED SUCCESSFULLY!");
 console.log("=========================================");

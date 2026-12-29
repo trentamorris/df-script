@@ -72,7 +72,7 @@ export function rowsToColumns(rows: RowRecord[]): { columns: ColumnDict; height:
         return { columns: {}, height: 0 };
     }
     const height = rows.length;
-    const columns: Record<string, unknown[]> = {};
+    const columns: Record<string, unknown[]> = Object.create(null);
 
     for (let r = 0; r < height; r++) {
         const row = rows[r];

@@ -44,3 +44,56 @@ export function printHeader(title, options = {}) {
     console.log(title);
     console.log(RULE);
 }
+
+export function createSpinner(getFrame, options = {}) {
+    const isTTY = Boolean(process.stdout.isTTY);
+    const intervalMs = options.intervalMs ?? 80;
+    let spinIdx = 0;
+    let renderedLines = 0;
+    let timer = null;
+
+    const clear = () => {
+        if (!isTTY) return;
+        if (renderedLines > 0) {
+            process.stdout.write(`\x1b[${renderedLines}A`);
+        }
+        process.stdout.write("\r\x1b[J");
+        renderedLines = 0;
+    };
+
+    const render = () => {
+        if (!isTTY) return;
+        clear();
+        const frame = SPINNER_FRAMES[spinIdx++ % SPINNER_FRAMES.length];
+        const { lines = [], status = "" } = getFrame(frame);
+        if (lines.length > 0) {
+            process.stdout.write(lines.join("\n") + "\n");
+        }
+        process.stdout.write(status);
+        renderedLines = lines.length;
+    };
+
+    const start = () => {
+        if (!isTTY) return;
+        render();
+        timer = setInterval(render, intervalMs);
+    };
+
+    const stop = () => {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+        clear();
+    };
+
+    return { clear, render, start, stop };
+}
+
+export function printFailures(lines) {
+    if (!lines || lines.length === 0) return;
+    console.error(`FAILED (${lines.length}):`);
+    for (let i = 0; i < lines.length; i++) {
+        console.error(`  - ${lines[i]}`);
+    }
+}

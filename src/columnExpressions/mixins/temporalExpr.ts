@@ -91,7 +91,7 @@ export class DateTimeExprNamespace {
     convertTimeZone(timeZone: string): ColumnExpr<Date> {
         const colTz = this._colTz();
         if (this._expr._castType instanceof DatetimeType && colTz === null) {
-            throw new InvalidArgumentError("convertTimeZone requires a timezone; use .dt.replace({ timeZone }) first.");
+            throw new InvalidArgumentError("Missing timezone. Call .dt.replace({ timeZone }) first.");
         }
         return this._expr.cast(new DatetimeType(this._colTu() ?? "ms", timeZone));
     }
@@ -263,7 +263,7 @@ export class DateTimeExprNamespace {
 
         /**
          * Offsets a Datetime column by N calendar days (numeric constant, column reference, or expression).
-         * Reuses $df.duration({ days: n }) and expression addition math under the hood.
+         * Reuses $df.duration({ d: n }) and expression addition math under the hood.
          * @param n Number of calendar days to offset (positive or negative).
          * @param options Day offset configuration options.
          * @example
@@ -385,7 +385,7 @@ export class DateTimeExprNamespace {
          * Converts a Duration value (in milliseconds) to total days count.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalDays().alias("days"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalDays().alias("days"));
          */
         totalDays(): ColumnExpr < number > {
             return this.totalHours().div(24);
@@ -395,7 +395,7 @@ export class DateTimeExprNamespace {
          * Converts a Duration value (in milliseconds) to total hours count.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalHours().alias("hrs"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalHours().alias("hrs"));
          */
         totalHours(): ColumnExpr < number > {
             return this.totalMinutes().div(60);
@@ -405,7 +405,7 @@ export class DateTimeExprNamespace {
          * Converts Duration to microsecond count.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalMicroseconds().alias("us"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalMicroseconds().alias("us"));
          */
         totalMicroseconds(): ColumnExpr < number > {
             return this.totalMilliseconds().mul(US_PER_MS);
@@ -415,7 +415,7 @@ export class DateTimeExprNamespace {
          * Converts Duration to millisecond count.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalMilliseconds().alias("ms"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalMilliseconds().alias("ms"));
          */
         totalMilliseconds(): ColumnExpr < number > {
             return this._expr;
@@ -425,7 +425,7 @@ export class DateTimeExprNamespace {
          * Converts Duration to floating point minutes.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalMinutes().alias("mins"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalMinutes().alias("mins"));
          */
         totalMinutes(): ColumnExpr < number > {
             return this.totalSeconds().div(60);
@@ -435,7 +435,7 @@ export class DateTimeExprNamespace {
          * Converts Duration to nanosecond count.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalNanoseconds().alias("ns"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalNanoseconds().alias("ns"));
          */
         totalNanoseconds(): ColumnExpr < number > {
             return this.totalMilliseconds().mul(NS_PER_MS);
@@ -445,7 +445,7 @@ export class DateTimeExprNamespace {
          * Converts Duration to floating point seconds.
          * @example
          * const df = $df.dataFrame({ a: [1] });
-         * df.withColumns($df.duration({ days: 2 }).dt.totalSeconds().alias("secs"));
+         * df.withColumns($df.duration({ d: 2 }).dt.totalSeconds().alias("secs"));
          */
         totalSeconds(): ColumnExpr < number > {
             return this.totalMilliseconds().div(MS_PER_SECOND);

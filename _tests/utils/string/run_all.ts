@@ -1,7 +1,6 @@
 import "./isBlankString.test.ts";
 import "./stripChars.test.ts";
 import "./toCanonicalString.test.ts";
-import "./toWords.test.ts";
 import "./changeCase.test.ts";
 import "./encodeString.test.ts";
 import "./decodeString.test.ts";

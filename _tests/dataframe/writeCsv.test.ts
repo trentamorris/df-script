@@ -205,24 +205,282 @@ const df = new DataFrame([
                 fs.unlinkSync(tmpFile);
             }
         }
+    }
 }
 
 /** 19. Writing to a non-existent directory path throws */
 {
-        let nodeReq: any = null;
-        try { nodeReq = (0, eval)("require"); } catch {}
-        const os = typeof nodeReq === "function" ? nodeReq("os") : null;
-        const path = typeof nodeReq === "function" ? nodeReq("path") : null;
-        if (os && path) {
-            let badPathThrew = false;
-            try {
-                df.writeCsv(path.join(os.tmpdir(), "non_existent_dir_12345", "out.csv"));
-            } catch {
-                badPathThrew = true;
-            }
-            if (!badPathThrew) {
-                throw new Error("df.writeCsv should throw when target directory does not exist");
-            }
+    let nodeReq: any = null;
+    try { nodeReq = (0, eval)("require"); } catch {}
+    const os = typeof nodeReq === "function" ? nodeReq("os") : null;
+    const path = typeof nodeReq === "function" ? nodeReq("path") : null;
+    if (os && path) {
+        let badPathThrew = false;
+        try {
+            df.writeCsv(path.join(os.tmpdir(), "non_existent_dir_12345", "out.csv"));
+        } catch {
+            badPathThrew = true;
+        }
+        if (!badPathThrew) {
+            throw new Error("df.writeCsv should throw when target directory does not exist");
         }
     }
 }
+
+/** 20. 0x0 DataFrame (new DataFrame([])) */
+{
+    const zeroDf = new DataFrame([]);
+    const csvWithHeader = zeroDf.writeCsv();
+    if (csvWithHeader !== "") {
+        throw new Error("df.writeCsv 0x0 with header should be empty string, got: " + JSON.stringify(csvWithHeader));
+    }
+    const csvNoHeader = zeroDf.writeCsv(undefined, { includeHeader: false });
+    if (csvNoHeader !== "") {
+        throw new Error("df.writeCsv 0x0 without header should be empty string, got: " + JSON.stringify(csvNoHeader));
+    }
+}
+
+/** 21. Single-row DataFrame */
+{
+    const singleDf = new DataFrame([{ id: 1, label: "only" }]);
+    const csv = singleDf.writeCsv();
+    if (csv !== "id,label\n1,only") {
+        throw new Error("df.writeCsv single-row mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 22. quoteStyle "necessary" with empty strings, leading/trailing spaces, \r, \n, separator, quoteChar */
+{
+    const qDf = new DataFrame([
+        { empty: "", lead: " hi", trail: "hi ", cr: "a\rb", lf: "a\nb", sep: "a,b", qt: 'a"b' }
+    ]);
+    const csv = qDf.writeCsv(undefined, { quoteStyle: "necessary" });
+    const expected = 'empty,lead,trail,cr,lf,sep,qt\n, hi,hi ,"a\rb","a\nb","a,b","a""b"';
+    if (csv !== expected) {
+        throw new Error("df.writeCsv quoteStyle 'necessary' mismatch:\nGot:      " + JSON.stringify(csv) + "\nExpected: " + JSON.stringify(expected));
+    }
+}
+
+/** 23. quoteStyle "always" with empty strings, spaces, \r, \n, separator, quoteChar */
+{
+    const qDf = new DataFrame([
+        { empty: "", lead: " hi", trail: "hi ", cr: "a\rb", lf: "a\nb", sep: "a,b", qt: 'a"b' }
+    ]);
+    const csv = qDf.writeCsv(undefined, { quoteStyle: "always" });
+    const expected = '"empty","lead","trail","cr","lf","sep","qt"\n""," hi","hi ","a\rb","a\nb","a,b","a""b"';
+    if (csv !== expected) {
+        throw new Error("df.writeCsv quoteStyle 'always' mismatch:\nGot:      " + JSON.stringify(csv) + "\nExpected: " + JSON.stringify(expected));
+    }
+}
+
+/** 24. quoteStyle "never" with empty strings, spaces, \r, \n, separator, quoteChar */
+{
+    const qDf = new DataFrame([
+        { empty: "", lead: " hi", trail: "hi ", cr: "a\rb", lf: "a\nb", sep: "a,b", qt: 'a"b' }
+    ]);
+    const csv = qDf.writeCsv(undefined, { quoteStyle: "never" });
+    const expected = 'empty,lead,trail,cr,lf,sep,qt\n, hi,hi ,a\rb,a\nb,a,b,a"b';
+    if (csv !== expected) {
+        throw new Error("df.writeCsv quoteStyle 'never' mismatch:\nGot:      " + JSON.stringify(csv) + "\nExpected: " + JSON.stringify(expected));
+    }
+}
+
+/** 25. quoteStyle "non_numeric" with nulls, numbers, empty strings, spaces, \r, \n, separator, quoteChar */
+{
+    const qDf = new DataFrame([
+        { num: 42, nil: null, undef: undefined, empty: "", lead: " hi", cr: "a\rb", lf: "a\nb", sep: "a,b", qt: 'a"b' }
+    ]);
+    const csv = qDf.writeCsv(undefined, { quoteStyle: "non_numeric", nullValue: "NULL" });
+    const expected = '"num","nil","undef","empty","lead","cr","lf","sep","qt"\n42,NULL,NULL,""," hi","a\rb","a\nb","a,b","a""b"';
+    if (csv !== expected) {
+        throw new Error("df.writeCsv quoteStyle 'non_numeric' mismatch:\nGot:      " + JSON.stringify(csv) + "\nExpected: " + JSON.stringify(expected));
+    }
+}
+
+/** 26. Custom quoteChar inside value is escaped by doubling */
+{
+    const qtDf = new DataFrame([{ msg: "it's a 'test', ok" }]);
+    const csv = qtDf.writeCsv(undefined, { quoteChar: "'" });
+    const expected = "msg\n'it''s a ''test'', ok'";
+    if (csv !== expected) {
+        throw new Error("df.writeCsv custom quoteChar doubling failed:\nGot:      " + JSON.stringify(csv) + "\nExpected: " + JSON.stringify(expected));
+    }
+}
+
+/** 27. BigInt edge cases (0n, negative, large) */
+{
+    const bigDf = new DataFrame([
+        { zero: 0n, neg: -9007199254740993n, large: 9007199254740995n }
+    ]);
+    const csv = bigDf.writeCsv();
+    if (csv !== "zero,neg,large\n0,-9007199254740993,9007199254740995") {
+        throw new Error("df.writeCsv BigInt edge cases mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 28. Date edge cases (Invalid Date, pre-1970, datetimeFormat tokens) */
+{
+    const dateDf = new DataFrame([
+        { invalid: new Date("invalid"), pre: new Date("1960-03-04T05:06:07Z") }
+    ]);
+    const isoCsv = dateDf.writeCsv(undefined, { nullValue: "BAD_DATE" });
+    if (isoCsv !== "invalid,pre\nBAD_DATE,1960-03-04T05:06:07.000Z") {
+        throw new Error("df.writeCsv Date ISO/invalid mismatch: " + JSON.stringify(isoCsv));
+    }
+    const fmtCsv = dateDf.writeCsv(undefined, { datetimeFormat: "%Y-%m-%d %H:%M:%S", nullValue: "" });
+    if (fmtCsv !== "invalid,pre\n,1960-03-04 05:06:07") {
+        throw new Error("df.writeCsv Date datetimeFormat mismatch: " + JSON.stringify(fmtCsv));
+    }
+}
+
+/** 29. Special numeric values (NaN, Infinity, -Infinity, -0, null, undefined) assert serialized values */
+{
+    const edgeDf = new DataFrame([
+        { a: NaN, b: Infinity, c: -Infinity, d: -0, e: null, f: undefined }
+    ]);
+    const csv = edgeDf.writeCsv();
+    const lines = csv.split("\n");
+    if (lines[0] !== "a,b,c,d,e,f" || lines[1] !== "NaN,Infinity,-Infinity,-0,,") {
+        throw new Error("df.writeCsv special numeric values mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 30. includeBom: true with includeHeader: false and with 0x0 empty DataFrame */
+{
+    const noHeaderBom = df.writeCsv(undefined, { includeBom: true, includeHeader: false });
+    if (!noHeaderBom.startsWith("\ufeffAlice,95")) {
+        throw new Error("df.writeCsv includeBom with includeHeader: false mismatch: " + JSON.stringify(noHeaderBom));
+    }
+    const emptyHeaderBom = new DataFrame({ a: [], b: [] }).writeCsv(undefined, { includeBom: true });
+    if (emptyHeaderBom !== "\ufeffa,b") {
+        throw new Error("df.writeCsv includeBom with 0-row header mismatch: " + JSON.stringify(emptyHeaderBom));
+    }
+    const zeroBom = new DataFrame([]).writeCsv(undefined, { includeBom: true });
+    if (zeroBom !== "\ufeff") {
+        throw new Error("df.writeCsv includeBom with 0x0 DataFrame mismatch: " + JSON.stringify(zeroBom));
+    }
+}
+
+/** 31. Custom nullValue: "" vs "NULL" */
+{
+    const nDf = new DataFrame([{ a: null, b: undefined, c: "x" }]);
+    if (nDf.writeCsv(undefined, { nullValue: "" }) !== "a,b,c\n,,x") {
+        throw new Error("df.writeCsv nullValue '' mismatch");
+    }
+    if (nDf.writeCsv(undefined, { nullValue: "NULL" }) !== "a,b,c\nNULL,NULL,x") {
+        throw new Error("df.writeCsv nullValue 'NULL' mismatch");
+    }
+}
+
+/** 32. Special, unicode, emoji, and empty-string column headers */
+{
+    const uniDf = new DataFrame([{ "": 1, "café": 2, "🚀": 3, "日本語": 4 }]);
+    const csv = uniDf.writeCsv();
+    if (csv !== ",café,🚀,日本語\n1,2,3,4") {
+        throw new Error("df.writeCsv unicode/emoji/empty header mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 33. Headers containing separator, quoteChar, or newline */
+{
+    const hdrDf = new DataFrame([{ "a,b": 1, 'c"d': 2, "e\nf": 3 }]);
+    const csv = hdrDf.writeCsv();
+    const expected = '"a,b","c""d","e\nf"\n1,2,3';
+    if (csv !== expected) {
+        throw new Error("df.writeCsv special header escaping mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 34. Prototype-property column names (__proto__, constructor, toString) */
+{
+    const protoDf = new DataFrame({
+        constructor: ["c1"],
+        toString: ["t1"]
+    });
+    const csv = protoDf.writeCsv();
+    if (csv !== "constructor,toString\nc1,t1") {
+        throw new Error("df.writeCsv prototype-property column names mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 35. Nested objects/arrays with circular references throw TypeError */
+{
+    const circ: any = { name: "root" };
+    circ.self = circ;
+    const circDf = new DataFrame([{ obj: circ }]);
+    let threwCircular = false;
+    try {
+        circDf.writeCsv();
+    } catch (e: any) {
+        threwCircular = e instanceof TypeError;
+    }
+    if (!threwCircular) {
+        throw new Error("df.writeCsv should throw TypeError on circular references");
+    }
+}
+
+/** 36. TypedArrays (Int32Array, Float64Array, Uint8Array) */
+{
+    const taDf = new DataFrame({
+        i32: new Int32Array([1, -2, 3]),
+        f64: new Float64Array([1.5, 2.5, 3.5]),
+        u8: new Uint8Array([0, 128, 255])
+    });
+    const csv = taDf.writeCsv();
+    const expected = "i32,f64,u8\n1,1.5,0\n-2,2.5,128\n3,3.5,255";
+    if (csv !== expected) {
+        throw new Error("df.writeCsv TypedArray mismatch: " + JSON.stringify(csv));
+    }
+}
+
+/** 37. Writable stream with includeBom: true and error propagation */
+{
+    const chunks: string[] = [];
+    const okStream = { write: (s: string) => { chunks.push(s); } };
+    const ret = df.writeCsv(okStream, { includeBom: true, lineTerminator: "\n" });
+    if (ret !== "" || chunks[0] !== "\ufeffname,score" || chunks[1] !== "\nAlice,95" || chunks[2] !== "\nBob,80") {
+        throw new Error("df.writeCsv stream with includeBom mismatch: " + JSON.stringify(chunks));
+    }
+
+    const errStream = { write: (_s: string) => { throw new Error("disk full"); } };
+    let caught = false;
+    try {
+        df.writeCsv(errStream);
+    } catch (e: any) {
+        caught = e?.message === "disk full";
+    }
+    if (!caught) {
+        throw new Error("df.writeCsv should propagate stream write errors");
+    }
+}
+
+/** 38. Non-validation behavior of unknown quoteStyle and empty/multi-char separator */
+{
+    const unknownStyleCsv = df.writeCsv(undefined, { quoteStyle: "unknown" as any });
+    if (unknownStyleCsv !== "name,score\nAlice,95\nBob,80") {
+        throw new Error("df.writeCsv unknown quoteStyle unexpected: " + JSON.stringify(unknownStyleCsv));
+    }
+    const multiSepCsv = df.writeCsv(undefined, { separator: "::" });
+    if (multiSepCsv !== "name::score\nAlice::95\nBob::80") {
+        throw new Error("df.writeCsv multi-char separator unexpected: " + JSON.stringify(multiSepCsv));
+    }
+    const emptySepCsv = df.writeCsv(undefined, { separator: "" });
+    if (emptySepCsv !== '"name""score"\n"Alice""95"\n"Bob""80"') {
+        throw new Error("df.writeCsv empty separator unexpected: " + JSON.stringify(emptySepCsv));
+    }
+}
+
+/** 39. Non-mutation of original DataFrame */
+{
+    const orig = new DataFrame([
+        { name: "Alice", val: 10 },
+        { name: "Bob", val: null }
+    ]);
+    const before = JSON.stringify(orig.toDict());
+    orig.writeCsv(undefined, { quoteStyle: "always", nullValue: "NA", separator: ";" });
+    const after = JSON.stringify(orig.toDict());
+    if (before !== after) {
+        throw new Error("df.writeCsv mutated the original DataFrame");
+    }
+}
+
