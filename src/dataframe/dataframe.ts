@@ -1,6 +1,6 @@
 import { ColumnExpr, resolveColumnSelectors, ALL_COLUMNS_MARKER, LITERAL_MARKER, seqRange, all, exclude, evaluateExpression, isColExpr, toColExpr, lit } from "../columnExpressions"
 import { GroupedData } from "./grouped"
-import { NEWLINE, MS_PER_DAY, DAY_OF_WEEK_MAP } from "../constants"
+import { MS_PER_DAY, DAY_OF_WEEK_MAP } from "../constants"
 import { createSafeJsonReplacer } from "../utils/json"
 import type { IExpr, ColumnData, ColumnDict, ColumnKeyArg, ColumnOrExprArg, ConcatOptions, DataFrameDataArg, RenameMappingArg, RowRecord, DataFrameSchema, ExplodeOptions, IntoExpr, IntoExprArg, FillOptions, FillTarget, SortArrayOptions, CastOptions, StrictOptions } from "../types"
 import type { CastTargetArg, DataFrameColumns, DataFrameShape, DynamicIndexColumnArg, EqualsOptions, FilterPredicateArg, GroupByDynamicOptions, InsertColumnArg, IterRowResult, IterRowsOptions, JoinAsofOptions, JoinMaintainOrder, JoinOptions, JoinWhereArg, JoinWhereOptions, LimitOptions, PartitionByKey, PartitionByOptions, PartitionByResult, PivotOptions, Rename, RowPredicateFn, SelectArg, SortOptions, TransposeOptions, UnpivotOptions, UnstackOptions, WriteFileTargetArg, WriteJSONOptions } from "./types"
@@ -2036,7 +2036,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             for (let i = 0; i < len; i++) {
                 lines[i] = JSON.stringify(dicts[i], replacer);
             }
-            jsonStr = lines.join(NEWLINE);
+            jsonStr = lines.join("\n");
         } else {
             jsonStr = JSON.stringify(dicts, replacer);
         }

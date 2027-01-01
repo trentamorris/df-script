@@ -4,7 +4,8 @@ import { isObj, isSafeObjPropertyKey, isSet, isMap, isRegExp, isError, isURLSear
 import { isValidBigInt, toValidInt, SAFE_BIGINT_RANGE } from "./number";
 import { isBlankString, stripChars } from "./string";
 import { InvalidArgumentError, IOStreamError } from "../exceptions";
-import { CONTROL_UNESCAPE_MAP, NEWLINE_REGEX } from "../constants";
+import { CONTROL_UNESCAPE_MAP } from "../constants";
+import { NEWLINE_REGEX } from "../constants";
 
 const _INVALID_SYMBOL = Symbol("invalid");
 const _WILDCARD = "*";
@@ -109,12 +110,13 @@ export function createSafeJsonReplacer(options: SafeJsonReplacerOptions = {}) {
 
         if (options.onCustom) {
             const customVal = options.onCustom.call(this, k, raw);
-            if (customVal !== raw || (customVal === undefined && raw !== undefined)) {
-                return customVal;
-            }
+            if (customVal !== raw) return customVal;
         }
 
-        const candidate = (raw !== undefined && (isURLSearchParams(raw) || isError(raw))) ? raw : (((val !== null && typeof val === "object") || typeof val === "bigint") ? val : raw);
+        const isObjOrBigInt = (val !== null && typeof val === "object") || typeof val === "bigint";
+        const candidate = raw !== undefined && (isURLSearchParams(raw) || isError(raw))
+            ? raw
+            : isObjOrBigInt ? val : raw;
         const unboxed = isObj(candidate) ? unboxPrimitiveObj(candidate) : candidate;
 
         if (unboxed !== null && typeof unboxed !== "object" && typeof unboxed !== "bigint") {
@@ -274,7 +276,7 @@ export function jsonPathMatch(jsonInput: unknown, path: string): string | null {
 
         root = safeJsonParse(trimmed, { allowPrimitives: true, fallback: _INVALID_SYMBOL });
         if (root === _INVALID_SYMBOL) {
-            throw new InvalidArgumentError(`Invalid JSON string encountered in jsonPathMatch: "${jsonInput}"`);
+            throw new InvalidArgumentError(`jsonPathMatch invalid JSON string: "${jsonInput}"`);
         }
     }
 

@@ -51,7 +51,7 @@ export function resolveWindowExpr(expr: IExpr, columns: ColumnDict, height: numb
             groupPreValues[k] = prePartitionArray[indices[k]];
         }
 
-        const aggVal = expr._aggFn ? expr._aggFn(groupPreValues) : null;
+        const aggVal = !expr._evaluateWindow && expr._aggFn ? expr._aggFn(groupPreValues) : null;
         for (let k = 0; k < groupLen; k++) {
             const idx = indices[k];
             if (expr._evaluateWindow) {
@@ -749,9 +749,6 @@ const _TYPED_ARRAY_MAP: Record<string, RegisteredDataType> = {
     Float64Array: DataTypeRegistry.Float64
 };
 
-/**
- * Resolves the DataType for an expression operand, whether it is an IExpr, a DataType, a literal value, or a column name.
- */
 function _resolveOperandType(
     operand: unknown,
     schema: DataFrameSchema
@@ -762,7 +759,6 @@ function _resolveOperandType(
 
     const unboxed = unboxPrimitiveObj(operand);
 
-    // 1. Primitives & Scalars
     if (typeof unboxed === "string") return schema[unboxed] ?? DataTypeRegistry.Utf8;
     if (typeof unboxed === "boolean") return DataTypeRegistry.Boolean;
     if (typeof unboxed === "bigint") {
@@ -774,7 +770,6 @@ function _resolveOperandType(
     }
     if (isValidDateObj(unboxed)) return DataTypeRegistry.Datetime;
 
-    // 2. Collections & Structures
     if (Array.isArray(unboxed)) {
         let innerType: RegisteredDataType | undefined;
         for (let i = 0, len = unboxed.length; i < len; i++) {
@@ -797,9 +792,6 @@ function _resolveOperandType(
 
 const _INT_PRECEDENCE = ["64", "32", "16", "8"] as const;
 
-/**
- * Deduces the output DataType of a binary arithmetic operation between two DataTypes.
- */
 function _deduceBinaryType(
     leftType: RegisteredDataType | undefined,
     rightType: RegisteredDataType | undefined,
@@ -807,7 +799,6 @@ function _deduceBinaryType(
 ): RegisteredDataType | undefined {
     if (!leftType || !rightType) return undefined;
 
-    // Check if result column has boolean type
     if (colSample?.length && isArrayOfType(colSample, "boolean", { mode: "every", allowNulls: true, allowEmpty: false }) && isArrayOfType(colSample, "boolean", { mode: "some" })) {
         return DataTypeRegistry.Boolean;
     }
@@ -817,7 +808,6 @@ function _deduceBinaryType(
     const leftIsTemporal = leftType.isTemporal && !leftIsDuration;
     const rightIsTemporal = rightType.isTemporal && !rightIsDuration;
 
-    // 1. Temporal / Duration Operations
     if (leftIsTemporal || rightIsTemporal) {
         if (leftIsTemporal && rightIsTemporal) {
             const unit: DatetimeTimeUnit = (leftType as DatetimeType).timeUnit || (rightType as DatetimeType).timeUnit || "ms";
@@ -829,12 +819,10 @@ function _deduceBinaryType(
         return leftIsDuration ? leftType : rightType;
     }
 
-    // 2. String Concatenation: Utf8 + any or any + Utf8 -> Utf8
     if (leftType.isUtf8 || rightType.isUtf8) {
         return DataTypeRegistry.Utf8;
     }
 
-    // 3. Numeric Promotion Matrix across all Integer / Float / Decimal types
     if (leftType.isNumeric && rightType.isNumeric) {
         const hasFloat64 = leftType instanceof Float64Type || rightType instanceof Float64Type;
         const hasFloat32 = leftType instanceof Float32Type || rightType instanceof Float32Type;
@@ -852,7 +840,6 @@ function _deduceBinaryType(
             }
         }
 
-        // Integer Width & Signedness Resolution (64 > 32 > 16 > 8)
         if (leftType === rightType) return leftType;
         const l = leftType.name;
         const r = rightType.name;
@@ -871,9 +858,6 @@ function _deduceBinaryType(
     return undefined;
 }
 
-/**
- * Resolves the output DataType of an expression given the input DataFrame schema and evaluated column.
- */
 export function resolveExprOutputType(
     expr: IExpr,
     schema: DataFrameSchema,
@@ -890,12 +874,10 @@ export function resolveExprOutputType(
     const preserveEmpty = (expr as { _preserveType?: boolean })._preserveType && !colSample?.length;
     if (baseType && (isBareCol || (preserveEmpty && baseType.name !== "Null"))) return baseType;
 
-    // 3. Literals
     if (expr._isLiteral && expr._literalValue !== undefined) {
         return _resolveOperandType(expr._literalValue, schema);
     }
 
-    // 4. Expression AST branches (binary, coalesce/when-then, struct field)
     if (expr._binaryMeta) {
         return _deduceBinaryType(
             _resolveOperandType(expr._binaryMeta._left, schema),
@@ -923,7 +905,6 @@ export function resolveExprOutputType(
         if (parent instanceof StructType) return parent.fields?.[expr._fieldName];
     }
 
-    // 5. Schema column references & transformations (sampling only when needed)
     const sampleVal = colSample?.[0];
 
     if (baseType) {
@@ -935,7 +916,6 @@ export function resolveExprOutputType(
         }
     }
 
-    // 6. Statistical aggregations
     if (expr._aggFn && isValidNumber(sampleVal)) {
         if (!Number.isInteger(sampleVal) || (baseType?.isNumeric && !(baseType instanceof DurationType))) {
             return DataTypeRegistry.Float64;

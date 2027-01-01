@@ -16,7 +16,7 @@ import type { DurationInterval, ParseDurationStringOptions, ToDurationOptions } 
 import {
     DURATION_SEGMENT_REGEX,
     DURATION_INVALID_SYNTAX_REGEX
-} from "../patterns";
+} from "../constants";
 
 const _CALENDAR_DURATION_UNITS: Readonly<Record<string, readonly ["month" | "day", number]>> = Object.freeze({
     mo: ["month", 1],

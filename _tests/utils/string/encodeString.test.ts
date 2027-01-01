@@ -70,7 +70,7 @@ test("Primitive type coercion (numbers, booleans, objects passed as string)", ()
 });
 
 test("Unsupported encoding throwing", () => {
-    assertThrows(() => encodeString("test", "binary" as any), "throws on unsupported encoding 'binary'");
-    assertThrows(() => encodeString("test", "utf8" as any), "throws on unsupported encoding 'utf8'");
-    assertThrows(() => encodeString("test", "" as any), "throws on unsupported empty encoding");
+    assertThrows(() => encodeString("test", "binary" as any), "Unsupported encoding: binary");
+    assertThrows(() => encodeString("test", "utf8" as any), "Unsupported encoding: utf8");
+    assertThrows(() => encodeString("test", "" as any), "Unsupported encoding");
 });

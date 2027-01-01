@@ -70,41 +70,41 @@ test("Large string decoding (>16KB and chunk boundary tests)", () => {
 });
 
 test("Invalid hex odd length in strict vs non-strict mode", () => {
-    assertThrows(() => decodeString("abc", "hex", { strict: true }), "strict mode throws on odd length hex");
-    assertThrows(() => decodeString("abc", "hex", { strict: true }), "strict throws on odd length hex");
+    assertThrows(() => decodeString("abc", "hex", { strict: true }), "Invalid hex format");
+    assertThrows(() => decodeString("abc", "hex", { strict: true }), "Invalid hex format");
     assertEqual(decodeString("abc", "hex", { strict: false }), null, "non-strict mode returns null on odd length hex");
     assertEqual(decodeString("abc", "hex", { strict: false }), null, "strict: false returns null on odd length hex");
 });
 
 test("Invalid hex non-hex characters and spaces in strict vs non-strict mode", () => {
-    assertThrows(() => decodeString("68656c6c6z", "hex", { strict: true }), "strict throws on non-hex characters");
+    assertThrows(() => decodeString("68656c6c6z", "hex", { strict: true }), "Invalid hex format");
     assertEqual(decodeString("68656c6c6z", "hex", { strict: false }), null, "non-strict returns null on non-hex characters");
-    assertThrows(() => decodeString("68 65", "hex", { strict: true }), "strict throws on internal space in hex");
+    assertThrows(() => decodeString("68 65", "hex", { strict: true }), "Invalid hex format");
     assertEqual(decodeString("68 65", "hex", { strict: false }), null, "non-strict returns null on internal space in hex");
 });
 
 test("Invalid base64 bad length in strict vs non-strict mode", () => {
-    assertThrows(() => decodeString("aGVsbG", "base64", { strict: true }), "strict throws on bad length base64");
+    assertThrows(() => decodeString("aGVsbG", "base64", { strict: true }));
     assertEqual(decodeString("aGVsbG", "base64", { strict: false }), null, "non-strict returns null on bad length base64");
 });
 
 test("Invalid base64 illegal characters and padding in strict vs non-strict mode", () => {
-    assertThrows(() => decodeString("aGVsbG8?", "base64", { strict: true }), "strict throws on illegal character '?'");
+    assertThrows(() => decodeString("aGVsbG8?", "base64", { strict: true }));
     assertEqual(decodeString("aGVsbG8?", "base64", { strict: false }), null, "non-strict returns null on illegal character '?'");
-    assertThrows(() => decodeString("a-b_c===", "base64", { strict: true }), "strict throws on URL-safe b64 characters");
+    assertThrows(() => decodeString("a-b_c===", "base64", { strict: true }));
     assertEqual(decodeString("a-b_c===", "base64", { strict: false }), null, "non-strict returns null on URL-safe b64 characters");
-    assertThrows(() => decodeString("====", "base64", { strict: true }), "strict throws on all padding '===='");
+    assertThrows(() => decodeString("====", "base64", { strict: true }));
     assertEqual(decodeString("====", "base64", { strict: false }), null, "non-strict returns null on all padding '===='");
 });
 
 test("Invalid UTF-8 byte sequences in strict vs non-strict mode", () => {
-    assertThrows(() => decodeString("ff", "hex", { strict: true }), "strict throws on invalid UTF-8 byte 0xFF");
+    assertThrows(() => decodeString("ff", "hex", { strict: true }));
     assert(typeof decodeString("ff", "hex", { strict: false }) === "string", "non-strict recovers on invalid UTF-8 byte 0xFF using replacement character");
-    assertThrows(() => decodeString("/w==", "base64", { strict: true }), "strict throws on invalid UTF-8 base64 ('/w==' is 0xFF)");
+    assertThrows(() => decodeString("/w==", "base64", { strict: true }));
     assert(typeof decodeString("/w==", "base64", { strict: false }) === "string", "non-strict recovers on invalid UTF-8 base64 ('/w==') using replacement character");
 });
 
 test("Unsupported encoding throwing", () => {
-    assertThrows(() => decodeString("test", "binary" as any), "throws on unsupported encoding 'binary'");
-    assertThrows(() => decodeString("test", "utf8" as any), "throws on unsupported encoding 'utf8'");
+    assertThrows(() => decodeString("test", "binary" as any), "Unsupported encoding: binary");
+    assertThrows(() => decodeString("test", "utf8" as any), "Unsupported encoding: utf8");
 });

@@ -297,14 +297,14 @@ test("Edge Case H: Chained global aggregations on DataType selector collapsing h
 });
 
 test("Edge Case I: Zero-match DataType selector preserves height with 0 columns", () => {
-    const dfZeroMatch = dfNumeric.select($df.col(DataTypeRegistry.Boolean));
+    const dfZeroMatch = dfNumeric.select($df.col(DataTypeRegistry.Datetime));
     if (dfZeroMatch.height !== 2 || dfZeroMatch.columns.length !== 0) {
         throw new Error(`Edge Case I failed: expected height 2 and 0 cols, got height=${dfZeroMatch.height}, cols=${dfZeroMatch.columns.length}`);
     }
 });
 
 test("Edge Case J: Zero-match DataType selector combined with explicit other columns", () => {
-    const dfZeroMatchWithOther = dfNumeric.select("strCol", $df.col(DataTypeRegistry.Boolean));
+    const dfZeroMatchWithOther = dfNumeric.select("strCol", $df.col(DataTypeRegistry.Datetime));
     if (dfZeroMatchWithOther.columns.length !== 1 || dfZeroMatchWithOther.columns[0] !== "strCol") {
         throw new Error(`Edge Case J failed: expected only ['strCol'], got ${JSON.stringify(dfZeroMatchWithOther.columns)}`);
     }

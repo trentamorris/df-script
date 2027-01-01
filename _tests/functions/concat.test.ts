@@ -7,19 +7,19 @@ const df2 = new DataFrame([{ id: 2, name: "Bob" }]);
 const dfEmpty = new DataFrame([]);
 
 test("Input validation: null throws", () => {
-    assertThrows(() => $df.concat(null as any), "Expected null input to throw");
+    assertThrows(() => $df.concat(null as any), "cannot be null or undefined");
 });
 
 test("Input validation: undefined throws", () => {
-    assertThrows(() => $df.concat(undefined as any), "Expected undefined input to throw");
+    assertThrows(() => $df.concat(undefined as any), "cannot be null or undefined");
 });
 
 test("Input validation: non-DataFrame element throws", () => {
-    assertThrows(() => $df.concat([df1, { id: 2 } as any]), "Expected non-DataFrame element to throw");
+    assertThrows(() => $df.concat([df1, { id: 2 } as any]), "expected DataFrame");
 });
 
 test("Input validation: null element in array throws", () => {
-    assertThrows(() => $df.concat([df1, null as any]), "Expected null element in array to throw");
+    assertThrows(() => $df.concat([df1, null as any]), "expected DataFrame");
 });
 
 test("Concat DataFrames created from rows", () => {
@@ -60,17 +60,17 @@ test("Vertical: Empty DataFrames interleaved with non-empty DataFrames", () => {
 
 test("Vertical: Column count mismatch throws", () => {
     const dfExtraCol = new DataFrame([{ id: 3, name: "C", extra: true }]);
-    assertThrows(() => $df.concat([df1, dfExtraCol], { how: "vertical" }), "V5: Column count mismatch should throw");
+    assertThrows(() => $df.concat([df1, dfExtraCol], { how: "vertical" }), "Column count mismatch");
 });
 
 test("Vertical: Column name / order mismatch throws", () => {
     const dfReordered = new DataFrame([{ name: "Charlie", id: 3 }]);
-    assertThrows(() => $df.concat([df1, dfReordered], { how: "vertical" }), "V6: Column order mismatch should throw");
+    assertThrows(() => $df.concat([df1, dfReordered], { how: "vertical" }), "Schema mismatch");
 });
 
 test("Vertical: Schema type mismatch throws", () => {
     const dfTypeMismatch = new DataFrame([{ id: "not_a_number", name: "Charlie" }]);
-    assertThrows(() => $df.concat([df1, dfTypeMismatch], { how: "vertical" }), "V7: Schema type mismatch should throw");
+    assertThrows(() => $df.concat([df1, dfTypeMismatch], { how: "vertical" }), "Schema type mismatch");
 });
 
 test("Vertical: Null and falsy values preserved", () => {
@@ -117,7 +117,7 @@ test("Horizontal: Single DataFrame in array", () => {
 test("Horizontal: Strict mode (default) throws on mismatched heights", () => {
     assertThrows(
         () => $df.concat([dfH1, dfHShort], { how: "horizontal" }),
-        "H2: Strict horizontal mismatch should throw"
+        "Row count mismatch"
     );
 });
 
@@ -144,7 +144,7 @@ test("Horizontal: All empty (0-row) DataFrames", () => {
 test("Horizontal: Duplicate column name throws", () => {
     assertThrows(
         () => $df.concat([df1, df2], { how: "horizontal" }),
-        "H6: Duplicate column name should throw"
+        "Duplicate column name"
     );
 });
 
@@ -204,7 +204,7 @@ test("Diagonal: Schema type mismatch on overlapping column throws", () => {
     const dfTypeMismatch = new DataFrame([{ id: "not_a_number", name: "Charlie" }]);
     assertThrows(
         () => $df.concat([df1, dfTypeMismatch], { how: "diagonal" }),
-        "D5: Diagonal schema mismatch should throw"
+        "Schema type mismatch"
     );
 });
 

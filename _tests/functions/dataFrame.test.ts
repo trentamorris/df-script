@@ -40,7 +40,7 @@ test("TypedArray column input in column dictionary", () => {
 });
 
 test("Mismatched column lengths in column dictionary throws", () => {
-    assertThrows(() => $df.dataFrame({ a: [1, 2], b: [1] }), "7: Mismatched column lengths should throw");
+    assertThrows(() => $df.dataFrame({ a: [1, 2], b: [1] }), "Column height mismatch");
 });
 
 test("Preserves NaN, 0, false, \"\", null, undefined->null", () => {

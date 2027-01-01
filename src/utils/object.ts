@@ -1,45 +1,40 @@
 import { DANGEROUS_OBJ_PROPERTIES } from "../constants";
 import type { SafeObjPropertyKeyOptions, TypedArrayConstructor } from "./types";
-const _TAG_DATE = "[object Date]";
-const _TAG_REGEXP = "[object RegExp]";
-const _TAG_SET = "[object Set]";
-const _TAG_MAP = "[object Map]";
-const _TAG_ERROR = "[object Error]";
-const _TAG_URL_PARAMS = "[object URLSearchParams]";
-const _TAG_OBJECT = "[object Object]";
 
-const _getProto = (ctor: unknown) => (typeof ctor === "function" ? ctor.prototype : undefined);
+const _fnToString = Function.prototype.toString;
+const _objToString = Object.prototype.toString;
+const _getProtoOf = Object.getPrototypeOf;
+const _getOwnDesc = Object.getOwnPropertyDescriptor;
+const _hasOwn = Object.hasOwn;
+
 const _getGetter = (proto: object | undefined, prop: PropertyKey) =>
-    proto ? Object.getOwnPropertyDescriptor(proto, prop)?.get : undefined;
+    proto ? _getOwnDesc(proto, prop)?.get : undefined;
+const _getValue = (proto: object | undefined, prop: PropertyKey) =>
+    proto ? _getOwnDesc(proto, prop)?.value : undefined;
 
-const _dateProto = _getProto(Date);
-const _regExpProto = _getProto(RegExp);
-const _setProto = _getProto(Set);
-const _mapProto = _getProto(Map);
-const _urlParamsProto = _getProto(typeof URLSearchParams === "function" ? URLSearchParams : undefined);
-const _stringProto = _getProto(String);
-const _numberProto = _getProto(Number);
-const _booleanProto = _getProto(Boolean);
-const _bigIntProto = _getProto(BigInt);
-const _symbolProto = _getProto(Symbol);
-const _typedArrayCtorProto = Object.getPrototypeOf(Uint8Array);
+const _typedArrayCtorProto = _getProtoOf(Uint8Array);
 
 export const typedArrayTagGetter = typeof Uint8Array === "function"
-    ? _getGetter(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)
+    ? _getGetter(_getProtoOf(Uint8Array.prototype), Symbol.toStringTag)
     : undefined;
 
-const _regExpSource = _getGetter(_regExpProto, "source");
-const _setSize = _getGetter(_setProto, "size");
-const _mapSize = _getGetter(_mapProto, "size");
+const _regExpSource = _getGetter(RegExp.prototype, "source");
+const _setSize = _getGetter(Set.prototype, "size");
+const _mapSize = _getGetter(Map.prototype, "size");
 
-const _dateValueOf = _dateProto?.valueOf;
-const _urlSearchParamsHas = _urlParamsProto?.has;
-const _stringValueOf = _stringProto?.valueOf;
-const _numberValueOf = _numberProto?.valueOf;
-const _booleanValueOf = _booleanProto?.valueOf;
-const _bigIntValueOf = _bigIntProto?.valueOf;
-const _symbolValueOf = _symbolProto?.valueOf;
-const _objectCtorString = Function.prototype.toString.call(Object);
+const _dateValueOf = _getValue(Date.prototype, "valueOf");
+const _urlSearchParamsHas = typeof URLSearchParams === "function"
+    ? _getValue(URLSearchParams.prototype, "has")
+    : undefined;
+const _objectCtorString = _fnToString.call(Object);
+
+const _UNBOX_BY_TAG: Record<string, Function | undefined> = {
+    "[object Number]": _getValue(Number.prototype, "valueOf"),
+    "[object String]": _getValue(String.prototype, "valueOf"),
+    "[object Boolean]": _getValue(Boolean.prototype, "valueOf"),
+    "[object BigInt]": typeof BigInt === "function" ? _getValue(BigInt.prototype, "valueOf") : undefined,
+    "[object Symbol]": _getValue(Symbol.prototype, "valueOf")
+};
 
 export function isObj(v: unknown): v is Record<PropertyKey, unknown> {
     return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -55,97 +50,63 @@ export function isSafeObjPropertyKey(
 }
 
 export function isPlainObj(v: unknown): v is Record<PropertyKey, unknown> {
-    if (!isObj(v)) return false;
-
     try {
-        if (
-            !Object.prototype.hasOwnProperty.call(v, Symbol.toStringTag) &&
-            Object.prototype.toString.call(v) !== _TAG_OBJECT
-        ) {
-            return false;
-        }
+        if (!isObj(v)) return false;
+        if (_objToString.call(v) !== "[object Object]") return false;
 
-        const proto = Object.getPrototypeOf(v);
-        if (proto === null) return true;
-        if (Object.getPrototypeOf(proto) !== null) return false;
+        const proto = _getProtoOf(v);
+        if (proto === null || proto === Object.prototype) return true;
+        if (_getProtoOf(proto) !== null) return false;
 
-        if (!Object.prototype.hasOwnProperty.call(proto, "isPrototypeOf")) return false;
+        const ctor = _getValue(proto, "constructor");
 
-        const desc = Object.getOwnPropertyDescriptor(proto, "toString");
-        if (!desc || typeof desc.value !== "function") return false;
-
-        const ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
-        if (typeof ctor !== "function") return false;
-
-        return Function.prototype.toString.call(ctor) === _objectCtorString;
+        return (
+            typeof ctor === "function" &&
+            typeof _getValue(proto, "isPrototypeOf") === "function" &&
+            typeof _getValue(proto, "toString") === "function" &&
+            _fnToString.call(ctor) === _objectCtorString
+        );
     } catch {
         return false;
     }
 }
 
-function _dummyProxyTarget() { }
-const _dummyProxy = new Proxy(_dummyProxyTarget, { construct() { return this; } });
-const _dummyArrayBuffer = typeof ArrayBuffer === "function" ? new ArrayBuffer(0) : undefined;
-const _dummyConstructProbes: readonly unknown[][] = [
-    [],
-    [_dummyProxyTarget],
-    [_dummyArrayBuffer],
-    [{}]
-];
+function _noop() { }
 
-const _LEADING_JS_COMMENTS_REGEX = /^(?:\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)+/;
-const _CLASS_DECL_REGEX = /^(?:@[\w$.]+(?:\([^)]*\))?\s+)*class\b/;
+const _symbolCtorStr = _fnToString.call(Symbol);
+const _bigIntCtorStr = typeof BigInt === "function" ? _fnToString.call(BigInt) : "";
 
 export function isClass(v: unknown): v is new (...args: unknown[]) => unknown {
     if (typeof v !== "function") return false;
 
     try {
-        const fnStr = Function.prototype.toString.call(v);
+        const desc = _getOwnDesc(v, "prototype");
+        if (!desc || desc.writable) return false;
 
-        const s = fnStr.replace(_LEADING_JS_COMMENTS_REGEX, "");
-        if (_CLASS_DECL_REGEX.test(s)) return true;
+        const fnStr = _fnToString.call(v);
+        if (fnStr === _symbolCtorStr || fnStr === _bigIntCtorStr) return false;
 
-        const desc = Object.getOwnPropertyDescriptor(v, "prototype");
-        if (desc && !desc.writable && fnStr.includes("[native code]")) {
-            const len = _dummyConstructProbes.length;
-            for (let i = 0; i < len; i++) {
-                try {
-                    Reflect.construct(v as Function, _dummyConstructProbes[i], _dummyProxy);
-                    return true;
-                } catch { }
-            }
-        }
+        Reflect.construct(_noop, [], v as Function);
+        return true;
     } catch {
         return false;
     }
-
-    return false;
 }
 
 export function isTypedArrayConstructor(v: unknown): v is TypedArrayConstructor {
     return typeof v === "function" && _typedArrayCtorProto !== undefined && Object.prototype.isPrototypeOf.call(_typedArrayCtorProto, v);
 }
 
-function _checkNativeSlot(
-    v: unknown,
-    tag: string,
-    getterOrMethod: Function | undefined,
-    expectedReturn?: unknown
-): boolean {
+
+function _checkNativeSlot(v: unknown, tag: string, probe?: Function, probeArg?: unknown): boolean {
     if (!isObj(v)) return false;
 
-    if (getterOrMethod) {
-        try {
-            const res = getterOrMethod.call(v);
-            return expectedReturn !== undefined ? res === expectedReturn : true;
-        } catch {
-            return false;
-        }
-    }
-
     try {
-        if (Object.prototype.hasOwnProperty.call(v, Symbol.toStringTag)) return false;
-        return Object.prototype.toString.call(v) === tag;
+        if (probe) {
+            probe.call(v, probeArg);
+            return true;
+        }
+        return !_hasOwn(v, Symbol.toStringTag) && _objToString.call(v) === tag;
     } catch {
         return false;
     }
@@ -153,40 +114,29 @@ function _checkNativeSlot(
 
 export function isValidDateObj(v: unknown): v is Date {
     if (!isObj(v)) return false;
-    if (_dateValueOf) {
-        try { return !Number.isNaN(_dateValueOf.call(v)); } catch { return false; }
-    }
+
     try {
-        if (Object.prototype.hasOwnProperty.call(v, Symbol.toStringTag)) return false;
-        return Object.prototype.toString.call(v) === _TAG_DATE && !Number.isNaN((v as unknown as Date).getTime());
+        if (_dateValueOf) return !Number.isNaN(_dateValueOf.call(v));
+        return _checkNativeSlot(v, "[object Date]") && !Number.isNaN((v as unknown as Date).getTime());
     } catch {
         return false;
     }
 }
 
 export function isRegExp(v: unknown): v is RegExp {
-    return _checkNativeSlot(v, _TAG_REGEXP, _regExpSource);
+    return _checkNativeSlot(v, "[object RegExp]", _regExpSource);
 }
 
 export function isSet(v: unknown): v is Set<unknown> {
-    return _checkNativeSlot(v, _TAG_SET, _setSize);
+    return _checkNativeSlot(v, "[object Set]", _setSize);
 }
 
 export function isMap(v: unknown): v is Map<unknown, unknown> {
-    return _checkNativeSlot(v, _TAG_MAP, _mapSize);
+    return _checkNativeSlot(v, "[object Map]", _mapSize);
 }
 
 export function isURLSearchParams(v: unknown): v is URLSearchParams {
-    if (!isObj(v)) return false;
-    if (_urlSearchParamsHas) {
-        try {
-            _urlSearchParamsHas.call(v, "key");
-            return true;
-        } catch {
-            return false;
-        }
-    }
-    return _checkNativeSlot(v, _TAG_URL_PARAMS, undefined);
+    return _checkNativeSlot(v, "[object URLSearchParams]", _urlSearchParamsHas, "key");
 }
 
 export function isError(v: unknown): v is Error {
@@ -195,12 +145,8 @@ export function isError(v: unknown): v is Error {
     try {
         if (v instanceof Error) return true;
 
-        let p: unknown = v;
-        while (p !== null) {
-            if (!Object.prototype.hasOwnProperty.call(p, Symbol.toStringTag)) {
-                if (Object.prototype.toString.call(p) === _TAG_ERROR) return true;
-            }
-            p = Object.getPrototypeOf(p);
+        for (let p: object | null = v; p !== null; p = _getProtoOf(p)) {
+            if (!_hasOwn(p, Symbol.toStringTag) && _objToString.call(p) === "[object Error]") return true;
         }
     } catch {
         return false;
@@ -209,18 +155,12 @@ export function isError(v: unknown): v is Error {
     return false;
 }
 
-const _PRIMITIVE_VALUE_OFS = [_numberValueOf, _stringValueOf, _booleanValueOf, _bigIntValueOf, _symbolValueOf];
-
 export function unboxPrimitiveObj(v: unknown): unknown {
     if (!isObj(v)) return v;
 
-    const len = _PRIMITIVE_VALUE_OFS.length;
-    for (let i = 0; i < len; i++) {
-        const fn = _PRIMITIVE_VALUE_OFS[i];
-        if (fn) {
-            try { return fn.call(v); } catch { }
-        }
+    try {
+        return _UNBOX_BY_TAG[_objToString.call(v)]?.call(v) ?? v;
+    } catch {
+        return v;
     }
-
-    return v;
 }

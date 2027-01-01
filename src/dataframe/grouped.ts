@@ -2,6 +2,7 @@ import { DataFrame } from "./dataframe"
 import { inferColumnType, coerceColumn, gatherColumnByIndices, resolveExprOutputType } from "./utils"
 import type { GroupMap, GroupedAggDelegatedOps, SelectArg } from "./types"
 import { resolveColumnSelectors, ALL_COLUMNS_MARKER, ColumnExpr } from "../columnExpressions"
+import { evaluateGroupedExpr } from "../columnExpressions/utils"
 import { DataTypeRegistry } from "../datatypes"
 import type { ColumnDict, RowRecord, DataFrameSchema } from "../types"
 
@@ -94,36 +95,16 @@ export class GroupedData<T extends RowRecord = RowRecord, K extends keyof T = ke
         const expandedExprs = resolveColumnSelectors(normalizedExprs, allKeys, keys, this._parentSchema, this._parentColumns);
 
         const { newColumns, outSchema, groupCount } = this._materializeKeyColumns(keys);
-        const groupIndicesList = this._groupIndicesList;
-        const numGroups = groupIndicesList.length;
+        const numGroups = this._groupIndicesList.length;
 
         for (let i = 0, len = expandedExprs.length; i < len; i++) {
             const e = expandedExprs[i];
             const targetKey = e._outputName || e._colName || ALL_COLUMNS_MARKER;
-
-            let evaluated: ColumnDict[string];
             const isKeyExpr = !e._aggFn && (e._isLiteral || (e._colName != null && (e._colName in newColumns) && !e._ops?.length));
-            if (isKeyExpr) {
-                evaluated = e._evaluate(newColumns, numGroups);
-            } else {
-                const pre = e._evaluatePre(e._groupingOpsIndex, this._parentColumns, this._parentHeight);
-                const grouped = new Array(numGroups);
-                for (let g = 0; g < numGroups; g++) {
-                    const indices = groupIndicesList[g];
-                    const slice = gatherColumnByIndices(pre, indices) as unknown[];
-                    if (e._aggFn) {
-                        grouped[g] = e._aggFn(slice);
-                    } else if (e._evaluateWindow) {
-                        const winLen = slice.length;
-                        const winOut = new Array(winLen);
-                        for (let k = 0; k < winLen; k++) winOut[k] = e._evaluateWindow(slice, indices, k);
-                        grouped[g] = winOut;
-                    } else {
-                        grouped[g] = slice;
-                    }
-                }
-                evaluated = e._aggFn ? e._evaluatePost(e._groupingOpsIndex, grouped, newColumns) : grouped;
-            }
+
+            const evaluated = isKeyExpr
+                ? e._evaluate(newColumns, numGroups)
+                : evaluateGroupedExpr(e, this._parentColumns, this._parentHeight, this._groupIndicesList, newColumns);
 
             const type = (e._aggFn || isKeyExpr ? resolveExprOutputType(e, this._parentSchema, evaluated) : undefined)
                 || inferColumnType(evaluated)

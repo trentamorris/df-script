@@ -3,7 +3,7 @@ import type { FormatCSVValueOptions, WriteCSVOptions } from "./types";
 import { strftime, toValidDate } from "./date";
 import { createSafeJsonReplacer } from "./json";
 import { formatNumber, toValidNumber, toValidBigInt } from "./number";
-import { NEWLINE, CARRIAGE_RETURN, UTF8_BOM, NEWLINE_REGEX } from "../constants";
+import { NEWLINE_REGEX, UTF8_BOM_PATTERN } from "../constants";
 import { DataType, Utf8, Boolean as BoolType, Int64, Float64, Datetime } from "../datatypes";
 import { unboxPrimitiveObj, isValidDateObj } from "./object";
 
@@ -23,13 +23,12 @@ function _formatCsvValue(options: FormatCSVValueOptions = {}) {
     const format = datetimeFormat ?? dateFormat ?? timeFormat;
     const formatDate = (v: Date): string => isValidDateObj(v) ? (format ? strftime(v, { format }) : v.toISOString()) : nullValue;
 
+    const formatBigInt = replacerOptions?.onBigInt ?? formatNum;
     const replacer = createSafeJsonReplacer({
         formatDate,
-        onBigInt: formatNum,
+        onBigInt: formatBigInt,
         ...replacerOptions
     });
-
-    const onBigInt = replacerOptions?.onBigInt;
 
     return (val: unknown): { str: string; isNumeric: boolean } => {
         if (_isEmptyCsvVal(val)) {
@@ -37,26 +36,18 @@ function _formatCsvValue(options: FormatCSVValueOptions = {}) {
         }
 
         const raw = unboxPrimitiveObj(val);
-        const t = typeof raw;
-        if (t === "number") {
-            return { str: formatNum(raw), isNumeric: true };
-        }
-        if (t === "bigint") {
-            const custom = onBigInt ? onBigInt(raw as bigint) : formatNum(raw);
-            return { str: String(custom), isNumeric: true };
-        }
-        if (t === "boolean" || t === "string") {
-            return { str: String(raw), isNumeric: false };
+        switch (typeof raw) {
+            case "number": return { str: formatNum(raw), isNumeric: true };
+            case "bigint": return { str: String(formatBigInt(raw)), isNumeric: true };
+            case "boolean":
+            case "string": return { str: String(raw), isNumeric: false };
         }
 
         const res = unboxPrimitiveObj(replacer.call(null, "", val));
-        if (_isEmptyCsvVal(res)) {
-            return { str: nullValue, isNumeric: false };
-        }
-        return {
-            str: typeof res === "object" ? JSON.stringify(res, replacer) : String(res),
-            isNumeric: false
-        };
+        const str = _isEmptyCsvVal(res)
+            ? nullValue
+            : typeof res === "object" ? JSON.stringify(res, replacer) : String(res);
+        return { str, isNumeric: false };
     };
 }
 
@@ -69,7 +60,7 @@ export function stringifyCSV(
         separator = ",",
         quoteChar = '"',
         includeHeader = true,
-        lineTerminator = NEWLINE,
+        lineTerminator = "\n",
         quoteStyle = "necessary",
         includeBom = false,
         onRow,
@@ -101,7 +92,7 @@ export function stringifyCSV(
     };
 
     const outputLine = (line: string) => {
-        const prefix = isFirstRow ? (includeBom ? UTF8_BOM : "") : (onRow ? lineTerminator : "");
+        const prefix = isFirstRow ? (includeBom ? UTF8_BOM_PATTERN : "") : (onRow ? lineTerminator : "");
         isFirstRow = false;
         const fullLine = prefix + line;
         if (onRow) onRow(fullLine);
@@ -127,7 +118,7 @@ function _parseBool(v: string): boolean | null {
     return (l === "true" || l === "1") ? true : (l === "false" || l === "0") ? false : null;
 }
 
-const CSV_CANDIDATES = [
+const _CSV_CANDIDATES = [
     { type: BoolType, parse: _parseBool },
     { type: Int64, parse: (v: string) => toValidBigInt(v, { truncate: false }) },
     { type: Float64, parse: (v: string) => toValidNumber(v, { allowNonFiniteNumbers: true }) },
@@ -138,7 +129,7 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
     const separator = options.separator || ",";
     const quoteChar = options.quoteChar || '"';
 
-    const csvContent = content ? (content.startsWith(UTF8_BOM) ? content.slice(1) : content) : "";
+    const csvContent = content?.startsWith(UTF8_BOM_PATTERN) ? content.slice(1) : (content ?? "");
     const len = csvContent.length;
     if (len === 0) return [];
 
@@ -189,8 +180,8 @@ export function parseCSV(content: string, options: ReadCSVOptions = {}): string[
             continue;
         }
 
-        if (char === CARRIAGE_RETURN || char === NEWLINE) {
-            if (char === CARRIAGE_RETURN && i + 1 < len && csvContent[i + 1] === NEWLINE) {
+        if (char === "\r" || char === "\n") {
+            if (char === "\r" && i + 1 < len && csvContent[i + 1] === "\n") {
                 i++;
             }
             flush();
@@ -225,7 +216,7 @@ export function inferAndCoerceCSVColumn(
         hasValidData = true;
         if (activeMask !== 0) {
             for (let bit = 0; bit < 4; bit++) {
-                if ((activeMask & (1 << bit)) && CSV_CANDIDATES[bit].parse(trimmed) === null) {
+                if ((activeMask & (1 << bit)) && _CSV_CANDIDATES[bit].parse(trimmed) === null) {
                     activeMask &= ~(1 << bit);
                 }
             }
@@ -233,7 +224,7 @@ export function inferAndCoerceCSVColumn(
     }
 
     const match = hasValidData && activeMask
-        ? CSV_CANDIDATES.find((_, bit) => (activeMask & (1 << bit)) !== 0)
+        ? _CSV_CANDIDATES.find((_, bit) => (activeMask & (1 << bit)) !== 0)
         : undefined;
 
     const type = match?.type ?? Utf8;

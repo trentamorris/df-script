@@ -6,12 +6,8 @@ import type { BinaryMeta, KleeneBinaryOpOptions, KleeneOpOptions, ProxyPropertyR
 import { isExpr } from "./exprBase";
 import { isArrayOrTypedArray, sortArray, toCanonicalString } from "../utils";
 import { isValidDateObj } from "../utils/object";
-import { resolveWindowExpr } from "../dataframe/utils";
+import { resolveWindowExpr, gatherColumnByIndices } from "../dataframe/utils";
 
-/**
- * Creates a delegating proxy that intercepts property accesses and delegates them
- * via a custom property resolver when not directly handled.
- */
 export function createDelegatingProxy<T extends object>(
     target: T,
     resolve: ProxyPropertyResolver<T>
@@ -31,10 +27,6 @@ export function createDelegatingProxy<T extends object>(
 const _normDate = (v: unknown) => typeof v === "object" && isValidDateObj(v) ? v.getTime() : v;
 const _isNumericOperand = (v: unknown) => typeof v === "number" || typeof v === "bigint";
 
-/**
- * Normalizes a single unary value (coercing Date instances to getTime if valid)
- * and executes the operation callback.
- */
 function _evalUnaryOp(
     v: unknown,
     fn: (a: unknown) => unknown,
@@ -53,10 +45,6 @@ function _evalUnaryOp(
     }
 }
 
-/**
- * Normalizes binary values (coercing Date instances to getTime if valid)
- * and executes the operation callback.
- */
 function _evalBinaryOp(
     v: unknown,
     r: unknown,
@@ -128,6 +116,38 @@ export function evaluateGlobalAgg(expr: IExpr, columns: ColumnDict, height: numb
     return expr._evaluatePost(preOpsIdx, [aggVal], columns);
 }
 
+export function evaluateGroupedExpr(
+    expr: IExpr,
+    parentColumns: ColumnDict,
+    parentHeight: number,
+    groupIndicesList: number[][],
+    outColumns: ColumnDict
+): ColumnData {
+    const splitIdx = expr._groupingOpsIndex ?? expr._ops.length;
+    const preVal = expr._evaluatePre(splitIdx, parentColumns, parentHeight);
+    const numGroups = groupIndicesList.length;
+    const grouped = new Array(numGroups);
+
+    for (let g = 0; g < numGroups; g++) {
+        const indices = groupIndicesList[g];
+        const slice = gatherColumnByIndices(preVal, indices) as unknown[];
+        if (expr._aggFn) {
+            grouped[g] = expr._aggFn(slice);
+            continue;
+        }
+        if (!expr._evaluateWindow) {
+            grouped[g] = slice;
+            continue;
+        }
+        const winLen = slice.length;
+        const winOut = new Array(winLen);
+        for (let k = 0; k < winLen; k++) winOut[k] = expr._evaluateWindow(slice, indices, k);
+        grouped[g] = winOut;
+    }
+
+    return expr._aggFn ? expr._evaluatePost(splitIdx, grouped, outColumns) : grouped;
+}
+
 export function evaluateExpression(expr: IExpr, columns: ColumnDict, height: number): ColumnData {
     if (expr._isWindow) {
         return resolveWindowExpr(expr, columns, height);
@@ -138,9 +158,6 @@ export function evaluateExpression(expr: IExpr, columns: ColumnDict, height: num
     return expr._evaluate(columns, height);
 }
 
-/**
- * Evaluates a column expression, column string lookup, or returns a scalar literal value.
- */
 export function evaluateArg(
     arg: unknown,
     columns: ColumnDict | null | undefined,
@@ -155,10 +172,6 @@ export function evaluateArg(
     return arg;
 }
 
-/**
- * Determines whether an evaluated argument is an actual DataFrame column array
- * rather than a scalar or literal array/buffer cell value.
- */
 export function isEvaluatedColumn(
     arg: unknown,
     evaluatedVal: unknown,
@@ -172,10 +185,6 @@ export function isEvaluatedColumn(
     );
 }
 
-/**
- * Evaluates multiple arguments against columns and height, returning the evaluated arrays
- * and whether each argument resolved to a full column array.
- */
 export function evaluateArgsMatrix(
     args: unknown[],
     columns: ColumnDict | null | undefined,

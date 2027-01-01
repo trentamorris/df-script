@@ -25,22 +25,14 @@ function _derive<T extends ExprBase>(
         delete newInst._literalValue;
     }
     if (nextOp || outputType !== undefined) {
-        const resolved = outputType !== undefined ? _resolveOutputType(instance, outputType) : undefined;
+        const resolved = outputType === "same"
+            ? (instance._targetType as RegisteredDataType | undefined)
+            : outputType === "infer" ? undefined : outputType;
         newInst._targetType = resolved;
         newInst._preserveType = outputType === "same" && resolved === undefined ? true : undefined;
         newInst._castType = undefined;
     }
     return newInst;
-}
-
-function _resolveOutputType(
-    instance: ExprBase,
-    outputType: DeriveOutputType
-): RegisteredDataType | undefined {
-    if (outputType === "same") {
-        return instance._targetType as RegisteredDataType | undefined;
-    }
-    return outputType === "infer" ? undefined : outputType;
 }
 
 export function isExpr(v: unknown): v is IExpr { return v instanceof ExprBase; };
@@ -108,7 +100,7 @@ export class ExprBase implements IExpr {
     _evaluatePost(opsIndex: number | undefined, aggregatedArray: unknown[], columns: ColumnDict): ColumnData {
         let value: ColumnData = aggregatedArray;
         const ops = this._ops;
-        const start = opsIndex !== undefined ? opsIndex : 0;
+        const start = opsIndex ?? 0;
         const len = ops.length;
         for (let i = start; i < len; i++) {
             value = ops[i](value, columns);
@@ -131,7 +123,7 @@ export class ExprBase implements IExpr {
         if (name && (name in columns)) {
             return columns[name];
         }
-        if (name && name !== ALL_COLUMNS_MARKER && !name.startsWith(ALL_COLUMNS_MARKER)) {
+        if (name && !name.startsWith(ALL_COLUMNS_MARKER)) {
             throw new ColumnNotFoundError(name);
         }
         return new Array(height).fill(null);

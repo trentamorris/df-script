@@ -8,7 +8,7 @@ import { MS_PER_SECOND, MS_PER_MINUTE, MS_PER_DAY, US_PER_MS_BI, NS_PER_MS_BI } 
 import {
     TIME_PREFIX_REGEX,
     ZONE_OFFSET_REGEX
-} from "../patterns";
+} from "../constants";
 
 const _dtfCache = new Map<string, Intl.DateTimeFormat>();
 function _getCachedDtf(timeZone: string): Intl.DateTimeFormat {

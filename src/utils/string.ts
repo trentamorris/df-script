@@ -2,12 +2,13 @@ import { isObj, isPlainObj, isRegExp, isValidDateObj, isSet, isMap, isSafeObjPro
 import { isTypedArray, toValidArray } from "./array";
 import { isValidNumber } from "./number";
 import {
+    ASCII_NON_ALNUM_PATTERN,
     STRICT_B64_REGEX,
     HEX_REGEX,
     UNICODE_UPPER_PATTERN,
     UNICODE_LOWER_PATTERN,
     UNICODE_LETTER_PATTERN
-} from "../patterns";
+} from "../constants";
 import {
     KEY_SEPARATOR,
     KEY_PAIR_SEPARATOR,
@@ -391,7 +392,7 @@ const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
 // TC39 mode: Syntax characters + C0 controls + DEL + lone/unpaired surrogates
 const _TC39_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
 
-const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]`, "gu");
+const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}${ASCII_NON_ALNUM_PATTERN}]`, "gu");
 
 function _replaceRegexChar(ch: string): string {
     const code = ch.codePointAt(0)!;

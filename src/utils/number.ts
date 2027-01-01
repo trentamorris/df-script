@@ -38,7 +38,7 @@ import {
     LEADING_SIGN_REGEX,
     ALL_DOTS_REGEX,
     ALL_COMMAS_REGEX
-} from "../patterns";
+} from "../constants";
 
 export function isValidNumber(
     v: unknown,

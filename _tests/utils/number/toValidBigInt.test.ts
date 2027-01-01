@@ -499,8 +499,7 @@ test("Double exponent rejected", () => {
     assertEqual(toValidBigInt("1e2e3"), null, "Double exponent rejected");
 });
 
-if (vm) {
-    test("Number bounds in bigint range rejected", () => {
+test("Number bounds in bigint range rejected", () => {
     assertEqual(toValidBigInt(5n, { range: { min: 0 as any, max: 10 as any } }), null, "Number bounds in bigint range rejected");
 });
 

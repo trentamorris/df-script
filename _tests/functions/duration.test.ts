@@ -107,11 +107,11 @@ test("Mixed Column Expression and Literal Duration Components", () => {
 const dfEdge = $df.dataFrame({ n: [1, 2, null] });
 
 test("Empty options object throws InvalidArgumentError", () => {
-    assertThrows(() => $df.duration({}), "1: Empty duration options should throw");
+    assertThrows(() => $df.duration({}), "one duration component must be specified");
 });
 
 test("Default (no args) throws InvalidArgumentError", () => {
-    assertThrows(() => $df.duration(), "2: Default duration() with no args should throw");
+    assertThrows(() => $df.duration(), "one duration component must be specified");
 });
 
 test("String shorthand parsing (\"1d 12h\")", () => {
@@ -150,7 +150,7 @@ test("Multiple dynamic expression components", () => {
 });
 
 test("Invalid string shorthand throws", () => {
-    assertThrows(() => $df.duration("not_a_duration"), "10: Invalid duration string should throw");
+    assertThrows(() => $df.duration("not_a_duration"), "Invalid duration");
 });
 
 test("All units: zero values normalize cleanly to +0", () => {
@@ -248,8 +248,8 @@ test("Multiple dynamic columns combined", () => {
 });
 
 test("Unknown keys throw InvalidArgumentError", () => {
-    assertThrows(() => $df.duration({ foo: 1 } as any), "33: unknown key foo should throw");
-    assertThrows(() => $df.duration({ bar: 2, baz: 3 } as any), "33: unknown keys should throw");
+    assertThrows(() => $df.duration({ foo: 1 } as any), "one duration component must be specified");
+    assertThrows(() => $df.duration({ bar: 2, baz: 3 } as any), "one duration component must be specified");
 });
 
 test("Legacy long keys throw InvalidArgumentError", () => {
@@ -260,21 +260,21 @@ test("Legacy long keys throw InvalidArgumentError", () => {
         "month", "months", "year", "years"
     ];
     for (const k of legacyKeys) {
-        assertThrows(() => $df.duration({ [k]: 1 } as any), `34: legacy key "${k}" should throw`);
+        assertThrows(() => $df.duration({ [k]: 1 } as any), "one duration component must be specified");
     }
 });
 
 test("Uppercase keys throw InvalidArgumentError", () => {
     for (const k of ["W", "D", "H", "M", "S", "MS", "US", "NS"]) {
-        assertThrows(() => $df.duration({ [k]: 1 } as any), `35: uppercase key "${k}" should throw`);
+        assertThrows(() => $df.duration({ [k]: 1 } as any), "one duration component must be specified");
     }
 });
 
 test("Null / undefined component values only throw InvalidArgumentError", () => {
-    assertThrows(() => $df.duration({ d: null } as any), "36: { d: null } should throw");
-    assertThrows(() => $df.duration({ h: undefined } as any), "36: { h: undefined } should throw");
-    assertThrows(() => $df.duration({ d: null, h: undefined } as any), "36: all null/undefined should throw");
-    assertThrows(() => $df.duration(null as any), "36: null options object should throw");
+    assertThrows(() => $df.duration({ d: null } as any), "one duration component must be specified");
+    assertThrows(() => $df.duration({ h: undefined } as any), "one duration component must be specified");
+    assertThrows(() => $df.duration({ d: null, h: undefined } as any), "one duration component must be specified");
+    assertThrows(() => $df.duration(null as any), "one duration component must be specified");
 });
 
 test("Null/undefined component alongside valid component is ignored", () => {
@@ -328,26 +328,26 @@ test("String durations: invalid syntax throws", () => {
         "--1h"
     ];
     for (const s of invalidStrings) {
-        assertThrows(() => $df.duration(s), `42: invalid string "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Invalid duration");
     }
 });
 
 test("String durations: rejected calendar month/quarter/year strings without anchor date", () => {
     for (const s of ["1mo", "2mo", "1q", "1y", "1y 2mo"]) {
-        assertThrows(() => $df.duration(s), `43: calendar string "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Calendar duration needs anchor date");
     }
 });
 
 test("String durations: rejected legacy aliases and uppercase units", () => {
     const rejected = ["1day", "2hours", "3mins", "4secs", "1000µs", "1000μs", "1M", "1H", "1D", "1W", "1S"];
     for (const s of rejected) {
-        assertThrows(() => $df.duration(s), `44: legacy/uppercase string "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Unknown unit");
     }
 });
 
 test("String durations: mixed index + temporal throws", () => {
-    assertThrows(() => $df.duration("10i 5s"), "45: mixed index + temporal '10i 5s' should throw");
-    assertThrows(() => $df.duration("1d 2i"), "45: mixed temporal + index '1d 2i' should throw");
+    assertThrows(() => $df.duration("10i 5s"), "Cannot mix 'i' and temporal units");
+    assertThrows(() => $df.duration("1d 2i"), "Cannot mix 'i' and temporal units");
 });
 
 test("Datetime arithmetic add/sub with duration", () => {
@@ -383,7 +383,7 @@ test("-0 normalization on dynamic expression is preserved or clean", () => {
 test("String durations: comma handling", () => {
     assert((singleDf.select($df.duration("1d, 2h").alias("dur")).toDicts() as any[])[0].dur === 86400000 + 7200000, "49: '1d, 2h' should be accepted");
     for (const s of [",1h", "1h,", "1h,,2m", "1h, ,2m"]) {
-        assertThrows(() => $df.duration(s), `49: malformed comma string "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Invalid duration");
     }
 });
 
@@ -391,7 +391,7 @@ test("String durations: sign spacing and mid-string signs", () => {
     assert((singleDf.select($df.duration("- 1h").alias("dur")).toDicts() as any[])[0].dur === -3600000, "50: '- 1h' failed");
     assert((singleDf.select($df.duration("+ 2m").alias("dur")).toDicts() as any[])[0].dur === 120000, "50: '+ 2m' failed");
     for (const s of ["1d -2h", "1d+2h"]) {
-        assertThrows(() => $df.duration(s), `50: mid-string sign "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Invalid duration");
     }
 });
 
@@ -400,14 +400,14 @@ test("String durations: decimal and scientific forms", () => {
     assert((singleDf.select($df.duration("1.5E-2s").alias("dur")).toDicts() as any[])[0].dur === 15, "51: '1.5E-2s' failed");
     assert((singleDf.select($df.duration("2e+1m").alias("dur")).toDicts() as any[])[0].dur === 1200000, "51: '2e+1m' failed");
     for (const s of ["1.s", "1h.5"]) {
-        assertThrows(() => $df.duration(s), `51: malformed decimal "${s}" should throw`);
+        assertThrows(() => $df.duration(s), "Invalid duration");
     }
 });
 
 test("String durations: unitless multi-segment rejected & 0mo returns 0", () => {
     assert((singleDf.select($df.duration("500").alias("dur")).toDicts() as any[])[0].dur === 500, "52: '500' should default to 500ms");
-    assertThrows(() => $df.duration("1h 500"), "52: '1h 500' should throw");
-    assertThrows(() => $df.duration("500 200"), "52: '500 200' should throw");
+    assertThrows(() => $df.duration("1h 500"), "Invalid duration");
+    assertThrows(() => $df.duration("500 200"), "Invalid duration");
     assert(Object.is((singleDf.select($df.duration("0mo").alias("dur")).toDicts() as any[])[0].dur, 0), "52: '0mo' should return +0");
 });
 
