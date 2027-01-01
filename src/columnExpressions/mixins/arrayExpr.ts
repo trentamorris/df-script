@@ -226,7 +226,8 @@ export class ArrayExprNamespace {
      * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.select($df.col("a").arr.explode());
      */
-    explode({ emptyAsNull = true, keepNulls = true }: ExplodeOptions = {}): ColumnExpr<unknown> {
+    explode(options: ExplodeOptions = {}): ColumnExpr<unknown> {
+        const { emptyAsNull = true, keepNulls = true } = options;
         const outputType = this._innerType();
         return this._expr._derive((vArray: ColumnData) => {
             const height = vArray.length;
@@ -511,7 +512,7 @@ export class ArrayExprNamespace {
      * const df = $df.dataFrame({ a: [[3, 1, 2, 2], [5, 4, 4]] });
      * df.withColumns($df.col("a").arr.sort().alias("sorted"));
      */
-    sort(options?: SortArrayOptions): ColumnExpr<unknown> {
+    sort(options: SortArrayOptions = {}): ColumnExpr<unknown> {
         return this._deriveArray((arr) => sortArray(arr, options), { outputType: "same" });
     }
 
@@ -559,7 +560,8 @@ export class ArrayExprNamespace {
      * const df = $df.dataFrame({ a: [[1, 2, 3], [4, 5]] });
      * df.withColumns($df.col("a").arr.toStruct({ fields: ["x", "y"] }).alias("struct_a"));
      */
-    toStruct({ upperBound, fields }: ToStructOptions = {}): ColumnExpr<unknown> {
+    toStruct(options: ToStructOptions = {}): ColumnExpr<unknown> {
+        const { upperBound, fields } = options;
         return this._expr._derive((vArray: ColumnData) => {
             const height = vArray.length;
             const result = new Array(height);

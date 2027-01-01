@@ -1,10 +1,8 @@
 import { mulberry32 } from "../../../src/utils/number";
 import { assert, test } from "../../testHelper";
 
-console.log("Running utils/number/mulberry32.test.ts...");
 
-/** 1. Values are in [0, 1) and differ */
-test("1. Values are in [0, 1) and differ", () => {
+test("Values are in [0, 1) and differ", () => {
     const rng = mulberry32(12345);
     const r1 = rng();
     const r2 = rng();

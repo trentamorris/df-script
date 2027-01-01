@@ -87,7 +87,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
 
     _rolling<R = unknown>(
         optionsOrWindowSize: number | RollingOptions,
-        exprOrFn: IExpr | ((vals: any[]) => unknown),
+        exprOrFn: IExpr | ((vals: unknown[]) => unknown),
         deriveOptions: DeriveOptions
     ): ColumnExpr<R> {
         const win = Math.floor(typeof optionsOrWindowSize === "number" ? optionsOrWindowSize : optionsOrWindowSize?.windowSize);
@@ -1246,12 +1246,13 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     isClose(
         other: unknown,
-        {
+        options: IsCloseOptions = {}
+    ): ColumnExpr<boolean> {
+        const {
             absTol = 1e-8,
             relTol = 1e-8,
             nansEqual = false
-        }: IsCloseOptions = {}
-    ): ColumnExpr<boolean> {
+        } = options;
         return this._deriveBinary(other, (v, o) => {
             if (isValidNumber(v) && isValidNumber(o)) {
                 const absDiff = Math.abs(v - o);
@@ -1753,7 +1754,8 @@ export class StandardExpr<T = unknown> extends ExprBase {
      * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.withColumns($df.col("a").rand(42, { min: 1, max: 10, integer: true }).alias("random"));
      */
-    rand(seed?: number, { min = 0, max = 1, integer = false }: RandomOptions = {}): ColumnExpr<number> {
+    rand(seed?: number, options: RandomOptions = {}): ColumnExpr<number> {
+        const { min = 0, max = 1, integer = false } = options;
         return this._derive((vArray) => {
             const len = vArray.length;
             const out = new Float64Array(len);
@@ -1801,7 +1803,7 @@ export class StandardExpr<T = unknown> extends ExprBase {
      */
     rolling<R = unknown>(
         optionsOrWindowSize: number | RollingOptions,
-        exprOrFn: IExpr | ((vals: any[]) => unknown)
+        exprOrFn: IExpr | ((vals: unknown[]) => unknown)
     ): ColumnExpr<R> {
         return this._rolling(optionsOrWindowSize, exprOrFn, { outputType: "infer" });
     }

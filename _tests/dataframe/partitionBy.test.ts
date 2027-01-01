@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running dataframe/partitionBy.test.ts...");
 
 const df = $df.dataFrame({
         dept: ["Engineering", "Sales", "Engineering", "HR", "Sales"],
@@ -9,8 +8,7 @@ const df = $df.dataFrame({
         salary: [100, 80, 110, 70, 85]
     });
 
-/** 1. Basic array partitioning */
-test("1. Basic array partitioning", () => {
+test("Basic array partitioning", () => {
         const partitions = df.partitionBy("dept");
         if (!Array.isArray(partitions) || partitions.length !== 3) {
             throw new Error(`Expected 3 partitions, got ${partitions?.length}`);
@@ -37,21 +35,18 @@ test("1. Basic array partitioning", () => {
         if (p2.toDict().name[0] !== "David") throw new Error("Partition 2 name mismatch");
 });
 
-/** 2. Partitioning as dictionary */
-test("2. Partitioning as dictionary", () => {
+test("Partitioning as dictionary", () => {
         const dict = df.partitionBy("dept", { asDict: true });
         if (typeof dict !== "object" || dict == null) throw new Error("Expected dictionary output");
         if (Object.keys(dict).length !== 3) throw new Error("Expected 3 dictionary keys");
 });
 
-/** 3. Partitioning by expression (e.g. $df.col("dept")) */
-test("3. Partitioning by expression (e.g. $df.col(\"dept\"))", () => {
+test("Partitioning by expression (e.g. $df.col(\"dept\"))", () => {
         const exprParts = df.partitionBy($df.col("dept"));
         if (exprParts.length !== 3) throw new Error(`Expected 3 partitions via expression, got ${exprParts.length}`);
 });
 
-/** 4. Multi-column partitionBy */
-test("4. Multi-column partitionBy", () => {
+test("Multi-column partitionBy", () => {
         const multiDf = $df.dataFrame({
             cat: ["A", "A", "B", "B"],
             sub: [1, 2, 1, 1],
@@ -61,8 +56,7 @@ test("4. Multi-column partitionBy", () => {
         if (multiParts.length !== 3) throw new Error(`Expected 3 partitions for multi-column, got ${multiParts.length}`);
 });
 
-/** 5. Empty dataframe partitioning */
-test("5. Empty dataframe partitioning", () => {
+test("Empty dataframe partitioning", () => {
         const emptyDf = $df.dataFrame({
             k: [] as string[],
             v: [] as number[]
@@ -74,8 +68,7 @@ test("5. Empty dataframe partitioning", () => {
         if (Object.keys(emptyDict).length !== 0) throw new Error("Empty DataFrame partition should produce empty dict");
 });
 
-/** 6. Invalid column error */
-test("6. Invalid column error", () => {
+test("Invalid column error", () => {
         let threw = false;
         try {
             df.partitionBy("non_existent" as any);

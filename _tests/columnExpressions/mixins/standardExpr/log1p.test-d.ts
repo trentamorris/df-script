@@ -1,43 +1,38 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 const boolCol = $df.col<boolean>("b");
 
-/** 1. Returns ColumnExpr */
-{
+testType("Returns ColumnExpr", () => {
     const res = numCol.log1p();
     type _Test1_Return = Expect<Equal<typeof res, ColumnExpr<any>>>;
-}
+});
 
-/** 2. Supports chaining with alias() */
-{
+testType("Supports chaining with alias()", () => {
     const aliased = numCol.log1p().alias("out");
     type _Test2_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
-}
+});
 
-/** 3. Works inside df.select() */
-{
+testType("Works inside df.select()", () => {
     const selected = df.select(numCol.log1p().alias("out"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 4. Negative: unexpected string argument */
-{
+testType("Negative: unexpected string argument", () => {
     // @ts-expect-error - log1p() takes 0 arguments
     numCol.log1p("invalid");
-}
+});
 
-/** 5. Negative: unexpected number argument */
-{
+testType("Negative: unexpected number argument", () => {
     // @ts-expect-error - log1p() takes 0 arguments
     numCol.log1p(123);
-}
+});
 
-/** 6. Works inside df.withColumns(), filter(), and over() */
-{
+testType("Works inside df.withColumns(), filter(), and over()", () => {
     const wc = df.withColumns(numCol.log1p().alias("out"));
     type _Test6_WithColumns = Expect<Equal<typeof wc, DataFrame<RowRecord>>>;
 
@@ -46,10 +41,9 @@ const boolCol = $df.col<boolean>("b");
 
     const ov = numCol.log1p().over("a");
     type _Test6_Over = Expect<Equal<typeof ov, ColumnExpr<any>>>;
-}
+});
 
-/** 7. Chaining with expm1() and sum() */
-{
+testType("Chaining with expm1() and sum()", () => {
     const chained = numCol.log1p().expm1().sum();
     type _Test7_Chain = Expect<Equal<typeof chained, ColumnExpr<any>>>;
-}
+});

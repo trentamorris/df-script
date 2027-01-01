@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/totalDays.test.ts...");
 
-/** 1. totalDays */
-test("1. totalDays", () => {
+test("totalDays", () => {
     const df = $df.dataFrame([
         { dur: 86400000 },
         { dur: 0 },

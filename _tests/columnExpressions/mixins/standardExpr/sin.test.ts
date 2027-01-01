@@ -1,28 +1,24 @@
 import { $df, DataTypeRegistry } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
 
-// 1. sin basic behavior
-{
+test("sin basic behavior", () => {
     const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: null }]);
     const res = df.select([$df.col("val").sin().alias("s")]).toDicts() as any[];
     assertApproxEqual(res[0].s, Math.sin(-5.5), 1e-12, "sin(-5.5)");
     assertApproxEqual(res[1].s, Math.sin(4.88), 1e-12, "sin(4.88)");
     assertEqual(res[2].s, null, "sin(null)");
-}
+});
 
-// 2. Non-numeric coercion guards (including symbols)
-{
+test("Non-numeric coercion guards (including symbols)", () => {
     const df = $df.dataFrame({ val: ["", "-42", "0", "3.14", false, true, new Date("invalid"), new Date(0), {}, [], Symbol("s"), null] });
     const res = df.select([$df.col("val").sin().alias("s")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sin coercion guard ${i} should be null`);
     }
-}
+});
 
-// 3. IEEE-754 special floats (NaN, +-Infinity, -0, +0, null, undefined)
-{
+test("IEEE-754 special floats (NaN, +-Infinity, -0, +0, null, undefined)", () => {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, +0, null, undefined] });
     const res = df.select([$df.col("val").sin().alias("s")]).toDicts() as any[];
     assert(res[0].s === null || Number.isNaN(res[0].s), `sin(NaN) unexpected: ${res[0].s}`);
@@ -32,10 +28,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertEqual(res[4].s, 0, "sin(+0) should be 0");
     assertEqual(res[5].s, null, "sin(null) should be null");
     assertEqual(res[6].s, null, "sin(undefined) should be null");
-}
+});
 
-// 4. All TypedArray inputs & source buffer immutability
-{
+test("All TypedArray inputs & source buffer immutability", () => {
     const i8 = new Int8Array([-1, 0, 1]);
     const u8 = new Uint8Array([0, 1, 2]);
     const i16 = new Int16Array([-1, 0, 1]);
@@ -73,18 +68,16 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertDeepEqual(Array.from(u32), [0, 1, 2], "u32 source buffer immutable");
     assertDeepEqual(Array.from(f32), [-1, 0, 1], "f32 source buffer immutable");
     assertDeepEqual(Array.from(f64), [-1, 0, 1], "f64 source buffer immutable");
-}
+});
 
-// 5. Empty DataFrame preserves schema
-{
+test("Empty DataFrame preserves schema", () => {
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const out = df.select([$df.col("val").sin().alias("s")]);
     assertEqual(out.height, 0, "empty DataFrame height");
     assertEqual(out.schema.s, DataTypeRegistry.Float64, "empty DataFrame schema is Float64");
-}
+});
 
-// 6. Nested array evaluation with arr.eval()
-{
+test("Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[0, 1, Math.PI / 2], [], null] });
     const res = df.select([$df.col("arr").arr.eval($df.element().sin()).alias("s")]).toDicts() as any[];
     assertEqual(res[0].s[0], 0, "sin arr.eval [0]");
@@ -92,10 +85,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertApproxEqual(res[0].s[2], 1, 1e-12, "sin arr.eval [pi/2]");
     assertDeepEqual(res[1].s, [], "sin arr.eval empty array");
     assertEqual(res[2].s, null, "sin arr.eval null");
-}
+});
 
-// 7. Missing column throws
-{
+test("Missing column throws", () => {
     const df = $df.dataFrame({ val: [0] });
     let threw = false;
     try {
@@ -104,10 +96,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
         threw = true;
     }
     assert(threw, "sin on missing column should throw");
-}
+});
 
-// 8. Multiples of pi/6, pi/4, pi/3, pi/2, pi, 2*pi, odd symmetry, periodicity & phase identity
-{
+test("Multiples of pi/6, pi/4, pi/3, pi/2, pi, 2*pi, odd symmetry, periodicity & phase identity", () => {
     const angles = [
         0, Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2,
         Math.PI, (3 * Math.PI) / 2, 2 * Math.PI,
@@ -126,10 +117,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
         assertApproxEqual(res[i].period, res[i].pos, 1e-12, `sin(x + 2*pi) === sin(x) at ${i}`);
         assertApproxEqual(res[i].pos * res[i].pos + res[i].c * res[i].c, 1, 1e-12, `sin^2+cos^2=1 at ${i}`);
     }
-}
+});
 
-// 9. Single row, all-null column, and mixed null/undefined/NaN/valid
-{
+test("Single row, all-null column, and mixed null/undefined/NaN/valid", () => {
     const dfSingle = $df.dataFrame([{ val: Math.PI / 6 }]);
     const resSingle = dfSingle.select([$df.col("val").sin().alias("s")]).toDicts() as any[];
     assertApproxEqual(resSingle[0].s, 0.5, 1e-12, "single row sin(pi/6)");
@@ -148,10 +138,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertApproxEqual(resMixed[3].s, 1, 1e-12, "mixed pi/2");
     assert(resMixed[4].s === null || Number.isNaN(resMixed[4].s), "mixed NaN");
     assertApproxEqual(resMixed[5].s, -1, 1e-12, "mixed -pi/2");
-}
+});
 
-// 10. Very small, subnormal, and very large numbers
-{
+test("Very small, subnormal, and very large numbers", () => {
     const smallVals = [1e-10, -1e-10, 1e-15, Number.EPSILON, Number.MIN_VALUE, -Number.MIN_VALUE];
     const largeVals = [1e6, 1e10, -1e10, 1e15, Number.MAX_SAFE_INTEGER, Number.MAX_VALUE, -Number.MAX_VALUE];
     const vals = [...smallVals, ...largeVals];
@@ -163,10 +152,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     for (let i = 0; i < vals.length; i++) {
         assertApproxEqual(res[i].s, Math.sin(vals[i]), 1e-15, `extreme value ${vals[i]}`);
     }
-}
+});
 
-// 11. Chaining before/after sin() with alias, add, mul, abs, round, sin().sin()
-{
+test("Chaining before/after sin() with alias, add, mul, abs, round, sin().sin()", () => {
     const df = $df.dataFrame({ val: [0, Math.PI / 2, Math.PI, -Math.PI / 2] });
     const out = df.select([
         $df.col("val").sin().add(1).alias("shifted"),
@@ -181,20 +169,18 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertApproxEqual(res[3].shifted, 0, 1e-12, "sin(-pi/2) + 1");
     assertEqual(res[0].absRound, 0, "absRound 0");
     assertApproxEqual(res[1].nestedSin, Math.sin(1), 1e-12, "sin(sin(pi/2))");
-}
+});
 
-// 12. Undefined values and unaliased column name preservation
-{
+test("Undefined values and unaliased column name preservation", () => {
     const df = $df.dataFrame({ val: [undefined, 0, Math.PI / 2, undefined] });
     const res = df.select([$df.col("val").sin()]).toDicts() as any[];
     assertEqual(res[0].val, null, "sin(undefined) row 0");
     assertEqual(res[1].val, 0, "sin(0) row 1");
     assertApproxEqual(res[2].val, 1, 1e-12, "sin(pi/2) row 2");
     assertEqual(res[3].val, null, "sin(undefined) row 3");
-}
+});
 
-// 13. df.withColumns(), .over() windowing, groupBy().agg(), and filter()
-{
+test("df.withColumns(), .over() windowing, groupBy().agg(), and filter()", () => {
     const df = $df.dataFrame({
         g: ["a", "a", "b", "b"],
         val: [0, Math.PI / 2, Math.PI, -Math.PI / 2]
@@ -216,10 +202,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     const fRes = df.filter($df.col("val").sin().gt(0.5)).toDicts() as any[];
     assertEqual(fRes.length, 1, "filter sin > 0.5 count");
     assertApproxEqual(fRes[0].val, Math.PI / 2, 1e-12, "filter sin > 0.5 row");
-}
+});
 
-// 14. Large column stress test (10,000 rows)
-{
+test("Large column stress test (10,000 rows)", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -231,4 +216,4 @@ console.log("Running columnExpressions/mixins/standardExpr/sin.test.ts...");
     assertApproxEqual(res[0].s, Math.sin(vals[0]), 1e-12, "stress test first row");
     assertApproxEqual(res[n / 2].s, Math.sin(vals[n / 2]), 1e-12, "stress test mid row");
     assertApproxEqual(res[n - 1].s, Math.sin(vals[n - 1]), 1e-12, "stress test last row");
-}
+});

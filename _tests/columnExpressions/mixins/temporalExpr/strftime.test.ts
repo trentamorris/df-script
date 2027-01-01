@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/strftime.test.ts...");
 
-/** 1. Basic date specifiers (%Y, %y, %m, %d, %e) */
-test("1. Basic date specifiers (%Y, %y, %m, %d, %e)", () => {
+test("Basic date specifiers (%Y, %y, %m, %d, %e)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-01-05T12:00:00.000Z") },
         { ts: new Date("2026-11-25T12:00:00.000Z") }
@@ -28,8 +26,7 @@ test("1. Basic date specifiers (%Y, %y, %m, %d, %e)", () => {
     if (res[1].e !== "25") throw new Error(`%e two-digit failed: '${res[1].e}'`);
 });
 
-/** 2. Day of year (%j) and week numbers (%U, %W, %V) */
-test("2. Day of year (%j) and week numbers (%U, %W, %V)", () => {
+test("Day of year (%j) and week numbers (%U, %W, %V)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-01-05T12:00:00.000Z") } // Monday, Jan 5, 2026 (ISO week 2)
     ]);
@@ -47,8 +44,7 @@ test("2. Day of year (%j) and week numbers (%U, %W, %V)", () => {
     if (res[0].V !== "02") throw new Error(`%V failed: ${res[0].V}`);
 });
 
-/** 3. ISO week-year boundary (2020-12-31 and 2021-01-01 for %G, %g, %V) */
-test("3. ISO week-year boundary (2020-12-31 and 2021-01-01 for %G, %g, %V)", () => {
+test("ISO week-year boundary (2020-12-31 and 2021-01-01 for %G, %g, %V)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2020-12-31T12:00:00.000Z") }, // Thursday, ISO week 53 of 2020
         { ts: new Date("2021-01-01T12:00:00.000Z") }  // Friday, ISO week 53 of 2020
@@ -69,8 +65,7 @@ test("3. ISO week-year boundary (2020-12-31 and 2021-01-01 for %G, %g, %V)", () 
     if (res[1].V !== "53") throw new Error(`2021-01-01 %V failed: ${res[1].V}`);
 });
 
-/** 4. 24-hour vs 12-hour clock (%H, %I, %p) including midnight and noon */
-test("4. 24-hour vs 12-hour clock (%H, %I, %p) including midnight and noon", () => {
+test("24-hour vs 12-hour clock (%H, %I, %p) including midnight and noon", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T00:00:00.000Z") }, // midnight -> 12 AM
         { ts: new Date("2026-05-25T12:00:00.000Z") }, // noon -> 12 PM
@@ -94,8 +89,7 @@ test("4. 24-hour vs 12-hour clock (%H, %I, %p) including midnight and noon", () 
     }
 });
 
-/** 5. Minutes, seconds, and subseconds (%M, %S, %ms, %f) */
-test("5. Minutes, seconds, and subseconds (%M, %S, %ms, %f)", () => {
+test("Minutes, seconds, and subseconds (%M, %S, %ms, %f)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T00:05:09.042Z") },
         { ts: new Date("2026-05-25T15:30:45.789Z") }
@@ -119,8 +113,7 @@ test("5. Minutes, seconds, and subseconds (%M, %S, %ms, %f)", () => {
     if (res[1].f !== "789000") throw new Error(`%f row 1 failed: ${res[1].f}`);
 });
 
-/** 6. Weekday names and numbers (%a, %A, %u, %w) */
-test("6. Weekday names and numbers (%a, %A, %u, %w)", () => {
+test("Weekday names and numbers (%a, %A, %u, %w)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-24T12:00:00.000Z") }, // Sunday
         { ts: new Date("2026-05-25T12:00:00.000Z") }  // Monday
@@ -144,8 +137,7 @@ test("6. Weekday names and numbers (%a, %A, %u, %w)", () => {
     if (res[1].w !== "1") throw new Error(`%w Mon failed: ${res[1].w}`);
 });
 
-/** 7. Month names (%b, %B) */
-test("7. Month names (%b, %B)", () => {
+test("Month names (%b, %B)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-01-15T12:00:00.000Z") },
         { ts: new Date("2026-05-25T12:00:00.000Z") }
@@ -162,8 +154,7 @@ test("7. Month names (%b, %B)", () => {
     if (res[1].B !== "May") throw new Error(`%B May failed: ${res[1].B}`);
 });
 
-/** 8. Composite formats (%F, %T, %R, %D, %c, %x, %X) */
-test("8. Composite formats (%F, %T, %R, %D, %c, %x, %X)", () => {
+test("Composite formats (%F, %T, %R, %D, %c, %x, %X)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T14:09:05.000Z") }
     ]);
@@ -187,8 +178,7 @@ test("8. Composite formats (%F, %T, %R, %D, %c, %x, %X)", () => {
     if (res[0].X !== "%X") throw new Error(`%X passthrough failed: ${res[0].X}`);
 });
 
-/** 9. Escaped percent (%%) and literal text */
-test("9. Escaped percent (%%) and literal text", () => {
+test("Escaped percent (%%) and literal text", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T14:09:05.000Z") }
     ]);
@@ -202,8 +192,7 @@ test("9. Escaped percent (%%) and literal text", () => {
     }
 });
 
-/** 10. Timezone conversion (UTC, America/New_York, Asia/Tokyo) */
-test("10. Timezone conversion (UTC, America/New_York, Asia/Tokyo)", () => {
+test("Timezone conversion (UTC, America/New_York, Asia/Tokyo)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-01-15T12:00:00.000Z") }
     ]);
@@ -219,8 +208,7 @@ test("10. Timezone conversion (UTC, America/New_York, Asia/Tokyo)", () => {
     if (res[0].tokyo !== "2026-01-15 21:00") throw new Error(`Asia/Tokyo failed: ${res[0].tokyo}`);
 });
 
-/** 11. DST spring-forward transition in America/New_York */
-test("11. DST spring-forward transition in America/New_York", () => {
+test("DST spring-forward transition in America/New_York", () => {
     // 2026-03-08 02:00 EST -> 03:00 EDT (07:00Z is 03:00 EDT; 06:59Z is 01:59 EST)
     const df = $df.dataFrame([
         { ts: new Date("2026-03-08T06:59:00.000Z") },
@@ -235,8 +223,7 @@ test("11. DST spring-forward transition in America/New_York", () => {
     if (res[1].ny !== "2026-03-08 03:00") throw new Error(`DST spring-forward after failed: ${res[1].ny}`);
 });
 
-/** 12. DST fall-back transition in America/New_York */
-test("12. DST fall-back transition in America/New_York", () => {
+test("DST fall-back transition in America/New_York", () => {
     // 2026-11-01 02:00 EDT -> 01:00 EST (05:59Z is 01:59 EDT; 06:00Z is 01:00 EST)
     const df = $df.dataFrame([
         { ts: new Date("2026-11-01T05:59:00.000Z") },
@@ -251,8 +238,7 @@ test("12. DST fall-back transition in America/New_York", () => {
     if (res[1].ny !== "2026-11-01 01:00") throw new Error(`DST fall-back after failed: ${res[1].ny}`);
 });
 
-/** 13. Invalid or unsupported timezone fallback to UTC */
-test("13. Invalid or unsupported timezone fallback to UTC", () => {
+test("Invalid or unsupported timezone fallback to UTC", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T14:30:00.000Z") }
     ]);
@@ -266,8 +252,7 @@ test("13. Invalid or unsupported timezone fallback to UTC", () => {
     }
 });
 
-/** 14. Locale formatting (en-US, fr-FR, de-DE, ja-JP) */
-test("14. Locale formatting (en-US, fr-FR, de-DE, ja-JP)", () => {
+test("Locale formatting (en-US, fr-FR, de-DE, ja-JP)", () => {
     const df = $df.dataFrame([
         { ts: new Date("2026-05-25T12:00:00.000Z") }
     ]);
@@ -285,8 +270,7 @@ test("14. Locale formatting (en-US, fr-FR, de-DE, ja-JP)", () => {
     if (!res[0].ja.includes("5")) throw new Error(`ja-JP %B failed: ${res[0].ja}`);
 });
 
-/** 15. Null values propagation */
-test("15. Null values propagation", () => {
+test("Null values propagation", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: null }
@@ -300,8 +284,7 @@ test("15. Null values propagation", () => {
     if (res[1].out !== null) throw new Error(`Null row should return null, got ${res[1].out}`);
 });
 
-/** 16. Invalid Date returns null */
-test("16. Invalid Date returns null", () => {
+test("Invalid Date returns null", () => {
     const df = $df.dataFrame({
         ts: [new Date("invalid")]
     });
@@ -313,8 +296,7 @@ test("16. Invalid Date returns null", () => {
     if (res[0].out !== null) throw new Error(`Invalid Date should return null, got ${res[0].out}`);
 });
 
-/** 17. Non-Date values return null */
-test("17. Non-Date values return null", () => {
+test("Non-Date values return null", () => {
     const df = $df.dataFrame({
         ts: ["not-a-date", "", false, true, {}] as any[]
     });
@@ -330,8 +312,7 @@ test("17. Non-Date values return null", () => {
     }
 });
 
-/** 18. Unix epoch 0 (1970-01-01T00:00:00.000Z) */
-test("18. Unix epoch 0 (1970-01-01T00:00:00.000Z)", () => {
+test("Unix epoch 0 (1970-01-01T00:00:00.000Z)", () => {
     const df = $df.dataFrame({
         ts: [new Date(0)]
     });
@@ -345,8 +326,7 @@ test("18. Unix epoch 0 (1970-01-01T00:00:00.000Z)", () => {
     }
 });
 
-/** 19. Pre-1970 negative timestamp dates */
-test("19. Pre-1970 negative timestamp dates", () => {
+test("Pre-1970 negative timestamp dates", () => {
     const df = $df.dataFrame({
         ts: [new Date("1965-07-04T08:30:00.000Z")]
     });
@@ -360,8 +340,7 @@ test("19. Pre-1970 negative timestamp dates", () => {
     }
 });
 
-/** 20. Leap year 2024-02-29 */
-test("20. Leap year 2024-02-29", () => {
+test("Leap year 2024-02-29", () => {
     const df = $df.dataFrame({
         ts: [new Date("2024-02-29T23:59:59.000Z")]
     });
@@ -375,8 +354,7 @@ test("20. Leap year 2024-02-29", () => {
     }
 });
 
-/** 21. Century boundary (1999-12-31T23:59:59.999Z to 2000-01-01T00:00:00.000Z) */
-test("21. Century boundary (1999-12-31T23:59:59.999Z to 2000-01-01T00:00:00.000Z)", () => {
+test("Century boundary (1999-12-31T23:59:59.999Z to 2000-01-01T00:00:00.000Z)", () => {
     const df = $df.dataFrame({
         ts: [
             new Date("1999-12-31T23:59:59.999Z"),
@@ -396,15 +374,13 @@ test("21. Century boundary (1999-12-31T23:59:59.999Z to 2000-01-01T00:00:00.000Z
     }
 });
 
-/** 22. Empty DataFrame */
-test("22. Empty DataFrame", () => {
+test("Empty DataFrame", () => {
     const emptyDf = $df.dataFrame({ ts: [] as Date[] });
     const emptyRes = emptyDf.select($df.col("ts").dt.strftime({ format: "%Y-%m-%d" }).alias("out"));
     if (emptyRes.height !== 0) throw new Error("Empty DataFrame should have height 0");
 });
 
-/** 23. arr.eval() with valid dates */
-test("23. arr.eval() with valid dates", () => {
+test("arr.eval() with valid dates", () => {
     const listDf = $df.dataFrame({
         dates: [[new Date("2026-05-25T00:00:00Z"), new Date("2026-05-26T00:00:00Z")]]
     });
@@ -418,8 +394,7 @@ test("23. arr.eval() with valid dates", () => {
     }
 });
 
-/** 24. arr.eval() with null elements, empty array [], and null array cell */
-test("24. arr.eval() with null elements, empty array [], and null array cell", () => {
+test("arr.eval() with null elements, empty array [], and null array cell", () => {
     const listDf = $df.dataFrame({
         dates: [
             [new Date("2026-05-25T00:00:00Z"), null],
@@ -443,8 +418,7 @@ test("24. arr.eval() with null elements, empty array [], and null array cell", (
     }
 });
 
-/** 25. Window .over("g") */
-test("25. Window .over(\"g\")", () => {
+test("Window .over(\"g\")", () => {
     const grpDf = $df.dataFrame({
         g: ["a", "a", "b"],
         ts: [
@@ -463,8 +437,7 @@ test("25. Window .over(\"g\")", () => {
     }
 });
 
-/** 26. Missing column throws */
-test("26. Missing column throws", () => {
+test("Missing column throws", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-01-01T00:00:00Z")]
     });
@@ -478,8 +451,7 @@ test("26. Missing column throws", () => {
     if (!threw) throw new Error("Missing column should throw");
 });
 
-/** 27. Percent escaping (%%Y, %%%Y, %%%%) */
-test("27. Percent escaping (%%Y, %%%Y, %%%%)", () => {
+test("Percent escaping (%%Y, %%%Y, %%%%)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-05-15T12:00:00.000Z")]
     });
@@ -495,8 +467,7 @@ test("27. Percent escaping (%%Y, %%%Y, %%%%)", () => {
     if (res[0].c !== "%%") throw new Error(`%%%% failed: ${res[0].c}`);
 });
 
-/** 28. Empty format string and trailing lone % */
-test("28. Empty format string and trailing lone %", () => {
+test("Empty format string and trailing lone %", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-05-15T12:00:00.000Z"), null] as (Date | null)[]
     });
@@ -513,8 +484,7 @@ test("28. Empty format string and trailing lone %", () => {
     if (res[0].lone !== "%") throw new Error(`Lone % failed: ${res[0].lone}`);
 });
 
-/** 29. Adjacent specifiers with no delimiters (%Y%m%d%H%M%S) */
-test("29. Adjacent specifiers with no delimiters (%Y%m%d%H%M%S)", () => {
+test("Adjacent specifiers with no delimiters (%Y%m%d%H%M%S)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-01-05T08:09:07.000Z")]
     });
@@ -528,8 +498,7 @@ test("29. Adjacent specifiers with no delimiters (%Y%m%d%H%M%S)", () => {
     }
 });
 
-/** 30. Token prefix collision (%ms vs %m%S) */
-test("30. Token prefix collision (%ms vs %m%S)", () => {
+test("Token prefix collision (%ms vs %m%S)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-03-15T10:20:45.123Z")]
     });
@@ -543,8 +512,7 @@ test("30. Token prefix collision (%ms vs %m%S)", () => {
     if (res[0].mS !== "0345") throw new Error(`%m%S failed: ${res[0].mS}`);
 });
 
-/** 31. Date/year rollover across timezones (2026-01-01T01:00:00Z in America/New_York) */
-test("31. Date/year rollover across timezones (2026-01-01T01:00:00Z in America/New_York)", () => {
+test("Date/year rollover across timezones (2026-01-01T01:00:00Z in America/New_York)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-01-01T01:00:00.000Z")]
     });
@@ -558,8 +526,7 @@ test("31. Date/year rollover across timezones (2026-01-01T01:00:00Z in America/N
     }
 });
 
-/** 32. Non-whole-hour timezone offsets (Asia/Kolkata UTC+05:30, Asia/Kathmandu UTC+05:45) */
-test("32. Non-whole-hour timezone offsets (Asia/Kolkata UTC+05:30, Asia/Kathmandu UTC+05:45)", () => {
+test("Non-whole-hour timezone offsets (Asia/Kolkata UTC+05:30, Asia/Kathmandu UTC+05:45)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-06-15T10:00:00.000Z")]
     });
@@ -573,8 +540,7 @@ test("32. Non-whole-hour timezone offsets (Asia/Kolkata UTC+05:30, Asia/Kathmand
     if (res[0].kathmandu !== "15:45") throw new Error(`Asia/Kathmandu failed: ${res[0].kathmandu}`);
 });
 
-/** 33. Invalid locale fallback */
-test("33. Invalid locale fallback", () => {
+test("Invalid locale fallback", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-01-05T12:00:00.000Z")]
     });
@@ -588,8 +554,7 @@ test("33. Invalid locale fallback", () => {
     if (!res[0].empty.startsWith("2026-01-05 ")) throw new Error(`Empty locale fallback failed: ${res[0].empty}`);
 });
 
-/** 34. Timezone specifiers (%z, %Z) */
-test("34. Timezone specifiers (%z, %Z)", () => {
+test("Timezone specifiers (%z, %Z)", () => {
     const df = $df.dataFrame({
         ts: [new Date("2026-01-15T12:00:00.000Z")]
     });
@@ -605,8 +570,7 @@ test("34. Timezone specifiers (%z, %Z)", () => {
     if (res[0].zKol !== "+0530") throw new Error(`%z Asia/Kolkata failed: ${res[0].zKol}`);
 });
 
-/** 35. ISO week-year forward rollover (2025-12-29 -> %G = "2026", %V = "01") */
-test("35. ISO week-year forward rollover (2025-12-29 -> %G = \"2026\", %V = \"01\")", () => {
+test("ISO week-year forward rollover (2025-12-29 -> %G = \"2026\", %V = \"01\")", () => {
     const df = $df.dataFrame({
         ts: [new Date("2025-12-29T12:00:00.000Z")]
     });
@@ -620,8 +584,7 @@ test("35. ISO week-year forward rollover (2025-12-29 -> %G = \"2026\", %V = \"01
     if (res[0].V !== "01") throw new Error(`ISO week %V forward rollover failed: ${res[0].V}`);
 });
 
-/** 36. Day 365 vs 366 (%j on 2024-12-31 vs 2026-12-31) */
-test("36. Day 365 vs 366 (%j on 2024-12-31 vs 2026-12-31)", () => {
+test("Day 365 vs 366 (%j on 2024-12-31 vs 2026-12-31)", () => {
     const df = $df.dataFrame({
         ts: [
             new Date("2024-12-31T12:00:00.000Z"),
@@ -637,8 +600,7 @@ test("36. Day 365 vs 366 (%j on 2024-12-31 vs 2026-12-31)", () => {
     if (res[1].j !== "365") throw new Error(`Non-leap year day 365 failed: ${res[1].j}`);
 });
 
-/** 37. Sub-4-digit year (0050-01-01T00:00:00Z -> %Y = "0050", %y = "50") */
-test("37. Sub-4-digit year (0050-01-01T00:00:00Z -> %Y = \"0050\", %y = \"50\")", () => {
+test("Sub-4-digit year (0050-01-01T00:00:00Z -> %Y = \"0050\", %y = \"50\")", () => {
     const df = $df.dataFrame({
         ts: [new Date("0050-01-01T00:00:00.000Z")]
     });
@@ -652,8 +614,7 @@ test("37. Sub-4-digit year (0050-01-01T00:00:00Z -> %Y = \"0050\", %y = \"50\")"
     if (res[0].y !== "50") throw new Error(`Sub-4-digit %y failed: ${res[0].y}`);
 });
 
-/** 38. Subsecond 0 and single-digit ms (.000Z and .007Z) */
-test("38. Subsecond 0 and single-digit ms (.000Z and .007Z)", () => {
+test("Subsecond 0 and single-digit ms (.000Z and .007Z)", () => {
     const df = $df.dataFrame({
         ts: [
             new Date("2026-05-15T12:00:00.000Z"),
@@ -672,8 +633,7 @@ test("38. Subsecond 0 and single-digit ms (.000Z and .007Z)", () => {
     if (res[1].f !== "007000") throw new Error(`Single-digit %f failed: ${res[1].f}`);
 });
 
-/** 39. All-null column */
-test("39. All-null column", () => {
+test("All-null column", () => {
     const allNullDf = $df.dataFrame({
         ts: [null, null] as (Date | null)[]
     });
@@ -687,8 +647,7 @@ test("39. All-null column", () => {
     }
 });
 
-/** 40. Undefined values */
-test("40. Undefined values", () => {
+test("Undefined values", () => {
     const undefDf = $df.dataFrame({
         ts: [new Date("2026-05-15T12:00:00.000Z"), undefined] as (Date | undefined)[]
     });

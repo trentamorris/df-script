@@ -1,48 +1,40 @@
 import { $df } from "df-script";
 import { assert, assertDeepEqual, assertEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/lead.test.ts...");
 
 const df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 30 }]);
 
-/** 1. Basic lead(1) */
-test("1. Basic lead(1)", () => {
+test("Basic lead(1)", () => {
     const res = df.select([$df.col("val").lead(1).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [20, 30, null], "lead(1) failed");
 });
 
-/** 2. Custom fillValue (named option) */
-test("2. Custom fillValue (named option)", () => {
+test("Custom fillValue (named option)", () => {
     const resOpt = df.select([$df.col("val").lead(1, { fillValue: -999 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resOpt.map(r => r.l), [20, 30, -999], "lead(1, { fillValue }) failed");
 });
 
-/** 3. Negative offset (equivalent to lag) */
-test("3. Negative offset (equivalent to lag)", () => {
+test("Negative offset (equivalent to lag)", () => {
     const resNeg = df.select([$df.col("val").lead(-1, { fillValue: -999 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resNeg.map(r => r.l), [-999, 10, 20], "lead(-1) failed");
 });
 
-/** 4. Zero offset (identity) */
-test("4. Zero offset (identity)", () => {
+test("Zero offset (identity)", () => {
     const resZero = df.select([$df.col("val").lead(0).alias("l")]).toDicts() as any[];
     assertDeepEqual(resZero.map(r => r.l), [10, 20, 30], "lead(0) failed");
 });
 
-/** 5. Offset >= length */
-test("5. Offset >= length", () => {
+test("Offset >= length", () => {
     const resBeyondPos = df.select([$df.col("val").lead(5, { fillValue: "N/A" }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resBeyondPos.map(r => r.l), ["N/A", "N/A", "N/A"], "lead(5) beyond positive failed");
 });
 
-/** 6. Negative offset <= -length */
-test("6. Negative offset <= -length", () => {
+test("Negative offset <= -length", () => {
     const resBeyondNeg = df.select([$df.col("val").lead(-5, { fillValue: "N/A" }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resBeyondNeg.map(r => r.l), ["N/A", "N/A", "N/A"], "lead(-5) beyond negative failed");
 });
 
-/** 7. Partitioning with .over("group") */
-test("7. Partitioning with .over(\"group\")", () => {
+test("Partitioning with .over(\"group\")", () => {
     const dfGrouped = $df.dataFrame([
         { group: "A", val: 1 },
         { group: "A", val: 2 },
@@ -53,21 +45,18 @@ test("7. Partitioning with .over(\"group\")", () => {
     assertDeepEqual(resOver.map(r => r.l), [2, -1, 4, -1], "lead with .over() failed");
 });
 
-/** 8. Empty DataFrame */
-test("8. Empty DataFrame", () => {
+test("Empty DataFrame", () => {
     const emptyDf = $df.dataFrame([] as { val: number }[]);
     const resEmpty = emptyDf.select([$df.col("val").lead(1).alias("l")]).toDicts() as any[];
     assertEqual(resEmpty.length, 0, "lead empty DataFrame failed");
 });
 
-/** 9. Default offset (omitted argument defaults to 1) */
-test("9. Default offset (omitted argument defaults to 1)", () => {
+test("Default offset (omitted argument defaults to 1)", () => {
     const res = df.select([$df.col("val").lead().alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [20, 30, null], "lead() default offset failed");
 });
 
-/** 10. Single-row DataFrame */
-test("10. Single-row DataFrame", () => {
+test("Single-row DataFrame", () => {
     const singleDf = $df.dataFrame([{ val: 42 }]);
     const res1 = singleDf.select([$df.col("val").lead(1).alias("l")]).toDicts() as any[];
     const res0 = singleDf.select([$df.col("val").lead(0).alias("l")]).toDicts() as any[];
@@ -77,15 +66,13 @@ test("10. Single-row DataFrame", () => {
     assertEqual(resFill[0].l, 0, "lead single-row DataFrame failed (lead(1, { fillValue: 0 }))");
 });
 
-/** 11. Exact boundary offset === length and offset === -length */
-test("11. Exact boundary offset === length and offset === -length", () => {
+test("Exact boundary offset === length and offset === -length", () => {
     const resPos = df.select([$df.col("val").lead(3, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const resNeg = df.select([$df.col("val").lead(-3, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assert(!resPos.some(r => r.l !== -1) && !resNeg.some(r => r.l !== -1), "lead exact boundary offset failed");
 });
 
-/** 12. Falsy fillValues (0, false, "") and explicit undefined/null fillValue */
-test("12. Falsy fillValues (0, false, \"\") and explicit undefined/null fillValue", () => {
+test("Falsy fillValues (0, false, \"\") and explicit undefined/null fillValue", () => {
     const boolDf = $df.dataFrame([{ val: true }, { val: true }]);
     const strDf = $df.dataFrame([{ val: "a" }, { val: "b" }]);
     const rZero = df.select([$df.col("val").lead(1, { fillValue: 0 }).alias("l")]).toDicts() as any[];
@@ -100,8 +87,7 @@ test("12. Falsy fillValues (0, false, \"\") and explicit undefined/null fillValu
     assertEqual(rNull[2].l, null, "lead null fillValue failed");
 });
 
-/** 13. Non-integer, NaN, Infinity, -Infinity offsets fall back to fillValue */
-test("13. Non-integer, NaN, Infinity, -Infinity offsets fall back to fillValue", () => {
+test("Non-integer, NaN, Infinity, -Infinity offsets fall back to fillValue", () => {
     const rFloat = df.select([$df.col("val").lead(1.5, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const rNaN = df.select([$df.col("val").lead(NaN, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const rInf = df.select([$df.col("val").lead(Infinity, { fillValue: -1 }).alias("l")]).toDicts() as any[];
@@ -112,8 +98,7 @@ test("13. Non-integer, NaN, Infinity, -Infinity offsets fall back to fillValue",
     assert(!rNegInf.some(r => r.l !== -1), "lead -Infinity offset failed");
 });
 
-/** 14. Null, undefined, NaN, Infinity, -Infinity values inside column */
-test("14. Null, undefined, NaN, Infinity, -Infinity values inside column", () => {
+test("Null, undefined, NaN, Infinity, -Infinity values inside column", () => {
     const specialDf = $df.dataFrame([
         { val: 1 },
         { val: null },
@@ -131,8 +116,7 @@ test("14. Null, undefined, NaN, Infinity, -Infinity values inside column", () =>
     assertEqual(res[5].l, -9, "lead special value [5] failed");
 });
 
-/** 15. Non-numeric column types and object/Date fillValues */
-test("15. Non-numeric column types and object/Date fillValues", () => {
+test("Non-numeric column types and object/Date fillValues", () => {
     const d1 = new Date("2025-01-01T00:00:00.000Z");
     const d2 = new Date("2025-01-02T00:00:00.000Z");
     const dFill = new Date("1970-01-01T00:00:00.000Z");
@@ -157,8 +141,7 @@ test("15. Non-numeric column types and object/Date fillValues", () => {
     assertEqual(res[1].o2.id, 0, "lead object [1] failed");
 });
 
-/** 16. Interleaved groups and single-row group with .over() */
-test("16. Interleaved groups and single-row group with .over()", () => {
+test("Interleaved groups and single-row group with .over()", () => {
     const interleaved = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "B", v: 100 },
@@ -173,8 +156,7 @@ test("16. Interleaved groups and single-row group with .over()", () => {
     assertDeepEqual(res.map(r => r.next), [20, 200, 30, -1, -1, -1], "lead interleaved .over() failed");
 });
 
-/** 17. Chaining lead expressions via withColumns and arithmetic with lead */
-test("17. Chaining lead expressions via withColumns and arithmetic with lead", () => {
+test("Chaining lead expressions via withColumns and arithmetic with lead", () => {
     const res = df
         .withColumns($df.col("val").lead(1).alias("lead1"))
         .select([

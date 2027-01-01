@@ -2,48 +2,42 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ s: ["hello"] });
 const colExpr = $df.col<string>("s");
 
-/** 1. contains with string pattern returns ColumnExpr<boolean> */
-{
+testType("contains with string pattern returns ColumnExpr<boolean>", () => {
     const expr = colExpr.str.contains("he");
     type _Test1 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
-}
+});
 
-/** 2. contains with RegExp pattern returns ColumnExpr<boolean> */
-{
+testType("contains with RegExp pattern returns ColumnExpr<boolean>", () => {
     const expr = colExpr.str.contains(/he/gi);
     type _Test2 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
-}
+});
 
-/** 3. DataFrame select accepts contains expression */
-{
+testType("DataFrame select accepts contains expression", () => {
     const selected = df.select(colExpr.str.contains("he").alias("out"));
     type _Test3 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 4. DataFrame filter accepts contains expression */
-{
+testType("DataFrame filter accepts contains expression", () => {
     const filtered = df.filter(colExpr.str.contains("he"));
     type _Test4 = Expect<Equal<typeof filtered, DataFrame<RowRecord>>>;
-}
+});
 
-/** 5. Chained after str.toLowerCase() preserves ColumnExpr<boolean> */
-{
+testType("Chained after str.toLowerCase() preserves ColumnExpr<boolean>", () => {
     const expr = colExpr.str.toLowerCase().str.contains("he");
     type _Test5 = Expect<Equal<typeof expr, ColumnExpr<boolean>>>;
-}
+});
 
-/** 6. Negative: number argument is rejected */
-{
+testType("Negative: number argument is rejected", () => {
     // @ts-expect-error - contains() expects a string or RegExp pattern
     colExpr.str.contains(123);
-}
+});
 
-/** 7. Negative: extra options argument is rejected */
-{
+testType("Negative: extra options argument is rejected", () => {
     // @ts-expect-error - contains() only accepts 1 argument
     colExpr.str.contains("he", { literal: true });
-}
+});

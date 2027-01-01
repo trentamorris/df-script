@@ -1,10 +1,8 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/writeJson.bench.ts...");
 
 const ROW_COUNT = 10_000;
-console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
 
 const ids: number[] = new Array(ROW_COUNT);
 const prices: number[] = new Array(ROW_COUNT);
@@ -27,17 +25,12 @@ const df = new DataFrame({
     label: labels
 });
 
-/** 1. Serialize JSON array (10k rows) */
-{
 benchCompare(
     "writeJson format='json' (10k rows)",
     () => JSON.stringify(rows),
     () => df.writeJson()
 );
-}
 
-/** 2. Serialize NDJSON (10k rows) */
-{
 benchCompare(
     "writeJson format='ndjson' (10k rows)",
     () => {
@@ -49,13 +42,9 @@ benchCompare(
     },
     () => df.writeJson(undefined, { format: "ndjson" })
 );
-}
 
-/** 3. Serialize JSON array with handleCircular (10k rows) */
-{
 benchCompare(
     "writeJson format='json' handleCircular (10k rows)",
     () => JSON.stringify(rows),
     () => df.writeJson(undefined, { replacerOptions: { handleCircular: true } })
 );
-}

@@ -1,10 +1,8 @@
 import { test } from "../../testHelper";
 import { computeBy } from "../../../src/utils/array";
 
-console.log("Running utils/array/computeBy.test.ts...");
 
-/** 1. Compute minIdx target */
-test("1. Compute minIdx target", () => {
+test("Compute minIdx target", () => {
     const pairs: [string, number][] = [
         ["Alice", 30],
         ["Bob", 25],
@@ -14,8 +12,7 @@ test("1. Compute minIdx target", () => {
     if (minTarget !== "Bob") throw new Error(`Expected min by target 'Bob', got ${minTarget}`);
 });
 
-/** 2. Compute maxIdx target */
-test("2. Compute maxIdx target", () => {
+test("Compute maxIdx target", () => {
     const pairs: [string, number][] = [
         ["Alice", 30],
         ["Bob", 25],
@@ -25,7 +22,6 @@ test("2. Compute maxIdx target", () => {
     if (maxTarget !== "Charlie") throw new Error(`Expected max by target 'Charlie', got ${maxTarget}`);
 });
 
-/** 3. Empty pairs returns null */
-test("3. Empty pairs returns null", () => {
+test("Empty pairs returns null", () => {
     if (computeBy([], "minIdx") !== null) throw new Error("Empty pairs should return null");
 });

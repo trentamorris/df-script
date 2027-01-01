@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/isLeapYear.test.ts...");
 
-/** 1. isLeapYear */
-test("1. isLeapYear", () => {
+test("isLeapYear", () => {
     const df = $df.dataFrame([
         { date: "2000-01-01T00:00:00Z" }, // 400-yr leap -> true
         { date: "1900-01-01T00:00:00Z" }, // 100-yr non-leap -> false

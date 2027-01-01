@@ -6,11 +6,6 @@ const _TAG_SET = "[object Set]";
 const _TAG_MAP = "[object Map]";
 const _TAG_ERROR = "[object Error]";
 const _TAG_URL_PARAMS = "[object URLSearchParams]";
-const _TAG_UINT8ARRAY = "[object Uint8Array]";
-const _TAG_UINT8CLAMPEDARRAY = "[object Uint8ClampedArray]";
-const _TAG_ARRAYBUFFER = "[object ArrayBuffer]";
-const _TAG_SHAREDARRAYBUFFER = "[object SharedArrayBuffer]";
-const _TAG_DATAVIEW = "[object DataView]";
 const _TAG_OBJECT = "[object Object]";
 
 const _getProto = (ctor: unknown) => (typeof ctor === "function" ? ctor.prototype : undefined);
@@ -27,9 +22,6 @@ const _numberProto = _getProto(Number);
 const _booleanProto = _getProto(Boolean);
 const _bigIntProto = _getProto(BigInt);
 const _symbolProto = _getProto(Symbol);
-const _arrayBufferProto = _getProto(ArrayBuffer);
-const _sharedArrayBufferProto = _getProto(typeof SharedArrayBuffer === "function" ? SharedArrayBuffer : undefined);
-const _dataViewProto = _getProto(DataView);
 const _typedArrayCtorProto = Object.getPrototypeOf(Uint8Array);
 
 export const typedArrayTagGetter = typeof Uint8Array === "function"
@@ -39,10 +31,6 @@ export const typedArrayTagGetter = typeof Uint8Array === "function"
 const _regExpSource = _getGetter(_regExpProto, "source");
 const _setSize = _getGetter(_setProto, "size");
 const _mapSize = _getGetter(_mapProto, "size");
-const _arrayBufferByteLength = _getGetter(_arrayBufferProto, "byteLength");
-const _arrayBufferSlice = _arrayBufferProto?.slice;
-const _sharedArrayBufferByteLength = _getGetter(_sharedArrayBufferProto, "byteLength");
-const _dataViewByteLength = _getGetter(_dataViewProto, "byteLength");
 
 const _dateValueOf = _dateProto?.valueOf;
 const _urlSearchParamsHas = _urlParamsProto?.has;
@@ -219,46 +207,6 @@ export function isError(v: unknown): v is Error {
     }
 
     return false;
-}
-
-export function isDetachedBuffer(v: unknown): boolean {
-    if (!isObj(v)) return false;
-
-    try {
-        const buf = ArrayBuffer.isView(v) ? v.buffer : v;
-
-        if (isSharedArrayBuffer(buf)) return false;
-        if (!isArrayBuffer(buf)) return false;
-
-        if ("detached" in buf && (buf as { detached?: boolean }).detached !== undefined) {
-            return (buf as { detached?: boolean }).detached === true;
-        }
-
-        _arrayBufferSlice?.call(buf, 0, 0);
-        return false;
-    } catch {
-        return true;
-    }
-}
-
-export function isArrayBuffer(v: unknown): v is ArrayBuffer {
-    return _checkNativeSlot(v, _TAG_ARRAYBUFFER, _arrayBufferByteLength);
-}
-
-export function isSharedArrayBuffer(v: unknown): v is SharedArrayBuffer {
-    return _checkNativeSlot(v, _TAG_SHAREDARRAYBUFFER, _sharedArrayBufferByteLength);
-}
-
-export function isDataView(v: unknown): v is DataView {
-    return _checkNativeSlot(v, _TAG_DATAVIEW, _dataViewByteLength);
-}
-
-export function isUint8Array(v: unknown): v is Uint8Array {
-    return _checkNativeSlot(v, _TAG_UINT8ARRAY, typedArrayTagGetter, "Uint8Array");
-}
-
-export function isUint8ClampedArray(v: unknown): v is Uint8ClampedArray {
-    return _checkNativeSlot(v, _TAG_UINT8CLAMPEDARRAY, typedArrayTagGetter, "Uint8ClampedArray");
 }
 
 const _PRIMITIVE_VALUE_OFS = [_numberValueOf, _stringValueOf, _booleanValueOf, _bigIntValueOf, _symbolValueOf];

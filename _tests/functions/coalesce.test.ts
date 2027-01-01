@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running functions/coalesce.test.ts...");
 
 const df = $df.dataFrame({
     a: [1, null, null, null],
@@ -9,8 +8,7 @@ const df = $df.dataFrame({
     c: [null, null, 300, null]
 });
 
-/** 1. Basic coalesce with columns and static literal */
-test("1. Basic coalesce with columns and static literal", () => {
+test("Basic coalesce with columns and static literal", () => {
     const res1 = df.select([
         $df.coalesce($df.col("a"), $df.col("b"), $df.col("c"), 999).alias("coalesced")
     ]).toDicts();
@@ -21,8 +19,7 @@ test("1. Basic coalesce with columns and static literal", () => {
     if (res1[3].coalesced !== 999) throw new Error("Row 3 coalesce failed");
 });
 
-/** 2. Coalesce with array argument */
-test("2. Coalesce with array argument", () => {
+test("Coalesce with array argument", () => {
     const res2 = df.select([
         $df.coalesce([$df.col("a"), $df.col("b"), $df.lit(42)]).alias("coalesced_arr")
     ]).toDicts();
@@ -32,8 +29,7 @@ test("2. Coalesce with array argument", () => {
     }
 });
 
-/** 3. Coalesce with string column names via CoalesceArg */
-test("3. Coalesce with string column names via CoalesceArg", () => {
+test("Coalesce with string column names via CoalesceArg", () => {
     const res3 = df.select([
         $df.coalesce([$df.col("a"), $df.col("b"), $df.col("c"), 777]).alias("coalesced_names")
     ]).toDicts();

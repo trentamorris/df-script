@@ -2,10 +2,8 @@ import { DataFrame } from "df-script";
 import { $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/filter.bench.ts...");
 
 const ROW_COUNT = 100_000;
-console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
 
 const ages: number[] = new Array(ROW_COUNT);
 const scores: number[] = new Array(ROW_COUNT);
@@ -24,8 +22,6 @@ const df = new DataFrame({
     city: cities
 });
 
-/** 1. Simple Numeric Filter (age >= 40) */
-{
 benchCompare(
     "Simple Numeric Predicate (age >= 40, 100k rows)",
     // Raw V8 Baseline: single pass loop filtering row indices and slicing columns
@@ -48,10 +44,7 @@ benchCompare(
         return df.filter($df.col("age").ge(40));
     }
 );
-}
 
-/** 2. Compound Multi-Column Filter (age >= 30 AND score > 500) */
-{
 benchCompare(
     "Compound Filter (age >= 30 AND score > 500, 100k rows)",
     // Raw V8 Baseline: combined condition loop
@@ -77,10 +70,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 3. String Equality & Disjunction ((city == Tokyo) OR (score > 800)) */
-{
 benchCompare(
     "String + Disjunction ((city == Tokyo) OR (score > 800), 100k rows)",
     // Raw V8 Baseline
@@ -105,10 +95,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 4. Callback Predicate Function (row => row.age >= 40) */
-{
 benchCompare(
     "Callback Predicate Function (row.age >= 40, 100k rows)",
     // Raw V8 Baseline: object iteration simulation
@@ -132,4 +119,3 @@ benchCompare(
         return df.filter((row: any) => row.age >= 40);
     }
 );
-}

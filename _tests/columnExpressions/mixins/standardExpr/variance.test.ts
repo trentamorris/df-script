@@ -1,124 +1,106 @@
 import { $df } from "df-script";
 import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/variance.test.ts...");
 
-/** 1. Basic sample variance (exact formula, ddof=1) */
-test("1. Basic sample variance (exact formula, ddof=1)", () => {
+test("Basic sample variance (exact formula, ddof=1)", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "variance of [10, 20, 30]");
 });
 
-/** 2. Two-element sample variance */
-test("2. Two-element sample variance", () => {
+test("Two-element sample variance", () => {
     const df = $df.dataFrame({ val: [2, 6] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 8, 1e-9, "variance of [2, 6]");
 });
 
-/** 3. Three-element non-integer sample variance */
-test("3. Three-element non-integer sample variance", () => {
+test("Three-element non-integer sample variance", () => {
     const df = $df.dataFrame({ val: [1, 2, 4] });
     // mean = 7/3, sum sq diff = 16/9 + 1/9 + 25/9 = 42/9 = 14/3, var = 7/3
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 7 / 3, 1e-9, "variance of [1, 2, 4]");
 });
 
-/** 4. Constant column has variance 0 */
-test("4. Constant column has variance 0", () => {
+test("Constant column has variance 0", () => {
     const df = $df.dataFrame({ val: [7, 7, 7, 7] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, 0, "constant column variance is 0");
 });
 
-/** 5. All zeros and signed zeros have variance 0 */
-test("5. All zeros and signed zeros have variance 0", () => {
+test("All zeros and signed zeros have variance 0", () => {
     const df = $df.dataFrame({ val: [0, -0, 0, -0] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, 0, "signed zeros variance is 0");
 });
 
-/** 6. Negative numbers */
-test("6. Negative numbers", () => {
+test("Negative numbers", () => {
     const df = $df.dataFrame({ val: [-10, -20, -30] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "variance of [-10, -20, -30]");
 });
 
-/** 7. Empty DataFrame returns null */
-test("7. Empty DataFrame returns null", () => {
+test("Empty DataFrame returns null", () => {
     const df = $df.dataFrame({ val: [] as number[] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, null, "empty DataFrame variance is null");
 });
 
-/** 8. Single-row DataFrame returns 0 */
-test("8. Single-row DataFrame returns 0", () => {
+test("Single-row DataFrame returns 0", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, 0, "single-row variance is 0");
 });
 
-/** 9. Single valid value among nulls returns 0 */
-test("9. Single valid value among nulls returns 0", () => {
+test("Single valid value among nulls returns 0", () => {
     const df = $df.dataFrame({ val: [null, 42, undefined, null] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, 0, "single valid among nulls is 0");
 });
 
-/** 10. All-null column returns 0 */
-test("10. All-null column returns 0", () => {
+test("All-null column returns 0", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertEqual(res[0].v, 0, "all-null variance is 0");
 });
 
-/** 11. Mixed null and undefined are skipped */
-test("11. Mixed null and undefined are skipped", () => {
+test("Mixed null and undefined are skipped", () => {
     const df = $df.dataFrame({ val: [10, null, 20, undefined, 30] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "skips null and undefined");
 });
 
-/** 12. NaN values are skipped */
-test("12. NaN values are skipped", () => {
+test("NaN values are skipped", () => {
     const df = $df.dataFrame({ val: [10, NaN, 20, 30] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "skips NaN");
 });
 
-/** 13. Positive and negative Infinity are skipped */
-test("13. Positive and negative Infinity are skipped", () => {
+test("Positive and negative Infinity are skipped", () => {
     const df = $df.dataFrame({ val: [10, Infinity, 20, -Infinity, 30] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "skips Infinity and -Infinity");
 });
 
-/** 14. Shift invariance with large offset: 1e9 + [1, 2, 3] */
-test("14. Shift invariance with large offset: 1e9 + [1, 2, 3]", () => {
+test("Shift invariance with large offset: 1e9 + [1, 2, 3]", () => {
     const base = 1e9;
     const df = $df.dataFrame({ val: [base + 1, base + 2, base + 3] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 1, 1e-6, "shift invariance 1e9 + [1,2,3]");
 });
 
-/** 15. Extreme small magnitudes */
-test("15. Extreme small magnitudes", () => {
+test("Extreme small magnitudes", () => {
     const df = $df.dataFrame({ val: [1e-6, 2e-6, 3e-6] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 1e-12, 1e-20, "small magnitude variance");
 });
 
-/** 16. Coercion guard: numeric strings parsed, booleans/objects ignored */
-test("16. Coercion guard: numeric strings parsed, booleans/objects ignored", () => {
+test("Coercion guard: numeric strings parsed, booleans/objects ignored", () => {
     const df = $df.dataFrame({ val: [10, "20", true, false, {}, [], 30] as any[] });
     const res = df.select([$df.col("val").variance().alias("v")]).toDicts() as any[];
     assertApproxEqual(res[0].v, 100, 1e-9, "coerces numeric strings, ignores booleans/objects");
 });
 
-/** 17. All 8 TypedArrays + buffer immutability */
-test("17. All 8 TypedArrays + buffer immutability", () => {
+test("All 8 TypedArrays + buffer immutability", () => {
     const arrays = [
         new Int8Array([10, 20, 30]),
         new Uint8Array([10, 20, 30]),
@@ -141,8 +123,7 @@ test("17. All 8 TypedArrays + buffer immutability", () => {
     }
 });
 
-/** 18. groupBy().agg() single key, unsorted */
-test("18. groupBy().agg() single key, unsorted", () => {
+test("groupBy().agg() single key, unsorted", () => {
     const df = $df.dataFrame({
         g: ["b", "a", "b", "a", "b", "a"],
         val: [2, 10, 6, 20, 4, 30]
@@ -158,8 +139,7 @@ test("18. groupBy().agg() single key, unsorted", () => {
     assertApproxEqual(res[1].v, 4, 1e-9, "group b variance");
 });
 
-/** 19. groupBy().agg() multi-key */
-test("19. groupBy().agg() multi-key", () => {
+test("groupBy().agg() multi-key", () => {
     const df = $df.dataFrame({
         g1: ["x", "x", "x", "y", "y"],
         g2: [1, 1, 1, 2, 2],
@@ -174,15 +154,13 @@ test("19. groupBy().agg() multi-key", () => {
     assertApproxEqual(res[1].v, 50, 1e-9, "multi-key (y,2)");
 });
 
-/** 20. Empty groupBy().agg() */
-test("20. Empty groupBy().agg()", () => {
+test("Empty groupBy().agg()", () => {
     const df = $df.dataFrame({ g: [] as string[], val: [] as number[] });
     const res = df.groupBy("g").agg([$df.col("val").variance().alias("v")]).toDicts();
     assertEqual(res.length, 0, "empty groupBy().agg()");
 });
 
-/** 21. Window function .over("g") */
-test("21. Window function .over(\"g\")", () => {
+test("Window function .over(\"g\")", () => {
     const df = $df.dataFrame({ g: ["a", "a", "a", "b", "b"], val: [10, 20, 30, 2, 6] });
     const res = df.select([$df.col("val").variance().over("g").alias("w")]).toDicts() as any[];
     assertApproxEqual(res[0].w, 100, 1e-9, "over [0]");
@@ -192,8 +170,7 @@ test("21. Window function .over(\"g\")", () => {
     assertApproxEqual(res[4].w, 8, 1e-9, "over [4]");
 });
 
-/** 22. Chaining with arithmetic: .variance().add(5) and .mul(-1) */
-test("22. Chaining with arithmetic: .variance().add(5) and .mul(-1)", () => {
+test("Chaining with arithmetic: .variance().add(5) and .mul(-1)", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([
         $df.col("val").variance().add(5).alias("plus5"),
@@ -203,8 +180,7 @@ test("22. Chaining with arithmetic: .variance().add(5) and .mul(-1)", () => {
     assertApproxEqual(res[0].neg, -100, 1e-9, "variance().mul(-1)");
 });
 
-/** 23. 10,000-row stress test */
-test("23. 10,000-row stress test", () => {
+test("10,000-row stress test", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -217,8 +193,7 @@ test("23. 10,000-row stress test", () => {
     assertApproxEqual(res[0].v, expected, 1e-4, "10k rows variance");
 });
 
-/** 24. Missing column throws */
-test("24. Missing column throws", () => {
+test("Missing column throws", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     let threw = false;
     try {

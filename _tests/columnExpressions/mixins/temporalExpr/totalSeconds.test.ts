@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/totalSeconds.test.ts...");
 
-/** 1. totalSeconds */
-test("1. totalSeconds", () => {
+test("totalSeconds", () => {
     const df = $df.dataFrame([
         { dur: 123456789 },
         { dur: null }
@@ -15,8 +13,7 @@ test("1. totalSeconds", () => {
     if (res[1].s !== null) throw new Error("Expected null");
 });
 
-/** 2. Handles null and undefined values */
-test("2. Handles null and undefined values", () => {
+test("Handles null and undefined values", () => {
     const df = $df.dataFrame([
         { dur: null },
         { dur: undefined }
@@ -27,8 +24,7 @@ test("2. Handles null and undefined values", () => {
     if (res[1].s !== null) throw new Error(`Expected null for undefined, got ${res[1].s}`);
 });
 
-/** 3. Zero and negative durations */
-test("3. Zero and negative durations", () => {
+test("Zero and negative durations", () => {
     const df = $df.dataFrame([
         { dur: 0 },
         { dur: -1000 },
@@ -41,8 +37,7 @@ test("3. Zero and negative durations", () => {
     if (res[2].s !== -2.5) throw new Error(`Expected -2.5, got ${res[2].s}`);
 });
 
-/** 4. Fractional and sub-unit durations */
-test("4. Fractional and sub-unit durations", () => {
+test("Fractional and sub-unit durations", () => {
     const df = $df.dataFrame([
         { dur: 500 },
         { dur: 250 },
@@ -55,8 +50,7 @@ test("4. Fractional and sub-unit durations", () => {
     if (res[2].s !== 0.001) throw new Error(`Expected 0.001, got ${res[2].s}`);
 });
 
-/** 5. Large and multi-day durations */
-test("5. Large and multi-day durations", () => {
+test("Large and multi-day durations", () => {
     const oneDayMs = 86400000;
     const df = $df.dataFrame([
         { dur: oneDayMs },
@@ -68,8 +62,7 @@ test("5. Large and multi-day durations", () => {
     if (res[1].s !== 365 * 86400) throw new Error(`Expected ${365 * 86400}, got ${res[1].s}`);
 });
 
-/** 6. NaN and Infinity handling */
-test("6. NaN and Infinity handling", () => {
+test("NaN and Infinity handling", () => {
     const df = $df.dataFrame([
         { dur: NaN },
         { dur: Infinity },
@@ -82,15 +75,13 @@ test("6. NaN and Infinity handling", () => {
     if (res[2].s !== -Infinity) throw new Error(`Expected -Infinity, got ${res[2].s}`);
 });
 
-/** 7. Empty 0-row DataFrame */
-test("7. Empty 0-row DataFrame", () => {
+test("Empty 0-row DataFrame", () => {
     const df = $df.dataFrame([], { dur: $df.Float64 });
     const res = df.select([$df.col("dur").dt.totalSeconds().alias("s")]).toDicts() as any[];
     if (res.length !== 0) throw new Error(`Expected 0 rows, got ${res.length}`);
 });
 
-/** 8. All-null column */
-test("8. All-null column", () => {
+test("All-null column", () => {
     const df = $df.dataFrame([
         { dur: null },
         { dur: null },
@@ -103,8 +94,7 @@ test("8. All-null column", () => {
     }
 });
 
-/** 9. Mixed valid and null rows */
-test("9. Mixed valid and null rows", () => {
+test("Mixed valid and null rows", () => {
     const df = $df.dataFrame([
         { dur: 1000 },
         { dur: null },
@@ -121,8 +111,7 @@ test("9. Mixed valid and null rows", () => {
     if (res[4].s !== 0) throw new Error(`Row 4: expected 0, got ${res[4].s}`);
 });
 
-/** 10. Chaining with alias, withColumns, and filter */
-test("10. Chaining with alias, withColumns, and filter", () => {
+test("Chaining with alias, withColumns, and filter", () => {
     const df = $df.dataFrame([
         { id: 1, dur: 1000 },
         { id: 2, dur: 5000 },

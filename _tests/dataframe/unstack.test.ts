@@ -3,14 +3,12 @@ declare const process: any;
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running dataframe/unstack.test.ts...");
 
 const dfWords = new DataFrame({
     a: ["a", "brown", "fox", "jumps", "over", "a", "lazy", "dog's", "head", "quietly"]
 });
 
-/** 1. Horizontal unstack on a single column (step=3) */
-test("1. Horizontal unstack on a single column (step=3)", () => {
+test("Horizontal unstack on a single column (step=3)", () => {
 
     const unstackedHoriz = dfWords.unstack("a", { step: 3, how: "horizontal", fillValues: "(no word)" });
     const dictsH = unstackedHoriz.toDicts();
@@ -23,8 +21,7 @@ test("1. Horizontal unstack on a single column (step=3)", () => {
     if (dictsH[3].a_0 !== "quietly" || dictsH[3].a_1 !== "(no word)" || dictsH[3].a_2 !== "(no word)") throw new Error("Row 3 fillValues mismatch in horizontal unstack");
 });
 
-/** 2. Vertical unstack (default how="vertical") */
-test("2. Vertical unstack (default how=\"vertical\")", () => {
+test("Vertical unstack (default how=\"vertical\")", () => {
     const unstackedVert = dfWords.unstack("a", { step: 3 });
     const dictsV = unstackedVert.toDicts();
 
@@ -39,8 +36,7 @@ test("2. Vertical unstack (default how=\"vertical\")", () => {
     if (dictsV[3].a_0 !== "jumps" || dictsV[3].a_1 !== "dog's" || dictsV[3].a_2 !== null) throw new Error("Vertical row 3 mismatch");
 });
 
-/** 3. Unstacking multiple columns simultaneously */
-test("3. Unstacking multiple columns simultaneously", () => {
+test("Unstacking multiple columns simultaneously", () => {
     const dfMulti = new DataFrame({
         x: [1, 2, 3, 4],
         y: [10, 20, 30, 40]
@@ -59,8 +55,7 @@ test("3. Unstacking multiple columns simultaneously", () => {
     }
 });
 
-/** 4. Expression selector support ($df.col("x")) */
-test("4. Expression selector support ($df.col(\"x\"))", () => {
+test("Expression selector support ($df.col(\"x\"))", () => {
     const dfMulti = new DataFrame({
         x: [1, 2, 3, 4],
         y: [10, 20, 30, 40]
@@ -69,8 +64,7 @@ test("4. Expression selector support ($df.col(\"x\"))", () => {
     if (unstackedExpr.width !== 2) throw new Error("Expected width 2 with expression selector");
 });
 
-/** 5. Edge case: Empty DataFrame */
-test("5. Edge case: Empty DataFrame", () => {
+test("Edge case: Empty DataFrame", () => {
     const dfEmpty = new DataFrame([] as { a: number }[]);
     const unstackedEmpty = dfEmpty.unstack("a", { step: 2 });
     if (unstackedEmpty.height !== 0) throw new Error("Expected empty dataframe output for empty input");
@@ -79,8 +73,7 @@ test("5. Edge case: Empty DataFrame", () => {
 
 const dfSingle = new DataFrame({ val: [100, 200, 300] });
 
-/** 6. Edge case: step = 1 (identity reshape) */
-test("6. Edge case: step = 1 (identity reshape)", () => {
+test("Edge case: step = 1 (identity reshape)", () => {
     const unstackedStep1 = dfSingle.unstack("val", { step: 1 });
     if (unstackedStep1.height !== 3 || unstackedStep1.width !== 1) {
         throw new Error(`Step=1 shape mismatch: expected (3, 1), got (${unstackedStep1.height}, ${unstackedStep1.width})`);
@@ -91,8 +84,7 @@ test("6. Edge case: step = 1 (identity reshape)", () => {
     }
 });
 
-/** 7. Edge case: step === origHeight (single row wide output) */
-test("7. Edge case: step === origHeight (single row wide output)", () => {
+test("Edge case: step === origHeight (single row wide output)", () => {
     const unstackedExact = dfSingle.unstack("val", { step: 3, how: "horizontal" });
     if (unstackedExact.height !== 1 || unstackedExact.width !== 3) {
         throw new Error(`step === origHeight shape mismatch: (${unstackedExact.height}, ${unstackedExact.width})`);
@@ -103,8 +95,7 @@ test("7. Edge case: step === origHeight (single row wide output)", () => {
     }
 });
 
-/** 8. Edge case: step > origHeight (pads remaining step columns with fillValues in single row) */
-test("8. Edge case: step > origHeight (pads remaining step columns with fillValues in single row)", () => {
+test("Edge case: step > origHeight (pads remaining step columns with fillValues in single row)", () => {
     const unstackedOver = dfSingle.unstack("val", { step: 5, fillValues: -1, how: "horizontal" });
     if (unstackedOver.height !== 1 || unstackedOver.width !== 5) {
         throw new Error(`step > origHeight shape mismatch: (${unstackedOver.height}, ${unstackedOver.width})`);
@@ -115,8 +106,7 @@ test("8. Edge case: step > origHeight (pads remaining step columns with fillValu
     }
 });
 
-/** 9. Edge case: step > origHeight with vertical */
-test("9. Edge case: step > origHeight with vertical", () => {
+test("Edge case: step > origHeight with vertical", () => {
     const unstackedOverVert = dfSingle.unstack("val", { step: 5, fillValues: 999, how: "vertical" });
     if (unstackedOverVert.height !== 1 || unstackedOverVert.width !== 5) {
         throw new Error("step > origHeight vertical shape mismatch");
@@ -127,44 +117,38 @@ test("9. Edge case: step > origHeight with vertical", () => {
     }
 });
 
-/** 10. Edge case: fillValues with falsy number 0 */
-test("10. Edge case: fillValues with falsy number 0", () => {
+test("Edge case: fillValues with falsy number 0", () => {
     const dfTwo = new DataFrame({ a: [1, 2, 3] });
     const unstackedZeroFill = dfTwo.unstack("a", { step: 2, fillValues: 0, how: "horizontal" });
     if (unstackedZeroFill.toDicts()[1].a_1 !== 0) throw new Error("Falsy 0 fillValue failed");
 });
 
-/** 11. Edge case: fillValues with falsy boolean false */
-test("11. Edge case: fillValues with falsy boolean false", () => {
+test("Edge case: fillValues with falsy boolean false", () => {
     const dfTwo = new DataFrame({ a: [1, 2, 3] });
     const unstackedFalseFill = dfTwo.unstack("a", { step: 2, fillValues: false, how: "horizontal" });
     if (unstackedFalseFill.toDicts()[1].a_1 !== false) throw new Error("Falsy false fillValue failed");
 });
 
-/** 12. Edge case: fillValues with falsy empty string */
-test("12. Edge case: fillValues with falsy empty string", () => {
+test("Edge case: fillValues with falsy empty string", () => {
     const dfTwo = new DataFrame({ a: [1, 2, 3] });
     const unstackedEmptyStrFill = dfTwo.unstack("a", { step: 2, fillValues: "", how: "horizontal" });
     if (unstackedEmptyStrFill.toDicts()[1].a_1 !== "") throw new Error("Falsy empty string fillValue failed");
 });
 
-/** 13. Edge case: fillValues with object reference */
-test("13. Edge case: fillValues with object reference", () => {
+test("Edge case: fillValues with object reference", () => {
     const dfTwo = new DataFrame({ a: [1, 2, 3] });
     const customObj = { custom: true };
     const unstackedObjFill = dfTwo.unstack("a", { step: 2, fillValues: customObj, how: "horizontal" });
     if (unstackedObjFill.toDicts()[1].a_1 !== customObj) throw new Error("Object fillValue failed");
 });
 
-/** 14. Edge case: Non-integer float step is truncated (e.g. 2.9 -> 2) */
-test("14. Edge case: Non-integer float step is truncated (e.g. 2.9 -> 2)", () => {
+test("Edge case: Non-integer float step is truncated (e.g. 2.9 -> 2)", () => {
     const dfTwo = new DataFrame({ a: [10, 20, 30] });
     const unstackedTrunc = dfTwo.unstack("a", { step: 2.9, how: "horizontal" });
     if (unstackedTrunc.width !== 2) throw new Error("Truncated float step failed");
 });
 
-/** 15. Edge case: Column selector variations (single string vs array vs $df.col) */
-test("15. Edge case: Column selector variations (single string vs array vs $df.col)", () => {
+test("Edge case: Column selector variations (single string vs array vs $df.col)", () => {
     const dfCols = new DataFrame({ c1: [1, 2, 3, 4], c2: [5, 6, 7, 8] });
     const uStr = dfCols.unstack("c1", { step: 2 });
     const uArr = dfCols.unstack(["c1"], { step: 2 });
@@ -174,8 +158,7 @@ test("15. Edge case: Column selector variations (single string vs array vs $df.c
     }
 });
 
-/** 16. Error handling: invalid step (<= 0, NaN, non-number, missing options, Infinity, step in (0, 1)) */
-test("16. Error handling: invalid step (<= 0, NaN, non-number, missing options, Infinity, step in (0, 1))", () => {
+test("Error handling: invalid step (<= 0, NaN, non-number, missing options, Infinity, step in (0, 1))", () => {
     let threwCount = 0;
     const invalidCases = [
         { step: 0 },
@@ -202,8 +185,7 @@ test("16. Error handling: invalid step (<= 0, NaN, non-number, missing options, 
     }
 });
 
-/** 17. Error handling: missing column name */
-test("17. Error handling: missing column name", () => {
+test("Error handling: missing column name", () => {
     let missingColThrew = false;
     try {
         dfWords.unstack("non_existent_col", { step: 2 });
@@ -213,8 +195,7 @@ test("17. Error handling: missing column name", () => {
     if (!missingColThrew) throw new Error("Expected missing column to throw error");
 });
 
-/** 18. Preserving existing nulls vs fillValues */
-test("18. Preserving existing nulls vs fillValues", () => {
+test("Preserving existing nulls vs fillValues", () => {
     const dfWithNull = new DataFrame({ a: [1, null, 3] });
     const unstackedNullPreserve = dfWithNull.unstack("a", { step: 2, fillValues: "EMPTY", how: "horizontal" });
     const nullDicts = unstackedNullPreserve.toDicts();
@@ -225,8 +206,7 @@ test("18. Preserving existing nulls vs fillValues", () => {
     if (nullDicts[1].a_1 !== "EMPTY") throw new Error("Missing cell was not filled with fillValue");
 });
 
-/** 19. DataFrame with length 1 */
-test("19. DataFrame with length 1", () => {
+test("DataFrame with length 1", () => {
     const dfOne = new DataFrame({ a: [42] });
     const uOneStep1 = dfOne.unstack("a", { step: 1 });
     if (uOneStep1.height !== 1 || uOneStep1.width !== 1 || uOneStep1.toDicts()[0].a_0 !== 42) {
@@ -242,8 +222,7 @@ test("19. DataFrame with length 1", () => {
     }
 });
 
-/** 20. Schema Type Preservation across unstacked columns */
-test("20. Schema Type Preservation across unstacked columns", () => {
+test("Schema Type Preservation across unstacked columns", () => {
     const dfSchema = new DataFrame({ id: [1, 2, 3, 4] });
     const unstackedSchema = dfSchema.unstack("id", { step: 2 });
     if (unstackedSchema.schema["id_0"] !== dfSchema.schema["id"] || 
@@ -252,8 +231,7 @@ test("20. Schema Type Preservation across unstacked columns", () => {
     }
 });
 
-/** 21. Duplicate Column Selection deduplication */
-test("21. Duplicate Column Selection deduplication", () => {
+test("Duplicate Column Selection deduplication", () => {
     const dfDupCol = new DataFrame({ a: [1, 2, 3, 4] });
     const unstackedDup = dfDupCol.unstack(["a", "a"], { step: 2 });
     if (unstackedDup.width !== 2) {
@@ -261,8 +239,7 @@ test("21. Duplicate Column Selection deduplication", () => {
     }
 });
 
-/** 22. Invalid 'how' option rejection */
-test("22. Invalid 'how' option rejection", () => {
+test("Invalid 'how' option rejection", () => {
     let invalidHowThrew = false;
     try {
         dfWords.unstack("a", { step: 2, how: "invalid" as any });
@@ -272,8 +249,7 @@ test("22. Invalid 'how' option rejection", () => {
     if (!invalidHowThrew) throw new Error("Expected invalid 'how' option to throw");
 });
 
-/** 23. Edge case: Column containing all nulls/undefined */
-test("23. Edge case: Column containing all nulls/undefined", () => {
+test("Edge case: Column containing all nulls/undefined", () => {
     const dfNullsOnly = new DataFrame({ missing: [null, null, null] });
     const unstackedNulls = dfNullsOnly.unstack("missing", { step: 2, fillValues: "EMPTY" });
     const nullsDicts = unstackedNulls.toDicts();
@@ -282,8 +258,7 @@ test("23. Edge case: Column containing all nulls/undefined", () => {
     }
 });
 
-/** 24. Edge case: Empty column array selection returns empty DataFrame */
-test("24. Edge case: Empty column array selection returns empty DataFrame", () => {
+test("Edge case: Empty column array selection returns empty DataFrame", () => {
     const dfEmptySel = new DataFrame({ a: [1, 2, 3] });
     const uEmptySel = dfEmptySel.unstack([], { step: 2 });
     if (uEmptySel.height !== 0 || uEmptySel.width !== 0) {
@@ -291,8 +266,7 @@ test("24. Edge case: Empty column array selection returns empty DataFrame", () =
     }
 });
 
-/** 25. Edge case: Multi-column vertical unstack schema and value alignment */
-test("25. Edge case: Multi-column vertical unstack schema and value alignment", () => {
+test("Edge case: Multi-column vertical unstack schema and value alignment", () => {
     const dfMultiTypes = new DataFrame({
         nums: [1, 2, 3, 4, 5],
         strs: ["a", "b", "c", "d", "e"]

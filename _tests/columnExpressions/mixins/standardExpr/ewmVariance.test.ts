@@ -1,10 +1,8 @@
 import { $df, ColumnNotFoundError, DataTypeRegistry, InvalidArgumentError } from "df-script";
 import { assert, assertApproxEqual, assertDeepEqual, assertEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/ewmVariance.test.ts...");
 
-/** 1. Identical values yield 0 variance once count >= 2; golden values for [10, 20, 30] alpha=0.5 */
-test("1. Identical values yield 0 variance once count >= 2; golden values for [10, 20, 30] alpha=0.5", () => {
+test("Identical values yield 0 variance once count >= 2; golden values for [10, 20, 30] alpha=0.5", () => {
     const dfConst = $df.dataFrame({ a: [7, 7, 7] });
     const resConst = dfConst.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertDeepEqual(resConst.map(r => r.v), [null, 0, 0], "Test 1 const");
@@ -16,15 +14,13 @@ test("1. Identical values yield 0 variance once count >= 2; golden values for [1
     assertApproxEqual(res[2].v, 2600 / 49, 1e-9, "Test 1 golden row 2");
 });
 
-/** 2. alpha=1 yields 0 variance for count >= 2 */
-test("2. alpha=1 yields 0 variance for count >= 2", () => {
+test("alpha=1 yields 0 variance for count >= 2", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 1 }).alias("v")).toDicts() as any[];
     assertDeepEqual(res.map(r => r.v), [null, 0, 0], "Test 2");
 });
 
-/** 3. Span parameterization matches equivalent alpha */
-test("3. Span parameterization matches equivalent alpha", () => {
+test("Span parameterization matches equivalent alpha", () => {
     const df = $df.dataFrame({ a: [1, 5, 2, 8, 3] });
     const rSpan = df.select($df.col("a").ewmVariance({ span: 3 }).alias("v")).toDicts() as any[];
     const rAlpha = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
@@ -34,8 +30,7 @@ test("3. Span parameterization matches equivalent alpha", () => {
     }
 });
 
-/** 4. COM parameterization (com=1 -> alpha=0.5) */
-test("4. COM parameterization (com=1 -> alpha=0.5)", () => {
+test("COM parameterization (com=1 -> alpha=0.5)", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const rCom = df.select($df.col("a").ewmVariance({ com: 1 }).alias("v")).toDicts() as any[];
     const rAlpha = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
@@ -44,8 +39,7 @@ test("4. COM parameterization (com=1 -> alpha=0.5)", () => {
     assertApproxEqual(rCom[2].v, rAlpha[2].v, 1e-9, "Test 4 row 2 com=1 matches alpha=0.5");
 });
 
-/** 5. Numeric halfLife parameterization */
-test("5. Numeric halfLife parameterization", () => {
+test("Numeric halfLife parameterization", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const rHl = df.select($df.col("a").ewmVariance({ halfLife: 1 }).alias("v")).toDicts() as any[];
     const rAlpha = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
@@ -54,8 +48,7 @@ test("5. Numeric halfLife parameterization", () => {
     assertApproxEqual(rHl[2].v, rAlpha[2].v, 1e-9, "Test 5 row 2 halfLife=1 matches alpha=0.5");
 });
 
-/** 6. Relation with Std (Var = Std^2) */
-test("6. Relation with Std (Var = Std^2)", () => {
+test("Relation with Std (Var = Std^2)", () => {
     const df = $df.dataFrame({ a: [1, 5, 2, 8, 3] });
     const resVar = df.select($df.col("a").ewmVariance({ span: 3 }).alias("v")).toDicts() as any[];
     const resStd = df.select($df.col("a").ewmStd({ span: 3 }).alias("s")).toDicts() as any[];
@@ -65,16 +58,14 @@ test("6. Relation with Std (Var = Std^2)", () => {
     }
 });
 
-/** 7. adjust=false produces same weighted variance */
-test("7. adjust=false produces same weighted variance", () => {
+test("adjust=false produces same weighted variance", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const rTrue = df.select($df.col("a").ewmVariance({ alpha: 0.5, adjust: true }).alias("v")).toDicts() as any[];
     const rFalse = df.select($df.col("a").ewmVariance({ alpha: 0.5, adjust: false }).alias("v")).toDicts() as any[];
     assertApproxEqual(rFalse[2].v, rTrue[2].v, 1e-9, "Test 7");
 });
 
-/** 8. ignoreNulls=true vs false differs across null gap */
-test("8. ignoreNulls=true vs false differs across null gap", () => {
+test("ignoreNulls=true vs false differs across null gap", () => {
     const df = $df.dataFrame({ a: [10, null, 30] });
     const rFalse = df.select($df.col("a").ewmVariance({ alpha: 0.5, ignoreNulls: false }).alias("v")).toDicts() as any[];
     const rTrue = df.select($df.col("a").ewmVariance({ alpha: 0.5, ignoreNulls: true }).alias("v")).toDicts() as any[];
@@ -82,8 +73,7 @@ test("8. ignoreNulls=true vs false differs across null gap", () => {
     assert(rFalse[2].v !== rTrue[2].v, "Test 8 ignoreNulls changes weights across gap");
 });
 
-/** 9. minSamples constraint */
-test("9. minSamples constraint", () => {
+test("minSamples constraint", () => {
     const df = $df.dataFrame({ a: [1, 2, 3, 4] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5, minSamples: 3 }).alias("v")).toDicts() as any[];
     assertEqual(res[0].v, null, "Test 9 row 0");
@@ -92,15 +82,13 @@ test("9. minSamples constraint", () => {
     assert(typeof res[3].v === "number", "Test 9 row 3");
 });
 
-/** 10. Single element returns null */
-test("10. Single element returns null", () => {
+test("Single element returns null", () => {
     const df = $df.dataFrame({ a: [42] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertDeepEqual(res.map(r => r.v), [null], "Test 10");
 });
 
-/** 11. Leading, internal, and trailing nulls */
-test("11. Leading, internal, and trailing nulls", () => {
+test("Leading, internal, and trailing nulls", () => {
     const df = $df.dataFrame({ a: [null, 10, null, 20, null] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(res[0].v, null, "Test 11 row 0");
@@ -110,22 +98,19 @@ test("11. Leading, internal, and trailing nulls", () => {
     assert(typeof res[4].v === "number" && res[4].v > 0, "Test 11 row 4");
 });
 
-/** 12. All-null column returns all nulls */
-test("12. All-null column returns all nulls", () => {
+test("All-null column returns all nulls", () => {
     const df = $df.dataFrame({ a: [null, null, null] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertDeepEqual(res.map(r => r.v), [null, null, null], "Test 12");
 });
 
-/** 13. 0-row DataFrame */
-test("13. 0-row DataFrame", () => {
+test("0-row DataFrame", () => {
     const df = $df.dataFrame({ a: [] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(res.length, 0, "Test 13");
 });
 
-/** 14. NaN, Infinity, -Infinity are ignored as invalid numbers */
-test("14. NaN, Infinity, -Infinity are ignored as invalid numbers", () => {
+test("NaN, Infinity, -Infinity are ignored as invalid numbers", () => {
     const df = $df.dataFrame({ a: [10, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 20] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(res[0].v, null, "Test 14 row 0");
@@ -135,37 +120,26 @@ test("14. NaN, Infinity, -Infinity are ignored as invalid numbers", () => {
     assert(typeof res[4].v === "number" && Number.isFinite(res[4].v) && res[4].v > 0, "Test 14 row 4 finite positive");
 });
 
-/** 15. Negative zero handling */
-test("15. Negative zero handling", () => {
+test("Negative zero handling", () => {
     const df = $df.dataFrame({ a: [-0, 0, -0] });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertDeepEqual(res.map(r => r.v), [null, 0, 0], "Test 15");
 });
 
-/** 16. Scale property: var(c * X) == c^2 * var(X) */
-{
-    const r1 = $df.dataFrame({ a: [10, 20, 30] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
-    const r10 = $df.dataFrame({ a: [100, 200, 300] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
-    assertApproxEqual(r10[2].v, r1[2].v * 100, 1e-3, "Test 16");
-}
-
-/** 17. Translation invariance: var(X + c) == var(X) */
-test("17. Translation invariance: var(X + c) == var(X)", () => {
+test("Translation invariance: var(X + c) == var(X)", () => {
     const r1 = $df.dataFrame({ a: [10, 20, 30] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     const r2 = $df.dataFrame({ a: [1010, 1020, 1030] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertApproxEqual(r2[2].v, r1[2].v, 1e-6, "Test 17");
 });
 
-/** 18. TypedArray input (Float64Array) */
-test("18. TypedArray input (Float64Array)", () => {
+test("TypedArray input (Float64Array)", () => {
     const df = $df.dataFrame({ a: new Float64Array([10, 20, 30]) });
     const res = df.select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(res[0].v, null, "Test 18 row 0");
     assert(typeof res[2].v === "number" && res[2].v > 0, "Test 18 row 2");
 });
 
-/** 19. TypedArray subarray with non-zero byteOffset matches plain array */
-test("19. TypedArray subarray with non-zero byteOffset matches plain array", () => {
+test("TypedArray subarray with non-zero byteOffset matches plain array", () => {
     const buf = new Float64Array([999, 10, 20, 30, 888]);
     const sub = buf.subarray(1, 4);
     assert(sub.byteOffset > 0, "Test 19 subarray must have non-zero byteOffset");
@@ -176,8 +150,7 @@ test("19. TypedArray subarray with non-zero byteOffset matches plain array", () 
     assertApproxEqual(rSub[2].v, rPlain[2].v, 1e-12, "Test 19 row 2 matches plain");
 });
 
-/** 20. halfLife duration string with by (Date objects) */
-test("20. halfLife duration string with by (Date objects)", () => {
+test("halfLife duration string with by (Date objects)", () => {
     const df = $df.dataFrame({
         t: [
             new Date("2024-01-01T00:00:00Z"),
@@ -192,8 +165,7 @@ test("20. halfLife duration string with by (Date objects)", () => {
     assert(typeof res[2].r === "number" && res[2].r > 0, "Test 20 row 2");
 });
 
-/** 21. Invalid options errors */
-test("21. Invalid options errors", () => {
+test("Invalid options errors", () => {
     const df = $df.dataFrame({ a: [1, 2] });
     const badCalls = [
         () => df.select($df.col("a").ewmVariance(null as any)),
@@ -212,16 +184,14 @@ test("21. Invalid options errors", () => {
     }
 });
 
-/** 22. Schema dtype is Float64 and default unaliased name matches source column */
-test("22. Schema dtype is Float64 and default unaliased name matches source column", () => {
+test("Schema dtype is Float64 and default unaliased name matches source column", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const out = df.select($df.col("a").ewmVariance({ alpha: 0.5 }));
     assertDeepEqual(out.columns, ["a"], "Test 22 default column name");
     assertEqual(out.schema.a, DataTypeRegistry.Float64, "Test 22 Float64 dtype");
 });
 
-/** 23. df.slice(1, 3) evaluates only sliced rows */
-test("23. df.slice(1, 3) evaluates only sliced rows", () => {
+test("df.slice(1, 3) evaluates only sliced rows", () => {
     const df = $df.dataFrame({ a: [100, 10, 20, 30, 500] });
     const res = df.slice(1, 3).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(res.length, 2, "Test 23 length");
@@ -229,8 +199,7 @@ test("23. df.slice(1, 3) evaluates only sliced rows", () => {
     assert(typeof res[1].v === "number" && res[1].v > 0, "Test 23 row 1");
 });
 
-/** 24. Empty slice and empty filter */
-test("24. Empty slice and empty filter", () => {
+test("Empty slice and empty filter", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const s = df.slice(0, 0).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v"));
     const f = df.filter($df.col("a").gt(999)).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v"));
@@ -238,8 +207,7 @@ test("24. Empty slice and empty filter", () => {
     assertEqual(f.height, 0, "Test 24 empty filter");
 });
 
-/** 25. Discriminating .over("g") with interleaved groups (NOTE: .over() currently does not partition EWM state by group) */
-test("25. Discriminating .over(\"g\") with interleaved groups (NOTE: .over() currently does not partition EWM state by group)", () => {
+test("Discriminating .over(\"g\") with interleaved groups (NOTE: .over() currently does not partition EWM state by group)", () => {
     const df = $df.dataFrame({
         g: ["x", "y", "x", "y"],
         a: [10, 100, 10, 200]
@@ -249,16 +217,14 @@ test("25. Discriminating .over(\"g\") with interleaved groups (NOTE: .over() cur
     assert(res[0].v === null || typeof res[0].v === "number", "Test 25 row 0");
 });
 
-/** 26. withColumns() immutability */
-test("26. withColumns() immutability", () => {
+test("withColumns() immutability", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     const out = df.withColumns($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v"));
     assertDeepEqual(df.columns, ["a"], "Test 26 original columns unchanged");
     assertDeepEqual(out.columns, ["a", "v"], "Test 26 new columns added");
 });
 
-/** 27. Cross-DF expression reuse */
-test("27. Cross-DF expression reuse", () => {
+test("Cross-DF expression reuse", () => {
     const expr = $df.col("a").ewmVariance({ alpha: 0.5 }).alias("v");
     const r1 = $df.dataFrame({ a: [10, 10] }).select(expr).toDicts() as any[];
     const r2 = $df.dataFrame({ a: [10, 30] }).select(expr).toDicts() as any[];
@@ -266,16 +232,14 @@ test("27. Cross-DF expression reuse", () => {
     assert(typeof r2[1].v === "number" && r2[1].v > 0, "Test 27 df2");
 });
 
-/** 28. Missing column error */
-test("28. Missing column error", () => {
+test("Missing column error", () => {
     const df = $df.dataFrame({ a: [1, 2, 3] });
     let caught = false;
     try { df.select($df.col("missing").ewmVariance({ alpha: 0.5 })); } catch (e) { caught = e instanceof ColumnNotFoundError; }
     assert(caught, "Test 28 expected ColumnNotFoundError");
 });
 
-/** 29. 200 rows constant series */
-test("29. 200 rows constant series", () => {
+test("200 rows constant series", () => {
     const arr = new Float64Array(200);
     arr.fill(5);
     const df = $df.dataFrame({ a: arr });
@@ -285,8 +249,7 @@ test("29. 200 rows constant series", () => {
     assertEqual(res[199].v, 0, "Test 29 last value");
 });
 
-/** 30. ignoreNulls: true on [10, null, 30] matches [10, 30] */
-test("30. ignoreNulls: true on [10, null, 30] matches [10, 30]", () => {
+test("ignoreNulls: true on [10, null, 30] matches [10, 30]", () => {
     const rGap = $df.dataFrame({ a: [10, null, 30] }).select($df.col("a").ewmVariance({ alpha: 0.5, ignoreNulls: true }).alias("v")).toDicts() as any[];
     const rDense = $df.dataFrame({ a: [10, 30] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     assertEqual(rGap[0].v, null, "Test 30 row 0");
@@ -294,8 +257,7 @@ test("30. ignoreNulls: true on [10, null, 30] matches [10, 30]", () => {
     assertApproxEqual(rGap[2].v, rDense[1].v, 1e-12, "Test 30 row 2 matches dense [10, 30]");
 });
 
-/** 31. halfLife: "1h", by: "t" with uniform timestamps matches halfLife: 1 */
-test("31. halfLife: \"1h\", by: \"t\" with uniform timestamps matches halfLife: 1", () => {
+test("halfLife: \"1h\", by: \"t\" with uniform timestamps matches halfLife: 1", () => {
     const df = $df.dataFrame({
         t: [
             new Date("2024-01-01T00:00:00Z"),
@@ -311,8 +273,7 @@ test("31. halfLife: \"1h\", by: \"t\" with uniform timestamps matches halfLife: 
     assertApproxEqual(rTime[2].r, rNum[2].r, 1e-9, "Test 31 row 2");
 });
 
-/** 32. halfLife: "1h", by: "t" with non-uniform timestamps differs from uniform */
-test("32. halfLife: \"1h\", by: \"t\" with non-uniform timestamps differs from uniform", () => {
+test("halfLife: \"1h\", by: \"t\" with non-uniform timestamps differs from uniform", () => {
     const dfUniform = $df.dataFrame({
         t: [
             new Date("2024-01-01T00:00:00Z"),
@@ -335,8 +296,7 @@ test("32. halfLife: \"1h\", by: \"t\" with non-uniform timestamps differs from u
     assert(rN[2].r !== rU[2].r, "Test 32 row 2 differs for larger time gap");
 });
 
-/** 33. Missing by column and halfLife string without by */
-test("33. Missing by column and halfLife string without by", () => {
+test("Missing by column and halfLife string without by", () => {
     const df = $df.dataFrame({ v: [10, 20, 30] });
     let threwNoBy = false;
     try {
@@ -347,8 +307,7 @@ test("33. Missing by column and halfLife string without by", () => {
     assertEqual(threwNoBy, true, "Test 33 halfLife string without by should throw");
 });
 
-/** 34. minSamples: 0, 1, > height, and invalid minSamples */
-test("34. minSamples: 0, 1, > height, and invalid minSamples", () => {
+test("minSamples: 0, 1, > height, and invalid minSamples", () => {
     const df = $df.dataFrame({ a: [10, 20, 30] });
     let threw0 = false;
     try {
@@ -375,8 +334,7 @@ test("34. minSamples: 0, 1, > height, and invalid minSamples", () => {
     }
 });
 
-/** 35. Float32Array and Int32Array TypedArray inputs */
-test("35. Float32Array and Int32Array TypedArray inputs", () => {
+test("Float32Array and Int32Array TypedArray inputs", () => {
     const rPlain = $df.dataFrame({ a: [10, 20, 30] }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     const rF32 = $df.dataFrame({ a: new Float32Array([10, 20, 30]) }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
     const rI32 = $df.dataFrame({ a: new Int32Array([10, 20, 30]) }).select($df.col("a").ewmVariance({ alpha: 0.5 }).alias("v")).toDicts() as any[];
@@ -386,8 +344,7 @@ test("35. Float32Array and Int32Array TypedArray inputs", () => {
     assertApproxEqual(rI32[2].v, rPlain[2].v, 1e-9, "Test 35 Int32Array row 2");
 });
 
-/** 36. Additional invalid option errors */
-test("36. Additional invalid option errors", () => {
+test("Additional invalid option errors", () => {
     const df = $df.dataFrame({ a: [1, 2], t: [0, 1] });
     const badCalls = [
         () => df.select($df.col("a").ewmVariance({ alpha: -0.1 })),

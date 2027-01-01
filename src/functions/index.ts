@@ -11,6 +11,7 @@ export * from "./implode";
 export * from "./lit";
 export * from "./readCsv";
 export * from "./readJson";
+export * from "./readLines";
 export * from "./seqRange";
 export * from "./struct";
 export * from "./when";

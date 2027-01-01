@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df, Object as ObjectType, Int32 } from "df-script";
 
-console.log("Running columnExpressions/mixins/arrayExpr/gather.test.ts...");
 
-/** 1. Literal index array */
-test("1. Literal index array", () => {
+test("Literal index array", () => {
     const df = $df.dataFrame([
         { numbers: [10, 20, 30, 40, 50] },
         { numbers: null }
@@ -18,8 +16,7 @@ test("1. Literal index array", () => {
     if (res[1].g1 !== null) throw new Error("gather null failed");
 });
 
-/** 2. Int32Array index array */
-test("2. Int32Array index array", () => {
+test("Int32Array index array", () => {
     const df = $df.dataFrame([
         { numbers: [10, 20, 30, 40, 50] }
     ]);
@@ -31,8 +28,7 @@ test("2. Int32Array index array", () => {
     if (res[0].g2[0] !== 20 || res[0].g2[1] !== 40) throw new Error("gather g2 failed");
 });
 
-/** 3. Dynamic column expression index array */
-test("3. Dynamic column expression index array", () => {
+test("Dynamic column expression index array", () => {
     const dfDyn = $df.dataFrame([
         { arr: [100, 200, 300, 400], target_idxs: [1, 3] },
         { arr: [100, 200, 300, 400], target_idxs: [0] }
@@ -46,8 +42,7 @@ test("3. Dynamic column expression index array", () => {
     if (resDyn[1].dyn_gather[0] !== 100) throw new Error("dyn_gather row 1 failed");
 });
 
-/** 4. Dynamic single scalar index column */
-test("4. Dynamic single scalar index column", () => {
+test("Dynamic single scalar index column", () => {
     const dfSingle = $df.dataFrame([
         { arr: [100, 200, 300, 400], single_idx: 2 },
         { arr: [100, 200, 300, 400], single_idx: -1 }
@@ -61,8 +56,7 @@ test("4. Dynamic single scalar index column", () => {
     if (resSingle[1].dyn_single[0] !== 400) throw new Error("dyn_single row 1 failed");
 });
 
-/** 5. BigInt scalar index */
-test("5. BigInt scalar index", () => {
+test("BigInt scalar index", () => {
     const dfBigInt = $df.dataFrame([
         { arr: [100, 200, 300, 400] }
     ], { arr: ObjectType });
@@ -74,8 +68,7 @@ test("5. BigInt scalar index", () => {
     if (resBigInt[0].bigint_gather[0] !== 200) throw new Error("bigint_gather row 0 failed");
 });
 
-/** 6. Null array and null index column (Kleene logic) */
-test("6. Null array and null index column (Kleene logic)", () => {
+test("Null array and null index column (Kleene logic)", () => {
     const dfNulls = $df.dataFrame([
         { arr: null, target_idxs: [0, 1], single_idx: 0 },
         { arr: [100, 200], target_idxs: null, single_idx: null }
@@ -92,8 +85,7 @@ test("6. Null array and null index column (Kleene logic)", () => {
     if (resNulls[1].dyn_single !== null) throw new Error("Expected null for null single_idx (Kleene logic)");
 });
 
-/** 7. Out-of-bounds with nullOnOob: false throws */
-test("7. Out-of-bounds with nullOnOob: false throws", () => {
+test("Out-of-bounds with nullOnOob: false throws", () => {
     const df = $df.dataFrame({ a: [[10, 20]] });
     for (const idxs of [[2], [-3]]) {
         let threw = false;
@@ -106,8 +98,7 @@ test("7. Out-of-bounds with nullOnOob: false throws", () => {
     }
 });
 
-/** 8. Out-of-bounds with default nullOnOob: true */
-test("8. Out-of-bounds with default nullOnOob: true", () => {
+test("Out-of-bounds with default nullOnOob: true", () => {
     const df = $df.dataFrame({ a: [[10, 20]] });
     const res = df.select($df.col("a").arr.gather([0, 5, -5, 1]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify([10, null, null, 20])) {
@@ -115,8 +106,7 @@ test("8. Out-of-bounds with default nullOnOob: true", () => {
     }
 });
 
-/** 9. Empty source array and empty index array */
-test("9. Empty source array and empty index array", () => {
+test("Empty source array and empty index array", () => {
     const df = $df.dataFrame({ a: [[], [1, 2]] });
     const res1 = df.select($df.col("a").arr.gather([0]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res1[0].g) !== JSON.stringify([null])) throw new Error("Expected [null] on empty source");
@@ -126,8 +116,7 @@ test("9. Empty source array and empty index array", () => {
     }
 });
 
-/** 10. Duplicate indices and reverse ordering */
-test("10. Duplicate indices and reverse ordering", () => {
+test("Duplicate indices and reverse ordering", () => {
     const df = $df.dataFrame({ a: [["a", "b", "c"]] });
     const res = df.select($df.col("a").arr.gather([2, 2, -1, 0]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify(["c", "c", "c", "a"])) {
@@ -135,8 +124,7 @@ test("10. Duplicate indices and reverse ordering", () => {
     }
 });
 
-/** 11. Sparse / undefined / null elements inside source array */
-test("11. Sparse / undefined / null elements inside source array", () => {
+test("Sparse / undefined / null elements inside source array", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = [1, , null, 4];
     const df = $df.dataFrame({ a: [sparse] });
@@ -146,15 +134,13 @@ test("11. Sparse / undefined / null elements inside source array", () => {
     }
 });
 
-/** 12. Non-array dynamic index value returns null */
-test("12. Non-array dynamic index value returns null", () => {
+test("Non-array dynamic index value returns null", () => {
     const df = $df.dataFrame({ arr: [[1, 2]], idx: [{ bad: 1 }] }, { arr: ObjectType, idx: ObjectType });
     const res = df.select($df.col("arr").arr.gather($df.col("idx")).alias("g")).toDicts() as any[];
     if (res[0].g !== null) throw new Error("Expected null for non-array dynamic index");
 });
 
-/** 13. TypedArray source column and Float64Array indices */
-test("13. TypedArray source column and Float64Array indices", () => {
+test("TypedArray source column and Float64Array indices", () => {
     const df = $df.dataFrame({ a: [new Int32Array([10, 20, 30])] });
     const res = df.select($df.col("a").arr.gather(new Float64Array([2, 0])).alias("g")).toDicts() as any[];
     if (JSON.stringify(Array.from(res[0].g)) !== JSON.stringify([30, 10])) {
@@ -162,8 +148,7 @@ test("13. TypedArray source column and Float64Array indices", () => {
     }
 });
 
-/** 14. Exact boundary indices and signed zero */
-test("14. Exact boundary indices and signed zero", () => {
+test("Exact boundary indices and signed zero", () => {
     const df = $df.dataFrame({ a: [[10, 20, 30]] });
     const res = df.select($df.col("a").arr.gather([-0, 0, 2, -1, -3, 3, -4]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify([10, 10, 30, 30, 10, null, null])) {
@@ -171,8 +156,7 @@ test("14. Exact boundary indices and signed zero", () => {
     }
 });
 
-/** 15. Internal null/undefined inside index array and sparse index array */
-test("15. Internal null/undefined inside index array and sparse index array", () => {
+test("Internal null/undefined inside index array and sparse index array", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparseIdx = [0, , 2];
     const df = $df.dataFrame({ a: [[10, 20, 30]] });
@@ -184,8 +168,7 @@ test("15. Internal null/undefined inside index array and sparse index array", ()
     if (JSON.stringify(res[0].g_sparse) !== JSON.stringify([10, null, 30])) throw new Error("Sparse idx failed");
 });
 
-/** 16. Gather more elements than source length */
-test("16. Gather more elements than source length", () => {
+test("Gather more elements than source length", () => {
     const df = $df.dataFrame({ a: [[10, 20]] });
     const res = df.select($df.col("a").arr.gather([0, 0, 1, 0, 1]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify([10, 10, 20, 10, 20])) {
@@ -193,8 +176,7 @@ test("16. Gather more elements than source length", () => {
     }
 });
 
-/** 17. nullOnOob: false on null row, empty [] with [], and 0-row DataFrame */
-test("17. nullOnOob: false on null row, empty [] with [], and 0-row DataFrame", () => {
+test("nullOnOob: false on null row, empty [] with [], and 0-row DataFrame", () => {
     const df = $df.dataFrame({ a: [null, []] }, { a: ObjectType });
     const rNull = df.select($df.col("a").arr.gather([], false).alias("g")).toDicts() as any[];
     if (rNull[0].g !== null) throw new Error("Expected null for null row with nullOnOob: false");
@@ -206,8 +188,7 @@ test("17. nullOnOob: false on null row, empty [] with [], and 0-row DataFrame", 
     }
 });
 
-/** 18. TypedArray source + OOB null degrades cleanly to [10, null] */
-test("18. TypedArray source + OOB null degrades cleanly to [10, null]", () => {
+test("TypedArray source + OOB null degrades cleanly to [10, null]", () => {
     const df = $df.dataFrame({ a: [new Int32Array([10, 20])] });
     const res = df.select($df.col("a").arr.gather([0, 5]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify([10, null])) {
@@ -215,8 +196,7 @@ test("18. TypedArray source + OOB null degrades cleanly to [10, null]", () => {
     }
 });
 
-/** 19. Source and index subarrays with non-zero byteOffset */
-test("19. Source and index subarrays with non-zero byteOffset", () => {
+test("Source and index subarrays with non-zero byteOffset", () => {
     const srcView = new Int32Array([99, 10, 20, 30, 88]).subarray(1, 4); // [10, 20, 30]
     const idxView = new Int32Array([99, 0, 2, 88]).subarray(1, 3); // [0, 2]
     const df = $df.dataFrame({ a: [srcView] });
@@ -226,8 +206,7 @@ test("19. Source and index subarrays with non-zero byteOffset", () => {
     }
 });
 
-/** 20. Non-array source cells and array-like plain object */
-test("20. Non-array source cells and array-like plain object", () => {
+test("Non-array source cells and array-like plain object", () => {
     const df = $df.dataFrame({ num: [42], str: ["abc"], obj: [{ 0: "a", length: 1 }] });
     const res = df.select(
         $df.col("num").arr.gather([0]).alias("n"),
@@ -239,8 +218,7 @@ test("20. Non-array source cells and array-like plain object", () => {
     }
 });
 
-/** 21. Object.freeze() source and index arrays */
-test("21. Object.freeze() source and index arrays", () => {
+test("Object.freeze() source and index arrays", () => {
     const df = $df.dataFrame({ a: [Object.freeze([10, 20, 30])] });
     const res = df.select($df.col("a").arr.gather(Object.freeze([2, 0]) as number[]).alias("g")).toDicts() as any[];
     if (JSON.stringify(res[0].g) !== JSON.stringify([30, 10])) {
@@ -248,8 +226,7 @@ test("21. Object.freeze() source and index arrays", () => {
     }
 });
 
-/** 22. Computed index expression & default column name */
-test("22. Computed index expression & default column name", () => {
+test("Computed index expression & default column name", () => {
     const df = $df.dataFrame({ a: [[10, 20, 30]], idx: [0] });
     const res = df.select($df.col("a").arr.gather($df.col("idx").add(1))).toDicts() as any[];
     if (JSON.stringify(res[0].a) !== JSON.stringify([20])) {
@@ -257,8 +234,7 @@ test("22. Computed index expression & default column name", () => {
     }
 });
 
-/** 23. df.slice(1, 3) before .arr.gather($df.col("idxs")) */
-test("23. df.slice(1, 3) before .arr.gather($df.col(\"idxs\"))", () => {
+test("df.slice(1, 3) before .arr.gather($df.col(\"idxs\"))", () => {
     const df = $df.dataFrame({
         a: [[1, 2], [10, 20], [100, 200], [1000, 2000]],
         idxs: [[0], [1], [0, 1], [1]]
@@ -269,8 +245,7 @@ test("23. df.slice(1, 3) before .arr.gather($df.col(\"idxs\"))", () => {
     }
 });
 
-/** 24. Chaining before and after .arr.gather() */
-test("24. Chaining before and after .arr.gather()", () => {
+test("Chaining before and after .arr.gather()", () => {
     const df = $df.dataFrame({ a: [[-1, 5, 10, -2, 20]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt(0)).arr.gather([0, -1]).arr.sum().alias("s")
@@ -278,8 +253,7 @@ test("24. Chaining before and after .arr.gather()", () => {
     if (res[0].s !== 25) throw new Error("Expected 25 for filter + gather + sum");
 });
 
-/** 25. Large array (100,000 elements) and large index array (10,000 indices) */
-test("25. Large array (100,000 elements) and large index array (10,000 indices)", () => {
+test("Large array (100,000 elements) and large index array (10,000 indices)", () => {
     const N = 100_000;
     const M = 10_000;
     const big = new Array<number>(N);

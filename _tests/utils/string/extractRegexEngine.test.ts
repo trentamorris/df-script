@@ -1,10 +1,8 @@
 import { extractRegexEngine } from "../../../src/utils/string";
 import { assert, assertEqual, test } from "../../testHelper";
 
-console.log("Running utils/string/extractRegexEngine.test.ts...");
 
-/** 1. Null / Undefined / Invalid Inputs */
-test("1. Null / Undefined / Invalid Inputs", () => {
+test("Null / Undefined / Invalid Inputs", () => {
     assertEqual(extractRegexEngine(null, /\d+/), null, "null string returns null");
     assertEqual(extractRegexEngine(undefined, /\d+/), null, "undefined string returns null");
     assertEqual(extractRegexEngine("test", null as any), null, "null pattern returns null");
@@ -12,8 +10,7 @@ test("1. Null / Undefined / Invalid Inputs", () => {
     assertEqual(extractRegexEngine(null, null as any), null, "both null returns null");
 });
 
-/** 2. Basic Single Match without Global */
-test("2. Basic Single Match without Global", () => {
+test("Basic Single Match without Global", () => {
     const res = extractRegexEngine("hello 123 world", /(\d+)/);
     assert(res !== null && res.length === 1, "extracts single regex match");
     assertEqual(res![0]["0"], "123", "group 0 is full match");
@@ -22,36 +19,31 @@ test("2. Basic Single Match without Global", () => {
     assertEqual((res![0] as any)._length, 2, "_length property is match.length");
 });
 
-/** 3. No Match Cases */
-test("3. No Match Cases", () => {
+test("No Match Cases", () => {
     assertEqual(extractRegexEngine("no digits here", /\d+/), null, "returns null when pattern does not match");
     assertEqual(extractRegexEngine("no digits here", /\d+/, { global: true }), null, "returns null when global pattern does not match");
 });
 
-/** 4. Empty string matching ^$ */
-test("4. Empty string matching ^$", () => {
+test("Empty string matching ^$", () => {
     const res = extractRegexEngine("", /^$/);
     assert(res !== null && res.length === 1, "matches empty string on ^$");
     assertEqual(res![0]["0"], "", "group 0 is empty string");
     assertEqual((res![0] as any)._index, "0", "_index is 0");
 });
 
-/** 5. Empty string on non-matching pattern returns null */
-test("5. Empty string on non-matching pattern returns null", () => {
+test("Empty string on non-matching pattern returns null", () => {
     const noMatch = extractRegexEngine("", /\w+/);
     assertEqual(noMatch, null, "empty string on non-matching pattern returns null");
 });
 
-/** 6. Zero-width lookahead match */
-test("6. Zero-width lookahead match", () => {
+test("Zero-width lookahead match", () => {
     const zeroWidth = extractRegexEngine("abc", /(?=b)/);
     assert(zeroWidth !== null && zeroWidth.length === 1, "lookahead matches zero width");
     assertEqual(zeroWidth![0]["0"], "", "zero-width match value is empty string");
     assertEqual((zeroWidth![0] as any)._index, "1", "_index is start of lookahead");
 });
 
-/** 7. Multiple Capture Groups all matched */
-test("7. Multiple Capture Groups all matched", () => {
+test("Multiple Capture Groups all matched", () => {
     const res = extractRegexEngine("user:john:30", /(\w+):(\w+)(?::(\d+))?/);
     assert(res !== null && res.length === 1, "matches multi-group");
     assertEqual(res![0]["0"], "user:john:30", "group 0 full");
@@ -60,8 +52,7 @@ test("7. Multiple Capture Groups all matched", () => {
     assertEqual(res![0]["3"], "30", "group 3");
 });
 
-/** 8. Multiple Capture Groups with unmatched optional group */
-test("8. Multiple Capture Groups with unmatched optional group", () => {
+test("Multiple Capture Groups with unmatched optional group", () => {
     const resOpt = extractRegexEngine("user:john", /(\w+):(\w+)(?::(\d+))?/);
     assert(resOpt !== null && resOpt.length === 1, "matches with optional group");
     assertEqual(resOpt![0]["1"], "user", "group 1 matched");
@@ -69,8 +60,7 @@ test("8. Multiple Capture Groups with unmatched optional group", () => {
     assertEqual(resOpt![0]["3"], null, "unmatched optional group is null");
 });
 
-/** 9. Named Capture Groups */
-test("9. Named Capture Groups", () => {
+test("Named Capture Groups", () => {
     const res = extractRegexEngine("2026-09-11", /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/);
     assert(res !== null && res.length === 1, "matches named groups");
     assertEqual(res![0]["year"], "2026", "named group year");
@@ -81,8 +71,7 @@ test("9. Named Capture Groups", () => {
     assertEqual(res![0]["3"], "11", "indexed group 3 matches named group 3");
 });
 
-/** 10. Global Matching ({ global: true }) */
-test("10. Global Matching ({ global: true })", () => {
+test("Global Matching ({ global: true })", () => {
     const res = extractRegexEngine("item10 item20 item30", /item(\d+)/, { global: true });
     assert(res !== null && res.length === 3, "returns 3 items for global match");
     assertEqual(res![0]["0"], "item10", "first full match");
@@ -98,28 +87,24 @@ test("10. Global Matching ({ global: true })", () => {
     assertEqual((res![2] as any)._index, "14", "third index");
 });
 
-/** 11. String Patterns & Escaped Metacharacters */
-test("11. String Patterns & Escaped Metacharacters", () => {
+test("String Patterns & Escaped Metacharacters", () => {
     const res = extractRegexEngine("price is $100.50 today", "\\$([0-9]+\\.[0-9]+)");
     assert(res !== null && res.length === 1, "string pattern with regex escapes");
     assertEqual(res![0]["1"], "100.50", "extracts group 1 from string pattern");
 });
 
-/** 12. asciiCaseInsensitive: true matches lowercase pattern on uppercase input */
-test("12. asciiCaseInsensitive: true matches lowercase pattern on uppercase input", () => {
+test("asciiCaseInsensitive: true matches lowercase pattern on uppercase input", () => {
     const resLower = extractRegexEngine("UPPERCASE", /upper([a-z]+)/, { asciiCaseInsensitive: true });
     assert(resLower !== null && resLower.length === 1, "asciiCaseInsensitive matches lowercase pattern on uppercase");
     assertEqual(resLower![0]["1"], "CASE", "extracts captured group preserving original input casing");
 });
 
-/** 13. Default case sensitivity returns null on case mismatch */
-test("13. Default case sensitivity returns null on case mismatch", () => {
+test("Default case sensitivity returns null on case mismatch", () => {
     const resDefault = extractRegexEngine("UPPERCASE", /upper([a-z]+)/);
     assertEqual(resDefault, null, "without asciiCaseInsensitive, case mismatch returns null");
 });
 
-/** 14. Unicode and Emoji Handling */
-test("14. Unicode and Emoji Handling", () => {
+test("Unicode and Emoji Handling", () => {
     const res = extractRegexEngine("🚀 rocket and 🌟 star", /([🚀🌟])\s+(\w+)/u, { global: true });
     assert(res !== null && res.length === 2, "matches emojis globally");
     assertEqual(res![0]["1"], "🚀", "first emoji captured");
@@ -128,8 +113,7 @@ test("14. Unicode and Emoji Handling", () => {
     assertEqual(res![1]["2"], "star", "second word captured");
 });
 
-/** 15. Multiline and Newlines */
-test("15. Multiline and Newlines", () => {
+test("Multiline and Newlines", () => {
     const text = "line1: alpha\nline2: beta\nline3: gamma";
     const res = extractRegexEngine(text, /^line\d+:\s+(\w+)$/m, { global: true });
     assert(res !== null && res.length === 3, "multiline flag matches each line");
@@ -138,8 +122,7 @@ test("15. Multiline and Newlines", () => {
     assertEqual(res![2]["1"], "gamma", "line 3 captured");
 });
 
-/** 16. Non-Enumerable Properties Verification */
-test("16. Non-Enumerable Properties Verification", () => {
+test("Non-Enumerable Properties Verification", () => {
     const res = extractRegexEngine("foo 999 bar", /(\d+)/);
     assert(res !== null, "matches number");
     const keys = Object.keys(res![0]);

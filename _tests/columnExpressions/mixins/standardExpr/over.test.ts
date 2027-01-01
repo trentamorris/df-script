@@ -1,10 +1,8 @@
 import { $df } from "df-script";
 import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/over.test.ts...");
 
-/** 1. over basic behavior */
-test("1. over basic behavior", () => {
+test("over basic behavior", () => {
     const df = $df.dataFrame([
         { dept: "A", salary: 100 },
         { dept: "A", salary: 200 },
@@ -19,8 +17,7 @@ test("1. over basic behavior", () => {
     assert(res[2].avg_sal === 300, "1.3");
 });
 
-/** 2. Interleaved / non-contiguous groups (row-order preservation) */
-test("2. Interleaved / non-contiguous groups (row-order preservation)", () => {
+test("Interleaved / non-contiguous groups (row-order preservation)", () => {
     const df = $df.dataFrame([
         { id: 0, grp: "A", val: 10 },
         { id: 1, grp: "B", val: 100 },
@@ -44,8 +41,7 @@ test("2. Interleaved / non-contiguous groups (row-order preservation)", () => {
     assert(res[5].id === 5 && res[5].grp_sum === 60, "2.7 row 5");
 });
 
-/** 3. Empty DataFrame */
-test("3. Empty DataFrame", () => {
+test("Empty DataFrame", () => {
     const empty = $df.dataFrame({ dept: [] as string[], salary: [] as number[] });
     const emptyRes = empty.select([
         $df.col("dept"),
@@ -54,8 +50,7 @@ test("3. Empty DataFrame", () => {
     assert(emptyRes.length === 0, "3.1 empty df");
 });
 
-/** 4. Single-row DataFrame */
-test("4. Single-row DataFrame", () => {
+test("Single-row DataFrame", () => {
     const single = $df.dataFrame([{ dept: "A", salary: 42 }]);
     const singleRes = single.select([
         $df.col("salary").sum().over("dept").alias("s"),
@@ -66,8 +61,7 @@ test("4. Single-row DataFrame", () => {
     assert(singleRes[0].s === 42 && singleRes[0].m === 42 && singleRes[0].c === 1, "4.2 single row vals");
 });
 
-/** 5. All unique groups (1 row per group) */
-test("5. All unique groups (1 row per group)", () => {
+test("All unique groups (1 row per group)", () => {
     const uniq = $df.dataFrame([
         { k: "x", v: 1 },
         { k: "y", v: 2 },
@@ -77,8 +71,7 @@ test("5. All unique groups (1 row per group)", () => {
     assert(uniqRes[0].s === 1 && uniqRes[1].s === 2 && uniqRes[2].s === 3, "5.1 unique groups");
 });
 
-/** 6. Single global group */
-test("6. Single global group", () => {
+test("Single global group", () => {
     const same = $df.dataFrame([
         { k: "all", v: 10 },
         { k: "all", v: 20 },
@@ -88,8 +81,7 @@ test("6. Single global group", () => {
     assert(sameRes[0].s === 60 && sameRes[1].s === 60 && sameRes[2].s === 60, "6.1 single global group");
 });
 
-/** 7. Empty partition list (.over([])) */
-test("7. Empty partition list (.over([]))", () => {
+test("Empty partition list (.over([]))", () => {
     const uniq = $df.dataFrame([
         { k: "x", v: 1 },
         { k: "y", v: 2 },
@@ -99,8 +91,7 @@ test("7. Empty partition list (.over([]))", () => {
     assert(emptyOverRes.length === 1 && emptyOverRes[0].s === 6, "7.1 over([]) global");
 });
 
-/** 8. Multiple partition columns (.over(["dept", "role"])) */
-test("8. Multiple partition columns (.over([\"dept\", \"role\"]))", () => {
+test("Multiple partition columns (.over([\"dept\", \"role\"]))", () => {
     const df = $df.dataFrame([
         { dept: "eng", role: "jr", sal: 100 },
         { dept: "eng", role: "sr", sal: 200 },
@@ -117,8 +108,7 @@ test("8. Multiple partition columns (.over([\"dept\", \"role\"]))", () => {
     assert(res[3].grp_sum === 80 && res[3].grp_cnt === 1, "5.4 hr jr 3");
 });
 
-/** 9. Nulls & undefined in partition keys */
-test("9. Nulls & undefined in partition keys", () => {
+test("Nulls & undefined in partition keys", () => {
     const df = $df.dataFrame([
         { k: null as any, v: 10 },
         { k: undefined as any, v: 20 },
@@ -134,8 +124,7 @@ test("9. Nulls & undefined in partition keys", () => {
     assert(res[3].s === 70, "6.4 null key 3");
 });
 
-/** 10. All-null value columns */
-test("10. All-null value columns", () => {
+test("All-null value columns", () => {
     const allNull = $df.dataFrame([
         { k: "a", v: null as number | null },
         { k: "a", v: null as number | null }
@@ -148,8 +137,7 @@ test("10. All-null value columns", () => {
     assert(nullRes[0].m === null || Number.isNaN(nullRes[0].m), "6b.2 all-null mean");
 });
 
-/** 11. String key traps ("__proto__", "constructor", "toString", "", " ") */
-test("11. String key traps (\"__proto__\", \"constructor\", \"toString\", \"\", \" \")", () => {
+test("String key traps (\"__proto__\", \"constructor\", \"toString\", \"\", \" \")", () => {
     const protoDf = $df.dataFrame([
         { k: "__proto__", v: 1 },
         { k: "constructor", v: 2 },
@@ -167,8 +155,7 @@ test("11. String key traps (\"__proto__\", \"constructor\", \"toString\", \"\", 
     assert(protoRes[5].s === 6, "11.5 space string");
 });
 
-/** 12. Numeric key edge cases (-0 vs 0, NaN) */
-test("12. Numeric key edge cases (-0 vs 0, NaN)", () => {
+test("Numeric key edge cases (-0 vs 0, NaN)", () => {
     const numDf = $df.dataFrame([
         { k: -0, v: 10 },
         { k: 0, v: 20 },
@@ -180,8 +167,7 @@ test("12. Numeric key edge cases (-0 vs 0, NaN)", () => {
     assert(numRes[2].s === 70 && numRes[3].s === 70, "12.2 NaN grouped together");
 });
 
-/** 13. Date, plain object, and array partition keys */
-test("13. Date, plain object, and array partition keys", () => {
+test("Date, plain object, and array partition keys", () => {
     const d1 = new Date("2025-01-01T00:00:00Z");
     const d2 = new Date("2025-01-01T00:00:00Z");
     const objDf = $df.dataFrame([
@@ -198,8 +184,7 @@ test("13. Date, plain object, and array partition keys", () => {
     assert(objRes[4].s === 110 && objRes[5].s === 110, "13.3 array equality");
 });
 
-/** 14. Non-aggregating window expressions (cumSum, cumProd, cumMin, cumMax, cumCount, shift, lag, lead, rank, rowNumber) */
-test("14. Non-aggregating window expressions (cumSum, cumProd, cumMin, cumMax, cumCount, shift, lag, lead, rank, rowNumber)", () => {
+test("Non-aggregating window expressions (cumSum, cumProd, cumMin, cumMax, cumCount, shift, lag, lead, rank, rowNumber)", () => {
     const df = $df.dataFrame([
         { g: "A", v: 2 },
         { g: "B", v: 10 },
@@ -234,8 +219,7 @@ test("14. Non-aggregating window expressions (cumSum, cumProd, cumMin, cumMax, c
     assert(res[0].rn === 1 && res[2].rn === 2 && res[4].rn === 3, "8.11 rowNumber A");
 });
 
-/** 15. Non-agg, non-window identity fallback with .over() */
-test("15. Non-agg, non-window identity fallback with .over()", () => {
+test("Non-agg, non-window identity fallback with .over()", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "B", v: 20 }
@@ -246,8 +230,7 @@ test("15. Non-agg, non-window identity fallback with .over()", () => {
     assert(res[0].ident === 10 && res[1].ident === 20, "9.1 identity fallback");
 });
 
-/** 16. Compound arithmetic before and after .over() (sub, add, mul, etc.) */
-test("16. Compound arithmetic before and after .over() (sub, add, mul, etc.)", () => {
+test("Compound arithmetic before and after .over() (sub, add, mul, etc.)", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "A", v: 20 },
@@ -263,8 +246,7 @@ test("16. Compound arithmetic before and after .over() (sub, add, mul, etc.)", (
     assert(res[0].sum_plus_5 === 35 && res[1].sum_plus_5 === 35 && res[2].sum_plus_5 === 35, "10.3 sum_plus_5");
 });
 
-/** 17. Multiple .over() with different partition keys in the same projection */
-test("17. Multiple .over() with different partition keys in the same projection", () => {
+test("Multiple .over() with different partition keys in the same projection", () => {
     const df = $df.dataFrame([
         { d: "A", r: "x", v: 10 },
         { d: "A", r: "y", v: 20 },
@@ -279,8 +261,7 @@ test("17. Multiple .over() with different partition keys in the same projection"
     assert(res[2].d_sum === 30 && res[2].r_sum === 40, "11.3 row 2");
 });
 
-/** 18. Using .over() inside .filter(), .withColumns(), and .select() */
-test("18. Using .over() inside .filter(), .withColumns(), and .select()", () => {
+test("Using .over() inside .filter(), .withColumns(), and .select()", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "A", v: 30 },
@@ -295,8 +276,7 @@ test("18. Using .over() inside .filter(), .withColumns(), and .select()", () => 
     assert(withCols[0].g_sum === 40 && withCols[2].g_sum === 50, "12.2 withColumns with over");
 });
 
-/** 19. Expression-based partition keys (.over($df.col("n").mod(2)), mixed [string, IExpr]), boolean & BigInt partition keys */
-test("19. Expression-based partition keys (.over($df.col(\"n\").mod(2)), mixed [string, IExpr]), boolean & BigInt partition keys", () => {
+test("Expression-based partition keys (.over($df.col(\"n\").mod(2)), mixed [string, IExpr]), boolean & BigInt partition keys", () => {
     const df = $df.dataFrame([
         { g: "A", n: 1, b: true, big: 10n, v: 100 },
         { g: "A", n: 2, b: false, big: 20n, v: 200 },
@@ -314,8 +294,7 @@ test("19. Expression-based partition keys (.over($df.col(\"n\").mod(2)), mixed [
     assert(res[0].big_sum === 400 && res[1].big_sum === 200, "13.4 BigInt key");
 });
 
-/** 20. TypedArray columns (Float64Array, Int32Array) & immutability */
-test("20. TypedArray columns (Float64Array, Int32Array) & immutability", () => {
+test("TypedArray columns (Float64Array, Int32Array) & immutability", () => {
     const f64 = new Float64Array([1.5, 2.5, 3.5]);
     const i32 = new Int32Array([1, 2, 1]);
     const df = $df.dataFrame({ g: i32, v: f64 });
@@ -327,8 +306,7 @@ test("20. TypedArray columns (Float64Array, Int32Array) & immutability", () => {
     assert(i32[0] === 1 && i32[1] === 2 && i32[2] === 1, "14.3 original Int32Array immutable");
 });
 
-/** 21. Missing partition column throws */
-test("21. Missing partition column throws", () => {
+test("Missing partition column throws", () => {
     const df = $df.dataFrame([{ a: 1, b: 2 }]);
     let threw = false;
     try {
@@ -339,8 +317,7 @@ test("21. Missing partition column throws", () => {
     assert(threw, "15.1 missing partition column throws");
 });
 
-/** 22. Z-score & % of group total */
-test("22. Z-score & % of group total", () => {
+test("Z-score & % of group total", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "B", x: 2 },
@@ -367,8 +344,7 @@ test("22. Z-score & % of group total", () => {
     assert(Math.abs(res[4].pct - 30 / 60) < 1e-9, "16.10 pct A2");
 });
 
-/** 23. Rolling window functions with .over("g") */
-test("23. Rolling window functions with .over(\"g\")", () => {
+test("Rolling window functions with .over(\"g\")", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "B", x: 100 },
@@ -393,8 +369,7 @@ test("23. Rolling window functions with .over(\"g\")", () => {
     assert(res[2].rmax === 20 && res[3].rmax === 300 && res[4].rmax === 30, "17.8 rollingMax values");
 });
 
-/** 24. EWM functions with .over("g") */
-test("24. EWM functions with .over(\"g\")", () => {
+test("EWM functions with .over(\"g\")", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "B", x: 100 },
@@ -417,8 +392,7 @@ test("24. EWM functions with .over(\"g\")", () => {
     assert(Math.abs(res[3].es - 250) < 1e-9, "18.8 ewmSum B1");
 });
 
-/** 25. $df.when().then().otherwise() with .over() */
-test("25. $df.when().then().otherwise() with .over()", () => {
+test("$df.when().then().otherwise() with .over()", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "B", x: 2 },
@@ -438,8 +412,7 @@ test("25. $df.when().then().otherwise() with .over()", () => {
     assert(res[3].above_mean === 1, "19.4 B1 above mean by 1");
 });
 
-/** 26. Large-scale stress test (5,000 rows, 50 interleaved groups) */
-test("26. Large-scale stress test (5,000 rows, 50 interleaved groups)", () => {
+test("Large-scale stress test (5,000 rows, 50 interleaved groups)", () => {
     const rows: { g: string; x: number }[] = [];
     for (let i = 0; i < 5000; i++) {
         rows.push({
@@ -459,8 +432,7 @@ test("26. Large-scale stress test (5,000 rows, 50 interleaved groups)", () => {
     }
 });
 
-/** 27. Composite delimiter collision (["a|b", "c"] vs ["a", "b|c"]) */
-test("27. Composite delimiter collision ([\"a|b\", \"c\"] vs [\"a\", \"b|c\"])", () => {
+test("Composite delimiter collision ([\"a|b\", \"c\"] vs [\"a\", \"b|c\"])", () => {
     const df = $df.dataFrame([
         { g1: "a|b", g2: "c", v: 10 },
         { g1: "a", g2: "b|c", v: 20 },
@@ -474,8 +446,7 @@ test("27. Composite delimiter collision ([\"a|b\", \"c\"] vs [\"a\", \"b|c\"])",
     assertEqual(res[2].s, 40, "27.3 a|b + c row 2");
 });
 
-/** 28. Key collision: null vs "null" string */
-test("28. Key collision: null vs \"null\" string", () => {
+test("Key collision: null vs \"null\" string", () => {
     const df = $df.dataFrame([
         { k: null as string | null, v: 10 },
         { k: "null", v: 20 },
@@ -491,8 +462,7 @@ test("28. Key collision: null vs \"null\" string", () => {
     assertEqual(res[3].s, 60, "28.4 'null' string key row 3");
 });
 
-/** 29. All-null partition key group */
-test("29. All-null partition key group", () => {
+test("All-null partition key group", () => {
     const df = $df.dataFrame([
         { k: null as string | null, v: 1 },
         { k: null as string | null, v: 2 },
@@ -508,8 +478,7 @@ test("29. All-null partition key group", () => {
     assertEqual(res[2].c, 3, "29.3 count");
 });
 
-/** 30. Predicate pushdown: withColumns(...over()).filter(...) */
-test("30. Predicate pushdown: withColumns(...over()).filter(...)", () => {
+test("Predicate pushdown: withColumns(...over()).filter(...)", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "A", v: 20 },
@@ -529,8 +498,7 @@ test("30. Predicate pushdown: withColumns(...over()).filter(...)", () => {
     );
 });
 
-/** 31. Expr reuse across DataFrames of different sizes */
-test("31. Expr reuse across DataFrames of different sizes", () => {
+test("Expr reuse across DataFrames of different sizes", () => {
     const winExpr = $df.col("v").sum().over("g").alias("grp_sum");
     const small = $df.dataFrame([{ g: "A", v: 1 }, { g: "A", v: 2 }]);
     const large = $df.dataFrame([
@@ -545,8 +513,7 @@ test("31. Expr reuse across DataFrames of different sizes", () => {
     assertDeepEqual(largeRes.map((r) => r.grp_sum), [40, 60, 40, 60], "31.2 large df");
 });
 
-/** 32. Idempotency: repeated evaluation yields identical results */
-test("32. Idempotency: repeated evaluation yields identical results", () => {
+test("Idempotency: repeated evaluation yields identical results", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "B", v: 20 },
@@ -558,8 +525,7 @@ test("32. Idempotency: repeated evaluation yields identical results", () => {
     assertDeepEqual(r1, r2, "32.1 idempotent");
 });
 
-/** 33. Special column names (spaces, dots, unicode, pipe) */
-test("33. Special column names (spaces, dots, unicode, pipe)", () => {
+test("Special column names (spaces, dots, unicode, pipe)", () => {
     const df = $df.dataFrame([
         { "grp name.1|🔑": "x", "val (USD)": 10 },
         { "grp name.1|🔑": "x", "val (USD)": 25 },
@@ -571,8 +537,7 @@ test("33. Special column names (spaces, dots, unicode, pipe)", () => {
     assertDeepEqual(res.map((r) => r.s), [35, 35, 5], "33.1 special column names");
 });
 
-/** 34. Sort followed by over() */
-test("34. Sort followed by over()", () => {
+test("Sort followed by over()", () => {
     const df = $df.dataFrame([
         { g: "B", v: 50 },
         { g: "A", v: 20 },
@@ -594,8 +559,7 @@ test("34. Sort followed by over()", () => {
     );
 });
 
-/** 35. 10,000-row dataset stress test */
-test("35. 10,000-row dataset stress test", () => {
+test("10,000-row dataset stress test", () => {
     const g: string[] = new Array(10000);
     const v: number[] = new Array(10000);
     for (let i = 0; i < 10000; i++) {
@@ -614,8 +578,7 @@ test("35. 10,000-row dataset stress test", () => {
     }
 });
 
-/** 36. Prototype property name traps ("hasOwnProperty", "valueOf", "isPrototypeOf", "prototype") */
-test("36. Prototype property name traps (\"hasOwnProperty\", \"valueOf\", \"isPrototypeOf\", \"prototype\")", () => {
+test("Prototype property name traps (\"hasOwnProperty\", \"valueOf\", \"isPrototypeOf\", \"prototype\")", () => {
     const df = $df.dataFrame([
         { k: "hasOwnProperty", v: 10 },
         { k: "valueOf", v: 20 },
@@ -632,8 +595,7 @@ test("36. Prototype property name traps (\"hasOwnProperty\", \"valueOf\", \"isPr
     );
 });
 
-/** 37. Type-distinct partition keys (1 vs "1", true vs "true") - currently coerced to same key */
-test("37. Type-distinct partition keys (1 vs \"1\", true vs \"true\") - currently coerced to same key", () => {
+test("Type-distinct partition keys (1 vs \"1\", true vs \"true\") - currently coerced to same key", () => {
     const df = $df.dataFrame([
         { k: 1 as any, v: 10 },
         { k: "1" as any, v: 100 },
@@ -651,8 +613,7 @@ test("37. Type-distinct partition keys (1 vs \"1\", true vs \"true\") - currentl
     assertEqual(res[5].s, 33, "37.6 string 'true'");
 });
 
-/** 38. Multiple .over() with different partition keys in the same withColumns() */
-test("38. Multiple .over() with different partition keys in the same withColumns()", () => {
+test("Multiple .over() with different partition keys in the same withColumns()", () => {
     const df = $df.dataFrame([
         { d: "A", r: "x", v: 10 },
         { d: "A", r: "y", v: 20 },
@@ -672,8 +633,7 @@ test("38. Multiple .over() with different partition keys in the same withColumns
     ], "38.1 multiple over() in withColumns");
 });
 
-/** 39. Chained lag().lag().over("g") (double lag within partition) */
-test("39. Chained lag().lag().over(\"g\") (double lag within partition)", () => {
+test("Chained lag().lag().over(\"g\") (double lag within partition)", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10 },
         { g: "B", v: 100 },
@@ -695,8 +655,7 @@ test("39. Chained lag().lag().over(\"g\") (double lag within partition)", () => 
     assertEqual(res[5].lag2, 20, "39.6 A3");
 });
 
-/** 40. filter() before select() with .over() */
-test("40. filter() before select() with .over()", () => {
+test("filter() before select() with .over()", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10, keep: true },
         { g: "A", v: 100, keep: false },
@@ -720,8 +679,7 @@ test("40. filter() before select() with .over()", () => {
     );
 });
 
-/** 41. Missing partition column error message check */
-test("41. Missing partition column error message check", () => {
+test("Missing partition column error message check", () => {
     const df = $df.dataFrame([{ a: 1, b: 2 }]);
     let errMsg = "";
     try {
@@ -733,8 +691,7 @@ test("41. Missing partition column error message check", () => {
     assert(errMsg.includes("missing_col"), `41.2 message includes column name: ${errMsg}`);
 });
 
-/** 42. Infinity and -Infinity numeric partition keys */
-test("42. Infinity and -Infinity numeric partition keys", () => {
+test("Infinity and -Infinity numeric partition keys", () => {
     const df = $df.dataFrame([
         { k: Infinity, v: 10 },
         { k: -Infinity, v: 100 },
@@ -745,8 +702,7 @@ test("42. Infinity and -Infinity numeric partition keys", () => {
     assertDeepEqual(res.map((r) => r.s), [30, 300, 30, 300], "42.1 Infinity / -Infinity keys");
 });
 
-/** 43. Composite partition keys with null, NaN, and -0 */
-test("43. Composite partition keys with null, NaN, and -0", () => {
+test("Composite partition keys with null, NaN, and -0", () => {
     const df = $df.dataFrame([
         { g1: null as number | null, g2: NaN, v: 1 },
         { g1: null as number | null, g2: NaN, v: 2 },
@@ -759,8 +715,7 @@ test("43. Composite partition keys with null, NaN, and -0", () => {
     assertDeepEqual(res.map((r) => r.s), [3, 3, 30, 30], "43.1 composite null/NaN/-0 keys");
 });
 
-/** 44. first, last, min, max, nUnique over interleaved groups */
-test("44. first, last, min, max, nUnique over interleaved groups", () => {
+test("first, last, min, max, nUnique over interleaved groups", () => {
     const df = $df.dataFrame([
         { g: "A", v: 20 },
         { g: "B", v: 5 },
@@ -782,8 +737,7 @@ test("44. first, last, min, max, nUnique over interleaved groups", () => {
     assertDeepEqual(res[4], { fst: 20, lst: 20, mn: 10, mx: 20, nu: 2 }, "44.5 group A row 4");
 });
 
-/** 45. Single-element group mixed with multi-element group containing nulls */
-test("45. Single-element group mixed with multi-element group containing nulls", () => {
+test("Single-element group mixed with multi-element group containing nulls", () => {
     const df = $df.dataFrame([
         { g: "solo", v: null as number | null },
         { g: "multi", v: 10 },
@@ -809,8 +763,7 @@ test("45. Single-element group mixed with multi-element group containing nulls",
     assertEqual(res[3].c, 2, "45.12 multi row 3 count");
 });
 
-/** 46. Circular object as partition key (does not throw stack overflow) */
-test("46. Circular object as partition key (does not throw stack overflow)", () => {
+test("Circular object as partition key (does not throw stack overflow)", () => {
     const a: any = { id: 1 };
     a.self = a;
     const b: any = { id: 2 };
@@ -821,8 +774,7 @@ test("46. Circular object as partition key (does not throw stack overflow)", () 
     assert(typeof res[0].s === "number", "46.2 circular key produces numeric sum");
 });
 
-/** 47. Re-partitioning (.over("a").over("b")) uses the outermost partition */
-test("47. Re-partitioning (.over(\"a\").over(\"b\")) uses the outermost partition", () => {
+test("Re-partitioning (.over(\"a\").over(\"b\")) uses the outermost partition", () => {
     const df = $df.dataFrame([
         { a: "x", b: 1, v: 10 },
         { a: "x", b: 2, v: 20 },
@@ -832,15 +784,13 @@ test("47. Re-partitioning (.over(\"a\").over(\"b\")) uses the outermost partitio
     assertDeepEqual(res.map(r => r.s), [40, 20, 40], "47.1 outermost .over('b') wins");
 });
 
-/** 48. Empty DataFrame with expression partition key returns 0 rows */
-test("48. Empty DataFrame with expression partition key returns 0 rows", () => {
+test("Empty DataFrame with expression partition key returns 0 rows", () => {
     const emptyDf = $df.dataFrame({ g: [] as number[], v: [] as number[] });
     const res = emptyDf.select([$df.col("v").sum().over($df.col("g").add(1)).alias("s")]).toDicts() as any[];
     assertEqual(res.length, 0, "48.1 empty df with expr partition key");
 });
 
-/** 49. Window expression with post-partition arithmetic referencing another column */
-test("49. Window expression with post-partition arithmetic referencing another column", () => {
+test("Window expression with post-partition arithmetic referencing another column", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10, bonus: 1 },
         { g: "A", v: 20, bonus: 2 },
@@ -852,8 +802,7 @@ test("49. Window expression with post-partition arithmetic referencing another c
     assertDeepEqual(res.map(r => r.total), [31, 32, 8], "49.1 post-partition op referencing sibling col");
 });
 
-/** 50. Symbol values as partition keys */
-test("50. Symbol values as partition keys", () => {
+test("Symbol values as partition keys", () => {
     const s1 = Symbol("g1");
     const s2 = Symbol("g2");
     const df = $df.dataFrame({ g: [s1, s2, s1] as any[], v: [1, 10, 2] });
@@ -862,8 +811,7 @@ test("50. Symbol values as partition keys", () => {
     assert(typeof res[0].s === "number", "50.2 symbol key produces numeric sum");
 });
 
-/** 51. Synthetic key collision check: literal column "__part_0" alongside expr partition key */
-test("51. Synthetic key collision check: literal column \"__part_0\" alongside expr partition key", () => {
+test("Synthetic key collision check: literal column \"__part_0\" alongside expr partition key", () => {
     const df = $df.dataFrame({
         __part_0: ["x", "x", "y"],
         g: [1, 2, 1],
@@ -876,8 +824,7 @@ test("51. Synthetic key collision check: literal column \"__part_0\" alongside e
     assert(res.every(r => typeof r.s === "number"), "51.2 numeric sums returned");
 });
 
-/** 52. slice() (including empty slice) and empty filter() before over() */
-test("52. slice() (including empty slice) and empty filter() before over()", () => {
+test("slice() (including empty slice) and empty filter() before over()", () => {
     const df = $df.dataFrame([
         { g: "A", v: 100 },
         { g: "A", v: 10 },
@@ -907,8 +854,7 @@ test("52. slice() (including empty slice) and empty filter() before over()", () 
     assertDeepEqual(emptyFilt.columns, ["s", "cs", "rn"], "52.7 empty filter columns");
 });
 
-/** 53. Non-aggregating window isolation across BOTH groups + strict null + shift(0/-1/oversized) */
-test("53. Non-aggregating window isolation across BOTH groups + strict null + shift(0/-1/oversized)", () => {
+test("Non-aggregating window isolation across BOTH groups + strict null + shift(0/-1/oversized)", () => {
     const df = $df.dataFrame([
         { g: "A", v: 2 },
         { g: "B", v: 10 },
@@ -950,8 +896,7 @@ test("53. Non-aggregating window isolation across BOTH groups + strict null + sh
     assertDeepEqual([res[1].rn, res[3].rn, res[5].rn], [1, 2, 3], "53.14 rowNumber B");
 });
 
-/** 54. first/last/min/max/nUnique with distinct first != last and ALL rows asserted */
-test("54. first/last/min/max/nUnique with distinct first != last and ALL rows asserted", () => {
+test("first/last/min/max/nUnique with distinct first != last and ALL rows asserted", () => {
     const df = $df.dataFrame([
         { g: "A", v: 20 },
         { g: "B", v: 5 },
@@ -976,8 +921,7 @@ test("54. first/last/min/max/nUnique with distinct first != last and ALL rows as
     assertDeepEqual(res[4], expA, "54.5 A2");
 });
 
-/** 55. Duplicate partition columns, 3-column partition, and distinct group sums in multi-over */
-test("55. Duplicate partition columns, 3-column partition, and distinct group sums in multi-over", () => {
+test("Duplicate partition columns, 3-column partition, and distinct group sums in multi-over", () => {
     const df = $df.dataFrame([
         { d: "A", r: "x", z: 1, v: 10 },
         { d: "A", r: "y", z: 1, v: 20 },
@@ -1000,8 +944,7 @@ test("55. Duplicate partition columns, 3-column partition, and distinct group su
     assertDeepEqual(res.map((r) => r.d_plus_5), [35, 35, 285, 285, 285], "55.5 post-over arithmetic distinct groups");
 });
 
-/** 56. Extra composite delimiter and null-sentinel collision traps (powers of 2) */
-test("56. Extra composite delimiter and null-sentinel collision traps (powers of 2)", () => {
+test("Extra composite delimiter and null-sentinel collision traps (powers of 2)", () => {
     const df = $df.dataFrame([
         { g1: "a\0b", g2: "c", v: 1 },
         { g1: "a", g2: "b\0c", v: 2 },
@@ -1027,8 +970,7 @@ test("56. Extra composite delimiter and null-sentinel collision traps (powers of
     );
 });
 
-/** 57. Multi-column value expr, self-partition, $df.lit() over partition, and nested .over() */
-test("57. Multi-column value expr, self-partition, $df.lit() over partition, and nested .over()", () => {
+test("Multi-column value expr, self-partition, $df.lit() over partition, and nested .over()", () => {
     const df = $df.dataFrame([
         { g: "A", sub: "x", a: 1, b: 10 },
         { g: "A", sub: "x", a: 2, b: 20 },
@@ -1048,8 +990,7 @@ test("57. Multi-column value expr, self-partition, $df.lit() over partition, and
     assertDeepEqual(res.map((r) => r.nested), [4, 4, 4, 10], "57.4 nested over()");
 });
 
-/** 58. Sparse arrays in both partition key and value columns */
-test("58. Sparse arrays in both partition key and value columns", () => {
+test("Sparse arrays in both partition key and value columns", () => {
     const k: (string | null)[] = new Array(4);
     k[1] = "a";
     k[3] = "a";
@@ -1065,8 +1006,7 @@ test("58. Sparse arrays in both partition key and value columns", () => {
     assertDeepEqual(res.map((r) => r.c), [2, 1, 2, 1], "58.2 sparse key/value counts");
 });
 
-/** 59. TypedArray subarray (non-zero byteOffset), Float32Array, and float special keys */
-test("59. TypedArray subarray (non-zero byteOffset), Float32Array, and float special keys", () => {
+test("TypedArray subarray (non-zero byteOffset), Float32Array, and float special keys", () => {
     const backG = new Int32Array([9, 1, 2, 1, 9]);
     const backV = new Float32Array([100, 1.5, 2.5, 3.5, 200]);
     const subG = backG.subarray(1, 4);
@@ -1091,8 +1031,7 @@ test("59. TypedArray subarray (non-zero byteOffset), Float32Array, and float spe
     );
 });
 
-/** 60. BigInt precision beyond MAX_SAFE_INTEGER, 0n/-0n, Date tz equivalence, and Invalid Date */
-test("60. BigInt precision beyond MAX_SAFE_INTEGER, 0n/-0n, Date tz equivalence, and Invalid Date", () => {
+test("BigInt precision beyond MAX_SAFE_INTEGER, 0n/-0n, Date tz equivalence, and Invalid Date", () => {
     const dfBig = $df.dataFrame({
         k: [9007199254740992n, 9007199254740993n, 9007199254740992n, 0n, -0n],
         v: [1, 2, 4, 8, 16]
@@ -1119,8 +1058,7 @@ test("60. BigInt precision beyond MAX_SAFE_INTEGER, 0n/-0n, Date tz equivalence,
     );
 });
 
-/** 61. Default unaliased column name, simultaneous key+value overwrite, and cross-DF type reuse */
-test("61. Default unaliased column name, simultaneous key+value overwrite, and cross-DF type reuse", () => {
+test("Default unaliased column name, simultaneous key+value overwrite, and cross-DF type reuse", () => {
     const df = $df.dataFrame([
         { g: "A", v: 10, keep: 1 },
         { g: "A", v: 20, keep: 2 },
@@ -1142,8 +1080,7 @@ test("61. Default unaliased column name, simultaneous key+value overwrite, and c
     assertEqual($df.dataFrame({ g: [] as number[], v: [] as number[] }).select([expr]).height, 0, "61.6 reuse empty df");
 });
 
-/** 62. Missing value col, missing expr-key col, and missing 2nd composite key col errors */
-test("62. Missing value col, missing expr-key col, and missing 2nd composite key col errors", () => {
+test("Missing value col, missing expr-key col, and missing 2nd composite key col errors", () => {
     const df = $df.dataFrame([{ g: "A", a: 1, b: 2 }]);
     const expectMissing = (fn: () => unknown, needle: string) => {
         let errMsg = "";
@@ -1161,8 +1098,7 @@ test("62. Missing value col, missing expr-key col, and missing 2nd composite key
     expectMissing(() => df.select([$df.col("a").sum().over(["g", "missing_part2"])]), "missing_part2");
 });
 
-/** 63. Plain-array source immutability and full 10,000-row verification with group-distinct sums + null group */
-test("63. Plain-array source immutability and full 10,000-row verification with group-distinct sums + null group", () => {
+test("Plain-array source immutability and full 10,000-row verification with group-distinct sums + null group", () => {
     const srcG = ["A", "B", "A"];
     const srcV = [10, 20, 30];
     const dfSrc = $df.dataFrame({ g: srcG, v: srcV });
@@ -1193,8 +1129,7 @@ test("63. Plain-array source immutability and full 10,000-row verification with 
     }
 });
 
-/** 64. All-null partition column across entire DataFrame (every row in a single null group) */
-test("64. All-null partition column across entire DataFrame (every row in a single null group)", () => {
+test("All-null partition column across entire DataFrame (every row in a single null group)", () => {
     const df = $df.dataFrame({
         g: [null, null, null] as (string | null)[],
         v: [10, 20, 30]

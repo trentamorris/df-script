@@ -1,7 +1,6 @@
 import { test } from "../../testHelper";
 import { DataFrame } from "df-script";
 
-console.log("Running GroupedData.toDataframe tests...");
 
 const df = new DataFrame([
     { group: "A", val: 1 },
@@ -9,8 +8,7 @@ const df = new DataFrame([
     { group: "B", val: 3 },
 ]);
 
-/** 1. Convert group keys back to distinct DataFrame */
-test("1. Convert group keys back to distinct DataFrame", () => {
+test("Convert group keys back to distinct DataFrame", () => {
     const distinctDf = df.groupBy("group").toDataframe();
 
     if (distinctDf.height !== 2) {
@@ -24,8 +22,7 @@ test("1. Convert group keys back to distinct DataFrame", () => {
     }
 });
 
-/** 2. Multi-column grouping toDataframe */
-test("2. Multi-column grouping toDataframe", () => {
+test("Multi-column grouping toDataframe", () => {
     const multiDf = new DataFrame([
         { g1: "X", g2: 1, v: 10 },
         { g1: "X", g2: 1, v: 20 },
@@ -39,4 +36,3 @@ test("2. Multi-column grouping toDataframe", () => {
     }
 });
 
-console.log("✓ GroupedData.toDataframe tests passed!");

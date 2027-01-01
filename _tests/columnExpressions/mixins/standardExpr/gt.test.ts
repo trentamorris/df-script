@@ -1,7 +1,6 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/gt.test.ts...");
 
 const dfCol = $df.dataFrame([
     { a: 10, b: 10 },
@@ -9,49 +8,42 @@ const dfCol = $df.dataFrame([
     { a: 5, b: 10 }
 ]);
 
-/** 1. Column vs Column comparison */
-test("1. Column vs Column comparison", () => {
+test("Column vs Column comparison", () => {
     const res = dfCol.select([$df.col("a").gt($df.col("b")).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false], "Case 1: col vs col");
 });
 
-/** 2. Numeric scalar comparison */
-test("2. Numeric scalar comparison", () => {
+test("Numeric scalar comparison", () => {
     const res = dfCol.select([$df.col("a").gt(10).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false], "Case 2: numeric scalar");
 });
 
-/** 3. Negative numbers comparison */
-test("3. Negative numbers comparison", () => {
+test("Negative numbers comparison", () => {
     const df = $df.dataFrame({ a: [-10, -5, -1, 0] });
     const res = df.select([$df.col("a").gt(-5).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true, true], "Case 3: negative numbers");
 });
 
-/** 4. Subnormal numbers comparison */
-test("4. Subnormal numbers comparison", () => {
+test("Subnormal numbers comparison", () => {
     const df = $df.dataFrame({ a: [0, Number.MIN_VALUE, Number.MIN_VALUE * 2, -Number.MIN_VALUE] });
     const res = df.select([$df.col("a").gt(Number.MIN_VALUE).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true, false], "Case 4: subnormal numbers");
 });
 
-/** 5. MAX_SAFE_INTEGER boundary comparison */
-test("5. MAX_SAFE_INTEGER boundary comparison", () => {
+test("MAX_SAFE_INTEGER boundary comparison", () => {
     const max = Number.MAX_SAFE_INTEGER;
     const df = $df.dataFrame({ a: [max - 1, max, max] });
     const res = df.select([$df.col("a").gt(max - 1).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, true], "Case 5: MAX_SAFE_INTEGER");
 });
 
-/** 6. -0 vs 0 comparison */
-test("6. -0 vs 0 comparison", () => {
+test("-0 vs 0 comparison", () => {
     const df = $df.dataFrame({ a: [-0, 0, -0], b: [0, -0, -0] });
     const res = df.select([$df.col("a").gt($df.col("b")).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, false], "Case 6: -0 vs 0");
 });
 
-/** 7. NaN edge cases */
-test("7. NaN edge cases", () => {
+test("NaN edge cases", () => {
     const df = $df.dataFrame([
         { a: NaN, b: 10 },
         { a: 10, b: NaN },
@@ -65,8 +57,7 @@ test("7. NaN edge cases", () => {
     assert(Object.is(res[3].g, null), "Case 7: NaN gt null should be strictly null");
 });
 
-/** 8. Infinity and -Infinity comparisons */
-test("8. Infinity and -Infinity comparisons", () => {
+test("Infinity and -Infinity comparisons", () => {
     const df = $df.dataFrame({
         a: [Infinity, Infinity, -Infinity, -Infinity, 0],
         b: [Infinity, 100, -Infinity, -100, -Infinity]
@@ -75,8 +66,7 @@ test("8. Infinity and -Infinity comparisons", () => {
     assertDeepEqual(res.map(r => r.g), [false, true, false, false, true], "Case 8: Infinity/-Infinity");
 });
 
-/** 9. null and undefined in column (strict Object.is null) */
-test("9. null and undefined in column (strict Object.is null)", () => {
+test("null and undefined in column (strict Object.is null)", () => {
     const df = $df.dataFrame({ a: [10, null, undefined, 20] });
     const res = df.select([$df.col("a").gt(15).alias("g")]).toDicts() as any[];
     assertEqual(res[0].g, false, "Case 9: 10 gt 15");
@@ -85,8 +75,7 @@ test("9. null and undefined in column (strict Object.is null)", () => {
     assertEqual(res[3].g, true, "Case 9: 20 gt 15");
 });
 
-/** 10. gt(null) scalar comparison */
-test("10. gt(null) scalar comparison", () => {
+test("gt(null) scalar comparison", () => {
     const df = $df.dataFrame({ a: [10, null, 20] });
     const res = df.select([$df.col("a").gt(null).alias("g")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
@@ -94,8 +83,7 @@ test("10. gt(null) scalar comparison", () => {
     }
 });
 
-/** 11. gt(undefined) scalar comparison */
-test("11. gt(undefined) scalar comparison", () => {
+test("gt(undefined) scalar comparison", () => {
     const df = $df.dataFrame({ a: [10, null, 20] });
     const res = df.select([$df.col("a").gt(undefined as any).alias("g")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
@@ -103,50 +91,43 @@ test("11. gt(undefined) scalar comparison", () => {
     }
 });
 
-/** 12. Strings lexicographical comparison */
-test("12. Strings lexicographical comparison", () => {
+test("Strings lexicographical comparison", () => {
     const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
     const res = df.select([$df.col("s").gt("banana").alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 12: strings lexicographical");
 });
 
-/** 13. Strings empty string comparison */
-test("13. Strings empty string comparison", () => {
+test("Strings empty string comparison", () => {
     const df = $df.dataFrame({ s: ["", "a", ""] });
     const res = df.select([$df.col("s").gt("").alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false], "Case 13: non-empty gt empty");
 });
 
-/** 14. Strings case sensitivity */
-test("14. Strings case sensitivity", () => {
+test("Strings case sensitivity", () => {
     const df = $df.dataFrame({ s: ["A", "Z", "a", "z"] });
     const res = df.select([$df.col("s").gt("a").alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, false, true], "Case 14: case sensitivity");
 });
 
-/** 15. Strings Unicode comparison */
-test("15. Strings Unicode comparison", () => {
+test("Strings Unicode comparison", () => {
     const df = $df.dataFrame({ s: ["e", "é", "α", "β"] });
     const res = df.select([$df.col("s").gt("é").alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true, true], "Case 15: Unicode strings");
 });
 
-/** 16. Booleans comparison */
-test("16. Booleans comparison", () => {
+test("Booleans comparison", () => {
     const df = $df.dataFrame({ a: [true, true, false, false], b: [true, false, true, false] });
     const res = df.select([$df.col("a").gt($df.col("b")).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false, false], "Case 16: booleans");
 });
 
-/** 17. BigInt comparison */
-test("17. BigInt comparison", () => {
+test("BigInt comparison", () => {
     const df = $df.dataFrame({ n: [-5n, 0n, 10n, 20n] });
     const res = df.select([$df.col("n").gt(10n).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, false, true], "Case 17: BigInt");
 });
 
-/** 18. Date objects comparison including 1ms boundary */
-test("18. Date objects comparison including 1ms boundary", () => {
+test("Date objects comparison including 1ms boundary", () => {
     const base = new Date("2026-06-01T00:00:00.000Z");
     const before = new Date(base.getTime() - 1);
     const after = new Date(base.getTime() + 1);
@@ -155,8 +136,7 @@ test("18. Date objects comparison including 1ms boundary", () => {
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 18: Date 1ms boundary");
 });
 
-/** 19. Invalid Date comparison */
-test("19. Invalid Date comparison", () => {
+test("Invalid Date comparison", () => {
     const valid = new Date("2026-06-01T00:00:00.000Z");
     const invalid = new Date("invalid");
     const df = $df.dataFrame({ d: [invalid, valid] });
@@ -165,20 +145,17 @@ test("19. Invalid Date comparison", () => {
     assertEqual(res[1].g, false, "Case 19: valid Date gt valid Date");
 });
 
-/** 20. $df.lit() comparison */
-test("20. $df.lit() comparison", () => {
+test("$df.lit() comparison", () => {
     const res = dfCol.select([$df.col("a").gt($df.lit(10)).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false], "Case 20: $df.lit()");
 });
 
-/** 21. Array literal comparison */
-test("21. Array literal comparison", () => {
+test("Array literal comparison", () => {
     const res = dfCol.select([$df.col("a").gt([10, 20, 0]).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 21: array literal");
 });
 
-/** 22. Sparse array literal comparison */
-test("22. Sparse array literal comparison", () => {
+test("Sparse array literal comparison", () => {
     const sparse = [10, , 0] as (number | undefined)[];
     const res = dfCol.select([$df.col("a").gt(sparse).alias("g")]).toDicts() as any[];
     assertEqual(res[0].g, false, "Case 22: sparse[0]");
@@ -186,29 +163,25 @@ test("22. Sparse array literal comparison", () => {
     assertEqual(res[2].g, true, "Case 22: sparse[2]");
 });
 
-/** 23. TypedArray Int32Array comparison */
-test("23. TypedArray Int32Array comparison", () => {
+test("TypedArray Int32Array comparison", () => {
     const rhs = new Int32Array([10, 20, 0]);
     const res = dfCol.select([$df.col("a").gt(rhs).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 23: Int32Array");
 });
 
-/** 24. TypedArray Float64Array comparison */
-test("24. TypedArray Float64Array comparison", () => {
+test("TypedArray Float64Array comparison", () => {
     const rhs = new Float64Array([10.5, 14.9, 4.9]);
     const res = dfCol.select([$df.col("a").gt(rhs).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, true], "Case 24: Float64Array");
 });
 
-/** 25. TypedArray Float32Array comparison */
-test("25. TypedArray Float32Array comparison", () => {
+test("TypedArray Float32Array comparison", () => {
     const rhs = new Float32Array([10.0, 14.5, 5.0]);
     const res = dfCol.select([$df.col("a").gt(rhs).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, true, false], "Case 25: Float32Array");
 });
 
-/** 26. TypedArray subarray with non-zero byteOffset + backing buffer check */
-test("26. TypedArray subarray with non-zero byteOffset + backing buffer check", () => {
+test("TypedArray subarray with non-zero byteOffset + backing buffer check", () => {
     const backing = new Float64Array([999, 1000, 10, 20, 0, 888]);
     const sub = backing.subarray(2, 5);
     assert(sub.byteOffset > 0, "Case 26: subarray should have non-zero byteOffset");
@@ -217,45 +190,39 @@ test("26. TypedArray subarray with non-zero byteOffset + backing buffer check", 
     assertDeepEqual(Array.from(backing), [999, 1000, 10, 20, 0, 888], "Case 26: backing buffer untouched");
 });
 
-/** 27. 0-row DataFrame schema check */
-test("27. 0-row DataFrame schema check", () => {
+test("0-row DataFrame schema check", () => {
     const dfEmpty = $df.dataFrame({ a: [] }, { a: DataTypeRegistry.Int32 });
     const res = dfEmpty.select([$df.col("a").gt(10).alias("g")]);
     assertEqual(res.height, 0, "Case 27: height 0");
     assertEqual(res.schema.g, DataTypeRegistry.Boolean, "Case 27: schema is Boolean");
 });
 
-/** 28. 1-row DataFrame comparison */
-test("28. 1-row DataFrame comparison", () => {
+test("1-row DataFrame comparison", () => {
     const dfOne = $df.dataFrame({ a: [42] });
     const res = dfOne.select([$df.col("a").gt(41).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [true], "Case 28: 1-row DF");
 });
 
-/** 29. slice(start, end) end-exclusive view */
-test("29. slice(start, end) end-exclusive view", () => {
+test("slice(start, end) end-exclusive view", () => {
     const df = $df.dataFrame({ a: [1, 5, 10, 15, 20] });
     const res = df.slice(1, 4).select([$df.col("a").gt(10).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 29: slice(1, 4)");
 });
 
-/** 30. Empty filter() result preserving schema */
-test("30. Empty filter() result preserving schema", () => {
+test("Empty filter() result preserving schema", () => {
     const df = $df.dataFrame({ a: [1, 2, 3] });
     const res = df.filter($df.col("a").gt(100)).select([$df.col("a").gt(2).alias("g")]);
     assertEqual(res.height, 0, "Case 30: empty filter height");
     assertEqual(res.schema.g, DataTypeRegistry.Boolean, "Case 30: empty filter schema");
 });
 
-/** 31. filter() with gt() dropping null, undefined, and NaN */
-test("31. filter() with gt() dropping null, undefined, and NaN", () => {
+test("filter() with gt() dropping null, undefined, and NaN", () => {
     const df = $df.dataFrame({ a: [5, null, 10, undefined, 15, NaN, 20] });
     const res = df.filter($df.col("a").gt(10)).toDicts() as any[];
     assertDeepEqual(res.map(r => r.a), [15, 20], "Case 31: filter with gt drops null/undefined/NaN");
 });
 
-/** 32. Interleaved and null-key groupBy().agg() */
-test("32. Interleaved and null-key groupBy().agg()", () => {
+test("Interleaved and null-key groupBy().agg()", () => {
     const df = $df.dataFrame({
         g: ["b", null, "a", "b", null, "a"],
         a: [1, 10, 5, 20, 2, 15]
@@ -269,8 +236,7 @@ test("32. Interleaved and null-key groupBy().agg()", () => {
     assertEqual(res.find(r => r.g === null).any_gt10, false, "Case 32: group null");
 });
 
-/** 33. Interleaved and null-key .over("g") */
-test("33. Interleaved and null-key .over(\"g\")", () => {
+test("Interleaved and null-key .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["b", null, "a", "b", null, "a"],
         a: [1, 10, 5, 20, 2, 15]
@@ -282,8 +248,7 @@ test("33. Interleaved and null-key .over(\"g\")", () => {
     assertDeepEqual(res.map(r => r.gt10), [true, false, true, true, false, true], "Case 33: over('g')");
 });
 
-/** 34. Multi-col .over(["g1", "g2"]) */
-test("34. Multi-col .over([\"g1\", \"g2\"])", () => {
+test("Multi-col .over([\"g1\", \"g2\"])", () => {
     const df = $df.dataFrame({
         g1: ["x", "x", "x", "y", "y"],
         g2: [1, 2, 1, 1, 2],
@@ -295,8 +260,7 @@ test("34. Multi-col .over([\"g1\", \"g2\"])", () => {
     assertDeepEqual(res.map(r => r.gt10), [true, false, true, false, false], "Case 34: over(['g1', 'g2'])");
 });
 
-/** 35. .arr.eval() with gt() */
-test("35. .arr.eval() with gt()", () => {
+test(".arr.eval() with gt()", () => {
     const df = $df.dataFrame({ arr: [[1, 10, 20], [5, 9, 10]] });
     const res = df.select([
         $df.col("arr").arr.eval($df.element().gt(10)).alias("mask")
@@ -305,8 +269,7 @@ test("35. .arr.eval() with gt()", () => {
     assertDeepEqual(res[1].mask, [false, false, false], "Case 35: arr.eval row 1");
 });
 
-/** 36. withColumns() overwrite existing column */
-test("36. withColumns() overwrite existing column", () => {
+test("withColumns() overwrite existing column", () => {
     const out = dfCol.withColumns([$df.col("a").gt(10).alias("a")]);
     assertDeepEqual(out.columns, ["a", "b"], "Case 36: column order preserved");
     const res = out.toDicts() as any[];
@@ -315,8 +278,7 @@ test("36. withColumns() overwrite existing column", () => {
     assertDeepEqual((dfCol.toDicts() as any[]).map(r => r.a), [10, 15, 5], "Case 36: source dfCol unmutated");
 });
 
-/** 37. withColumns() append new column */
-test("37. withColumns() append new column", () => {
+test("withColumns() append new column", () => {
     const out = dfCol.withColumns([$df.col("a").gt(10).alias("flag")]);
     assertDeepEqual(out.columns, ["a", "b", "flag"], "Case 37: column order");
     const res = out.toDicts() as any[];
@@ -326,16 +288,14 @@ test("37. withColumns() append new column", () => {
     assertDeepEqual((dfCol.toDicts() as any[]).map(r => r.a), [10, 15, 5], "Case 37: source dfCol unmutated");
 });
 
-/** 38. Default unaliased column name */
-test("38. Default unaliased column name", () => {
+test("Default unaliased column name", () => {
     const out = dfCol.select([$df.col("a").gt(10)]);
     assertDeepEqual(out.columns, ["a"], "Case 38: default unaliased column name");
     const res = out.toDicts() as any[];
     assertDeepEqual(res.map(r => r.a), [false, true, false], "Case 38: default unaliased values");
 });
 
-/** 39. Missing column error on LHS citing "missing_lhs" */
-test("39. Missing column error on LHS citing \"missing_lhs\"", () => {
+test("Missing column error on LHS citing \"missing_lhs\"", () => {
     let threw = false;
     try {
         dfCol.select([$df.col("missing_lhs").gt(10)]);
@@ -347,8 +307,7 @@ test("39. Missing column error on LHS citing \"missing_lhs\"", () => {
     assert(threw, "Case 39: should throw for missing LHS column");
 });
 
-/** 40. Missing column error on RHS citing "missing_rhs" */
-test("40. Missing column error on RHS citing \"missing_rhs\"", () => {
+test("Missing column error on RHS citing \"missing_rhs\"", () => {
     let threw = false;
     try {
         dfCol.select([$df.col("a").gt($df.col("missing_rhs"))]);
@@ -360,8 +319,7 @@ test("40. Missing column error on RHS citing \"missing_rhs\"", () => {
     assert(threw, "Case 40: should throw for missing RHS column");
 });
 
-/** 41. Extended cross-DF expression reuse */
-test("41. Extended cross-DF expression reuse", () => {
+test("Extended cross-DF expression reuse", () => {
     const expr = $df.col("a").gt(10).alias("g");
     const df1 = $df.dataFrame({ a: [5, 10] });
     const df2 = $df.dataFrame({ a: [15, 2, 11] });
@@ -374,8 +332,7 @@ test("41. Extended cross-DF expression reuse", () => {
     assertEqual(r3[2].g, true, "Case 41: df3 row 2");
 });
 
-/** 42. Materialized source immutability */
-test("42. Materialized source immutability", () => {
+test("Materialized source immutability", () => {
     const srcArr = [10, 15, 5];
     const srcTyped = new Float64Array([10, 10, 10]);
     const dfSrc = $df.dataFrame({ a: srcArr, b: srcTyped });
@@ -387,8 +344,7 @@ test("42. Materialized source immutability", () => {
     assertDeepEqual(Array.from(srcTyped), [10, 10, 10], "Case 42: original Float64Array unchanged");
 });
 
-/** 43. Multi-column projection via col(["a", "b"]).gt(10) */
-test("43. Multi-column projection via col([\"a\", \"b\"]).gt(10)", () => {
+test("Multi-column projection via col([\"a\", \"b\"]).gt(10)", () => {
     const dfMulti = $df.dataFrame([
         { a: 5, b: 15 },
         { a: 10, b: 10 }
@@ -400,14 +356,12 @@ test("43. Multi-column projection via col([\"a\", \"b\"]).gt(10)", () => {
     assertEqual(res[1].b, false, "Case 43: row 1 col b");
 });
 
-/** 44. Chaining after gt() */
-test("44. Chaining after gt()", () => {
+test("Chaining after gt()", () => {
     const res = dfCol.select([$df.col("a").gt(10).not().alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [true, false, true], "Case 44: chaining .not()");
 });
 
-/** 45. Large 10k-row loop verification */
-test("45. Large 10k-row loop verification", () => {
+test("Large 10k-row loop verification", () => {
     const n = 10_000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) vals[i] = i;
@@ -419,8 +373,7 @@ test("45. Large 10k-row loop verification", () => {
     }
 });
 
-/** 46. $df.lit() on LHS */
-test("46. $df.lit() on LHS", () => {
+test("$df.lit() on LHS", () => {
     const df = $df.dataFrame({ a: [3, 5, 8, null] });
     const res = df.select([$df.lit(5).gt($df.col("a")).alias("g")]).toDicts() as any[];
     assertEqual(res[0].g, true, "Case 46: 5 > 3");
@@ -429,15 +382,13 @@ test("46. $df.lit() on LHS", () => {
     assert(Object.is(res[3].g, null), "Case 46: 5 > null should be strictly null");
 });
 
-/** 47. Number.MIN_VALUE vs 0 and -Number.MIN_VALUE */
-test("47. Number.MIN_VALUE vs 0 and -Number.MIN_VALUE", () => {
+test("Number.MIN_VALUE vs 0 and -Number.MIN_VALUE", () => {
     const df = $df.dataFrame({ a: [-Number.MIN_VALUE, 0, Number.MIN_VALUE] });
     const res = df.select([$df.col("a").gt(0).alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true], "Case 47: subnormals vs 0");
 });
 
-/** 48. Floating-point 0.1 + 0.2 vs 0.3 */
-test("48. Floating-point 0.1 + 0.2 vs 0.3", () => {
+test("Floating-point 0.1 + 0.2 vs 0.3", () => {
     const df = $df.dataFrame({ a: [0.1 + 0.2, 0.3] });
     const res1 = df.select([$df.col("a").gt(0.3).alias("g")]).toDicts() as any[];
     const res2 = df.select([$df.col("a").gt(0.1 + 0.2).alias("g")]).toDicts() as any[];
@@ -445,15 +396,13 @@ test("48. Floating-point 0.1 + 0.2 vs 0.3", () => {
     assertDeepEqual(res2.map(r => r.g), [false, false], "Case 48: vs 0.1 + 0.2");
 });
 
-/** 49. Prototype property names as string values */
-test("49. Prototype property names as string values", () => {
+test("Prototype property names as string values", () => {
     const df = $df.dataFrame({ s: ["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf"] });
     const res = df.select([$df.col("s").gt("hasOwnProperty").alias("g")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.g), [false, false, true, false, true], "Case 49: proto names");
 });
 
-/** 50. null vs "null" vs "" group keys */
-test("50. null vs \"null\" vs \"\" group keys", () => {
+test("null vs \"null\" vs \"\" group keys", () => {
     const df = $df.dataFrame({
         g: [null, "null", "", null, "null", ""],
         a: [1, 10, 5, 2, 15, 2]
@@ -467,32 +416,28 @@ test("50. null vs \"null\" vs \"\" group keys", () => {
     assertEqual(res.find(r => r.g === "").any_gt10, false, "Case 50: empty string group");
 });
 
-/** 51. Empty slice(2, 2) */
-test("51. Empty slice(2, 2)", () => {
+test("Empty slice(2, 2)", () => {
     const df = $df.dataFrame({ a: [1, 2, 3, 4] });
     const res = df.slice(2, 2).select([$df.col("a").gt(2).alias("g")]);
     assertEqual(res.height, 0, "Case 51: slice(2, 2) height");
     assertEqual(res.schema.g, DataTypeRegistry.Boolean, "Case 51: slice(2, 2) schema");
 });
 
-/** 52. 0-row over("g") */
-test("52. 0-row over(\"g\")", () => {
+test("0-row over(\"g\")", () => {
     const dfEmpty = $df.dataFrame({ g: [], a: [] }, { g: DataTypeRegistry.Utf8, a: DataTypeRegistry.Int32 });
     const res = dfEmpty.select([$df.col("a").gt(10).any().over("g").alias("gt10")]);
     assertEqual(res.height, 0, "Case 52: 0-row over height");
     assertEqual(res.schema.gt10, DataTypeRegistry.Boolean, "Case 52: 0-row over schema");
 });
 
-/** 53. Aliased RHS precedence */
-test("53. Aliased RHS precedence", () => {
+test("Aliased RHS precedence", () => {
     const res = dfCol.select([$df.col("a").gt($df.col("b").alias("ignored_rhs"))]).toDicts() as any[];
     assert(Object.prototype.hasOwnProperty.call(res[0], "a"), "Case 53: LHS name takes precedence");
     assert(!Object.prototype.hasOwnProperty.call(res[0], "ignored_rhs"), "Case 53: RHS alias ignored");
     assertDeepEqual(res.map(r => r.a), [false, true, false], "Case 53: values");
 });
 
-/** 54. Multiple gt() calls in one select */
-test("54. Multiple gt() calls in one select", () => {
+test("Multiple gt() calls in one select", () => {
     const res = dfCol.select([
         $df.col("a").gt(10).alias("gt10"),
         $df.col("a").gt(5).alias("gt5"),
@@ -503,8 +448,7 @@ test("54. Multiple gt() calls in one select", () => {
     assertDeepEqual(res.map(r => r.b_gt_a), [false, false, true], "Case 54: b_gt_a");
 });
 
-/** 55. Self-comparison (col.gt(col)) across types */
-test("55. Self-comparison (col.gt(col)) across types", () => {
+test("Self-comparison (col.gt(col)) across types", () => {
     const dfNum = $df.dataFrame({ x: [0, -0, 42, -42, Infinity, -Infinity, NaN, null, undefined] });
     const rNum = dfNum.select([$df.col("x").gt($df.col("x")).alias("g")]).toDicts() as any[];
     for (let i = 0; i <= 6; i++) {
@@ -537,8 +481,7 @@ test("55. Self-comparison (col.gt(col)) across types", () => {
     assert(Object.is(rBool[2].g, null), "Case 55: bool null self-compare");
 });
 
-/** 56. Strict asymmetry and Kleene consistency on NaN */
-test("56. Strict asymmetry and Kleene consistency on NaN", () => {
+test("Strict asymmetry and Kleene consistency on NaN", () => {
     const df = $df.dataFrame({ a: [1, 10, 20, NaN], b: [2, 10, 5, 10] });
     const res = df.select([
         $df.col("a").gt($df.col("b")).alias("a_gt_b"),
@@ -555,8 +498,7 @@ test("56. Strict asymmetry and Kleene consistency on NaN", () => {
     assertEqual(res[3].le10, false, "Case 56: NaN.le(10) should be false");
 });
 
-/** 57. Date edge cases: distinct instances, valid/invalid/null, pre-epoch */
-test("57. Date edge cases: distinct instances, valid/invalid/null, pre-epoch", () => {
+test("Date edge cases: distinct instances, valid/invalid/null, pre-epoch", () => {
     const d1 = new Date("2026-06-01T00:00:00.000Z");
     const d2 = new Date(d1.getTime());
     const invalid = new Date("invalid");
@@ -577,8 +519,7 @@ test("57. Date edge cases: distinct instances, valid/invalid/null, pre-epoch", (
     assertEqual(res[7].g, true, "Case 57: epoch > pre-epoch");
 });
 
-/** 58. BigInt precision beyond MAX_SAFE_INTEGER */
-test("58. BigInt precision beyond MAX_SAFE_INTEGER", () => {
+test("BigInt precision beyond MAX_SAFE_INTEGER", () => {
     const df = $df.dataFrame({
         a: [9007199254740993n, 9007199254740992n],
         b: [9007199254740992n, 9007199254740993n]
@@ -587,8 +528,7 @@ test("58. BigInt precision beyond MAX_SAFE_INTEGER", () => {
     assertDeepEqual(res.map(r => r.g), [true, false], "Case 58: BigInt precision beyond MAX_SAFE_INTEGER");
 });
 
-/** 59. Reversed NaN, null, Infinity pairs and all-null column */
-test("59. Reversed NaN, null, Infinity pairs and all-null column", () => {
+test("Reversed NaN, null, Infinity pairs and all-null column", () => {
     const df = $df.dataFrame({
         a: [null, Infinity, Number.MAX_VALUE, Infinity, Infinity],
         b: [NaN, -Infinity, Infinity, NaN, null]
@@ -619,8 +559,7 @@ test("59. Reversed NaN, null, Infinity pairs and all-null column", () => {
     }
 });
 
-/** 60. String code-unit traps */
-test("60. String code-unit traps", () => {
+test("String code-unit traps", () => {
     const nfc = "\u00E9";
     const nfd = "e\u0301";
     const df = $df.dataFrame({
@@ -633,8 +572,7 @@ test("60. String code-unit traps", () => {
     assertEqual(res[2].g, "😀" > "\uFFFD", "Case 60: surrogate pair vs U+FFFD");
 });
 
-/** 61. Sparse JS array on LHS column */
-test("61. Sparse JS array on LHS column", () => {
+test("Sparse JS array on LHS column", () => {
     const sparse = [10, , 20] as (number | undefined)[];
     const df = $df.dataFrame({ a: sparse });
     const res = df.select([$df.col("a").gt(15).alias("g")]).toDicts() as any[];
@@ -643,8 +581,7 @@ test("61. Sparse JS array on LHS column", () => {
     assertEqual(res[2].g, true, "Case 61: sparse[2]");
 });
 
-/** 62. .arr.eval() with empty inner, null outer, inner null/undefined/NaN */
-test("62. .arr.eval() with empty inner, null outer, inner null/undefined/NaN", () => {
+test(".arr.eval() with empty inner, null outer, inner null/undefined/NaN", () => {
     const df = $df.dataFrame({
         arr: [[], null, [null, undefined, NaN, 15]]
     });
@@ -659,8 +596,7 @@ test("62. .arr.eval() with empty inner, null outer, inner null/undefined/NaN", (
     assertEqual(res[2].mask[3], true, "Case 62: inner 15 > 10");
 });
 
-/** 63. Computed expression and 1-row broadcast */
-test("63. Computed expression and 1-row broadcast", () => {
+test("Computed expression and 1-row broadcast", () => {
     const df = $df.dataFrame({ a: [2, 4, 6, 8] });
     const res = df.select([
         $df.col("a").gt($df.col("a").mean()).alias("above_mean")
@@ -668,8 +604,7 @@ test("63. Computed expression and 1-row broadcast", () => {
     assertDeepEqual(res.map(r => r.above_mean), [false, false, true, true], "Case 63: col > col.mean()");
 });
 
-/** 64. 0-row groupBy() and $df.lit(5).gt(col('a')) on 0-row DF */
-test("64. 0-row groupBy() and $df.lit(5).gt(col('a')) on 0-row DF", () => {
+test("0-row groupBy() and $df.lit(5).gt(col('a')) on 0-row DF", () => {
     const dfEmpty = $df.dataFrame({ g: [], a: [] }, { g: DataTypeRegistry.Utf8, a: DataTypeRegistry.Int32 });
     const rGroup = dfEmpty.groupBy("g").agg([$df.col("a").gt(10).any().alias("any_gt10")]);
     assertEqual(rGroup.height, 0, "Case 64: 0-row groupBy height");
@@ -678,4 +613,3 @@ test("64. 0-row groupBy() and $df.lit(5).gt(col('a')) on 0-row DF", () => {
     assertEqual(rLit.schema.g, DataTypeRegistry.Boolean, "Case 64: 0-row lit.gt(col) schema");
 });
 
-console.log("All gt tests passed!");

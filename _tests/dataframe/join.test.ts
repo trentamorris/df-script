@@ -2,7 +2,6 @@ import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 import { computeCartesianProduct } from "df-script/utils";
 
-console.log("Running join tests...");
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -16,8 +15,7 @@ const right = new DataFrame([
     { id: 3, rval: "R3" },
 ]);
 
-/** 1. Inner Join */
-test("1. Inner Join", () => {
+test("Inner Join", () => {
 
     const dfInner = left.join(right, { on: "id", how: "inner" });
     if (dfInner.height !== 1) throw new Error("Inner join height mismatch");
@@ -25,8 +23,7 @@ test("1. Inner Join", () => {
     if (innerRow.val !== "L1" || innerRow.rval !== "R1") throw new Error("Inner join values mismatch");
 });
 
-/** 2. Left Join */
-test("2. Left Join", () => {
+test("Left Join", () => {
 
     const dfLeft = left.join(right, { on: "id", how: "left" });
     if (dfLeft.height !== 2) throw new Error("Left join height mismatch");
@@ -34,8 +31,7 @@ test("2. Left Join", () => {
     if (leftRows[1].val !== "L2" || leftRows[1].rval !== null) throw new Error("Left join values mismatch");
 });
 
-/** 3. Right Join */
-test("3. Right Join", () => {
+test("Right Join", () => {
 
     const dfRight = left.join(right, { on: "id", how: "right" });
     if (dfRight.height !== 2) throw new Error("Right join height mismatch");
@@ -43,15 +39,13 @@ test("3. Right Join", () => {
     if (rightRows[1].rval !== "R3" || rightRows[1].val !== null) throw new Error("Right join values mismatch");
 });
 
-/** 4. Outer Join */
-test("4. Outer Join", () => {
+test("Outer Join", () => {
 
     const dfOuter = left.join(right, { on: "id", how: "outer" });
     if (dfOuter.height !== 3) throw new Error("Outer join height mismatch");
 });
 
-/** 5. Semi Join */
-test("5. Semi Join", () => {
+test("Semi Join", () => {
 
     const dfSemi = left.join(right, { on: "id", how: "semi" });
     if (dfSemi.height !== 1) throw new Error("Semi join height mismatch");
@@ -59,8 +53,7 @@ test("5. Semi Join", () => {
     if (semiRow.id !== 1 || semiRow.val !== "L1" || "rval" in semiRow) throw new Error("Semi join values/columns mismatch");
 });
 
-/** 6. Anti Join */
-test("6. Anti Join", () => {
+test("Anti Join", () => {
 
     const dfAnti = left.join(right, { on: "id", how: "anti" });
     if (dfAnti.height !== 1) throw new Error("Anti join height mismatch");
@@ -68,8 +61,7 @@ test("6. Anti Join", () => {
     if (antiRow.id !== 2 || antiRow.val !== "L2" || "rval" in antiRow) throw new Error("Anti join values/columns mismatch");
 });
 
-/** 7. Suffix Collision Protection */
-test("7. Suffix Collision Protection", () => {
+test("Suffix Collision Protection", () => {
 
     const dfA = new DataFrame([{ id: 1, val: "A_val" }]);
     const dfB = new DataFrame([{ id: 1, val: "B_val", val_right: "B_existing_val_right" }]);
@@ -83,8 +75,7 @@ test("7. Suffix Collision Protection", () => {
     }
 });
 
-/** 8. joinNulls: false (default) */
-test("8. joinNulls: false (default)", () => {
+test("joinNulls: false (default)", () => {
 
     const dfNullA = new DataFrame([{ id: null, val: "A" }, { id: 1, val: "B" }]);
     const dfNullB = new DataFrame([{ id: null, val: "C" }, { id: 1, val: "D" }]);
@@ -92,16 +83,14 @@ test("8. joinNulls: false (default)", () => {
     if (dfNoNullJoin.height !== 1) throw new Error("Expected joinNulls:false to exclude null key matches");
 });
 
-/** 9. joinNulls: true */
-test("9. joinNulls: true", () => {
+test("joinNulls: true", () => {
     const dfNullA = new DataFrame([{ id: null, val: "A" }, { id: 1, val: "B" }]);
     const dfNullB = new DataFrame([{ id: null, val: "C" }, { id: 1, val: "D" }]);
     const dfWithNullJoin = dfNullA.join(dfNullB, { on: "id", joinNulls: true });
     if (dfWithNullJoin.height !== 2) throw new Error("Expected joinNulls:true to include null key matches");
 });
 
-/** 10. null key vs. string "null" — no collision */
-test("10. null key vs. string \"null\" — no collision", () => {
+test("null key vs. string \"null\" — no collision", () => {
     // Previously computeRowHash mapped null → "" which could collide with other values.
     // Now toCanonicalString("null") → "s:null" and toCanonicalString(null) → "v:null".
 
@@ -116,8 +105,7 @@ test("10. null key vs. string \"null\" — no collision", () => {
     if (byV["left_str_null"]?.rv !== "right_str_null") throw new Error("string 'null' row matched wrong right row");
 });
 
-/** 11. null key vs. empty string — no collision */
-test("11. null key vs. empty string — no collision", () => {
+test("null key vs. empty string — no collision", () => {
     // null → "v:null", "" → "s:" — distinct hashes
 
     const dfEmptyStr_L = new DataFrame([{ id: null, v: "left_null" }, { id: "", v: "left_empty" }]);
@@ -131,8 +119,7 @@ test("11. null key vs. empty string — no collision", () => {
     if (byV2["left_empty"]?.rv !== "right_empty") throw new Error("empty-string row matched wrong right row");
 });
 
-/** 12. Multi-key join */
-test("12. Multi-key join", () => {
+test("Multi-key join", () => {
 
     const ml = new DataFrame([{ a: 1, b: 2, v: "X" }, { a: 1, b: 3, v: "Y" }]);
     const mr = new DataFrame([{ a: 1, b: 2, rv: "RX" }, { a: 2, b: 2, rv: "R22" }]);
@@ -141,8 +128,7 @@ test("12. Multi-key join", () => {
     if ((dfMultiKey.toDicts()[0] as any).v !== "X") throw new Error("Multi-key inner join value mismatch");
 });
 
-/** 13. Multi-key, joinNulls:false — partial null key skipped */
-test("13. Multi-key, joinNulls:false — partial null key skipped", () => {
+test("Multi-key, joinNulls:false — partial null key skipped", () => {
     // Row with a=1, b=null on the right should not match anything; ends up as unmatched outer row
 
     const outerL = new DataFrame([{ a: 1, b: 1, v: "L1" }]);
@@ -158,8 +144,7 @@ test("13. Multi-key, joinNulls:false — partial null key skipped", () => {
     if (unmatchedRow.v !== null) throw new Error("Multi-key outer: left columns should be null for unmatched right row");
 });
 
-/** 14. Semi join — no right-side columns even on multi-key */
-test("14. Semi join — no right-side columns even on multi-key", () => {
+test("Semi join — no right-side columns even on multi-key", () => {
 
     const semiL = new DataFrame([{ a: 1, b: 2, extra: "keep" }, { a: 9, b: 9, extra: "drop" }]);
     const semiR = new DataFrame([{ a: 1, b: 2, rightOnly: "gone" }]);
@@ -170,8 +155,7 @@ test("14. Semi join — no right-side columns even on multi-key", () => {
     if ("rightOnly" in semiMultiRow) throw new Error("Multi-key semi: right column leaked into output");
 });
 
-/** 15. Anti join — none matched */
-test("15. Anti join — none matched", () => {
+test("Anti join — none matched", () => {
 
     const antiAll = left.join(new DataFrame([{ id: 99, rv: "x" }]), {
         on: "id",
@@ -180,15 +164,13 @@ test("15. Anti join — none matched", () => {
     if (antiAll.height !== 2) throw new Error("Anti join: all rows should be kept when nothing matches");
 });
 
-/** 16. Anti join — all matched */
-test("16. Anti join — all matched", () => {
+test("Anti join — all matched", () => {
 
     const antiNone = left.join(left, { on: "id", how: "anti" });
     if (antiNone.height !== 0) throw new Error("Anti join: no rows should be kept when all match");
 });
 
-/** 17. Semi join — duplicate right matches don't inflate height */
-test("17. Semi join — duplicate right matches don't inflate height", () => {
+test("Semi join — duplicate right matches don't inflate height", () => {
     // SQL semi-join returns at most one output row per left row, regardless of how many right rows match
 
     const dupL = new DataFrame([{ id: 1, v: "L" }]);
@@ -197,8 +179,7 @@ test("17. Semi join — duplicate right matches don't inflate height", () => {
     if (dfSemiDup.height !== 1) throw new Error("Semi join must not duplicate left rows for multiple right matches");
 });
 
-/** 18. joinNulls:true — semi join matches null keys */
-test("18. joinNulls:true — semi join matches null keys", () => {
+test("joinNulls:true — semi join matches null keys", () => {
 
     const nullSemiL = new DataFrame([{ id: null, v: "A" }, { id: 1, v: "B" }]);
     const nullSemiR = new DataFrame([{ id: null, rv: "X" }]);
@@ -207,8 +188,7 @@ test("18. joinNulls:true — semi join matches null keys", () => {
     if ((dfNullSemi.toDicts()[0] as any).v !== "A") throw new Error("Semi+joinNulls: wrong row matched");
 });
 
-/** 19. joinNulls:true — anti join excludes null-matched rows */
-test("19. joinNulls:true — anti join excludes null-matched rows", () => {
+test("joinNulls:true — anti join excludes null-matched rows", () => {
     const nullSemiL = new DataFrame([{ id: null, v: "A" }, { id: 1, v: "B" }]);
     const nullSemiR = new DataFrame([{ id: null, rv: "X" }]);
     const dfNullAnti = nullSemiL.join(nullSemiR, { on: "id", how: "anti", joinNulls: true });
@@ -216,8 +196,7 @@ test("19. joinNulls:true — anti join excludes null-matched rows", () => {
     if ((dfNullAnti.toDicts()[0] as any).v !== "B") throw new Error("Anti+joinNulls: wrong row kept");
 });
 
-/** 20. Empty DataFrames */
-test("20. Empty DataFrames", () => {
+test("Empty DataFrames", () => {
 
     const empty = new DataFrame({ id: [] as number[], val: [] as string[] });
     const emptyRight = new DataFrame({ id: [] as number[], rval: [] as string[] });
@@ -229,8 +208,7 @@ test("20. Empty DataFrames", () => {
     if (empty.join(right, { on: "id", how: "right" }).height !== 2) throw new Error("Right with empty left should keep right rows");
 });
 
-/** 21. Suffix collision fallback counter */
-test("21. Suffix collision fallback counter", () => {
+test("Suffix collision fallback counter", () => {
 
     const dfCollL = new DataFrame([{ id: 1, val: "L", val_right: "Existing" }]);
     const dfCollR = new DataFrame([{ id: 1, val: "R" }]);
@@ -243,8 +221,7 @@ test("21. Suffix collision fallback counter", () => {
     if (collDict.val_right_1 !== "R") throw new Error("Suffix collision value incorrect");
 });
 
-/** 22. Cross-type key matching does not crash and produces 0 matches */
-test("22. Cross-type key matching does not crash and produces 0 matches", () => {
+test("Cross-type key matching does not crash and produces 0 matches", () => {
 
     const numDF = new DataFrame([{ id: 1, val: "number" }]);
     const strDF = new DataFrame([{ id: "1", val: "string" }]);
@@ -252,8 +229,7 @@ test("22. Cross-type key matching does not crash and produces 0 matches", () => 
     if (crossJoinRes.height !== 0) throw new Error("Cross-type join should yield 0 matches due to distinct hash keys");
 });
 
-/** 23. Error handling: empty 'on' keys throws InvalidArgumentError */
-test("23. Error handling: empty 'on' keys throws InvalidArgumentError", () => {
+test("Error handling: empty 'on' keys throws InvalidArgumentError", () => {
     let caughtEmpty = false;
     try {
         left.join(right, { on: [] });
@@ -263,8 +239,7 @@ test("23. Error handling: empty 'on' keys throws InvalidArgumentError", () => {
     if (!caughtEmpty) throw new Error("Expected empty 'on' array to throw InvalidArgumentError");
 });
 
-/** 24. Error handling: missing left key throws ColumnNotFoundError */
-test("24. Error handling: missing left key throws ColumnNotFoundError", () => {
+test("Error handling: missing left key throws ColumnNotFoundError", () => {
     let caughtMissingLeft = false;
     try {
         left.join(right, { on: "nonexistent" as any });
@@ -274,8 +249,7 @@ test("24. Error handling: missing left key throws ColumnNotFoundError", () => {
     if (!caughtMissingLeft) throw new Error("Expected missing left key to throw ColumnNotFoundError");
 });
 
-/** 25. Error handling: missing right key throws ColumnNotFoundError */
-test("25. Error handling: missing right key throws ColumnNotFoundError", () => {
+test("Error handling: missing right key throws ColumnNotFoundError", () => {
     let caughtMissingRight = false;
     try {
         left.join(new DataFrame([{ wrong_key: 1 }]), { on: "id" as any });
@@ -285,8 +259,7 @@ test("25. Error handling: missing right key throws ColumnNotFoundError", () => {
     if (!caughtMissingRight) throw new Error("Expected missing right key to throw ColumnNotFoundError");
 });
 
-/** 26. Explicit dual suffixes ["_left", "_right"] */
-test("26. Explicit dual suffixes [\"_left\", \"_right\"]", () => {
+test("Explicit dual suffixes [\"_left\", \"_right\"]", () => {
 
     const dfDualL = new DataFrame([{ id: 1, val: "left_val" }]);
     const dfDualR = new DataFrame([{ id: 1, val: "right_val" }]);
@@ -300,8 +273,7 @@ test("26. Explicit dual suffixes [\"_left\", \"_right\"]", () => {
     }
 });
 
-/** 27. Heterogeneous Inner Join (leftOn & rightOn) */
-test("27. Heterogeneous Inner Join (leftOn & rightOn)", () => {
+test("Heterogeneous Inner Join (leftOn & rightOn)", () => {
     const leftHet = new DataFrame([
         { user_id: 101, name: "Alice" },
         { user_id: 102, name: "Bob" },
@@ -321,8 +293,7 @@ test("27. Heterogeneous Inner Join (leftOn & rightOn)", () => {
     }
 });
 
-/** 28. Heterogeneous Left Join (leftOn & rightOn) */
-test("28. Heterogeneous Left Join (leftOn & rightOn)", () => {
+test("Heterogeneous Left Join (leftOn & rightOn)", () => {
     const leftHet = new DataFrame([
         { user_id: 101, name: "Alice" },
         { user_id: 102, name: "Bob" },
@@ -342,8 +313,7 @@ test("28. Heterogeneous Left Join (leftOn & rightOn)", () => {
     }
 });
 
-/** 29. Heterogeneous Right Join (Key Coalescing into leftOn column) */
-test("29. Heterogeneous Right Join (Key Coalescing into leftOn column)", () => {
+test("Heterogeneous Right Join (Key Coalescing into leftOn column)", () => {
     const leftHet = new DataFrame([
         { user_id: 101, name: "Alice" },
         { user_id: 102, name: "Bob" },
@@ -364,8 +334,7 @@ test("29. Heterogeneous Right Join (Key Coalescing into leftOn column)", () => {
     }
 });
 
-/** 30. Heterogeneous Semi Join (leftOn & rightOn) */
-test("30. Heterogeneous Semi Join (leftOn & rightOn)", () => {
+test("Heterogeneous Semi Join (leftOn & rightOn)", () => {
     const leftHet = new DataFrame([
         { user_id: 101, name: "Alice" },
         { user_id: 102, name: "Bob" },
@@ -385,8 +354,7 @@ test("30. Heterogeneous Semi Join (leftOn & rightOn)", () => {
     }
 });
 
-/** 31. Heterogeneous Anti Join (leftOn & rightOn) */
-test("31. Heterogeneous Anti Join (leftOn & rightOn)", () => {
+test("Heterogeneous Anti Join (leftOn & rightOn)", () => {
     const leftHet = new DataFrame([
         { user_id: 101, name: "Alice" },
         { user_id: 102, name: "Bob" },
@@ -405,8 +373,7 @@ test("31. Heterogeneous Anti Join (leftOn & rightOn)", () => {
     }
 });
 
-/** 32. Heterogeneous Key Validation: specifying only leftOn throws */
-test("32. Heterogeneous Key Validation: specifying only leftOn throws", () => {
+test("Heterogeneous Key Validation: specifying only leftOn throws", () => {
     const leftHet = new DataFrame([{ user_id: 101, name: "Alice" }]);
     const rightHet = new DataFrame([{ id: 101, score: 95 }]);
     let caughtOnlyLeftOn = false;
@@ -418,8 +385,7 @@ test("32. Heterogeneous Key Validation: specifying only leftOn throws", () => {
     if (!caughtOnlyLeftOn) throw new Error("Expected specifying only leftOn to throw InvalidArgumentError");
 });
 
-/** 33. Heterogeneous Key Validation: mismatched leftOn/rightOn lengths throw */
-test("33. Heterogeneous Key Validation: mismatched leftOn/rightOn lengths throw", () => {
+test("Heterogeneous Key Validation: mismatched leftOn/rightOn lengths throw", () => {
     const leftHet = new DataFrame([{ user_id: 101, name: "Alice" }]);
     const rightHet = new DataFrame([{ id: 101, score: 95 }]);
     let caughtMismatchedLen = false;
@@ -431,8 +397,7 @@ test("33. Heterogeneous Key Validation: mismatched leftOn/rightOn lengths throw"
     if (!caughtMismatchedLen) throw new Error("Expected mismatched leftOn/rightOn length to throw InvalidArgumentError");
 });
 
-/** 34. Heterogeneous Key Validation: specifying both 'on' and 'leftOn'/'rightOn' throws */
-test("34. Heterogeneous Key Validation: specifying both 'on' and 'leftOn'/'rightOn' throws", () => {
+test("Heterogeneous Key Validation: specifying both 'on' and 'leftOn'/'rightOn' throws", () => {
     const leftHet = new DataFrame([{ user_id: 101, name: "Alice" }]);
     const rightHet = new DataFrame([{ id: 101, score: 95 }]);
     let caughtBothOnAndLeftOn = false;
@@ -444,8 +409,7 @@ test("34. Heterogeneous Key Validation: specifying both 'on' and 'leftOn'/'right
     if (!caughtBothOnAndLeftOn) throw new Error("Expected specifying both 'on' and 'leftOn' to throw InvalidArgumentError");
 });
 
-/** 35. Heterogeneous Composite Multi-Keys: Inner Join */
-test("35. Heterogeneous Composite Multi-Keys: Inner Join", () => {
+test("Heterogeneous Composite Multi-Keys: Inner Join", () => {
     const leftMulti = new DataFrame([
         { tenant: "A", user_id: 1, val: "L1" },
         { tenant: "A", user_id: 2, val: "L2" },
@@ -469,8 +433,7 @@ test("35. Heterogeneous Composite Multi-Keys: Inner Join", () => {
     }
 });
 
-/** 36. Heterogeneous Composite Multi-Keys: Outer Join with Coalescing */
-test("36. Heterogeneous Composite Multi-Keys: Outer Join with Coalescing", () => {
+test("Heterogeneous Composite Multi-Keys: Outer Join with Coalescing", () => {
     const leftMulti = new DataFrame([
         { tenant: "A", user_id: 1, val: "L1" },
         { tenant: "A", user_id: 2, val: "L2" },
@@ -496,24 +459,21 @@ test("36. Heterogeneous Composite Multi-Keys: Outer Join with Coalescing", () =>
     }
 });
 
-/** 37. Zero-Height Edge Case: Empty Left + Populated Right (Inner Join) */
-test("37. Zero-Height Edge Case: Empty Left + Populated Right (Inner Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Inner Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftInner = emptyLeft.join(popRight, { on: "id", how: "inner" });
     if (emptyLeftInner.height !== 0) throw new Error("Empty left inner join height should be 0");
 });
 
-/** 38. Zero-Height Edge Case: Empty Left + Populated Right (Left Join) */
-test("38. Zero-Height Edge Case: Empty Left + Populated Right (Left Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Left Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftLeft = emptyLeft.join(popRight, { on: "id", how: "left" });
     if (emptyLeftLeft.height !== 0) throw new Error("Empty left left join height should be 0");
 });
 
-/** 39. Zero-Height Edge Case: Empty Left + Populated Right (Right Join) */
-test("39. Zero-Height Edge Case: Empty Left + Populated Right (Right Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Right Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftRight = emptyLeft.join(popRight, { on: "id", how: "right" });
@@ -523,55 +483,48 @@ test("39. Zero-Height Edge Case: Empty Left + Populated Right (Right Join)", () 
     }
 });
 
-/** 40. Zero-Height Edge Case: Empty Left + Populated Right (Outer Join) */
-test("40. Zero-Height Edge Case: Empty Left + Populated Right (Outer Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Outer Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftOuter = emptyLeft.join(popRight, { on: "id", how: "outer" });
     if (emptyLeftOuter.height !== 2) throw new Error("Empty left outer join height should match right DF height");
 });
 
-/** 41. Zero-Height Edge Case: Empty Left + Populated Right (Semi Join) */
-test("41. Zero-Height Edge Case: Empty Left + Populated Right (Semi Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Semi Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftSemi = emptyLeft.join(popRight, { on: "id", how: "semi" });
     if (emptyLeftSemi.height !== 0) throw new Error("Empty left semi join height should be 0");
 });
 
-/** 42. Zero-Height Edge Case: Empty Left + Populated Right (Anti Join) */
-test("42. Zero-Height Edge Case: Empty Left + Populated Right (Anti Join)", () => {
+test("Zero-Height Edge Case: Empty Left + Populated Right (Anti Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyLeftAnti = emptyLeft.join(popRight, { on: "id", how: "anti" });
     if (emptyLeftAnti.height !== 0) throw new Error("Empty left anti join height should be 0");
 });
 
-/** 43. Zero-Height Edge Case: Populated Left + Empty Right (Left Join) */
-test("43. Zero-Height Edge Case: Populated Left + Empty Right (Left Join)", () => {
+test("Zero-Height Edge Case: Populated Left + Empty Right (Left Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyRightLeft = popRight.join(emptyLeft, { on: "id", how: "left" });
     if (emptyRightLeft.height !== 2) throw new Error("Populated left + empty right left join height mismatch");
 });
 
-/** 44. Zero-Height Edge Case: Populated Left + Empty Right (Inner Join) */
-test("44. Zero-Height Edge Case: Populated Left + Empty Right (Inner Join)", () => {
+test("Zero-Height Edge Case: Populated Left + Empty Right (Inner Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const popRight = new DataFrame([{ id: 1, rval: "R1" }, { id: 2, rval: "R2" }]);
     const emptyRightInner = popRight.join(emptyLeft, { on: "id", how: "inner" });
     if (emptyRightInner.height !== 0) throw new Error("Populated left + empty right inner join height should be 0");
 });
 
-/** 45. Zero-Height Edge Case: Both Left and Right Empty (Inner Join) */
-test("45. Zero-Height Edge Case: Both Left and Right Empty (Inner Join)", () => {
+test("Zero-Height Edge Case: Both Left and Right Empty (Inner Join)", () => {
     const emptyLeft = (DataFrame as any)._createDirect({ id: [], val: [] }, {}, 0);
     const emptyBothInner = emptyLeft.join(emptyLeft, { on: "id", how: "inner" });
     if (emptyBothInner.height !== 0) throw new Error("Empty both inner join height should be 0");
 });
 
-/** 46. joinNulls: false with Heterogeneous Keys */
-test("46. joinNulls: false with Heterogeneous Keys", () => {
+test("joinNulls: false with Heterogeneous Keys", () => {
     const nullHetL = new DataFrame([{ k_left: null, val: "L_null" }, { k_left: 1, val: "L_1" }]);
     const nullHetR = new DataFrame([{ k_right: null, rval: "R_null" }, { k_right: 1, rval: "R_1" }]);
 
@@ -580,8 +533,7 @@ test("46. joinNulls: false with Heterogeneous Keys", () => {
     if (nullHetFalse.toDicts()[0].val !== "L_1") throw new Error("Heterogeneous joinNulls:false row mismatch");
 });
 
-/** 47. joinNulls: true with Heterogeneous Keys */
-test("47. joinNulls: true with Heterogeneous Keys", () => {
+test("joinNulls: true with Heterogeneous Keys", () => {
     const nullHetL = new DataFrame([{ k_left: null, val: "L_null" }, { k_left: 1, val: "L_1" }]);
     const nullHetR = new DataFrame([{ k_right: null, rval: "R_null" }, { k_right: 1, rval: "R_1" }]);
 
@@ -589,8 +541,7 @@ test("47. joinNulls: true with Heterogeneous Keys", () => {
     if (nullHetTrue.height !== 2) throw new Error("Heterogeneous joinNulls:true should include null key matches");
 });
 
-/** 48. Heterogeneous Joins Overlapping Payload Names & Custom Suffixes */
-test("48. Heterogeneous Joins Overlapping Payload Names & Custom Suffixes", () => {
+test("Heterogeneous Joins Overlapping Payload Names & Custom Suffixes", () => {
 
     const overlapL = new DataFrame([{ user_id: 1, name: "Alice", category: "VIP" }]);
     const overlapR = new DataFrame([{ id: 1, name: "Bob", category: "Standard" }]);
@@ -608,8 +559,7 @@ test("48. Heterogeneous Joins Overlapping Payload Names & Custom Suffixes", () =
     }
 });
 
-/** 49. Validation Error: empty arrays in leftOn/rightOn throw */
-test("49. Validation Error: empty arrays in leftOn/rightOn throw", () => {
+test("Validation Error: empty arrays in leftOn/rightOn throw", () => {
     const leftHet = new DataFrame([{ user_id: 1, val: "a" }]);
     const rightHet = new DataFrame([{ id: 1, val: "b" }]);
     let caughtEmptyLeftOn = false;
@@ -621,8 +571,7 @@ test("49. Validation Error: empty arrays in leftOn/rightOn throw", () => {
     if (!caughtEmptyLeftOn) throw new Error("Expected empty arrays in leftOn/rightOn to throw InvalidArgumentError");
 });
 
-/** 50. Validation Error: missing left key in leftOn throws */
-test("50. Validation Error: missing left key in leftOn throws", () => {
+test("Validation Error: missing left key in leftOn throws", () => {
     const leftHet = new DataFrame([{ user_id: 1, val: "a" }]);
     const rightHet = new DataFrame([{ id: 1, val: "b" }]);
     let caughtMissingLeftKeyHet = false;
@@ -634,8 +583,7 @@ test("50. Validation Error: missing left key in leftOn throws", () => {
     if (!caughtMissingLeftKeyHet) throw new Error("Expected missing left key in leftOn to throw ColumnNotFoundError");
 });
 
-/** 51. Validation Error: missing right key in rightOn throws */
-test("51. Validation Error: missing right key in rightOn throws", () => {
+test("Validation Error: missing right key in rightOn throws", () => {
     const leftHet = new DataFrame([{ user_id: 1, val: "a" }]);
     const rightHet = new DataFrame([{ id: 1, val: "b" }]);
     let caughtMissingRightKeyHet = false;
@@ -647,8 +595,7 @@ test("51. Validation Error: missing right key in rightOn throws", () => {
     if (!caughtMissingRightKeyHet) throw new Error("Expected missing right key in leftOn/rightOn to throw");
 });
 
-/** 52. Cross Join (Cartesian Product) */
-test("52. Cross Join (Cartesian Product)", () => {
+test("Cross Join (Cartesian Product)", () => {
     const dfCrossL = new DataFrame([
         { color: "red" },
         { color: "blue" },
@@ -666,24 +613,21 @@ test("52. Cross Join (Cartesian Product)", () => {
     if (crossRows[5].color !== "blue" || crossRows[5].size !== "L") throw new Error("Cross join row 5 mismatch");
 });
 
-/** 53. Cross Join with empty left DataFrame returns height 0 */
-test("53. Cross Join with empty left DataFrame returns height 0", () => {
+test("Cross Join with empty left DataFrame returns height 0", () => {
     const dfEmpty = new DataFrame<{ color: string }>([]);
     const dfCrossR = new DataFrame([{ size: "S" }, { size: "M" }, { size: "L" }]);
     const crossEmptyL = dfEmpty.join(dfCrossR, { how: "cross" });
     if (crossEmptyL.height !== 0) throw new Error("Expected empty left cross join to return height 0");
 });
 
-/** 54. Cross Join with empty right DataFrame returns height 0 */
-test("54. Cross Join with empty right DataFrame returns height 0", () => {
+test("Cross Join with empty right DataFrame returns height 0", () => {
     const dfCrossL = new DataFrame([{ color: "red" }, { color: "blue" }]);
     const dfEmpty = new DataFrame<{ color: string }>([]);
     const crossEmptyR = dfCrossL.join(dfEmpty as any, { how: "cross" });
     if (crossEmptyR.height !== 0) throw new Error("Expected empty right cross join to return height 0");
 });
 
-/** 55. Cross Join column collision handling with custom suffixes */
-test("55. Cross Join column collision handling with custom suffixes", () => {
+test("Cross Join column collision handling with custom suffixes", () => {
     const dfCollisionL = new DataFrame([
         { id: 1, val: "A" },
         { id: 2, val: "B" },
@@ -704,8 +648,7 @@ test("55. Cross Join column collision handling with custom suffixes", () => {
     if (collRows[3].id_left !== 2 || collRows[3].id_right !== 20) throw new Error("Cross join collision row 3 mismatch");
 });
 
-/** 56. Cross Join specifying join keys throws InvalidArgumentError */
-test("56. Cross Join specifying join keys throws InvalidArgumentError", () => {
+test("Cross Join specifying join keys throws InvalidArgumentError", () => {
     const dfCrossL = new DataFrame([{ color: "red" }, { color: "blue" }]);
     const dfCrossR = new DataFrame([{ size: "S" }, { size: "M" }, { size: "L" }]);
     let caughtKeysInCross = false;
@@ -717,8 +660,7 @@ test("56. Cross Join specifying join keys throws InvalidArgumentError", () => {
     if (!caughtKeysInCross) throw new Error("Expected keys in cross join to throw");
 });
 
-/** 57. Cross Join Cartesian dimensions overflow guard throws InvalidArgumentError */
-test("57. Cross Join Cartesian dimensions overflow guard throws InvalidArgumentError", () => {
+test("Cross Join Cartesian dimensions overflow guard throws InvalidArgumentError", () => {
     let caughtOverflow = false;
     try {
         computeCartesianProduct(50000, 100000);
@@ -728,8 +670,7 @@ test("57. Cross Join Cartesian dimensions overflow guard throws InvalidArgumentE
     if (!caughtOverflow) throw new Error("Expected extreme Cartesian dimensions to throw InvalidArgumentError");
 });
 
-/** 58. Join Key Coalescing: explicit coalesce: true on outer join */
-test("58. Join Key Coalescing: explicit coalesce: true on outer join", () => {
+test("Join Key Coalescing: explicit coalesce: true on outer join", () => {
     const coalesceL = new DataFrame([
         { id: 1, val: "L1" },
         { id: null, val: "L_Null" },
@@ -752,8 +693,7 @@ test("58. Join Key Coalescing: explicit coalesce: true on outer join", () => {
     }
 });
 
-/** 59. Join Key Coalescing: default coalesce on outer join merges keys */
-test("59. Join Key Coalescing: default coalesce on outer join merges keys", () => {
+test("Join Key Coalescing: default coalesce on outer join merges keys", () => {
     const coalesceL = new DataFrame([
         { id: 1, val: "L1" },
         { id: null, val: "L_Null" },
@@ -775,8 +715,7 @@ test("59. Join Key Coalescing: default coalesce on outer join merges keys", () =
     }
 });
 
-/** 60. Join Key Coalescing: explicit coalesce: false on heterogeneous outer join */
-test("60. Join Key Coalescing: explicit coalesce: false on heterogeneous outer join", () => {
+test("Join Key Coalescing: explicit coalesce: false on heterogeneous outer join", () => {
     const hetCoalesceL = new DataFrame([{ l_id: 10, val: "A" }, { l_id: 20, val: "B" }]);
     const hetCoalesceR = new DataFrame([{ r_id: 20, score: 99 }, { r_id: 30, score: 88 }]);
     const dfHetNoCoalesce = hetCoalesceL.join(hetCoalesceR, {
@@ -792,8 +731,7 @@ test("60. Join Key Coalescing: explicit coalesce: false on heterogeneous outer j
     }
 });
 
-/** 61. Join Key Coalescing: default coalesce on heterogeneous right join */
-test("61. Join Key Coalescing: default coalesce on heterogeneous right join", () => {
+test("Join Key Coalescing: default coalesce on heterogeneous right join", () => {
     const hetCoalesceL = new DataFrame([{ l_id: 10, val: "A" }, { l_id: 20, val: "B" }]);
     const hetCoalesceR = new DataFrame([{ r_id: 20, score: 99 }, { r_id: 30, score: 88 }]);
     const dfDefaultRight = hetCoalesceL.join(hetCoalesceR, {
@@ -808,8 +746,7 @@ test("61. Join Key Coalescing: default coalesce on heterogeneous right join", ()
     }
 });
 
-/** 62. Join Key Coalescing: explicit coalesce: true on heterogeneous outer join */
-test("62. Join Key Coalescing: explicit coalesce: true on heterogeneous outer join", () => {
+test("Join Key Coalescing: explicit coalesce: true on heterogeneous outer join", () => {
     const hetCoalesceL = new DataFrame([{ l_id: 10, val: "A" }, { l_id: 20, val: "B" }]);
     const hetCoalesceR = new DataFrame([{ r_id: 20, score: 99 }, { r_id: 30, score: 88 }]);
     const dfHetOuterCoalesce = hetCoalesceL.join(hetCoalesceR, {
@@ -825,8 +762,7 @@ test("62. Join Key Coalescing: explicit coalesce: true on heterogeneous outer jo
     }
 });
 
-/** 63. Join Key Coalescing: composite heterogeneous keys with coalesce: true on outer join */
-test("63. Join Key Coalescing: composite heterogeneous keys with coalesce: true on outer join", () => {
+test("Join Key Coalescing: composite heterogeneous keys with coalesce: true on outer join", () => {
     const compL = new DataFrame([{ k1: "A", k2: 1, valL: "left1" }]);
     const compR = new DataFrame([{ r1: "A", r2: 1, valR: "right1" }, { r1: "B", r2: 2, valR: "right2" }]);
     const dfCompCoalesce = compL.join(compR, {
@@ -842,8 +778,7 @@ test("63. Join Key Coalescing: composite heterogeneous keys with coalesce: true 
     }
 });
 
-/** 64. Join Key Coalescing: explicit coalesce: false on left join retains suffixed right key */
-test("64. Join Key Coalescing: explicit coalesce: false on left join retains suffixed right key", () => {
+test("Join Key Coalescing: explicit coalesce: false on left join retains suffixed right key", () => {
     const coalesceL = new DataFrame([
         { id: 1, val: "L1" },
         { id: null, val: "L_Null" },
@@ -863,8 +798,7 @@ test("64. Join Key Coalescing: explicit coalesce: false on left join retains suf
     }
 });
 
-/** 65. Join Key Coalescing: coalesce with joinNulls: true when both sides have null keys */
-test("65. Join Key Coalescing: coalesce with joinNulls: true when both sides have null keys", () => {
+test("Join Key Coalescing: coalesce with joinNulls: true when both sides have null keys", () => {
     const nullL = new DataFrame([{ id: null as any, val: "LNull" }]);
     const nullR = new DataFrame([{ id: null as any, valR: "RNull" }, { id: 99, valR: "R99" }]);
     const dfNullCoalesce = nullL.join(nullR, {
@@ -884,8 +818,7 @@ test("65. Join Key Coalescing: coalesce with joinNulls: true when both sides hav
     }
 });
 
-/** 66. Row Order Maintenance: maintainOrder "left" */
-test("66. Row Order Maintenance: maintainOrder \"left\"", () => {
+test("Row Order Maintenance: maintainOrder \"left\"", () => {
     const ordL = new DataFrame([
         { id: 3, val: "L3" },
         { id: 1, val: "L1" },
@@ -903,8 +836,7 @@ test("66. Row Order Maintenance: maintainOrder \"left\"", () => {
     }
 });
 
-/** 67. Row Order Maintenance: maintainOrder true (boolean) equivalent to "left" */
-test("67. Row Order Maintenance: maintainOrder true (boolean) equivalent to \"left\"", () => {
+test("Row Order Maintenance: maintainOrder true (boolean) equivalent to \"left\"", () => {
     const ordL = new DataFrame([
         { id: 3, val: "L3" },
         { id: 1, val: "L1" },
@@ -922,8 +854,7 @@ test("67. Row Order Maintenance: maintainOrder true (boolean) equivalent to \"le
     }
 });
 
-/** 68. Row Order Maintenance: maintainOrder "right" */
-test("68. Row Order Maintenance: maintainOrder \"right\"", () => {
+test("Row Order Maintenance: maintainOrder \"right\"", () => {
     const ordL = new DataFrame([
         { id: 3, val: "L3" },
         { id: 1, val: "L1" },
@@ -941,8 +872,7 @@ test("68. Row Order Maintenance: maintainOrder \"right\"", () => {
     }
 });
 
-/** 69. Row Order Maintenance: maintainOrder "left_right" */
-test("69. Row Order Maintenance: maintainOrder \"left_right\"", () => {
+test("Row Order Maintenance: maintainOrder \"left_right\"", () => {
     const ordL = new DataFrame([
         { id: 3, val: "L3" },
         { id: 1, val: "L1" },
@@ -959,8 +889,7 @@ test("69. Row Order Maintenance: maintainOrder \"left_right\"", () => {
     }
 });
 
-/** 70. maintainOrder: "right" with unmatched left rows in a left join */
-test("70. maintainOrder: \"right\" with unmatched left rows in a left join", () => {
+test("maintainOrder: \"right\" with unmatched left rows in a left join", () => {
     const ordLUnmatched = new DataFrame([
         { id: 10, val: "L10" },
         { id: 20, val: "L20" }, // unmatched in right
@@ -983,8 +912,7 @@ test("70. maintainOrder: \"right\" with unmatched left rows in a left join", () 
     }
 });
 
-/** 71. maintainOrder: "right_left" with 1-to-many duplicate key matches */
-test("71. maintainOrder: \"right_left\" with 1-to-many duplicate key matches", () => {
+test("maintainOrder: \"right_left\" with 1-to-many duplicate key matches", () => {
     const ordLDup = new DataFrame([
         { id: 2, val: "L2_a" }, // index 0
         { id: 1, val: "L1" },   // index 1
@@ -1007,8 +935,7 @@ test("71. maintainOrder: \"right_left\" with 1-to-many duplicate key matches", (
     }
 });
 
-/** 72. Multi-key coalescing on heterogeneous outer join */
-test("72. Multi-key coalescing on heterogeneous outer join", () => {
+test("Multi-key coalescing on heterogeneous outer join", () => {
     const multiKeyL = new DataFrame([
         { k1: 1, k2: "a", val: "L1" },
         { k1: 2, k2: "b", val: "L2" },
@@ -1031,8 +958,7 @@ test("72. Multi-key coalescing on heterogeneous outer join", () => {
     }
 });
 
-/** 73. Coalesce: true on empty DataFrames */
-test("73. Coalesce: true on empty DataFrames", () => {
+test("Coalesce: true on empty DataFrames", () => {
     const emptyL = new DataFrame({ id: [] as number[], val: [] as string[] });
     const emptyR = new DataFrame({ id: [] as number[], rval: [] as string[] });
     const dfEmptyCoalesce = emptyL.join(emptyR, { on: "id", coalesce: true });
@@ -1041,8 +967,7 @@ test("73. Coalesce: true on empty DataFrames", () => {
     }
 });
 
-/** 74. Coalesce: false on empty DataFrames preserves right key column */
-test("74. Coalesce: false on empty DataFrames preserves right key column", () => {
+test("Coalesce: false on empty DataFrames preserves right key column", () => {
     const emptyL = new DataFrame({ id: [] as number[], val: [] as string[] });
     const emptyR = new DataFrame({ id: [] as number[], rval: [] as string[] });
     const dfEmptyNoCoalesce = emptyL.join(emptyR, { on: "id", coalesce: false });
@@ -1051,8 +976,7 @@ test("74. Coalesce: false on empty DataFrames preserves right key column", () =>
     }
 });
 
-/** 75. Asof Join: backward strategy */
-test("75. Asof Join: backward strategy", () => {
+test("Asof Join: backward strategy", () => {
     const trades = new DataFrame([
         { time: 10, symbol: "AAPL", price: 100 },
         { time: 25, symbol: "AAPL", price: 101 },
@@ -1071,8 +995,7 @@ test("75. Asof Join: backward strategy", () => {
     }
 });
 
-/** 76. Asof Join: forward strategy */
-test("76. Asof Join: forward strategy", () => {
+test("Asof Join: forward strategy", () => {
     const trades = new DataFrame([
         { time: 10, symbol: "AAPL", price: 100 },
         { time: 25, symbol: "AAPL", price: 101 },
@@ -1091,8 +1014,7 @@ test("76. Asof Join: forward strategy", () => {
     }
 });
 
-/** 77. Asof Join: nearest strategy with backward tie-breaker */
-test("77. Asof Join: nearest strategy with backward tie-breaker", () => {
+test("Asof Join: nearest strategy with backward tie-breaker", () => {
     const trades = new DataFrame([
         { time: 10, symbol: "AAPL", price: 100 },
         { time: 25, symbol: "AAPL", price: 101 },
@@ -1111,8 +1033,7 @@ test("77. Asof Join: nearest strategy with backward tie-breaker", () => {
     }
 });
 
-/** 78. Asof Join: allowExactMatches: false */
-test("78. Asof Join: allowExactMatches: false", () => {
+test("Asof Join: allowExactMatches: false", () => {
     const trades = new DataFrame([
         { time: 10, symbol: "AAPL", price: 100 },
         { time: 25, symbol: "AAPL", price: 101 },
@@ -1131,8 +1052,7 @@ test("78. Asof Join: allowExactMatches: false", () => {
     }
 });
 
-/** 79. Asof Join: heterogeneous key names (leftOn/rightOn & leftBy/rightBy) */
-test("79. Asof Join: heterogeneous key names (leftOn/rightOn & leftBy/rightBy)", () => {
+test("Asof Join: heterogeneous key names (leftOn/rightOn & leftBy/rightBy)", () => {
     const leftDF = new DataFrame([
         { t_left: 10, ticker: "AAPL", val: 1 },
         { t_left: 20, ticker: "GOOG", val: 2 }
@@ -1154,24 +1074,21 @@ test("79. Asof Join: heterogeneous key names (leftOn/rightOn & leftBy/rightBy)",
     }
 });
 
-/** 80. Empty left DataFrame inner join with non-empty right DataFrame */
-test("80. Empty left DataFrame inner join with non-empty right DataFrame", () => {
+test("Empty left DataFrame inner join with non-empty right DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyInner = emptyL.join(nonEmptyR, { on: "id", how: "inner" });
     if (emptyInner.height !== 0) throw new Error("Empty left inner join height must be 0");
 });
 
-/** 81. Empty left DataFrame left join with non-empty right DataFrame */
-test("81. Empty left DataFrame left join with non-empty right DataFrame", () => {
+test("Empty left DataFrame left join with non-empty right DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyLeftJoin = emptyL.join(nonEmptyR, { on: "id", how: "left" });
     if (emptyLeftJoin.height !== 0) throw new Error("Empty left left join height must be 0");
 });
 
-/** 82. Empty left DataFrame right join with non-empty right DataFrame */
-test("82. Empty left DataFrame right join with non-empty right DataFrame", () => {
+test("Empty left DataFrame right join with non-empty right DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyRightJoin = emptyL.join(nonEmptyR, { on: "id", how: "right" });
@@ -1180,32 +1097,28 @@ test("82. Empty left DataFrame right join with non-empty right DataFrame", () =>
     }
 });
 
-/** 83. Empty left DataFrame outer join with non-empty right DataFrame */
-test("83. Empty left DataFrame outer join with non-empty right DataFrame", () => {
+test("Empty left DataFrame outer join with non-empty right DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyOuterJoin = emptyL.join(nonEmptyR, { on: "id", how: "outer" });
     if (emptyOuterJoin.height !== 2) throw new Error("Empty left outer join height mismatch");
 });
 
-/** 84. Cross join with 0-height left DataFrame */
-test("84. Cross join with 0-height left DataFrame", () => {
+test("Cross join with 0-height left DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyCross1 = emptyL.join(nonEmptyR, { how: "cross" });
     if (emptyCross1.height !== 0) throw new Error("Cross join with empty left must have height 0");
 });
 
-/** 85. Cross join with 0-height right DataFrame */
-test("85. Cross join with 0-height right DataFrame", () => {
+test("Cross join with 0-height right DataFrame", () => {
     const emptyL = new DataFrame<any>({ id: [] as number[] });
     const nonEmptyR = new DataFrame<any>([{ id: 1, val: "A" }, { id: 2, val: "B" }]);
     const emptyCross2 = nonEmptyR.join(emptyL, { how: "cross" });
     if (emptyCross2.height !== 0) throw new Error("Cross join with empty right must have height 0");
 });
 
-/** 86. joinNulls: false (default) ignores null==null matches */
-test("86. joinNulls: false (default) ignores null==null matches", () => {
+test("joinNulls: false (default) ignores null==null matches", () => {
     const dfNullLeft = new DataFrame<any>([
         { k: null, lval: 1 },
         { k: "X", lval: 2 }
@@ -1220,8 +1133,7 @@ test("86. joinNulls: false (default) ignores null==null matches", () => {
     }
 });
 
-/** 87. joinNulls: true matches null with null */
-test("87. joinNulls: true matches null with null", () => {
+test("joinNulls: true matches null with null", () => {
     const dfNullLeft = new DataFrame<any>([
         { k: null, lval: 1 },
         { k: "X", lval: 2 }
@@ -1240,8 +1152,7 @@ test("87. joinNulls: true matches null with null", () => {
     }
 });
 
-/** 88. Semi join with duplicate keys and nulls */
-test("88. Semi join with duplicate keys and nulls", () => {
+test("Semi join with duplicate keys and nulls", () => {
     const semiLeft = new DataFrame<any>([
         { id: 1, name: "A" },
         { id: 1, name: "A_dup" },
@@ -1263,8 +1174,7 @@ test("88. Semi join with duplicate keys and nulls", () => {
     }
 });
 
-/** 89. Anti join with duplicate keys and nulls */
-test("89. Anti join with duplicate keys and nulls", () => {
+test("Anti join with duplicate keys and nulls", () => {
     const semiLeft = new DataFrame<any>([
         { id: 1, name: "A" },
         { id: 1, name: "A_dup" },
@@ -1283,8 +1193,7 @@ test("89. Anti join with duplicate keys and nulls", () => {
     }
 });
 
-/** 90. maintainOrder: "left_right" on outer join */
-test("90. maintainOrder: \"left_right\" on outer join", () => {
+test("maintainOrder: \"left_right\" on outer join", () => {
     const ordLeft = new DataFrame<any>([
         { id: 3, l: "L3" },
         { id: 1, l: "L1" },
@@ -1303,8 +1212,7 @@ test("90. maintainOrder: \"left_right\" on outer join", () => {
     }
 });
 
-/** 91. maintainOrder: "right_left" on outer join */
-test("91. maintainOrder: \"right_left\" on outer join", () => {
+test("maintainOrder: \"right_left\" on outer join", () => {
     const ordLeft = new DataFrame<any>([
         { id: 3, l: "L3" },
         { id: 1, l: "L1" },
@@ -1323,8 +1231,7 @@ test("91. maintainOrder: \"right_left\" on outer join", () => {
     }
 });
 
-/** 92. Multiple non-key column collision with custom suffixes */
-test("92. Multiple non-key column collision with custom suffixes", () => {
+test("Multiple non-key column collision with custom suffixes", () => {
     const colLeft = new DataFrame<any>([{ id: 1, x: "L_X", y: "L_Y", z: "L_Z" }]);
     const colRight = new DataFrame<any>([{ id: 1, x: "R_X", y: "R_Y", z: "R_Z" }]);
     const colJoined = colLeft.join(colRight, { on: "id", how: "inner", suffixes: ["_src", "_tgt"] });
@@ -1334,8 +1241,7 @@ test("92. Multiple non-key column collision with custom suffixes", () => {
     }
 });
 
-/** 93. joinAsof strategy "backward" with allowExactMatches: false */
-test("93. joinAsof strategy \"backward\" with allowExactMatches: false", () => {
+test("joinAsof strategy \"backward\" with allowExactMatches: false", () => {
     const asofLeftT = new DataFrame<any>([
         { t: 10, cat: "A" },
         { t: 25, cat: "A" },
@@ -1359,8 +1265,7 @@ test("93. joinAsof strategy \"backward\" with allowExactMatches: false", () => {
     }
 });
 
-/** 94. joinAsof strategy "nearest" within tolerance */
-test("94. joinAsof strategy \"nearest\" within tolerance", () => {
+test("joinAsof strategy \"nearest\" within tolerance", () => {
     const asofLeftT = new DataFrame<any>([
         { t: 10, cat: "A" },
         { t: 25, cat: "A" },
@@ -1384,8 +1289,7 @@ test("94. joinAsof strategy \"nearest\" within tolerance", () => {
     }
 });
 
-/** 95. joinAsof strategy "nearest" exceeding tolerance produces null */
-test("95. joinAsof strategy \"nearest\" exceeding tolerance produces null", () => {
+test("joinAsof strategy \"nearest\" exceeding tolerance produces null", () => {
     const asofLeftT = new DataFrame<any>([
         { t: 10, cat: "A" },
         { t: 25, cat: "A" },
@@ -1409,8 +1313,7 @@ test("95. joinAsof strategy \"nearest\" exceeding tolerance produces null", () =
     }
 });
 
-/** 96. joinAsof unsorted check error validation */
-test("96. joinAsof unsorted check error validation", () => {
+test("joinAsof unsorted check error validation", () => {
     const unsortedRight = new DataFrame([
         { time: 30, symbol: "AAPL", bid: 102.0 },
         { time: 10, symbol: "AAPL", bid: 99.5 }
@@ -1429,8 +1332,7 @@ test("96. joinAsof unsorted check error validation", () => {
 
 // ─── 10/10 ULTRA-COMPLEX ROBUST EDGE CASES ────────────────────────────────
 
-/** 97. Many-to-Many Cross Product with Composite Nulls and joinNulls: false */
-test("97. Many-to-Many Cross Product with Composite Nulls and joinNulls: false", () => {
+test("Many-to-Many Cross Product with Composite Nulls and joinNulls: false", () => {
     const m2mL = new DataFrame<any>([
         { k1: "A", k2: null, val_l: 1 },
         { k1: "A", k2: null, val_l: 2 },
@@ -1449,8 +1351,7 @@ test("97. Many-to-Many Cross Product with Composite Nulls and joinNulls: false",
     }
 });
 
-/** 98. Many-to-Many Cross Product Explosion with Composite Nulls and joinNulls: true */
-test("98. Many-to-Many Cross Product Explosion with Composite Nulls and joinNulls: true", () => {
+test("Many-to-Many Cross Product Explosion with Composite Nulls and joinNulls: true", () => {
     const m2mL = new DataFrame<any>([
         { k1: "A", k2: null, val_l: 1 },
         { k1: "A", k2: null, val_l: 2 },
@@ -1469,8 +1370,7 @@ test("98. Many-to-Many Cross Product Explosion with Composite Nulls and joinNull
     }
 });
 
-/** 99. BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity) */
-test("99. BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity)", () => {
+test("BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity)", () => {
     const numL = new DataFrame<any>([
         { id: 9007199254740993n, label: "big1" },
         { id: -9007199254740993n, label: "big2" },
@@ -1499,8 +1399,7 @@ test("99. BigInt & Extreme Numeric Boundary Keys (Int64, -0, NaN, Infinity)", ()
     }
 });
 
-/** 100. Exact Date Objects with Milliseconds as Join Keys */
-test("100. Exact Date Objects with Milliseconds as Join Keys", () => {
+test("Exact Date Objects with Milliseconds as Join Keys", () => {
     const d1 = new Date("2026-01-01T12:00:00.123Z");
     const d2 = new Date("2026-01-01T12:00:00.124Z"); // 1ms difference
     const d3 = new Date("2026-01-01T12:00:00.123Z"); // exact match to d1
@@ -1514,8 +1413,7 @@ test("100. Exact Date Objects with Milliseconds as Join Keys", () => {
     }
 });
 
-/** 101. Nested Object and Array Canonical Key Join */
-test("101. Nested Object and Array Canonical Key Join", () => {
+test("Nested Object and Array Canonical Key Join", () => {
     const objL = new DataFrame<any>([
         { conf: { a: 1, b: "x" }, l: 10 },
         { conf: { b: "x", a: 1 }, l: 20 }, // Unordered object keys should canonicalize to same hash
@@ -1533,8 +1431,7 @@ test("101. Nested Object and Array Canonical Key Join", () => {
     }
 });
 
-/** 102. Quadruple Colliding Suffix Cascade */
-test("102. Quadruple Colliding Suffix Cascade", () => {
+test("Quadruple Colliding Suffix Cascade", () => {
     // When both left and right contain col, col_right, col_right_1
     const deepL = new DataFrame<any>([{ id: 1, data: "L0", data_right: "L1", data_right_1: "L2" }]);
     const deepR = new DataFrame<any>([{ id: 1, data: "R0", data_right: "R1" }]);
@@ -1550,8 +1447,7 @@ test("102. Quadruple Colliding Suffix Cascade", () => {
     }
 });
 
-/** 103. Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn */
-test("103. Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn", () => {
+test("Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn", () => {
     const hL = new DataFrame<any>([
         { user_id: "U1", left_only: "L1" },
         { user_id: "U2", left_only: "L2" }
@@ -1584,8 +1480,7 @@ test("103. Full Outer Join Key Coalescing with Heterogeneous LeftOn/RightOn", ()
     }
 });
 
-/** 104. joinAsof "forward" Strategy with Multi-Column Partitioning & Duplicates */
-test("104. joinAsof \"forward\" Strategy with Multi-Column Partitioning & Duplicates", () => {
+test("joinAsof \"forward\" Strategy with Multi-Column Partitioning & Duplicates", () => {
     const fwdL = new DataFrame<any>([
         { time: 100, region: "US", sector: "TECH", quote: "Q1" },
         { time: 150, region: "US", sector: "TECH", quote: "Q2" },
@@ -1612,8 +1507,7 @@ test("104. joinAsof \"forward\" Strategy with Multi-Column Partitioning & Duplic
     }
 });
 
-/** 105. joinAsof "nearest" Equidistant Tie-Breaking Edge Case */
-test("105. joinAsof \"nearest\" Equidistant Tie-Breaking Edge Case", () => {
+test("joinAsof \"nearest\" Equidistant Tie-Breaking Edge Case", () => {
     // When left time is 15, and right has 10 and 20 (both diff 5)
     const tieL = new DataFrame<any>([{ t: 15 }]);
     const tieR = new DataFrame<any>([{ t: 10, v: "backward_10" }, { t: 20, v: "forward_20" }]);
@@ -1629,8 +1523,7 @@ test("105. joinAsof \"nearest\" Equidistant Tie-Breaking Edge Case", () => {
     }
 });
 
-/** 106. TypedArray Schema Preservation with Null Injection in Outer Joins */
-test("106. TypedArray Schema Preservation with Null Injection in Outer Joins", () => {
+test("TypedArray Schema Preservation with Null Injection in Outer Joins", () => {
     const typedL = new DataFrame<any>({
         id: new Int32Array([1, 2]),
         score: new Float64Array([10.5, 20.5])
@@ -1652,8 +1545,7 @@ test("106. TypedArray Schema Preservation with Null Injection in Outer Joins", (
     }
 });
 
-/** 107. Complex Maintain Order: 'right' on Outer Join */
-test("107. Complex Maintain Order: 'right' on Outer Join", () => {
+test("Complex Maintain Order: 'right' on Outer Join", () => {
     const orderL = new DataFrame<any>([
         { id: 99, val: "L99" },
         { id: 10, val: "L10" },
@@ -1675,8 +1567,7 @@ test("107. Complex Maintain Order: 'right' on Outer Join", () => {
     }
 });
 
-/** 108. 6-Key Composite Join with joinNulls: false */
-test("108. 6-Key Composite Join with joinNulls: false", () => {
+test("6-Key Composite Join with joinNulls: false", () => {
     const tortureL = new DataFrame<any>([
         { k_str: "foo::bar|baz", k_num: -0,  k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV1" },
         { k_str: "foo::bar|baz", k_num: 0,   k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV2" },
@@ -1695,8 +1586,7 @@ test("108. 6-Key Composite Join with joinNulls: false", () => {
     }
 });
 
-/** 109. 6-Key Composite Inner Join with joinNulls: true */
-test("109. 6-Key Composite Inner Join with joinNulls: true", () => {
+test("6-Key Composite Inner Join with joinNulls: true", () => {
     const tortureL = new DataFrame<any>([
         { k_str: "foo::bar|baz", k_num: -0,  k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV1" },
         { k_str: "foo::bar|baz", k_num: 0,   k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV2" },
@@ -1715,8 +1605,7 @@ test("109. 6-Key Composite Inner Join with joinNulls: true", () => {
     }
 });
 
-/** 110. 6-Key Composite Full Outer Join with joinNulls: true */
-test("110. 6-Key Composite Full Outer Join with joinNulls: true", () => {
+test("6-Key Composite Full Outer Join with joinNulls: true", () => {
     const tortureL = new DataFrame<any>([
         { k_str: "foo::bar|baz", k_num: -0,  k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV1" },
         { k_str: "foo::bar|baz", k_num: 0,   k_big: 1234567890123456789n, k_date: new Date("2026-05-20T00:00:00.123Z"), k_obj: { x: [1, { y: 2 }] }, k_null: null, left_val: "LV2" },
@@ -1735,8 +1624,7 @@ test("110. 6-Key Composite Full Outer Join with joinNulls: true", () => {
     }
 });
 
-/** 111. Extreme Asof Join: backward strategy with duplicate timestamps & multi-tier 'by' nulls */
-test("111. Extreme Asof Join: backward strategy with duplicate timestamps & multi-tier 'by' nulls", () => {
+test("Extreme Asof Join: backward strategy with duplicate timestamps & multi-tier 'by' nulls", () => {
     const asofStressL = new DataFrame<any>([
         { t: 100, grp1: "A", grp2: "X", event: "L100_A_X" },
         { t: 105, grp1: "A", grp2: "X", event: "L105_A_X" },
@@ -1764,8 +1652,7 @@ test("111. Extreme Asof Join: backward strategy with duplicate timestamps & mult
     }
 });
 
-/** 112. Extreme Asof Join: forward strategy with duplicate timestamps & multi-tier 'by' nulls */
-test("112. Extreme Asof Join: forward strategy with duplicate timestamps & multi-tier 'by' nulls", () => {
+test("Extreme Asof Join: forward strategy with duplicate timestamps & multi-tier 'by' nulls", () => {
     const asofStressL = new DataFrame<any>([
         { t: 100, grp1: "A", grp2: "X", event: "L100_A_X" },
         { t: 105, grp1: "A", grp2: "X", event: "L105_A_X" },
@@ -1793,8 +1680,7 @@ test("112. Extreme Asof Join: forward strategy with duplicate timestamps & multi
     }
 });
 
-/** 113. Extreme Asof Join: nearest strategy with tolerance=6 & duplicate timestamps */
-test("113. Extreme Asof Join: nearest strategy with tolerance=6 & duplicate timestamps", () => {
+test("Extreme Asof Join: nearest strategy with tolerance=6 & duplicate timestamps", () => {
     const asofStressL = new DataFrame<any>([
         { t: 100, grp1: "A", grp2: "X", event: "L100_A_X" },
         { t: 105, grp1: "A", grp2: "X", event: "L105_A_X" },
@@ -1823,8 +1709,7 @@ test("113. Extreme Asof Join: nearest strategy with tolerance=6 & duplicate time
     }
 });
 
-/** 114. Validation Error: cross join with keys throws */
-test("114. Validation Error: cross join with keys throws", () => {
+test("Validation Error: cross join with keys throws", () => {
     let threwCrossWithKeys = false;
     try {
         left.join(right, { on: "id", how: "cross" });
@@ -1836,8 +1721,7 @@ test("114. Validation Error: cross join with keys throws", () => {
     if (!threwCrossWithKeys) throw new Error("Cross join with keys validation failed");
 });
 
-/** 115. Validation Error: both on and leftOn/rightOn throws */
-test("115. Validation Error: both on and leftOn/rightOn throws", () => {
+test("Validation Error: both on and leftOn/rightOn throws", () => {
     let threwBothOnAndLeft = false;
     try {
         left.join(right, { on: "id", leftOn: "id", rightOn: "id" } as any);
@@ -1849,8 +1733,7 @@ test("115. Validation Error: both on and leftOn/rightOn throws", () => {
     if (!threwBothOnAndLeft) throw new Error("Both on and leftOn validation failed");
 });
 
-/** 116. Validation Error: missing rightOn throws */
-test("116. Validation Error: missing rightOn throws", () => {
+test("Validation Error: missing rightOn throws", () => {
     let threwMissingRightOn = false;
     try {
         left.join(right, { leftOn: "id" } as any);
@@ -1862,8 +1745,7 @@ test("116. Validation Error: missing rightOn throws", () => {
     if (!threwMissingRightOn) throw new Error("Missing rightOn validation failed");
 });
 
-/** 117. Validation Error: join missing other throws */
-test("117. Validation Error: join missing other throws", () => {
+test("Validation Error: join missing other throws", () => {
     let threwJoinMissingOther = false;
     try {
         left.join(null as any, { on: "id" } as any);
@@ -1875,8 +1757,7 @@ test("117. Validation Error: join missing other throws", () => {
     if (!threwJoinMissingOther) throw new Error("Join missing other validation failed");
 });
 
-/** 118. Validation Error: joinAsof missing other throws */
-test("118. Validation Error: joinAsof missing other throws", () => {
+test("Validation Error: joinAsof missing other throws", () => {
     let threwAsofMissingOther = false;
     try {
         left.joinAsof(null as any, { on: "id" } as any);
@@ -1888,8 +1769,7 @@ test("118. Validation Error: joinAsof missing other throws", () => {
     if (!threwAsofMissingOther) throw new Error("Asof missing other validation failed");
 });
 
-/** 119. Validation Error: joinAsof mismatched leftBy/rightBy length throws */
-test("119. Validation Error: joinAsof mismatched leftBy/rightBy length throws", () => {
+test("Validation Error: joinAsof mismatched leftBy/rightBy length throws", () => {
     let threwAsofMismatchBy = false;
     try {
         left.joinAsof(right, { on: "id", leftBy: ["a", "b"], rightBy: ["a"] } as any);
@@ -1901,8 +1781,7 @@ test("119. Validation Error: joinAsof mismatched leftBy/rightBy length throws", 
     if (!threwAsofMismatchBy) throw new Error("Asof mismatch by length validation failed");
 });
 
-/** 120. NaN Join Key Behavior */
-test("120. NaN Join Key Behavior", () => {
+test("NaN Join Key Behavior", () => {
     const leftNaN = new DataFrame([
         { id: NaN, val: "L_NaN" },
         { id: 1, val: "L_1" }
@@ -1920,8 +1799,7 @@ test("120. NaN Join Key Behavior", () => {
     }
 });
 
-/** 121. Validation edge cases: no keys for non-cross join throws */
-test("121. Validation edge cases: no keys for non-cross join throws", () => {
+test("Validation edge cases: no keys for non-cross join throws", () => {
     const a = new DataFrame([{ id: 1, x: 10 }]);
     const b = new DataFrame([{ id: 1, y: 20 }]);
     let threw = false;
@@ -1929,13 +1807,11 @@ test("121. Validation edge cases: no keys for non-cross join throws", () => {
     if (!threw) throw new Error("Expected join() to throw for: no keys for non-cross join");
 });
 
-/** 122. Validation edge cases: invalid other DataFrame throws */
-test("122. Validation edge cases: invalid other DataFrame throws", () => {
+test("Validation edge cases: invalid other DataFrame throws", () => {
     const a = new DataFrame([{ id: 1, x: 10 }]);
     let threw = false;
     try { a.join(null as unknown as DataFrame<any>, { on: "id" }); } catch { threw = true; }
     if (!threw) throw new Error("Expected join() to throw for: invalid other");
 });
 
-console.log("✓ join tests passed!");
 

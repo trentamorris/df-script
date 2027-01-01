@@ -5,7 +5,7 @@ declare const require: any;
 
 const _require = typeof require !== "undefined"
     ? require
-    : (eval("typeof createRequire !== 'undefined'") ? eval("createRequire(import.meta.url)") : (function() {
+    : (eval("typeof createRequire !== 'undefined'") ? eval("createRequire(import.meta.url)") : (function () {
         try {
             const req = eval("(function() { try { return require('node:module').createRequire(import.meta.url); } catch { return require('module').createRequire(import.meta.url); } })()");
             return req;
@@ -58,7 +58,6 @@ const _suites: Array<[string, string]> = [
     ["exceptions", "./exceptions/run_all.ts"],
     // 5. Utils
     ["utils/array", "./utils/array/run_all.ts"],
-    ["utils/binary", "./utils/binary/run_all.ts"],
     ["utils/csv", "./utils/csv/run_all.ts"],
     ["utils/date", "./utils/date/run_all.ts"],
     ["utils/duration", "./utils/duration/run_all.ts"],

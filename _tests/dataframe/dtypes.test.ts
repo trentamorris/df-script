@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running dataframe/dtypes.test.ts...");
 
 const schema = {
     num: $df.Int32,
@@ -15,8 +14,7 @@ const df = $df.dataFrame({
     flag: [true, false]
 }, schema);
 
-/** 1. Check array of RegisteredDataTypes in schema order */
-test("1. Check array of RegisteredDataTypes in schema order", () => {
+test("Check array of RegisteredDataTypes in schema order", () => {
     const dtypes = df.dtypes;
     if (!Array.isArray(dtypes) || dtypes.length !== 3) {
         throw new Error("Expected dtypes to be an array of length 3");

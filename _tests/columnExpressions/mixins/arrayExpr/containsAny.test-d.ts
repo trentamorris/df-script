@@ -1,84 +1,72 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [[1, 2]], b: [[1]] });
 const colExpr = $df.col<number[]>("a");
 
-/** 1. Return type with number[] */
-{
+testType("Return type with number[]", () => {
     const r = colExpr.arr.containsAny([1, 2]);
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
-}
+});
 
-/** 2. Return type with string[] */
-{
+testType("Return type with string[]", () => {
     const r = colExpr.arr.containsAny(["a", "b"]);
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
-}
+});
 
-/** 3. Return type with TypedArray */
-{
+testType("Return type with TypedArray", () => {
     const r = colExpr.arr.containsAny(new Int32Array([1, 2]));
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
-}
+});
 
-/** 4. Return type with IExpr column reference */
-{
+testType("Return type with IExpr column reference", () => {
     const r = colExpr.arr.containsAny($df.col("b"));
     type _T = Expect<Equal<typeof r, ColumnExpr<boolean>>>;
-}
+});
 
-/** 5. DataFrame.select() */
-{
+testType("DataFrame.select()", () => {
     const r = df.select(colExpr.arr.containsAny([1, 2]).alias("out"));
     type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
-}
+});
 
-/** 6. DataFrame.withColumns() */
-{
+testType("DataFrame.withColumns()", () => {
     const r = df.withColumns(colExpr.arr.containsAny([1, 2]).alias("out"));
     type _T = Expect<Equal<typeof r, DataFrame<RowRecord>>>;
-}
+});
 
-/** 7. Negative: missing argument */
-{
+testType("Negative: missing argument", () => {
     // @ts-expect-error - containsAny() requires an items argument
     colExpr.arr.containsAny();
-}
+});
 
-/** 8. Negative: number scalar instead of array */
-{
+testType("Negative: number scalar instead of array", () => {
     // @ts-expect-error - number is not an ArrayArg
     colExpr.arr.containsAny(1);
-}
+});
 
-/** 9. Negative: string scalar instead of array */
-{
+testType("Negative: string scalar instead of array", () => {
     // @ts-expect-error - string is not an ArrayArg
     colExpr.arr.containsAny("a");
-}
+});
 
-/** 10. Negative: plain object instead of array */
-{
+testType("Negative: plain object instead of array", () => {
     // @ts-expect-error - plain object is not an ArrayArg
     colExpr.arr.containsAny({});
-}
+});
 
-/** 11. Negative: array containing plain object */
-{
+testType("Negative: array containing plain object", () => {
     // @ts-expect-error - object[] is not an ArrayArg
     colExpr.arr.containsAny([{}]);
-}
+});
 
-/** 12. Negative: array containing symbol */
-{
+testType("Negative: array containing symbol", () => {
     // @ts-expect-error - symbol[] is not an ArrayArg
     colExpr.arr.containsAny([Symbol("x")]);
-}
+});
 
-/** 13. Negative: extra argument */
-{
+testType("Negative: extra argument", () => {
     // @ts-expect-error - containsAny() accepts only one argument
     colExpr.arr.containsAny([1], [2]);
-}
+});

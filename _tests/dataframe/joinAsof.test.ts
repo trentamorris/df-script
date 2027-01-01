@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 
-console.log("Running joinAsof tests...");
 
 const trades = new DataFrame([
     { time: 10, symbol: "AAPL", price: 100.0 },
@@ -15,8 +14,7 @@ const quotes = new DataFrame([
     { time: 30, symbol: "AAPL", bid: 102.0 }
 ]);
 
-/** 1. Backward strategy (default) */
-test("1. Backward strategy (default)", () => {
+test("Backward strategy (default)", () => {
     const dfAsofBackward = trades.joinAsof(quotes, { on: "time", by: "symbol", strategy: "backward" });
     const asofBackwardRows = dfAsofBackward.toDicts() as any[];
     if (asofBackwardRows[0].bid !== 99.5 || asofBackwardRows[1].bid !== 100.5 || asofBackwardRows[2].bid !== 102.0) {
@@ -24,8 +22,7 @@ test("1. Backward strategy (default)", () => {
     }
 });
 
-/** 2. Forward strategy */
-test("2. Forward strategy", () => {
+test("Forward strategy", () => {
     const dfAsofForward = trades.joinAsof(quotes, { on: "time", by: "symbol", strategy: "forward" });
     const asofForwardRows = dfAsofForward.toDicts() as any[];
     if (asofForwardRows[0].bid !== 100.5 || asofForwardRows[1].bid !== 102.0 || asofForwardRows[2].bid !== 102.0) {
@@ -33,8 +30,7 @@ test("2. Forward strategy", () => {
     }
 });
 
-/** 3. Nearest strategy */
-test("3. Nearest strategy", () => {
+test("Nearest strategy", () => {
     const dfAsofNearest = trades.joinAsof(quotes, { on: "time", by: "symbol", strategy: "nearest" });
     const asofNearestRows = dfAsofNearest.toDicts() as any[];
     if (asofNearestRows[0].bid !== 99.5 || asofNearestRows[1].bid !== 100.5 || asofNearestRows[2].bid !== 102.0) {
@@ -42,8 +38,7 @@ test("3. Nearest strategy", () => {
     }
 });
 
-/** 4. allowExactMatches: false */
-test("4. allowExactMatches: false", () => {
+test("allowExactMatches: false", () => {
     const dfAsofNoExact = trades.joinAsof(quotes, { on: "time", by: "symbol", strategy: "backward", allowExactMatches: false });
     const asofNoExactRows = dfAsofNoExact.toDicts() as any[];
     if (asofNoExactRows[0].bid !== 99.5 || asofNoExactRows[1].bid !== 100.5 || asofNoExactRows[2].bid !== 100.5) {
@@ -51,8 +46,7 @@ test("4. allowExactMatches: false", () => {
     }
 });
 
-/** 5. Tolerance testing (within tolerance vs exceeding tolerance) */
-test("5. Tolerance testing (within tolerance vs exceeding tolerance)", () => {
+test("Tolerance testing (within tolerance vs exceeding tolerance)", () => {
     const dfQuotesTol = new DataFrame([
         { time: 10, symbol: "AAPL", bid: 100 },
         { time: 25, symbol: "AAPL", bid: 105 }
@@ -69,8 +63,7 @@ test("5. Tolerance testing (within tolerance vs exceeding tolerance)", () => {
     if (tolRows[1].bid !== null) throw new Error("Expected null for exceeding tolerance 4");
 });
 
-/** 6. Multiple partition keys ("by" array) */
-test("6. Multiple partition keys (\"by\" array)", () => {
+test("Multiple partition keys (\"by\" array)", () => {
     const dfMultiByL = new DataFrame([
         { time: 10, region: "US", ticker: "AAPL", val: 1 },
         { time: 10, region: "EU", ticker: "AAPL", val: 2 },
@@ -88,8 +81,7 @@ test("6. Multiple partition keys (\"by\" array)", () => {
     }
 });
 
-/** 7. Unmatched 'by' group defaults to null */
-test("7. Unmatched 'by' group defaults to null", () => {
+test("Unmatched 'by' group defaults to null", () => {
     const dfUnknownGroupL = new DataFrame([
         { time: 10, symbol: "GOOG", price: 50 }
     ]);
@@ -100,8 +92,7 @@ test("7. Unmatched 'by' group defaults to null", () => {
     }
 });
 
-/** 8. DateTime objects as "on" key */
-test("8. DateTime objects as \"on\" key", () => {
+test("DateTime objects as \"on\" key", () => {
     const dtTrades = new DataFrame([
         { ts: new Date("2026-01-01T12:00:10Z"), val: 100 },
         { ts: new Date("2026-01-01T12:00:25Z"), val: 200 }
@@ -117,8 +108,7 @@ test("8. DateTime objects as \"on\" key", () => {
     }
 });
 
-/** 9. Negative and floating point timestamps */
-test("9. Negative and floating point timestamps", () => {
+test("Negative and floating point timestamps", () => {
     const dfFloatL = new DataFrame([
         { t: -2.5, val: "L1" },
         { t: 0.0, val: "L2" },
@@ -136,8 +126,7 @@ test("9. Negative and floating point timestamps", () => {
     }
 });
 
-/** 10. checkSorted validation: throws on unsorted left "on" column */
-test("10. checkSorted validation: throws on unsorted left \"on\" column", () => {
+test("checkSorted validation: throws on unsorted left \"on\" column", () => {
     let threwLeftUnsorted = false;
     try {
         const unsortedTrades = new DataFrame([{ time: 20 }, { time: 10 }]);
@@ -150,8 +139,7 @@ test("10. checkSorted validation: throws on unsorted left \"on\" column", () => 
     if (!threwLeftUnsorted) throw new Error("Expected error for unsorted left DataFrame");
 });
 
-/** 11. checkSorted validation: throws on unsorted right "on" column */
-test("11. checkSorted validation: throws on unsorted right \"on\" column", () => {
+test("checkSorted validation: throws on unsorted right \"on\" column", () => {
     let threwRightUnsorted = false;
     try {
         const unsortedQuotes = new DataFrame([{ time: 20 }, { time: 10 }]);
@@ -164,22 +152,19 @@ test("11. checkSorted validation: throws on unsorted right \"on\" column", () =>
     if (!threwRightUnsorted) throw new Error("Expected error for unsorted right DataFrame");
 });
 
-/** 12. checkSorted: false allows bypassing sorting assertion */
-test("12. checkSorted: false allows bypassing sorting assertion", () => {
+test("checkSorted: false allows bypassing sorting assertion", () => {
     const unsortedQuotesAllowed = new DataFrame([{ time: 30, bid: 99 }, { time: 10, bid: 100 }]);
     const dfBypass = trades.joinAsof(unsortedQuotesAllowed, { on: "time", checkSorted: false });
     if (dfBypass.height !== 3) throw new Error("Expected height 3 when checkSorted is false");
 });
 
-/** 13. Empty Left DataFrame produces empty output */
-test("13. Empty Left DataFrame produces empty output", () => {
+test("Empty Left DataFrame produces empty output", () => {
     const emptyTrades = new DataFrame<any>([]);
     const dfEmptyLeft = emptyTrades.joinAsof(quotes, { on: "time" });
     if (dfEmptyLeft.height !== 0) throw new Error("Expected 0 rows for empty left DataFrame");
 });
 
-/** 14. Empty Right DataFrame produces Left rows padded with nulls */
-test("14. Empty Right DataFrame produces Left rows padded with nulls", () => {
+test("Empty Right DataFrame produces Left rows padded with nulls", () => {
     const emptyQuotes = new DataFrame<any>([]);
     const dfEmptyRight = trades.joinAsof(emptyQuotes, { on: "time" });
     if (dfEmptyRight.height !== 3) throw new Error("Expected 3 rows for empty right DataFrame");
@@ -189,8 +174,7 @@ test("14. Empty Right DataFrame produces Left rows padded with nulls", () => {
     }
 });
 
-/** 15. Nearest tie-breaking (equal distance chooses nearest candidate) */
-test("15. Nearest tie-breaking (equal distance chooses nearest candidate)", () => {
+test("Nearest tie-breaking (equal distance chooses nearest candidate)", () => {
     const dfTieL = new DataFrame([{ time: 15, val: "mid" }]);
     const dfTieR = new DataFrame([
         { time: 10, candidate: "before" },
@@ -200,8 +184,7 @@ test("15. Nearest tie-breaking (equal distance chooses nearest candidate)", () =
     const dfTieRes = dfTieL.joinAsof(dfTieR, { on: "time", strategy: "nearest" });
 });
 
-/** 16. Edge Case: Left row earlier than any Right row & partitioned by key yielding nulls */
-test("16. Edge Case: Left row earlier than any Right row & partitioned by key yielding nulls", () => {
+test("Edge Case: Left row earlier than any Right row & partitioned by key yielding nulls", () => {
     const dfEarlyTrades = new DataFrame([
         { time: 2, symbol: "AAPL", price: 95.0 },     // Earlier than any quote (earliest is 5) -> null
         { time: 10, symbol: "UNKNOWN", price: 50.0 }, // Symbol not present in quotes -> null
@@ -214,6 +197,5 @@ test("16. Edge Case: Left row earlier than any Right row & partitioned by key yi
     if (earlyRows[2].bid !== 99.5) throw new Error("Expected 99.5 for trade matching earlier quote");
 });
 
-console.log("✓ joinAsof tests passed!");
 
 

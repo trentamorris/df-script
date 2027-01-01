@@ -4,15 +4,13 @@ declare const process: any;
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running insertColumn tests...");
 
 const df = new DataFrame([
     { a: 1, c: 3 },
     { a: 2, c: 4 }
 ]);
 
-/** 1. Insert scalar literal at index 1 */
-test("1. Insert scalar literal at index 1", () => {
+test("Insert scalar literal at index 1", () => {
     const res = df.insertColumn(1, "b", $df.lit(99));
     if (res.columns[0] !== "a" || res.columns[1] !== "b" || res.columns[2] !== "c") {
         throw new Error(`Columns order incorrect: ${JSON.stringify(res.columns)}`);
@@ -23,8 +21,7 @@ test("1. Insert scalar literal at index 1", () => {
     }
 });
 
-/** 2. Insert scalar at index 0 (start) */
-test("2. Insert scalar at index 0 (start)", () => {
+test("Insert scalar at index 0 (start)", () => {
     const resStart = df.insertColumn(0, "first", $df.lit("tag"));
     if (resStart.columns[0] !== "first" || resStart.columns[1] !== "a") {
         throw new Error("Insert at start mismatch");
@@ -34,8 +31,7 @@ test("2. Insert scalar at index 0 (start)", () => {
     }
 });
 
-/** 3. Insert computed expression at end */
-test("3. Insert computed expression at end", () => {
+test("Insert computed expression at end", () => {
     const resEnd = df.insertColumn(2, "last", $df.col("a").add(100));
     if (resEnd.columns[2] !== "last") {
         throw new Error("Insert at end mismatch");
@@ -45,8 +41,7 @@ test("3. Insert computed expression at end", () => {
     }
 });
 
-/** 4. Edge Case: Negative index -1 inserts before last column */
-test("4. Edge Case: Negative index -1 inserts before last column", () => {
+test("Edge Case: Negative index -1 inserts before last column", () => {
     // df has columns: ["a", "c"] (len = 2)
     // index -1 -> len + (-1) = 1 (inserts between "a" and "c")
     const resNeg1 = df.insertColumn(-1, "neg_one", $df.lit(10));
@@ -55,8 +50,7 @@ test("4. Edge Case: Negative index -1 inserts before last column", () => {
     }
 });
 
-/** 5. Edge Case: Negative index -2 inserts at start */
-test("5. Edge Case: Negative index -2 inserts at start", () => {
+test("Edge Case: Negative index -2 inserts at start", () => {
     // index -2 -> len + (-2) = 0 (inserts at start)
     const resNeg2 = df.insertColumn(-2, "neg_two", $df.lit(20));
     if (resNeg2.columns[0] !== "neg_two" || resNeg2.columns[1] !== "a" || resNeg2.columns[2] !== "c") {
@@ -64,8 +58,7 @@ test("5. Edge Case: Negative index -2 inserts at start", () => {
     }
 });
 
-/** 6. Edge Case: Out-of-bounds negative index clamps to 0 */
-test("6. Edge Case: Out-of-bounds negative index clamps to 0", () => {
+test("Edge Case: Out-of-bounds negative index clamps to 0", () => {
     // Out-of-bounds negative index (e.g. -10) clamps to 0 (start)
     const resNeg = df.insertColumn(-10, "negClamped", $df.lit("start"));
     if (resNeg.columns[0] !== "negClamped" || resNeg.columns[1] !== "a" || resNeg.columns[2] !== "c") {
@@ -73,16 +66,14 @@ test("6. Edge Case: Out-of-bounds negative index clamps to 0", () => {
     }
 });
 
-/** 7. Edge Case: Out-of-bounds positive index > width clamps to end */
-test("7. Edge Case: Out-of-bounds positive index > width clamps to end", () => {
+test("Edge Case: Out-of-bounds positive index > width clamps to end", () => {
     const resBeyond = df.insertColumn(999, "beyondClamped", $df.lit("end"));
     if (resBeyond.columns[resBeyond.columns.length - 1] !== "beyondClamped") {
         throw new Error(`Beyond index should clamp to width, got: ${JSON.stringify(resBeyond.columns)}`);
     }
 });
 
-/** 8. Edge Case: Inserting a column with an existing column's name replaces and repositions it */
-test("8. Edge Case: Inserting a column with an existing column's name replaces and repositions it", () => {
+test("Edge Case: Inserting a column with an existing column's name replaces and repositions it", () => {
     const dfExisting = new DataFrame([
         { x: 10, y: 20, z: 30 },
         { x: 40, y: 50, z: 60 }
@@ -97,8 +88,7 @@ test("8. Edge Case: Inserting a column with an existing column's name replaces a
     }
 });
 
-/** 9. Edge Case: Inserting unique values using sequence / step ($df.seqRange) */
-test("9. Edge Case: Inserting unique values using sequence / step ($df.seqRange)", () => {
+test("Edge Case: Inserting unique values using sequence / step ($df.seqRange)", () => {
     const df3 = new DataFrame([
         { name: "alice" },
         { name: "bob" },
@@ -114,8 +104,7 @@ test("9. Edge Case: Inserting unique values using sequence / step ($df.seqRange)
     }
 });
 
-/** 10. Edge Case: Inserting unique values derived from existing column (e.g. string formatting / transformation) */
-test("10. Edge Case: Inserting unique values derived from existing column (e.g. string formatting / transformation)", () => {
+test("Edge Case: Inserting unique values derived from existing column (e.g. string formatting / transformation)", () => {
     const df3 = new DataFrame([{ id: 1, name: "alice" }, { id: 2, name: "bob" }, { id: 3, name: "charlie" }]);
     const resUnique = df3.insertColumn(1, "tag", $df.col("name").str.slice(0, 3).str.toUpperCase());
     const uniqueRows = resUnique.toDicts();
@@ -124,8 +113,7 @@ test("10. Edge Case: Inserting unique values derived from existing column (e.g. 
     }
 });
 
-/** 11. Edge Case: Inserting into a single-row DataFrame */
-test("11. Edge Case: Inserting into a single-row DataFrame", () => {
+test("Edge Case: Inserting into a single-row DataFrame", () => {
     const dfSingle = new DataFrame([{ col1: "only" }]);
     const resSingle = dfSingle.insertColumn(0, "prefix", $df.lit("A"));
     if (resSingle.width !== 2 || resSingle.height !== 1 || resSingle.columns[0] !== "prefix") {
@@ -133,8 +121,7 @@ test("11. Edge Case: Inserting into a single-row DataFrame", () => {
     }
 });
 
-/** 12. Edge Case: Inserting into an empty DataFrame */
-test("12. Edge Case: Inserting into an empty DataFrame", () => {
+test("Edge Case: Inserting into an empty DataFrame", () => {
     const dfEmpty = new DataFrame<{ a: number }>([], { a: $df.Int32 });
     const resEmpty = dfEmpty.insertColumn(0, "b", $df.lit(123));
     if (resEmpty.width !== 2 || resEmpty.height !== 0 || resEmpty.columns[0] !== "b" || resEmpty.columns[1] !== "a") {
@@ -142,8 +129,7 @@ test("12. Edge Case: Inserting into an empty DataFrame", () => {
     }
 });
 
-/** 13. Edge Case: Completely empty DataFrame (no columns, 0 rows) */
-test("13. Edge Case: Completely empty DataFrame (no columns, 0 rows)", () => {
+test("Edge Case: Completely empty DataFrame (no columns, 0 rows)", () => {
     const dfZero = new DataFrame([]);
     const resZero = dfZero.insertColumn(0, "col0", $df.lit(1));
     if (resZero.width !== 1 || resZero.columns[0] !== "col0") {
@@ -151,8 +137,7 @@ test("13. Edge Case: Completely empty DataFrame (no columns, 0 rows)", () => {
     }
 });
 
-/** 14. Edge Case: Passing a raw array of unique numbers */
-test("14. Edge Case: Passing a raw array of unique numbers", () => {
+test("Edge Case: Passing a raw array of unique numbers", () => {
     const dfArrayTest = new DataFrame([
         { id: 1, val: "one" },
         { id: 2, val: "two" },
@@ -168,8 +153,7 @@ test("14. Edge Case: Passing a raw array of unique numbers", () => {
     }
 });
 
-/** 15. Edge Case: Passing a raw array of unique strings */
-test("15. Edge Case: Passing a raw array of unique strings", () => {
+test("Edge Case: Passing a raw array of unique strings", () => {
     const dfArrayTest = new DataFrame([{ id: 1 }, { id: 2 }, { id: 3 }]);
     const resRawStr = dfArrayTest.insertColumn(0, "category", ["alpha", "beta", "gamma"]);
     const rawStrRows = resRawStr.toDicts();
@@ -178,8 +162,7 @@ test("15. Edge Case: Passing a raw array of unique strings", () => {
     }
 });
 
-/** 16. Edge Case: Passing a TypedArray (Int32Array, Float64Array) */
-test("16. Edge Case: Passing a TypedArray (Int32Array, Float64Array)", () => {
+test("Edge Case: Passing a TypedArray (Int32Array, Float64Array)", () => {
     const typedArr = new Int32Array([1001, 1002, 1003]);
     const dfArrayTest = new DataFrame([{ id: 1 }, { id: 2 }, { id: 3 }]);
     const resTyped = dfArrayTest.insertColumn(2, "typed_col", typedArr);
@@ -189,8 +172,7 @@ test("16. Edge Case: Passing a TypedArray (Int32Array, Float64Array)", () => {
     }
 });
 
-/** 17. Edge Case: Passing a raw array of dates / objects / nulls (heterogeneous types) */
-test("17. Edge Case: Passing a raw array of dates / objects / nulls (heterogeneous types)", () => {
+test("Edge Case: Passing a raw array of dates / objects / nulls (heterogeneous types)", () => {
     const date1 = new Date(2025, 0, 1);
     const date2 = new Date(2025, 5, 1);
     const date3 = new Date(2025, 11, 31);
@@ -202,8 +184,7 @@ test("17. Edge Case: Passing a raw array of dates / objects / nulls (heterogeneo
     }
 });
 
-/** 18. Edge Case: Passing array with mismatched length throws ShapeError */
-test("18. Edge Case: Passing array with mismatched length throws ShapeError", () => {
+test("Edge Case: Passing array with mismatched length throws ShapeError", () => {
     const dfArrayTest = new DataFrame([{ id: 1 }, { id: 2 }, { id: 3 }]);
     let threwShapeError = false;
     try {
@@ -220,8 +201,7 @@ test("18. Edge Case: Passing array with mismatched length throws ShapeError", ()
 // 5 Dedicated Negative Indexing Edge Case Tests
 // -------------------------------------------------------------
 
-/** 19. Neg Index Edge Case 1: Insert at index -1 in 4-column DataFrame */
-test("19. Neg Index Edge Case 1: Insert at index -1 in 4-column DataFrame", () => {
+test("Neg Index Edge Case 1: Insert at index -1 in 4-column DataFrame", () => {
     // len = 4. index -1 -> 4 + (-1) = 3 (inserts immediately before the last column c3)
     const dfWide = new DataFrame([{ c0: 1, c1: 2, c2: 3, c3: 4 }]);
     const resNegWide1 = dfWide.insertColumn(-1, "before_last", $df.lit("BL"));
@@ -234,8 +214,7 @@ test("19. Neg Index Edge Case 1: Insert at index -1 in 4-column DataFrame", () =
     }
 });
 
-/** 20. Neg Index Edge Case 2: Insert at index -3 in 4-column DataFrame */
-test("20. Neg Index Edge Case 2: Insert at index -3 in 4-column DataFrame", () => {
+test("Neg Index Edge Case 2: Insert at index -3 in 4-column DataFrame", () => {
     // len = 4. index -3 -> 4 + (-3) = 1 (inserts between c0 and c1)
     const dfWide = new DataFrame([{ c0: 1, c1: 2, c2: 3, c3: 4 }]);
     const resNegWide2 = dfWide.insertColumn(-3, "second_slot", $df.lit("S2"));
@@ -248,8 +227,7 @@ test("20. Neg Index Edge Case 2: Insert at index -3 in 4-column DataFrame", () =
     }
 });
 
-/** 21. Neg Index Edge Case 3: Insert at exact boundary -len (-4) */
-test("21. Neg Index Edge Case 3: Insert at exact boundary -len (-4)", () => {
+test("Neg Index Edge Case 3: Insert at exact boundary -len (-4)", () => {
     // len = 4. index -4 -> 4 + (-4) = 0 (inserts at the very beginning)
     const dfWide = new DataFrame([{ c0: 1, c1: 2, c2: 3, c3: 4 }]);
     const resNegBoundary = dfWide.insertColumn(-4, "boundary_start", $df.lit("START"));
@@ -262,8 +240,7 @@ test("21. Neg Index Edge Case 3: Insert at exact boundary -len (-4)", () => {
     }
 });
 
-/** 22. Neg Index Edge Case 4: Negative indexing with raw array of distinct values */
-test("22. Neg Index Edge Case 4: Negative indexing with raw array of distinct values", () => {
+test("Neg Index Edge Case 4: Negative indexing with raw array of distinct values", () => {
     // len = 4. index -2 -> 4 + (-2) = 2 (inserts at index 2) with raw array [999, 888]
     const dfWide = new DataFrame([{ c0: 1, c1: 2, c2: 3, c3: 4 }, { c0: 5, c1: 6, c2: 7, c3: 8 }]);
     const resNegArray = dfWide.insertColumn(-2, "raw_neg", [999, 888]);
@@ -277,8 +254,7 @@ test("22. Neg Index Edge Case 4: Negative indexing with raw array of distinct va
     }
 });
 
-/** 23. Neg Index Edge Case 5: Negative indexing replacing an existing column */
-test("23. Neg Index Edge Case 5: Negative indexing replacing an existing column", () => {
+test("Neg Index Edge Case 5: Negative indexing replacing an existing column", () => {
     // dfWide has ["c0", "c1", "c2", "c3"]. Replacing "c3" at negative index -2:
     // selectList without "c3" is ["c0", "c1", "c2"] (len = 3).
     // index -2 -> 3 + (-2) = 1 (inserts "c3" at index 1!)
@@ -293,4 +269,3 @@ test("23. Neg Index Edge Case 5: Negative indexing replacing an existing column"
     }
 });
 
-console.log("✓ insertColumn tests passed!");

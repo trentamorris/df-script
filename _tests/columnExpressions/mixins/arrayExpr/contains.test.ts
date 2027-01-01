@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df, ObjectDataType } from "df-script";
 
-console.log("Running columnExpressions/mixins/arrayExpr/contains.test.ts...");
 
-/** 1. Literal target in string arrays */
-test("1. Literal target in string arrays", () => {
+test("Literal target in string arrays", () => {
     const df = $df.dataFrame([
         { tags: ["apple", "banana", "cherry"] },
         { tags: [] },
@@ -22,8 +20,7 @@ test("1. Literal target in string arrays", () => {
     if (res[2].has_banana !== null) throw new Error("Expected null for null array");
 });
 
-/** 2. Dynamic column expression as target */
-test("2. Dynamic column expression as target", () => {
+test("Dynamic column expression as target", () => {
     const dfDyn = $df.dataFrame([
         { list: [1, 2, 3], target: 2 },
         { list: [1, 2, 3], target: 99 },
@@ -40,8 +37,7 @@ test("2. Dynamic column expression as target", () => {
     if (resDyn[3].found !== null) throw new Error("Expected null for dynamic target null (Kleene logic)");
 });
 
-/** 3. Undefined target with Kleene logic */
-test("3. Undefined target with Kleene logic", () => {
+test("Undefined target with Kleene logic", () => {
     const dfEdge = $df.dataFrame([
         { arr: [undefined, null, 0] },
         { arr: [1, 2] },
@@ -58,8 +54,7 @@ test("3. Undefined target with Kleene logic", () => {
     if (resEdge[2].has_undefined !== null) throw new Error("Expected null for null arr");
 });
 
-/** 4. Float64Array with NaN and float targets */
-test("4. Float64Array with NaN and float targets", () => {
+test("Float64Array with NaN and float targets", () => {
     const dfF64 = $df.dataFrame([
         { f64: new Float64Array([NaN, 1.5]) },
         { f64: new Float64Array([0]) }
@@ -75,8 +70,7 @@ test("4. Float64Array with NaN and float targets", () => {
     if (resF64[1].f64_has_nan !== false) throw new Error("Expected f64_has_nan false");
 });
 
-/** 5. Boolean arrays with true and false targets */
-test("5. Boolean arrays with true and false targets", () => {
+test("Boolean arrays with true and false targets", () => {
     const dfBools = $df.dataFrame([
         { bools: [true, false] },
         { bools: [] },
@@ -94,8 +88,7 @@ test("5. Boolean arrays with true and false targets", () => {
     if (resBools[2].has_true !== null) throw new Error("Expected null for null bools");
 });
 
-/** 6. Non-array plain object with length property returns null */
-test("6. Non-array plain object with length property returns null", () => {
+test("Non-array plain object with length property returns null", () => {
     const dfNonArr = $df.dataFrame([
         { f64: { length: 2, 0: 1 } }
     ], { f64: ObjectDataType });
@@ -108,8 +101,7 @@ test("6. Non-array plain object with length property returns null", () => {
     if (resNonArr[0].f64_has_nan !== null) throw new Error("Expected null for plain object with length property");
 });
 
-/** 7. SameValueZero: -0/+0, NaN in JS array, Infinity/-Infinity */
-test("7. SameValueZero: -0/+0, NaN in JS array, Infinity/-Infinity", () => {
+test("SameValueZero: -0/+0, NaN in JS array, Infinity/-Infinity", () => {
     const df = $df.dataFrame({ a: [[0, NaN, Infinity, -Infinity]] });
     const res = df.select(
         $df.col("a").arr.contains(-0).alias("neg_zero"),
@@ -124,8 +116,7 @@ test("7. SameValueZero: -0/+0, NaN in JS array, Infinity/-Infinity", () => {
     if (res[0].neg_inf !== true) throw new Error("Expected -Infinity match");
 });
 
-/** 8. Strict equality (no type coercion) */
-test("8. Strict equality (no type coercion)", () => {
+test("Strict equality (no type coercion)", () => {
     const df = $df.dataFrame({ nums: [[1, 2]], strs: [["1", "2"]], nul: [[undefined]] });
     const res = df.select(
         $df.col("nums").arr.contains("1").alias("str_in_num"),
@@ -140,8 +131,7 @@ test("8. Strict equality (no type coercion)", () => {
     if (res[0].bigint_in_num !== false) throw new Error("Expected strict false for 1n in [1,2]");
 });
 
-/** 9. TypedArray subarray with non-zero byteOffset */
-test("9. TypedArray subarray with non-zero byteOffset", () => {
+test("TypedArray subarray with non-zero byteOffset", () => {
     const backing = new Int32Array([99, 1, 2, 3, 88]);
     const view = backing.subarray(1, 4); // [1, 2, 3]
     const df = $df.dataFrame({ a: [view] });
@@ -156,8 +146,7 @@ test("9. TypedArray subarray with non-zero byteOffset", () => {
     if (res[0].after_view !== false) throw new Error("Expected 88 excluded from subarray view");
 });
 
-/** 10. BigInt64Array */
-test("10. BigInt64Array", () => {
+test("BigInt64Array", () => {
     const df = $df.dataFrame({ a: [new BigInt64Array([1n, 2n, 3n])] });
     const res = df.select(
         $df.col("a").arr.contains(2n).alias("has_2n"),
@@ -168,8 +157,7 @@ test("10. BigInt64Array", () => {
     if (res[0].has_9n !== false) throw new Error("Expected 9n false");
 });
 
-/** 11. Empty DataFrame (0 rows) and df.filter() */
-test("11. Empty DataFrame (0 rows) and df.filter()", () => {
+test("Empty DataFrame (0 rows) and df.filter()", () => {
     const empty = $df.dataFrame({ tags: [] as string[][] });
     const emptyRes = empty.select($df.col("tags").arr.contains("a").alias("out")).toDicts() as any[];
     if (emptyRes.length !== 0) throw new Error("Expected empty df result");
@@ -179,8 +167,7 @@ test("11. Empty DataFrame (0 rows) and df.filter()", () => {
     if (filtered.length !== 1) throw new Error("Expected 1 filtered row");
 });
 
-/** 12. Float32Array with NaN and -0 */
-test("12. Float32Array with NaN and -0", () => {
+test("Float32Array with NaN and -0", () => {
     const df = $df.dataFrame({ f32: [new Float32Array([0, NaN, 1.5])] });
     const res = df.select(
         $df.col("f32").arr.contains(-0).alias("neg_zero"),
@@ -190,8 +177,7 @@ test("12. Float32Array with NaN and -0", () => {
     if (res[0].nan !== true) throw new Error("Expected NaN match in Float32Array");
 });
 
-/** 13. Reference equality for nested arrays and Date objects */
-test("13. Reference equality for nested arrays and Date objects", () => {
+test("Reference equality for nested arrays and Date objects", () => {
     const nested = [1, 2];
     const dt = new Date(0);
     const df = $df.dataFrame({ arr: [[nested]], dates: [[dt]] });

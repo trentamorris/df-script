@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/month.test.ts...");
 
-/** 1. month */
-test("1. month", () => {
+test("month", () => {
     const df = $df.dataFrame([
         { date: "2024-02-29" },
         { date: "2026-06-01T00:00:00.000Z" },

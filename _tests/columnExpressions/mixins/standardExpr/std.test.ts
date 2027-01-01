@@ -1,10 +1,8 @@
 import { $df } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
 
-// 1. std basic behavior (verified against exact sample std formula)
-{
+test("std basic behavior (verified against exact sample std formula)", () => {
     const vals = [10, 20, 30];
     const df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 30 }]);
     const res = df.select([$df.col("val").std().alias("s")]).toDicts() as any[];
@@ -23,24 +21,21 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const res3 = df3.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertApproxEqual(res3[0].s, expected3, 1e-12, "std three-element asymmetric case");
     assert(vals.length === 3, "sanity check");
-}
+});
 
-// 2. std skips NaN, null, and undefined when valid values exist
-{
+test("std skips NaN, null, and undefined when valid values exist", () => {
     const dfNaN = $df.dataFrame([{ val: 10 }, { val: NaN }, { val: 20 }, { val: null }, { val: undefined }, { val: 30 }]);
     const resNaN = dfNaN.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertApproxEqual(resNaN[0].s, 10, 1e-6, "std with NaN, null, and undefined");
-}
+});
 
-// 3. std with single non-NaN element and NaNs/nulls/undefined returns 0
-{
+test("std with single non-NaN element and NaNs/nulls/undefined returns 0", () => {
     const dfSingleValid = $df.dataFrame([{ val: 10 }, { val: NaN }, { val: null }, { val: undefined }]);
     const resSingleValid = dfSingleValid.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertEqual(resSingleValid[0].s, 0, "std with single valid item should be 0");
-}
+});
 
-// 4. std with all NaNs, all undefined, all nulls
-{
+test("std with all NaNs, all undefined, all nulls", () => {
     const dfAllNaN = $df.dataFrame([{ val: NaN }, { val: NaN }]);
     const resAllNaN = dfAllNaN.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertEqual(resAllNaN[0].s, 0, "std with all NaNs should be 0");
@@ -52,10 +47,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const dfAllNull = $df.dataFrame({ val: [null, null, null] });
     const resAllNull = dfAllNull.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assert(resAllNull[0].s === null || resAllNull[0].s === 0, `std all nulls unexpected: ${resAllNull[0].s}`);
-}
+});
 
-// 5. Grouped std (single key, multi-key, single-row group, all-null/NaN group, unsorted groups, empty DF)
-{
+test("Grouped std (single key, multi-key, single-row group, all-null/NaN group, unsorted groups, empty DF)", () => {
     const dfGroupNaN = $df.dataFrame([
         { group: "B", val: NaN },
         { group: "A", val: 10 },
@@ -93,17 +87,15 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const dfEmpty = $df.dataFrame({ g: [] as string[], v: [] as number[] });
     const resEmpty = dfEmpty.groupBy("g").agg($df.col("v").std().alias("s")).toDicts() as any[];
     assertEqual(resEmpty.length, 0, "grouped std on empty DF should return 0 rows");
-}
+});
 
-// 6. Single row DataFrame
-{
+test("Single row DataFrame", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertEqual(res[0].s, 0, "std single row should be 0");
-}
+});
 
-// 7. Constant values (zero variance), negative constants, all zeros, signed zeros
-{
+test("Constant values (zero variance), negative constants, all zeros, signed zeros", () => {
     const df = $df.dataFrame({ val: [7, 7, 7, 7, 7] });
     assertEqual((df.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s, 0, "std constant values should be 0");
 
@@ -115,17 +107,15 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
 
     const dfSignedZeros = $df.dataFrame({ val: [-0, +0, -0, +0] });
     assertEqual((dfSignedZeros.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s, 0, "std signed zeros should be 0");
-}
+});
 
-// 8. Negative numbers and mixed signs
-{
+test("Negative numbers and mixed signs", () => {
     const df = $df.dataFrame({ val: [-10, 0, 10] });
     const res = df.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertApproxEqual(res[0].s, 10, 1e-6, "std negative and mixed signs");
-}
+});
 
-// 9. Extreme magnitudes & numerical stability
-{
+test("Extreme magnitudes & numerical stability", () => {
     // Small numbers
     const dfSmall = $df.dataFrame({ val: [1e-6, 2e-6, 3e-6] });
     assertApproxEqual((dfSmall.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s, 1e-6, 1e-12, "std very small numbers");
@@ -156,10 +146,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const dfMax = $df.dataFrame({ val: [Number.MAX_VALUE, Number.MAX_VALUE] });
     const maxVal = (dfMax.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s;
     assert(maxVal === 0 || Number.isNaN(maxVal), `std Number.MAX_VALUE constant unexpected: ${maxVal}`);
-}
+});
 
-// 10. Non-finite values (+Infinity, -Infinity, mixed) are skipped
-{
+test("Non-finite values (+Infinity, -Infinity, mixed) are skipped", () => {
     const dfPosInf = $df.dataFrame({ val: [1, Infinity, 3] });
     const posInfVal = (dfPosInf.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s;
     assertApproxEqual(posInfVal, Math.SQRT2, 1e-12, "std skips +Infinity");
@@ -171,10 +160,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const dfMixedInf = $df.dataFrame({ val: [Infinity, -Infinity] });
     const mixedInfVal = (dfMixedInf.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s;
     assertEqual(mixedInfVal, 0, "std with only +Inf/-Inf returns 0");
-}
+});
 
-// 11. Non-numeric coercion guards (strings, booleans, mixed)
-{
+test("Non-numeric coercion guards (strings, booleans, mixed)", () => {
     const dfStr = $df.dataFrame({ val: ["a", "b", "c"] });
     const strVal = (dfStr.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s;
     assert(strVal === 0 || Number.isNaN(strVal) || strVal === null, `std strings unexpected: ${strVal}`);
@@ -186,10 +174,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const dfMixed = $df.dataFrame({ val: [10, "bad", 20, null, 30] as any[] });
     const mixedVal = (dfMixed.select([$df.col("val").std().alias("s")]).toDicts() as any[])[0].s;
     assertApproxEqual(mixedVal, 10, 1e-6, "std mixed numeric and string");
-}
+});
 
-// 12. All TypedArray types + source buffer immutability
-{
+test("All TypedArray types + source buffer immutability", () => {
     const typedArrays: [string, any][] = [
         ["Int8Array", new Int8Array([10, 20, 30])],
         ["Uint8Array", new Uint8Array([10, 20, 30])],
@@ -207,17 +194,15 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
         assertApproxEqual(res[0].s, 10, 1e-5, `std on ${name}`);
         assertDeepEqual(Array.from(arr), snapshot, `${name} source buffer immutability`);
     }
-}
+});
 
-// 13. Empty DataFrame
-{
+test("Empty DataFrame", () => {
     const df = $df.dataFrame({ val: [] as number[] });
     const res = df.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assert(res.length === 0 || res[0].s === null || res[0].s === 0, "std empty DataFrame");
-}
+});
 
-// 14. Window function .over() (single partition, multi-partition, null keys, z-score, empty partition list)
-{
+test("Window function .over() (single partition, multi-partition, null keys, z-score, empty partition list)", () => {
     const df = $df.dataFrame([
         { g: "A", g2: 1, v: 10 },
         { g: "A", g2: 1, v: 20 },
@@ -251,10 +236,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     // Empty partition list .over([])
     const resEmptyOver = dfZ.withColumns({ s: $df.col("v").std().over([]) }).toDicts() as any[];
     assertApproxEqual(resEmptyOver[0].s, 10, 1e-6, "std over empty partition list");
-}
+});
 
-// 15. Unaliased column name preservation & chaining before/after std()
-{
+test("Unaliased column name preservation & chaining before/after std()", () => {
     const df = $df.dataFrame({ val: [2, 4, 4, 4, 5, 5, 7, 9] });
     const unaliased = df.select([$df.col("val").std()]);
     assertDeepEqual(unaliased.columns, ["val"], "std unaliased preserves column name");
@@ -263,10 +247,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
         $df.col("val").mul(2).std().add(1).round(4).alias("s")
     ]).toDicts() as any[];
     assertApproxEqual(chained[0].s, 2 * 2.1380899 + 1, 1e-3, "std chained before and after");
-}
+});
 
-// 16. Large column stress test (10,000 rows)
-{
+test("Large column stress test (10,000 rows)", () => {
     const n = 10000;
     const data = new Float64Array(n);
     for (let i = 0; i < n; i++) data[i] = i;
@@ -274,10 +257,9 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
     const expected = Math.sqrt((n * (n + 1)) / 12);
     const res = df.select([$df.col("val").std().alias("s")]).toDicts() as any[];
     assertApproxEqual(res[0].s, expected, 1e-6, "std 10,000 row stress test");
-}
+});
 
-// 17. Missing column throws
-{
+test("Missing column throws", () => {
     const df = $df.dataFrame({ val: [1, 2] });
     let threw = false;
     try {
@@ -286,4 +268,4 @@ console.log("Running columnExpressions/mixins/standardExpr/std.test.ts...");
         threw = true;
     }
     assert(threw, "std on missing column should throw");
-}
+});

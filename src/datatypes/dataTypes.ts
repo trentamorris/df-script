@@ -4,7 +4,6 @@ import {
     toValidFloat,
     toValidDecimal,
     toValidDate,
-    toValidBinary,
     toValidNumber,
     isArrayOrTypedArray,
     isObj,
@@ -65,7 +64,6 @@ export abstract class DataType<T = unknown> {
     get isUtf8(): boolean { return false; }
     get isObject(): boolean { return false; }
     get isNull(): boolean { return false; }
-    get isBinary(): boolean { return false; }
 }
 
 /**
@@ -286,17 +284,6 @@ export class Utf8Type extends DataType<string | null> {
 export const Utf8 = new Utf8Type();
 
 /**
- * `$df.Binary`: Binary datatype storing raw byte buffers (Uint8Array).
- */
-export class BinaryType extends DataType<Uint8Array | null> {
-    readonly name = "Binary";
-    override get isBinary(): boolean { return true; }
-    coerce(val: unknown): Uint8Array | null { return toValidBinary(val); }
-    allocate(size: number): (Uint8Array | null)[] { return new Array(size).fill(null); }
-}
-export const Binary = new BinaryType();
-
-/**
  * `$df.Null`: Null datatype representing columns containing only null values.
  */
 export class NullType extends DataType<null> {
@@ -468,6 +455,6 @@ export type RegisteredDataType =
     | Int8Type | Int16Type | Int32Type | Int64Type
     | UInt8Type | UInt16Type | UInt32Type | UInt64Type
     | Float32Type | Float64Type | DecimalType
-    | BooleanType | Utf8Type | BinaryType | NullType | ObjectType
+    | BooleanType | Utf8Type | NullType | ObjectType
     | DateType | DatetimeType | TimeType | DurationType
     | ArrayType<unknown> | StructType<RowRecord>;

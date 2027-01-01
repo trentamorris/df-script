@@ -1,7 +1,6 @@
 import { $df } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/spearmanCorr.test.ts...");
 
 const dfPerfPos = $df.dataFrame([
     { a: 1, b: 2 },
@@ -9,16 +8,14 @@ const dfPerfPos = $df.dataFrame([
     { a: 3, b: 200 }
 ]);
 
-// 1. Perfect positive monotonic correlation (+1.0)
-{
+test("Perfect positive monotonic correlation (+1.0)", () => {
     const res = dfPerfPos.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, 1, 1e-6, "perfect positive monotonic correlation");
-}
+});
 
-// 2. Perfect negative monotonic correlation (-1.0)
-{
+test("Perfect negative monotonic correlation (-1.0)", () => {
     const df = $df.dataFrame([
         { a: 1, b: 100 },
         { a: 2, b: 50 },
@@ -28,18 +25,16 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, -1, 1e-6, "perfect negative monotonic correlation");
-}
+});
 
-// 3. Numeric raw array / vector argument
-{
+test("Numeric raw array / vector argument", () => {
     const res = dfPerfPos.select([
         $df.col("a").spearmanCorr([100, 50, 10]).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, -1, 1e-6, "vector array spearmanCorr");
-}
+});
 
-// 4. Tied ranks (fractional rank assignment)
-{
+test("Tied ranks (fractional rank assignment)", () => {
     const df = $df.dataFrame([
         { a: 1, b: 10 },
         { a: 2, b: 20 },
@@ -50,10 +45,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, 1, 1e-6, "tied ranks correlation");
-}
+});
 
-// 5. All values tied / zero variance (constant column yields null)
-{
+test("All values tied / zero variance (constant column yields null)", () => {
     const df = $df.dataFrame([
         { a: 5, b: 10 },
         { a: 5, b: 20 },
@@ -65,10 +59,9 @@ const dfPerfPos = $df.dataFrame([
     ]).toDicts() as any[];
     assertEqual(res[0].c, null, "constant a yields null");
     assertEqual(res[0].self_const, null, "both constant yields null");
-}
+});
 
-// 6. Null values dropped via pairwise deletion
-{
+test("Null values dropped via pairwise deletion", () => {
     const df = $df.dataFrame([
         { a: 1, b: 10 },
         { a: null, b: 50 },
@@ -80,10 +73,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, 1, 1e-6, "null pair deletion in spearmanCorr");
-}
+});
 
-// 7. All nulls yields null
-{
+test("All nulls yields null", () => {
     const df = $df.dataFrame([
         { a: null, b: null },
         { a: null, b: null },
@@ -93,10 +85,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertEqual(res[0].c, null, "all nulls yield null");
-}
+});
 
-// 8. Fewer than 2 valid pairs (single row, 1 valid pair) yields null
-{
+test("Fewer than 2 valid pairs (single row, 1 valid pair) yields null", () => {
     const dfSingle = $df.dataFrame([{ a: 1, b: 10 }]);
     const resSingle = dfSingle.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
@@ -111,10 +102,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertEqual(resOneValid[0].c, null, "fewer than 2 valid pairs yields null");
-}
+});
 
-// 9. Exactly 2 distinct valid pairs yields +1 or -1
-{
+test("Exactly 2 distinct valid pairs yields +1 or -1", () => {
     const dfPos = $df.dataFrame([{ a: 1, b: 10 }, { a: 2, b: 20 }]);
     const resPos = dfPos.select([$df.col("a").spearmanCorr($df.col("b")).alias("c")]).toDicts() as any[];
     assertApproxEqual(resPos[0].c, 1, 1e-6, "2 pairs ascending -> +1");
@@ -122,10 +112,9 @@ const dfPerfPos = $df.dataFrame([
     const dfNeg = $df.dataFrame([{ a: 1, b: 20 }, { a: 2, b: 10 }]);
     const resNeg = dfNeg.select([$df.col("a").spearmanCorr($df.col("b")).alias("c")]).toDicts() as any[];
     assertApproxEqual(resNeg[0].c, -1, 1e-6, "2 pairs descending -> -1");
-}
+});
 
-// 10. NaN and +/-Infinity pairs dropped via pairwise deletion
-{
+test("NaN and +/-Infinity pairs dropped via pairwise deletion", () => {
     const df = $df.dataFrame([
         { a: 1, b: 10 },
         { a: NaN, b: 20 },
@@ -138,10 +127,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, 1, 1e-6, "NaN and +/-Infinity pairs dropped");
-}
+});
 
-// 11. Zero correlation (symmetric non-monotonic)
-{
+test("Zero correlation (symmetric non-monotonic)", () => {
     const df = $df.dataFrame({
         a: [-2, -1, 0, 1, 2],
         b: [4, 1, 0, 1, 4]
@@ -150,10 +138,9 @@ const dfPerfPos = $df.dataFrame([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertApproxEqual(res[0].c, 0, 1e-12, "symmetric non-monotonic yields 0");
-}
+});
 
-// 12. GroupBy aggregation with spearmanCorr
-{
+test("GroupBy aggregation with spearmanCorr", () => {
     const df = $df.dataFrame([
         { grp: "pos", a: 1, b: 10 },
         { grp: "pos", a: 2, b: 20 },
@@ -171,20 +158,18 @@ const dfPerfPos = $df.dataFrame([
     assertEqual(res[0].corr, null, "const group corr is null");
     assertApproxEqual(res[1].corr, -1, 1e-6, "neg group corr is -1");
     assertApproxEqual(res[2].corr, 1, 1e-6, "pos group corr is +1");
-}
+});
 
-// 13. Empty DataFrame with schema preserved
-{
+test("Empty DataFrame with schema preserved", () => {
     const dfEmpty = $df.dataFrame([{ a: 1, b: 1 }]).filter($df.col("a").eq(999));
     const res = dfEmpty.select([
         $df.col("a").spearmanCorr($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertEqual(res.length, 1, "empty agg returns 1 row");
     assertEqual(res[0].c, null, "empty DataFrame spearmanCorr yields null");
-}
+});
 
-// 14. Downstream expression chaining and over() window usage
-{
+test("Downstream expression chaining and over() window usage", () => {
     const resChained = dfPerfPos.select([
         $df.col("a").spearmanCorr($df.col("b")).mul(100).round().alias("c_pct")
     ]).toDicts() as any[];
@@ -201,4 +186,4 @@ const dfPerfPos = $df.dataFrame([
     ]).toDicts() as any[];
     assertApproxEqual(resWin[0].corr_over, 1, 1e-6, "over group p is +1");
     assertApproxEqual(resWin[2].corr_over, -1, 1e-6, "over group n is -1");
-}
+});

@@ -1,25 +1,23 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ s: ['{"a":1}'] });
 const colExpr = $df.col<string>("s");
 type SafeJsonParseOptions = NonNullable<Parameters<typeof colExpr.str.jsonDecode>[0]>;
 
-/** 1. jsonDecode() with no arguments returns ColumnExpr<unknown> */
-{
+testType("jsonDecode() with no arguments returns ColumnExpr<unknown>", () => {
     const expr = colExpr.str.jsonDecode();
     type _Test1 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
-}
+});
 
-/** 2. jsonDecode(options) returns ColumnExpr<unknown> */
-{
+testType("jsonDecode(options) returns ColumnExpr<unknown>", () => {
     const expr = colExpr.str.jsonDecode({ fallback: null, allowPrimitives: true });
     type _Test2 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
-}
+});
 
-/** 3. Valid SafeJsonParseOptions shape for standard JSON */
-{
+testType("Valid SafeJsonParseOptions shape for standard JSON", () => {
     const opts: SafeJsonParseOptions = {
         format: "json",
         allowPrimitives: true,
@@ -31,10 +29,9 @@ type SafeJsonParseOptions = NonNullable<Parameters<typeof colExpr.str.jsonDecode
     };
     const expr = colExpr.str.jsonDecode(opts);
     type _Test3 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
-}
+});
 
-/** 4. Valid SafeJsonParseOptions shape for NDJSON */
-{
+testType("Valid SafeJsonParseOptions shape for NDJSON", () => {
     const opts: SafeJsonParseOptions = {
         format: "ndjson",
         ndjson: {
@@ -45,16 +42,14 @@ type SafeJsonParseOptions = NonNullable<Parameters<typeof colExpr.str.jsonDecode
     };
     const expr = colExpr.str.jsonDecode(opts);
     type _Test4 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
-}
+});
 
-/** 5. DataFrame select accepts jsonDecode() expression */
-{
+testType("DataFrame select accepts jsonDecode() expression", () => {
     const selected = df.select(colExpr.str.jsonDecode().alias("out"));
     type _Test5 = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 6. jsonDecode({}) with empty options returns ColumnExpr<unknown> */
-{
+testType("jsonDecode({}) with empty options returns ColumnExpr<unknown>", () => {
     const expr = colExpr.str.jsonDecode({});
     type _Test6 = Expect<Equal<typeof expr, ColumnExpr<unknown>>>;
-}
+});

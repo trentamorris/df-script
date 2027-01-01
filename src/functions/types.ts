@@ -7,6 +7,7 @@ import type {
     IntoExpr,
     RowRecord,
     ScalarArg,
+    SplitOptions,
     StructFieldsArg
 } from "../types";
 import type { RegisteredDataType } from "../datatypes";
@@ -138,3 +139,18 @@ export type StructArg = StructFieldsArg | IntoExpr;
  * Accepts a column expression, scalar literal, array, or record object.
  */
 export type WhenArg = ComparisonArg | RowRecord | unknown[];
+
+/**
+ * Configuration options for `$df.readLines()`.
+ */
+export interface ReadLinesOptions<K extends string = "line">
+    extends Pick<SplitOptions, "asciiCaseInsensitive" | "inclusive" | "literal" | "mode"> {
+    /** Line delimiter string or regex pattern (when `literal: false`). @default "\\r?\\n" */
+    delimiter?: string;
+    /** Name of the output text column. @default "line" */
+    name?: K;
+    /** Maximum number of lines to return. */
+    nRows?: number;
+    /** Skip empty lines (`""`). @default false */
+    skipEmpty?: boolean;
+}

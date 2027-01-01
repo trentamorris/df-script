@@ -1,17 +1,14 @@
 import { test } from "../../testHelper";
 import { filterByMask } from "../../../src/utils/array";
 
-console.log("Running utils/array/filterByMask.test.ts...");
 
-/** 1. Filter by boolean array mask */
-test("1. Filter by boolean array mask", () => {
+test("Filter by boolean array mask", () => {
     if (JSON.stringify(filterByMask([10, 20, 30, 40], [true, false, true, false])) !== JSON.stringify([10, 30])) {
         throw new Error("filterByMask boolean array failed");
     }
 });
 
-/** 2. Filter by scalar boolean mask */
-test("2. Filter by scalar boolean mask", () => {
+test("Filter by scalar boolean mask", () => {
     if (JSON.stringify(filterByMask([1, 2, 3], true)) !== JSON.stringify([1, 2, 3])) {
         throw new Error("filterByMask scalar true failed");
     }
@@ -20,8 +17,7 @@ test("2. Filter by scalar boolean mask", () => {
     }
 });
 
-/** 3. Empty and null array inputs */
-test("3. Empty and null array inputs", () => {
+test("Empty and null array inputs", () => {
     if (JSON.stringify(filterByMask([], [true, true])) !== JSON.stringify([])) {
         throw new Error("filterByMask empty array failed");
     }
@@ -30,8 +26,7 @@ test("3. Empty and null array inputs", () => {
     }
 });
 
-/** 4. Nullify option */
-test("4. Nullify option", () => {
+test("Nullify option", () => {
     if (JSON.stringify(filterByMask([10, 20, 30, 40], [true, false, true, false], { nullify: true })) !== JSON.stringify([10, null, 30, null])) {
         throw new Error("filterByMask nullify option failed");
     }
@@ -40,8 +35,7 @@ test("4. Nullify option", () => {
     }
 });
 
-/** 5. TypedArray (Float64Array) filtering */
-test("5. TypedArray (Float64Array) filtering", () => {
+test("TypedArray (Float64Array) filtering", () => {
     const emptyTyped = filterByMask(new Float64Array(0), []);
     if (!(emptyTyped instanceof Float64Array) || emptyTyped.length !== 0) {
         throw new Error("filterByMask empty Float64Array failed");

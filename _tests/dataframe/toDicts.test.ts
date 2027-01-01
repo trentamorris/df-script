@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { DataFrame, DataTypeRegistry } from "df-script";
 
-console.log("Running dataframe/toDicts.test.ts...");
 
 const data = [
     { id: 1, name: "Alice" },
@@ -10,8 +9,7 @@ const data = [
 
 const df = new DataFrame(data);
 
-/** 1. Height, schema inference, and toDicts */
-test("1. Height, schema inference, and toDicts", () => {
+test("Height, schema inference, and toDicts", () => {
     if (df.height !== 2) {
         throw new Error(`Expected height 2, got ${df.height}`);
     }
@@ -30,28 +28,24 @@ test("1. Height, schema inference, and toDicts", () => {
     }
 });
 
-/** 2. Edge case: empty array constructor */
-test("2. Edge case: empty array constructor", () => {
+test("Edge case: empty array constructor", () => {
     const dfEmptyArr = new DataFrame([]);
     if (dfEmptyArr.height !== 0) throw new Error("Empty array constructor height != 0");
     if (Object.keys(dfEmptyArr.schema).length !== 0) throw new Error("Empty array schema should be empty");
 });
 
-/** 3. Edge case: empty object constructor */
-test("3. Edge case: empty object constructor", () => {
+test("Edge case: empty object constructor", () => {
     const dfEmptyObj = new DataFrame({});
     if (dfEmptyObj.height !== 0) throw new Error("Empty object constructor height != 0");
     if (Object.keys(dfEmptyObj.schema).length !== 0) throw new Error("Empty obj schema should be empty");
 });
 
-/** 4. Edge case: null input constructor fallback */
-test("4. Edge case: null input constructor fallback", () => {
+test("Edge case: null input constructor fallback", () => {
     const dfNullData = new DataFrame(null as any);
     if (dfNullData.height !== 0) throw new Error("Null data fallback height != 0");
 });
 
-/** 5. Explicit schema with partial/missing columns */
-test("5. Explicit schema with partial/missing columns", () => {
+test("Explicit schema with partial/missing columns", () => {
     const dfPartialSchema = new DataFrame<{ a: number; b: string | null }>([{ a: 1 } as any], {
         a: DataTypeRegistry.Int32,
         b: DataTypeRegistry.Utf8
@@ -61,16 +55,14 @@ test("5. Explicit schema with partial/missing columns", () => {
     if (dfPartialSchema._columns.b[0] !== null) throw new Error("Missing schema column should be null-padded");
 });
 
-/** 6. toArray on populated DataFrame column */
-test("6. toArray on populated DataFrame column", () => {
+test("toArray on populated DataFrame column", () => {
     const resArray = df.toArray("name");
     if (!Array.isArray(resArray) || resArray.length !== 2 || resArray[0] !== "Alice") {
         throw new Error("toArray string column mismatch");
     }
 });
 
-/** 7. toArray on empty DataFrame with defined column */
-test("7. toArray on empty DataFrame with defined column", () => {
+test("toArray on empty DataFrame with defined column", () => {
     const dfEmptyWithCols = new DataFrame({ id: [] });
     const emptyArrRes = dfEmptyWithCols.toArray("id");
     if (!Array.isArray(emptyArrRes) || emptyArrRes.length !== 0) {
@@ -78,8 +70,7 @@ test("7. toArray on empty DataFrame with defined column", () => {
     }
 });
 
-/** 8. toArray on empty DataFrame with non-existent column throws ColumnNotFoundError */
-test("8. toArray on empty DataFrame with non-existent column throws ColumnNotFoundError", () => {
+test("toArray on empty DataFrame with non-existent column throws ColumnNotFoundError", () => {
     const dfEmptyArr = new DataFrame([]);
     let threwMissingOnEmpty = false;
     try {

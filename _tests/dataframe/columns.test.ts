@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running dataframe/columns.test.ts...");
 
 const df = $df.dataFrame({
     a: [1, 2],
@@ -9,8 +8,7 @@ const df = $df.dataFrame({
     c: [true, false]
 });
 
-/** 1. Check array of column names */
-test("1. Check array of column names", () => {
+test("Check array of column names", () => {
     const cols = df.columns;
     if (!Array.isArray(cols) || cols.length !== 3) {
         throw new Error("Expected columns to be an array of length 3");
@@ -20,8 +18,7 @@ test("1. Check array of column names", () => {
     }
 });
 
-/** 2. Empty DataFrame columns */
-test("2. Empty DataFrame columns", () => {
+test("Empty DataFrame columns", () => {
     const emptyDf = $df.dataFrame({ x: [], y: [] });
     if (emptyDf.columns.length !== 2 || emptyDf.columns[0] !== "x" || emptyDf.columns[1] !== "y") {
         throw new Error("Empty DataFrame columns mismatch");

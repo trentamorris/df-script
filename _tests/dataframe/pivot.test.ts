@@ -1,10 +1,8 @@
 import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 
-console.log("Running pivot tests...");
 
-/** 1. Basic pivot */
-test("1. Basic pivot", () => {
+test("Basic pivot", () => {
 
     const df = new DataFrame([
         { year: 2020, month: "Jan", sales: 100 },
@@ -25,8 +23,7 @@ test("1. Basic pivot", () => {
     if (!y2021 || y2021.Jan !== 200 || y2021.Feb !== 250) throw new Error("2021 pivoted values mismatch");
 });
 
-/** 2. null index key — forms its own distinct row */
-test("2. null index key — forms its own distinct row", () => {
+test("null index key — forms its own distinct row", () => {
     // Previously null hashed to "" which could merge it with other rows.
     // Now null → "v:null" so it is correctly isolated as its own pivot row.
 
@@ -49,8 +46,7 @@ test("2. null index key — forms its own distinct row", () => {
     if (!xRow || xRow.A !== 30 || xRow.B !== 40) throw new Error("'X' index row values wrong");
 });
 
-/** 3. null vs empty string index — distinct rows */
-test("3. null vs empty string index — distinct rows", () => {
+test("null vs empty string index — distinct rows", () => {
     // null → "v:null", "" → "s:" — must produce separate index rows.
 
     const dfMixedIdx = new DataFrame([
@@ -69,8 +65,7 @@ test("3. null vs empty string index — distinct rows", () => {
     if (!mEmptyRow || mEmptyRow.A !== 2) throw new Error("empty-string index pivot value wrong");
 });
 
-/** 4. null vs string "null" index — distinct rows */
-test("4. null vs string \"null\" index — distinct rows", () => {
+test("null vs string \"null\" index — distinct rows", () => {
     // null → "v:null", "null" (string) → "s:null" — must not collide.
 
     const dfStrNull = new DataFrame([
@@ -89,8 +84,7 @@ test("4. null vs string \"null\" index — distinct rows", () => {
     if (!sStrNullRow || sStrNullRow.A !== 6) throw new Error("string 'null' index pivot value wrong");
 });
 
-/** 5. Multi-key index with partial nulls */
-test("5. Multi-key index with partial nulls", () => {
+test("Multi-key index with partial nulls", () => {
     // (a=1, b=null) and (a=1, b=2) must be distinct index rows.
 
     const dfMulti = new DataFrame([
@@ -109,8 +103,7 @@ test("5. Multi-key index with partial nulls", () => {
     if (!twoIdx  || twoIdx.X  !== 20) throw new Error("Multi-key (1,2) index pivot value wrong");
 });
 
-/** 6. Unmatched pivot cells filled with null */
-test("6. Unmatched pivot cells filled with null", () => {
+test("Unmatched pivot cells filled with null", () => {
     // A pivot column that only exists for one index row should be null for others.
 
     const dfSparse = new DataFrame([
@@ -129,8 +122,7 @@ test("6. Unmatched pivot cells filled with null", () => {
     if (!bRow || bRow.Y !== 2 || bRow.X !== null) throw new Error("Sparse pivot row B wrong");
 });
 
-/** 7. Empty DataFrame pivot */
-test("7. Empty DataFrame pivot", () => {
+test("Empty DataFrame pivot", () => {
     const dfEmpty = new DataFrame([]);
     const dfEmptyPivot = dfEmpty.pivot({ index: "a", columns: "b", values: "c" });
     if (dfEmptyPivot.height !== 0 || dfEmptyPivot.width !== 0) {
@@ -138,8 +130,7 @@ test("7. Empty DataFrame pivot", () => {
     }
 });
 
-/** 8. Numeric and Date pivot column keys */
-test("8. Numeric and Date pivot column keys", () => {
+test("Numeric and Date pivot column keys", () => {
     const dfNumCols = new DataFrame([
         { grp: "item1", quarter: 1, amount: 100 },
         { grp: "item1", quarter: 2, amount: 200 },
@@ -175,8 +166,7 @@ test("8. Numeric and Date pivot column keys", () => {
     }
 });
 
-/** 9. Multi-index with 3 columns and Date values */
-test("9. Multi-index with 3 columns and Date values", () => {
+test("Multi-index with 3 columns and Date values", () => {
     const d1 = new Date("2023-01-01");
     const d2 = new Date("2023-06-01");
     const dfMultiDate = new DataFrame([
@@ -199,8 +189,7 @@ test("9. Multi-index with 3 columns and Date values", () => {
     }
 });
 
-/** 10. Single row DataFrame */
-test("10. Single row DataFrame", () => {
+test("Single row DataFrame", () => {
     const df = new DataFrame([{ k: "only", c: "colA", v: 42 }]);
     const pivoted = df.pivot({ index: "k", columns: "c", values: "v" });
     if (pivoted.height !== 1 || pivoted.width !== 2) {
@@ -212,8 +201,7 @@ test("10. Single row DataFrame", () => {
     }
 });
 
-/** 11. Duplicate (index, column) pairs — last value wins */
-test("11. Duplicate (index, column) pairs — last value wins", () => {
+test("Duplicate (index, column) pairs — last value wins", () => {
     const df = new DataFrame([
         { idx: "A", col: "X", val: 1 },
         { idx: "A", col: "X", val: 2 },
@@ -229,8 +217,7 @@ test("11. Duplicate (index, column) pairs — last value wins", () => {
     }
 });
 
-/** 12. Missing index column throws */
-test("12. Missing index column throws", () => {
+test("Missing index column throws", () => {
     const df = new DataFrame([{ a: 1, b: "x", c: 10 }]);
     let threw = false;
     try {
@@ -241,8 +228,7 @@ test("12. Missing index column throws", () => {
     if (!threw) throw new Error("Expected pivot to throw for missing index column");
 });
 
-/** 13. Missing pivot column throws */
-test("13. Missing pivot column throws", () => {
+test("Missing pivot column throws", () => {
     const df = new DataFrame([{ a: 1, b: "x", c: 10 }]);
     let threw = false;
     try {
@@ -253,8 +239,7 @@ test("13. Missing pivot column throws", () => {
     if (!threw) throw new Error("Expected pivot to throw for missing pivot column");
 });
 
-/** 14. Missing values column throws */
-test("14. Missing values column throws", () => {
+test("Missing values column throws", () => {
     const df = new DataFrame([{ a: 1, b: "x", c: 10 }]);
     let threw = false;
     try {
@@ -265,8 +250,7 @@ test("14. Missing values column throws", () => {
     if (!threw) throw new Error("Expected pivot to throw for missing values column");
 });
 
-/** 15. Empty DataFrame does not throw even for missing column names */
-test("15. Empty DataFrame does not throw even for missing column names", () => {
+test("Empty DataFrame does not throw even for missing column names", () => {
     const df = new DataFrame([]);
     const pivoted = df.pivot({ index: "missingIdx", columns: "missingCol", values: "missingVal" });
     if (pivoted.height !== 0 || pivoted.width !== 0) {
@@ -274,8 +258,7 @@ test("15. Empty DataFrame does not throw even for missing column names", () => {
     }
 });
 
-/** 16. Special values in values column: NaN, Infinity, -Infinity, 0, -0, false, "" */
-test("16. Special values in values column", () => {
+test("Special values in values column", () => {
     const dfNum = new DataFrame([
         { k: "row1", c: "nan", v: NaN },
         { k: "row1", c: "inf", v: Infinity },
@@ -299,8 +282,7 @@ test("16. Special values in values column", () => {
     if (rowStr.emptyStr !== "") throw new Error(`Expected empty string, got ${rowStr.emptyStr}`);
 });
 
-/** 17. Boolean pivot column keys */
-test("17. Boolean pivot column keys", () => {
+test("Boolean pivot column keys", () => {
     const df = new DataFrame([
         { id: 1, flag: true, val: "yes" },
         { id: 1, flag: false, val: "no" },
@@ -317,8 +299,7 @@ test("17. Boolean pivot column keys", () => {
     }
 });
 
-/** 18. Unicode and special characters in column names and index values */
-test("18. Unicode and special characters in column names and index values", () => {
+test("Unicode and special characters in column names and index values", () => {
     const df = new DataFrame([
         { grp: "café 🚀", col: "日本語", val: 10 },
         { grp: "café 🚀", col: "a.b/c:d e", val: 20 },
@@ -339,8 +320,7 @@ test("18. Unicode and special characters in column names and index values", () =
     }
 });
 
-/** 19. All null values in values column */
-test("19. All null values in values column", () => {
+test("All null values in values column", () => {
     const df = new DataFrame([
         { k: "a", c: "x", v: null },
         { k: "b", c: "y", v: null },
@@ -353,8 +333,7 @@ test("19. All null values in values column", () => {
     if (!b || b.x !== null || b.y !== null) throw new Error("Row b should be all null");
 });
 
-/** 20. null and undefined in pivot column (normalized to null) */
-test("20. null and undefined in pivot column", () => {
+test("null and undefined in pivot column", () => {
     const df = new DataFrame([
         { k: "a", c: null, v: 1 },
         { k: "a", c: undefined, v: 2 },
@@ -367,8 +346,7 @@ test("20. null and undefined in pivot column", () => {
     }
 });
 
-/** 21. BigInt values in values column (preserved as stored by DataFrame) */
-test("21. BigInt values in values column", () => {
+test("BigInt values in values column", () => {
     const big1 = BigInt("9007199254740993");
     const big2 = BigInt("123456789012345678901234567890");
     const df = new DataFrame([
@@ -388,8 +366,7 @@ test("21. BigInt values in values column", () => {
     }
 });
 
-/** 22. All rows share the same index key */
-test("22. All rows share the same index key", () => {
+test("All rows share the same index key", () => {
     const df = new DataFrame([
         { k: "same", c: "c1", v: 10 },
         { k: "same", c: "c2", v: 20 },
@@ -405,8 +382,7 @@ test("22. All rows share the same index key", () => {
     }
 });
 
-/** 23. All rows share the same pivot column value */
-test("23. All rows share the same pivot column value", () => {
+test("All rows share the same pivot column value", () => {
     const df = new DataFrame([
         { k: "r1", c: "only", v: 1 },
         { k: "r2", c: "only", v: 2 },
@@ -422,8 +398,7 @@ test("23. All rows share the same pivot column value", () => {
     }
 });
 
-/** 24. Preserves first-seen order of index rows and pivot columns */
-test("24. Preserves first-seen order of index rows and pivot columns", () => {
+test("Preserves first-seen order of index rows and pivot columns", () => {
     const df = new DataFrame([
         { k: "second", c: "Z", v: 1 },
         { k: "first", c: "A", v: 2 },
@@ -441,8 +416,7 @@ test("24. Preserves first-seen order of index rows and pivot columns", () => {
     }
 });
 
-/** 25. Multi-key index passed as 3-element array */
-test("25. Multi-key index passed as 3-element array", () => {
+test("Multi-key index passed as 3-element array", () => {
     const df = new DataFrame([
         { a: "x", b: 1, c: true, col: "P", val: 100 },
         { a: "x", b: 1, c: false, col: "P", val: 200 },
@@ -459,8 +433,7 @@ test("25. Multi-key index passed as 3-element array", () => {
     if (!rFalse || rFalse.P !== 200 || rFalse.Q !== null) throw new Error("rFalse mismatch");
 });
 
-/** 26. Pivot does not mutate the original DataFrame */
-test("26. Pivot does not mutate the original DataFrame", () => {
+test("Pivot does not mutate the original DataFrame", () => {
     const df = new DataFrame([
         { k: "a", c: "x", v: 1 },
         { k: "b", c: "y", v: 2 },
@@ -477,8 +450,7 @@ test("26. Pivot does not mutate the original DataFrame", () => {
     }
 });
 
-/** 27. Duplicate (index, column) where later value is null overwrites earlier non-null value */
-test("27. Duplicate (index, column) with trailing null overwrites earlier value", () => {
+test("Duplicate (index, column) with trailing null overwrites earlier value", () => {
     const df = new DataFrame([
         { k: "a", c: "x", v: 99 },
         { k: "a", c: "x", v: null },
@@ -491,8 +463,7 @@ test("27. Duplicate (index, column) with trailing null overwrites earlier value"
 });
 
 
-/** 28. Cross-type collisions in index: literal "v:null" vs null */
-test("28. Literal 'v:null' vs actual null in index", () => {
+test("Literal 'v:null' vs actual null in index", () => {
     const df = new DataFrame([
         { grp: null, col: "A", val: 1 },
         { grp: "v:null", col: "A", val: 2 },
@@ -508,8 +479,7 @@ test("28. Literal 'v:null' vs actual null in index", () => {
     if (!litRow || litRow.A !== 2) throw new Error("'v:null' row mismatch");
 });
 
-/** 29. Composite-key delimiter injection (|, ,, :, \\0) */
-test("29. Composite-key delimiter injection", () => {
+test("Composite-key delimiter injection", () => {
     const delimiters = ["|", ",", ":", "\0"];
     for (const d of delimiters) {
         const df = new DataFrame([
@@ -523,8 +493,7 @@ test("29. Composite-key delimiter injection", () => {
     }
 });
 
-/** 30. Swapped multi-key order produces distinct rows */
-test("30. Swapped multi-key order produces distinct rows", () => {
+test("Swapped multi-key order produces distinct rows", () => {
     const df = new DataFrame([
         { a: "x", b: "y", col: "C", val: 1 },
         { a: "y", b: "x", col: "C", val: 2 },
@@ -541,8 +510,7 @@ test("30. Swapped multi-key order produces distinct rows", () => {
     }
 });
 
-/** 31. Special numeric index keys: NaN groups together, 0 and -0 group together */
-test("31. Special numeric index keys (NaN, 0 vs -0)", () => {
+test("Special numeric index keys (NaN, 0 vs -0)", () => {
     const dfNaN = new DataFrame([
         { k: NaN, c: "A", v: 1 },
         { k: NaN, c: "B", v: 2 },
@@ -560,8 +528,7 @@ test("31. Special numeric index keys (NaN, 0 vs -0)", () => {
     if (row.A !== 10 || row.B !== 20) throw new Error("0/-0 grouped values mismatch");
 });
 
-/** 32. Date index keys: same timestamp groups together, Invalid Date */
-test("32. Date index keys (same timestamp & Invalid Date)", () => {
+test("Date index keys (same timestamp & Invalid Date)", () => {
     const dfSame = new DataFrame([
         { d: new Date(1000), c: "A", v: 1 },
         { d: new Date(1000), c: "B", v: 2 },
@@ -579,8 +546,7 @@ test("32. Date index keys (same timestamp & Invalid Date)", () => {
     if (pInv.height !== 1) throw new Error(`Expected Invalid Date rows to group into 1 row, got ${pInv.height}`);
 });
 
-/** 33. Distinct objects in index */
-test("33. Distinct objects in index", () => {
+test("Distinct objects in index", () => {
     const df = new DataFrame([
         { obj: { id: 1 }, c: "A", v: 10 },
         { obj: { id: 2 }, c: "A", v: 20 },
@@ -592,8 +558,7 @@ test("33. Distinct objects in index", () => {
 });
 
 
-/** 34. Prototype-property pivot column values */
-test("34. Prototype-property pivot column values", () => {
+test("Prototype-property pivot column values", () => {
     const df = new DataFrame([
         { k: "r1", c: "constructor", v: 2 },
         { k: "r1", c: "toString", v: 3 },
@@ -607,8 +572,7 @@ test("34. Prototype-property pivot column values", () => {
     }
 });
 
-/** 35. Empty string as a pivot column value */
-test("35. Empty string as a pivot column value", () => {
+test("Empty string as a pivot column value", () => {
     const df = new DataFrame([
         { k: "a", c: "", v: 42 },
         { k: "b", c: "other", v: 7 },
@@ -624,8 +588,7 @@ test("35. Empty string as a pivot column value", () => {
     }
 });
 
-/** 36. Pivot column value equals index column name (last-write overwrites index) */
-test("36. Pivot column value equals index column name", () => {
+test("Pivot column value equals index column name", () => {
     const df = new DataFrame([
         { id: "r1", k: "id", v: 99 },
         { id: "r1", k: "other", v: 1 },
@@ -638,8 +601,7 @@ test("36. Pivot column value equals index column name", () => {
     }
 });
 
-/** 37. JS integer-like pivot column keys (10, 2, 1) */
-test("37. JS integer-like pivot column keys (10, 2, 1)", () => {
+test("JS integer-like pivot column keys (10, 2, 1)", () => {
     const df = new DataFrame([
         { k: "a", c: "10", v: 10 },
         { k: "a", c: "2", v: 2 },
@@ -656,8 +618,7 @@ test("37. JS integer-like pivot column keys (10, 2, 1)", () => {
 });
 
 
-/** 38. Partial missing column in multi-key index throws */
-test("38. Partial missing column in multi-key index throws", () => {
+test("Partial missing column in multi-key index throws", () => {
     const df = new DataFrame([{ a: 1, b: "x", c: 10 }]);
     let threw = false;
     try {
@@ -668,8 +629,7 @@ test("38. Partial missing column in multi-key index throws", () => {
     if (!threw) throw new Error("Expected pivot to throw for partial missing index column");
 });
 
-/** 39. Empty index array groups all rows into one row */
-test("39. Empty index array", () => {
+test("Empty index array", () => {
     const df = new DataFrame([
         { c: "X", v: 1 },
         { c: "Y", v: 2 },
@@ -682,8 +642,7 @@ test("39. Empty index array", () => {
     if (row.X !== 1 || row.Y !== 2) throw new Error("Empty index array values mismatch");
 });
 
-/** 40. Duplicate column inside index array */
-test("40. Duplicate column inside index array", () => {
+test("Duplicate column inside index array", () => {
     const df = new DataFrame([
         { a: 1, b: "X", c: 10 },
         { a: 2, b: "Y", c: 20 },
@@ -694,8 +653,7 @@ test("40. Duplicate column inside index array", () => {
     }
 });
 
-/** 41. Single-element array index matches string index */
-test("41. Single-element array index matches string index", () => {
+test("Single-element array index matches string index", () => {
     const df = new DataFrame([
         { year: 2020, month: "Jan", sales: 100 },
         { year: 2021, month: "Feb", sales: 200 },
@@ -707,8 +665,7 @@ test("41. Single-element array index matches string index", () => {
     }
 });
 
-/** 42. Overlapping role arguments (columns === values) */
-test("42. Overlapping role arguments (columns === values)", () => {
+test("Overlapping role arguments (columns === values)", () => {
     const df = new DataFrame([
         { id: "r1", x: "A" },
         { id: "r2", x: "B" },
@@ -723,8 +680,7 @@ test("42. Overlapping role arguments (columns === values)", () => {
     }
 });
 
-/** 43. 0-row DataFrame with defined columns */
-test("43. 0-row DataFrame with defined columns", () => {
+test("0-row DataFrame with defined columns", () => {
     const df = new DataFrame({ a: [], b: [], c: [] });
     const pivoted = df.pivot({ index: "a", columns: "b", values: "c" });
     if (pivoted.height !== 0 || pivoted.width !== 0) {
@@ -732,8 +688,7 @@ test("43. 0-row DataFrame with defined columns", () => {
     }
 });
 
-/** 44. Extra unused columns are dropped cleanly */
-test("44. Extra unused columns are dropped cleanly", () => {
+test("Extra unused columns are dropped cleanly", () => {
     const df = new DataFrame([
         { id: 1, col: "A", val: 10, extra1: "foo", extra2: 999 },
         { id: 1, col: "B", val: 20, extra1: "bar", extra2: 888 },
@@ -745,8 +700,7 @@ test("44. Extra unused columns are dropped cleanly", () => {
 });
 
 
-/** 45. undefined in index is normalized to null */
-test("45. undefined in index", () => {
+test("undefined in index", () => {
     const df = new DataFrame([
         { grp: undefined, col: "A", val: 1 },
         { grp: null, col: "B", val: 2 },
@@ -759,8 +713,7 @@ test("45. undefined in index", () => {
     if (row.A !== 1 || row.B !== 2) throw new Error("undefined/null index row values mismatch");
 });
 
-/** 46. Trailing undefined in values overwrites earlier non-null value (as null) */
-test("46. Trailing undefined in values overwrites earlier value", () => {
+test("Trailing undefined in values overwrites earlier value", () => {
     const df = new DataFrame([
         { k: "a", c: "x", v: 42 },
         { k: "a", c: "x", v: undefined },
@@ -772,8 +725,7 @@ test("46. Trailing undefined in values overwrites earlier value", () => {
     }
 });
 
-/** 47. Output schema propagates value column type to pivoted columns */
-test("47. Output schema propagates value column type", () => {
+test("Output schema propagates value column type", () => {
     const df = new DataFrame([
         { k: "a", c: "x", v: 10 },
         { k: "b", c: "y", v: 20 },
@@ -784,8 +736,7 @@ test("47. Output schema propagates value column type", () => {
     }
 });
 
-/** 48. Nested objects and arrays in values survive intact */
-test("48. Nested objects and arrays in values survive intact", () => {
+test("Nested objects and arrays in values survive intact", () => {
     const nestedObj = { inner: [1, 2, 3] };
     const dfObj = new DataFrame([{ k: "r1", c: "obj", v: nestedObj }]);
     const rowObj = (dfObj.pivot({ index: "k", columns: "c", values: "v" }).toDicts() as any[])[0];
@@ -802,8 +753,7 @@ test("48. Nested objects and arrays in values survive intact", () => {
 });
 
 
-/** 49. Wide pivot correctness test (200 unique pivot columns) */
-test("49. Wide pivot correctness test (200 unique pivot columns)", () => {
+test("Wide pivot correctness test (200 unique pivot columns)", () => {
     const n = 200;
     const ids = new Array(n);
     const cols = new Array(n);
@@ -824,4 +774,3 @@ test("49. Wide pivot correctness test (200 unique pivot columns)", () => {
     }
 });
 
-console.log("✓ pivot tests passed!");

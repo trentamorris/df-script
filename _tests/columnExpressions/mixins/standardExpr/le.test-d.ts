@@ -1,6 +1,7 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
@@ -8,31 +9,26 @@ const boolCol = $df.col<boolean>("b");
 
 const res1 = numCol.le(10);
 
-/** 1. Accepts scalar literal */
-{
+testType("Accepts scalar literal", () => {
     type _Test1_Scalar = Expect<Equal<typeof res1, ColumnExpr<any>>>;
-}
+});
 
-/** 2. Accepts ColumnExpr */
-{
+testType("Accepts ColumnExpr", () => {
     const res2 = numCol.le($df.col<number>("b"));
     type _Test2_Expr = Expect<Equal<typeof res1, typeof res2>>;
-}
+});
 
-/** 3. Supports chaining with alias() */
-{
+testType("Supports chaining with alias()", () => {
     const aliased = numCol.le(10).alias("out");
     type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<any>>>;
-}
+});
 
-/** 4. Negative: missing required argument */
-{
+testType("Negative: missing required argument", () => {
     // @ts-expect-error - le() requires an argument
     numCol.le();
-}
+});
 
-/** 5. Accepts other ComparisonArg scalar types (string, boolean, Date, bigint, null) */
-{
+testType("Accepts other ComparisonArg scalar types (string, boolean, Date, bigint, null)", () => {
     const strRes = $df.col<string>("a").le("z");
     const boolRes = boolCol.le(true);
     const dateRes = $df.col<Date>("a").le(new Date());
@@ -44,4 +40,4 @@ const res1 = numCol.le(10);
     type _Test5_Date = Expect<Equal<typeof dateRes, ColumnExpr<boolean>>>;
     type _Test5_Bigint = Expect<Equal<typeof bigintRes, ColumnExpr<boolean>>>;
     type _Test5_Null = Expect<Equal<typeof nullRes, ColumnExpr<boolean>>>;
-}
+});

@@ -23,7 +23,7 @@ import type { RowRecord, DataFrameSchema, DataFrameDataArg, StrictOptions } from
 export function dataFrame<T extends RowRecord = RowRecord>(
     data: DataFrameDataArg<T>,
     schema?: DataFrameSchema,
-    options?: StrictOptions
+    options: StrictOptions = {}
 ): DataFrame<T> {
     return new DataFrame<T>(data, schema, undefined, options);
 }

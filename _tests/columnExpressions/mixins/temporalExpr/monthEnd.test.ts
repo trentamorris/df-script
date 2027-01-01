@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/monthEnd.test.ts...");
 
-/** 1. monthEnd */
-test("1. monthEnd", () => {
+test("monthEnd", () => {
     const df = $df.dataFrame([
         { date: "2024-02-15" },
         { date: "2023-03-15" },
@@ -17,8 +15,7 @@ test("1. monthEnd", () => {
     if (res[2].m_end !== null) throw new Error("null expected null");
 });
 
-/** 2. monthEnd handles undefined and Invalid Date as null */
-test("2. monthEnd handles undefined and Invalid Date as null", () => {
+test("monthEnd handles undefined and Invalid Date as null", () => {
     const df = $df.dataFrame([
         { date: undefined },
         { date: new Date("invalid") }
@@ -29,8 +26,7 @@ test("2. monthEnd handles undefined and Invalid Date as null", () => {
     if (res[1].m_end !== null) throw new Error(`Expected null for Invalid Date, got ${res[1].m_end}`);
 });
 
-/** 3. monthEnd handles epoch and pre-1970 dates */
-test("3. monthEnd handles epoch and pre-1970 dates", () => {
+test("monthEnd handles epoch and pre-1970 dates", () => {
     const df = $df.dataFrame([
         { date: "1970-01-01T00:00:00Z" },
         { date: "1969-12-01T12:00:00Z" },
@@ -43,8 +39,7 @@ test("3. monthEnd handles epoch and pre-1970 dates", () => {
     if (res[2].m_end.toISOString() !== "1968-02-29T00:00:00.000Z") throw new Error("Pre-1970 leap Feb mismatch");
 });
 
-/** 4. monthEnd covers leap vs non-leap Feb and year boundaries */
-test("4. monthEnd covers leap vs non-leap Feb and year boundaries", () => {
+test("monthEnd covers leap vs non-leap Feb and year boundaries", () => {
     const df = $df.dataFrame([
         { date: "2024-01-01" },
         { date: "2024-02-29" },
@@ -68,22 +63,19 @@ test("4. monthEnd covers leap vs non-leap Feb and year boundaries", () => {
     }
 });
 
-/** 5. monthEnd on empty DataFrame */
-test("5. monthEnd on empty DataFrame", () => {
+test("monthEnd on empty DataFrame", () => {
     const df = $df.dataFrame([], { date: $df.Date });
     const res = df.select([$df.col("date").dt.monthEnd().alias("m_end")]).toDicts();
     if (res.length !== 0) throw new Error(`Expected 0 rows, got ${res.length}`);
 });
 
-/** 6. monthEnd on all-null column */
-test("6. monthEnd on all-null column", () => {
+test("monthEnd on all-null column", () => {
     const df = $df.dataFrame([{ date: null }, { date: null }], { date: $df.Date });
     const res = df.select([$df.col("date").dt.monthEnd().alias("m_end")]).toDicts() as any[];
     if (res[0].m_end !== null || res[1].m_end !== null) throw new Error("Expected all nulls");
 });
 
-/** 7. monthEnd chaining with withColumns and alias */
-test("7. monthEnd chaining with withColumns and alias", () => {
+test("monthEnd chaining with withColumns and alias", () => {
     const df = $df.dataFrame([{ date: "2024-02-15" }], { date: $df.Date });
     const res = df.withColumns([
         $df.col("date").dt.monthEnd().alias("m_end"),

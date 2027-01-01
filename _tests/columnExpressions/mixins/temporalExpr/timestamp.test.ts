@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/timestamp.test.ts...");
 
-/** 1. timestamp in seconds */
-test("1. timestamp in seconds", () => {
+test("timestamp in seconds", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: null }
@@ -19,8 +17,7 @@ test("1. timestamp in seconds", () => {
     if (res[1].epoch_s !== null) throw new Error("timestamp null mismatch");
 });
 
-/** 2. timestamp in milliseconds */
-test("2. timestamp in milliseconds", () => {
+test("timestamp in milliseconds", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: null }
@@ -35,8 +32,7 @@ test("2. timestamp in milliseconds", () => {
     if (res[1].epoch_ms !== null) throw new Error("timestamp null mismatch");
 });
 
-/** 3. timestamp in microseconds */
-test("3. timestamp in microseconds", () => {
+test("timestamp in microseconds", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: null }
@@ -51,8 +47,7 @@ test("3. timestamp in microseconds", () => {
     if (res[1].epoch_us !== null) throw new Error("timestamp null mismatch");
 });
 
-/** 4. timestamp in nanoseconds */
-test("4. timestamp in nanoseconds", () => {
+test("timestamp in nanoseconds", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: null }

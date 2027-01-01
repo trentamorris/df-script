@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df, DataFrame, DataTypeRegistry } from "df-script";
 
-console.log("Running dataframe/withRowIndex.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", age: 30 },
@@ -9,8 +8,7 @@ const df = new DataFrame([
     { name: "Charlie", age: 35 }
 ]);
 
-/** 1. Basic usage: defaults to "index" and offset 0 */
-test("1. Basic usage: defaults to \"index\" and offset 0", () => {
+test("Basic usage: defaults to \"index\" and offset 0", () => {
     const dfIndex = df.withRowIndex();
     if (dfIndex.height !== 3) throw new Error("Expected height 3");
     const schemaIndex = dfIndex.schema;
@@ -25,8 +23,7 @@ test("1. Basic usage: defaults to \"index\" and offset 0", () => {
     }
 });
 
-/** 2. Custom name and custom offset */
-test("2. Custom name and custom offset", () => {
+test("Custom name and custom offset", () => {
     const dfOffset = df.withRowIndex("row_nr", 10);
     const colsOffset = dfOffset.columns;
     if (colsOffset[0] !== "row_nr") throw new Error("Expected custom name 'row_nr'");
@@ -36,8 +33,7 @@ test("2. Custom name and custom offset", () => {
     }
 });
 
-/** 3. Overwriting existing column */
-test("3. Overwriting existing column", () => {
+test("Overwriting existing column", () => {
     const dfOverwrite = df.withRowIndex("name", 1);
     const colsOverwrite = dfOverwrite.columns;
     if (colsOverwrite[0] !== "name" || colsOverwrite[1] !== "age") {
@@ -49,8 +45,7 @@ test("3. Overwriting existing column", () => {
     }
 });
 
-/** 4. Preserves UInt32 schema dtype and exact index values */
-test("4. Preserves UInt32 schema dtype and exact index values", () => {
+test("Preserves UInt32 schema dtype and exact index values", () => {
     const res = df.withRowIndex("idx", 0);
     if (res.schema.idx !== DataTypeRegistry.UInt32) {
         throw new Error(`Expected UInt32 schema, got ${String(res.schema.idx)}`);
@@ -61,8 +56,7 @@ test("4. Preserves UInt32 schema dtype and exact index values", () => {
     }
 });
 
-/** 5. Overwriting existing non-first column updates schema to UInt32 */
-test("5. Overwriting existing non-first column updates schema to UInt32", () => {
+test("Overwriting existing non-first column updates schema to UInt32", () => {
     const res = df.withRowIndex("age", 5);
     if (res.schema.age !== DataTypeRegistry.UInt32) {
         throw new Error(`Expected overwritten age schema to be UInt32, got ${String(res.schema.age)}`);
@@ -76,8 +70,7 @@ test("5. Overwriting existing non-first column updates schema to UInt32", () => 
     }
 });
 
-/** 6. Empty 0-row DataFrame with schema retains UInt32 index schema */
-test("6. Empty 0-row DataFrame with schema retains UInt32 index schema", () => {
+test("Empty 0-row DataFrame with schema retains UInt32 index schema", () => {
     const emptyDf = new DataFrame({ a: [], b: [] });
     const schemaBefore = emptyDf.schema;
     const res = emptyDf.withRowIndex("idx", 10);
@@ -98,8 +91,7 @@ test("6. Empty 0-row DataFrame with schema retains UInt32 index schema", () => {
     }
 });
 
-/** 7. Single-row DataFrame */
-test("7. Single-row DataFrame", () => {
+test("Single-row DataFrame", () => {
     const single = new DataFrame([{ x: "only" }]);
     const res = single.withRowIndex("i", 42);
     if (res.height !== 1 || res.schema.i !== DataTypeRegistry.UInt32) {
@@ -111,8 +103,7 @@ test("7. Single-row DataFrame", () => {
     }
 });
 
-/** 8. Does not mutate original DataFrame */
-test("8. Does not mutate original DataFrame", () => {
+test("Does not mutate original DataFrame", () => {
     const snapshot = JSON.stringify(df.toDicts());
     const colsBefore = [...df.columns];
     const schemaBefore = { ...df.schema };
@@ -133,8 +124,7 @@ test("8. Does not mutate original DataFrame", () => {
     }
 });
 
-/** 9. Chaining withRowIndex twice preserves both UInt32 columns */
-test("9. Chaining withRowIndex twice preserves both UInt32 columns", () => {
+test("Chaining withRowIndex twice preserves both UInt32 columns", () => {
     const res = df.withRowIndex("i1", 0).withRowIndex("i2", 100);
     if (res.width !== 4) {
         throw new Error(`Expected width 4, got ${res.width}`);
@@ -156,8 +146,7 @@ test("9. Chaining withRowIndex twice preserves both UInt32 columns", () => {
     }
 });
 
-/** 10. Large offset near UInt32 range */
-test("10. Large offset near UInt32 range", () => {
+test("Large offset near UInt32 range", () => {
     const base = 4294967293;
     const res = df.withRowIndex("idx", base);
     if (res.schema.idx !== DataTypeRegistry.UInt32) {
@@ -169,8 +158,7 @@ test("10. Large offset near UInt32 range", () => {
     }
 });
 
-/** 11. Overflowing UInt32 max (4294967294, 4294967295, 4294967296) clamps at 4294967295 */
-test("11. Overflowing UInt32 max (4294967294, 4294967295, 4294967296) clamps at 4294967295", () => {
+test("Overflowing UInt32 max (4294967294, 4294967295, 4294967296) clamps at 4294967295", () => {
     const UINT32_MAX = 4294967295;
     for (const base of [4294967294, 4294967295, 4294967296]) {
         const res = df.withRowIndex("idx", base);
@@ -184,8 +172,7 @@ test("11. Overflowing UInt32 max (4294967294, 4294967295, 4294967296) clamps at 
     }
 });
 
-/** 12. Negative offsets (-1, -10) clamp to 0 under UInt32 */
-test("12. Negative offsets (-1, -10) clamp to 0 under UInt32", () => {
+test("Negative offsets (-1, -10) clamp to 0 under UInt32", () => {
     const cases: Array<[number, number[]]> = [
         [-1, [0, 0, 1]],
         [-10, [0, 0, 0]]
@@ -199,8 +186,7 @@ test("12. Negative offsets (-1, -10) clamp to 0 under UInt32", () => {
     }
 });
 
-/** 13. Non-integer, -0, and non-finite offsets truncate/clamp under UInt32 */
-test("13. Non-integer, -0, and non-finite offsets truncate/clamp under UInt32", () => {
+test("Non-integer, -0, and non-finite offsets truncate/clamp under UInt32", () => {
     const cases: Array<[number, number[]]> = [
         [1.5, [1, 2, 3]],
         [0.9, [0, 1, 2]],
@@ -218,8 +204,7 @@ test("13. Non-integer, -0, and non-finite offsets truncate/clamp under UInt32", 
     }
 });
 
-/** 14. Explicit undefined arguments */
-test("14. Explicit undefined arguments", () => {
+test("Explicit undefined arguments", () => {
     const res1 = df.withRowIndex(undefined, 5);
     if (res1.columns[0] !== "index") {
         throw new Error(`Expected default name 'index', got ${JSON.stringify(res1.columns)}`);
@@ -239,8 +224,7 @@ test("14. Explicit undefined arguments", () => {
     }
 });
 
-/** 15. Invalid runtime types for name and offset */
-test("15. Invalid runtime types for name and offset", () => {
+test("Invalid runtime types for name and offset", () => {
     const resNullName = df.withRowIndex(null as any, 0);
     if (resNullName.columns[0] !== "*literal*") {
         throw new Error(`Unexpected column name for null: ${JSON.stringify(resNullName.columns)}`);
@@ -264,8 +248,7 @@ test("15. Invalid runtime types for name and offset", () => {
     }
 });
 
-/** 16. 0x0 DataFrame */
-test("16. 0x0 DataFrame", () => {
+test("0x0 DataFrame", () => {
     const empty = new DataFrame([]);
     const res = empty.withRowIndex("idx", 0);
     if (res.height !== 0 || res.width !== 1) {
@@ -282,8 +265,7 @@ test("16. 0x0 DataFrame", () => {
     }
 });
 
-/** 17. 0-row DataFrame overwriting an existing column */
-test("17. 0-row DataFrame overwriting an existing column", () => {
+test("0-row DataFrame overwriting an existing column", () => {
     const empty = new DataFrame({ a: [], b: [] });
     const res = empty.withRowIndex("b", 5);
     if (res.height !== 0 || res.width !== 2) {
@@ -297,8 +279,7 @@ test("17. 0-row DataFrame overwriting an existing column", () => {
     }
 });
 
-/** 18. Overwriting a middle column */
-test("18. Overwriting a middle column", () => {
+test("Overwriting a middle column", () => {
     const mid = new DataFrame({ a: [10, 20], b: ["x", "y"], c: [true, false] });
     const res = mid.withRowIndex("b", 1);
     if (JSON.stringify(res.columns) !== JSON.stringify(["b", "a", "c"])) {
@@ -313,8 +294,7 @@ test("18. Overwriting a middle column", () => {
     }
 });
 
-/** 19. Overwriting default "index" column when "index" is at position 2 */
-test("19. Overwriting default \"index\" column when \"index\" is at position 2", () => {
+test("Overwriting default \"index\" column when \"index\" is at position 2", () => {
     const withIdx = new DataFrame({ a: [10, 20], b: [30, 40], index: ["x", "y"] });
     const res = withIdx.withRowIndex();
     if (JSON.stringify(res.columns) !== JSON.stringify(["index", "a", "b"])) {
@@ -329,8 +309,7 @@ test("19. Overwriting default \"index\" column when \"index\" is at position 2",
     }
 });
 
-/** 20. Chaining with the same column name */
-test("20. Chaining with the same column name", () => {
+test("Chaining with the same column name", () => {
     const res = df.withRowIndex("idx", 0).withRowIndex("idx", 100);
     if (res.width !== 3 || res.columns[0] !== "idx") {
         throw new Error(`Expected width 3 with idx first, got width=${res.width}, cols=${JSON.stringify(res.columns)}`);
@@ -341,8 +320,7 @@ test("20. Chaining with the same column name", () => {
     }
 });
 
-/** 21. Prototype-property names */
-test("21. Prototype-property names", () => {
+test("Prototype-property names", () => {
     const protoRes = df.withRowIndex("__proto__", 1);
     if (JSON.stringify(protoRes.columns) !== JSON.stringify(["name", "age"])) {
         throw new Error(`Expected __proto__ to be filtered out, got ${JSON.stringify(protoRes.columns)}`);
@@ -361,8 +339,7 @@ test("21. Prototype-property names", () => {
     }
 });
 
-/** 22. Empty string and unicode/special characters as column name */
-test("22. Empty string and unicode/special characters as column name", () => {
+test("Empty string and unicode/special characters as column name", () => {
     const emptyRes = df.withRowIndex("", 7);
     if ((emptyRes.columns as string[])[0] !== "*literal*") {
         throw new Error(`Expected '' to fall back to '*literal*', got ${JSON.stringify(emptyRes.columns)}`);
@@ -385,8 +362,7 @@ test("22. Empty string and unicode/special characters as column name", () => {
     }
 });
 
-/** 23. After .slice(...), .filter(...), and .sort(...) */
-test("23. After .slice(...), .filter(...), and .sort(...)", () => {
+test("After .slice(...), .filter(...), and .sort(...)", () => {
     const sliced = df.slice(1, 3).withRowIndex("idx", 0);
     if (JSON.stringify(sliced.toArray("idx")) !== JSON.stringify([0, 1])) {
         throw new Error(`Unexpected idx after slice: ${JSON.stringify(sliced.toArray("idx"))}`);
@@ -406,8 +382,7 @@ test("23. After .slice(...), .filter(...), and .sort(...)", () => {
     }
 });
 
-/** 24. TypedArray-backed sibling column (Int32Array) with nulls */
-test("24. TypedArray-backed sibling column (Int32Array) with nulls", () => {
+test("TypedArray-backed sibling column (Int32Array) with nulls", () => {
     const typed = new DataFrame({
         vals: new Int32Array([10, 20, 30]),
         opt: [1, null, 3]
@@ -425,8 +400,7 @@ test("24. TypedArray-backed sibling column (Int32Array) with nulls", () => {
     }
 });
 
-/** 25. Downstream expression check (filter with col("idx").ge(1)) */
-test("25. Downstream expression check (filter with col('idx').ge(1))", () => {
+test("Downstream expression check (filter with col('idx').ge(1))", () => {
     const res = df.withRowIndex("idx", 0).filter($df.col("idx").ge(1));
     if (res.height !== 2) {
         throw new Error(`Expected height 2 after filter, got ${res.height}`);
@@ -436,8 +410,7 @@ test("25. Downstream expression check (filter with col('idx').ge(1))", () => {
     }
 });
 
-/** 26. Large-scale DataFrame (100,000 rows) */
-test("26. Large-scale DataFrame (100,000 rows)", () => {
+test("Large-scale DataFrame (100,000 rows)", () => {
     const n = 100000;
     const vals = new Int32Array(n);
     const large = new DataFrame({ v: vals });

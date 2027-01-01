@@ -2,10 +2,8 @@ import { DataFrame } from "df-script";
 import { $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/groupBy.bench.ts...");
 
 const ROW_COUNT = 100_000;
-console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
 
 const depts = ["Engineering", "HR", "Sales", "Finance", "Legal"];
 const deptCol: string[] = new Array(ROW_COUNT);
@@ -27,8 +25,6 @@ const df = new DataFrame({
     bonus: bonusCol
 });
 
-/** 1. Low Cardinality Single Aggregation (5 groups -> sum) */
-{
 benchCompare(
     "Low Cardinality (5 groups, 100k rows) -> sum(salary)",
     // Raw V8 Baseline: standard Map accumulator with cached for loop
@@ -49,10 +45,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 2. Low Cardinality Multi-Aggregation (5 groups -> sum, mean) */
-{
 benchCompare(
     "Low Cardinality (5 groups, 100k rows) -> sum(salary), mean(salary)",
     // Raw V8 Baseline: struct accumulator in Map
@@ -83,10 +76,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 3. High Cardinality Single Aggregation (1,000 groups -> sum) */
-{
 benchCompare(
     "High Cardinality (1,000 groups, 100k rows) -> sum(salary)",
     // Raw V8 Baseline
@@ -107,10 +97,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 4. Multi-Column Grouping (5 x 1,000 groups -> sum) */
-{
 benchCompare(
     "Multi-Column (dept + userId, 100k rows) -> sum(salary)",
     // Raw V8 Baseline: composite string key hashing
@@ -131,4 +118,3 @@ benchCompare(
         );
     }
 );
-}

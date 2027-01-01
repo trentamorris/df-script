@@ -1,10 +1,8 @@
 import { test } from "../../testHelper";
 import { computeStatisticalMatrix } from "../../../src/utils/array";
 
-console.log("Running utils/array/computeStatisticalMatrix.test.ts...");
 
-/** 1. Pearson correlation and covariance for correlated pairs */
-test("1. Pearson correlation and covariance for correlated pairs", () => {
+test("Pearson correlation and covariance for correlated pairs", () => {
     const pairs: [number, number][] = [
         [1, 2],
         [2, 4],
@@ -21,8 +19,7 @@ test("1. Pearson correlation and covariance for correlated pairs", () => {
     }
 });
 
-/** 2. Single pair yields null stats */
-test("2. Single pair yields null stats", () => {
+test("Single pair yields null stats", () => {
     const singlePair: [number, number][] = [[1, 2]];
     const singleStats = computeStatisticalMatrix(singlePair);
     if (!singleStats || singleStats.correlation !== null || singleStats.covariance !== null) {

@@ -1,10 +1,8 @@
 import { DataFrame, $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/groupByDynamic.bench.ts...");
 
 const ROW_COUNT = 50_000;
-console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
 
 const timestamps: number[] = new Array(ROW_COUNT);
 const values: number[] = new Array(ROW_COUNT);
@@ -19,8 +17,6 @@ const df = new DataFrame({
     val: values
 });
 
-/** 1. Dense numeric window sum (50k rows, every=100) */
-{
 benchCompare(
     "groupByDynamic dense sum (50k rows, every=100)",
     () => {
@@ -33,10 +29,7 @@ benchCompare(
     },
     () => df.groupByDynamic("t", { every: 100, period: 100 }).agg($df.col("val").sum().alias("sum"))
 );
-}
 
-/** 2. Sparse multi-decade calendar gap (every='1mo') */
-{
 const sparseDf = new DataFrame([
     { dt: new Date("1980-01-15T00:00:00Z"), val: 10 },
     { dt: new Date("2024-01-15T00:00:00Z"), val: 20 }
@@ -55,4 +48,3 @@ benchCompare(
     },
     () => sparseDf.groupByDynamic("dt", { every: "1mo", period: "1mo" }).agg($df.col("val").sum().alias("sum"))
 );
-}

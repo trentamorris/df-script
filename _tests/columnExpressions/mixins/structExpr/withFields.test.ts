@@ -1,7 +1,6 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/structExpr/withFields.test.ts...");
 
 const df = $df.dataFrame([
     { s: { a: 1, b: "foo" } },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { s: { a: 3, b: "baz" } }
 ]);
 
-/** 1. withFields with array of aliased expressions */
-test("1. withFields with array of aliased expressions", () => {
+test("withFields with array of aliased expressions", () => {
     const r4 = df.select([
         $df.col("s").struct.withFields([
             $df.lit(100).alias("c"),
@@ -25,8 +23,7 @@ test("1. withFields with array of aliased expressions", () => {
     if (r4[2].updated !== null) throw new Error("r4 row 2 mismatch");
 });
 
-/** 2. withFields with Record object */
-test("2. withFields with Record object", () => {
+test("withFields with Record object", () => {
     const r5 = df.select([
         $df.col("s").struct.withFields({
             c: $df.lit(200),
@@ -40,8 +37,7 @@ test("2. withFields with Record object", () => {
     if (r5[2].updated !== null) throw new Error("r5 row 2 mismatch");
 });
 
-/** 3. Error when expression in array lacks alias/name */
-test("3. Error when expression in array lacks alias/name", () => {
+test("Error when expression in array lacks alias/name", () => {
     let threw = false;
     try {
         df.select([
@@ -53,8 +49,7 @@ test("3. Error when expression in array lacks alias/name", () => {
     if (!threw) throw new Error("Expected withFields to throw when expression lacks alias");
 });
 
-/** 4. Empty fields object or array keeps object unchanged */
-test("4. Empty fields object or array keeps object unchanged", () => {
+test("Empty fields object or array keeps object unchanged", () => {
     const rEmpty = df.select([
         $df.col("s").struct.withFields({}).alias("updated")
     ]).toDicts() as any[];
@@ -63,8 +58,7 @@ test("4. Empty fields object or array keeps object unchanged", () => {
     }
 });
 
-/** 5. Primitive / non-object column values evaluate to null */
-test("5. Primitive / non-object column values evaluate to null", () => {
+test("Primitive / non-object column values evaluate to null", () => {
     const dfPrimitives = $df.dataFrame([
         { s: 123 },
         { s: "string_val" }
@@ -77,8 +71,7 @@ test("5. Primitive / non-object column values evaluate to null", () => {
     }
 });
 
-/** 6. withFields overwrites an existing key by name */
-test("6. withFields overwrites an existing key by name", () => {
+test("withFields overwrites an existing key by name", () => {
     const rOverwrite = df.select([
         $df.col("s").struct.withFields({ a: $df.lit(999) }).alias("s")
     ]).toDicts() as any[];
@@ -87,8 +80,7 @@ test("6. withFields overwrites an existing key by name", () => {
     if (rOverwrite[2].s !== null) throw new Error("Expected null row preserved on overwrite");
 });
 
-/** 7. withFields with a lit(null) — explicitly sets a field to null */
-test("7. withFields with a lit(null) — explicitly sets a field to null", () => {
+test("withFields with a lit(null) — explicitly sets a field to null", () => {
     const rNullField = df.select([
         $df.col("s").struct.withFields({ a: $df.lit(null) }).alias("s")
     ]).toDicts() as any[];
@@ -96,8 +88,7 @@ test("7. withFields with a lit(null) — explicitly sets a field to null", () =>
     if (rNullField[0].s.b !== "foo") throw new Error("Expected b preserved after null field");
 });
 
-/** 8. withFields with a row-dependent expression (col referencing another column) */
-test("8. withFields with a row-dependent expression (col referencing another column)", () => {
+test("withFields with a row-dependent expression (col referencing another column)", () => {
     const dfMultiCol = $df.dataFrame([
         { s: { x: 1 }, factor: 10 },
         { s: { x: 2 }, factor: 20 },
@@ -113,8 +104,7 @@ test("8. withFields with a row-dependent expression (col referencing another col
     if (rMultiCol[2].s !== null) throw new Error("Expected null for null struct");
 });
 
-/** 9. withFields with falsy field values (0, false, "") */
-test("9. withFields with falsy field values (0, false, \"\")", () => {
+test("withFields with falsy field values (0, false, \"\")", () => {
     const dfFalsy = $df.dataFrame([{ s: { a: 1 } }]);
     const rFalsy = dfFalsy.select([
         $df.col("s").struct.withFields({
@@ -128,8 +118,7 @@ test("9. withFields with falsy field values (0, false, \"\")", () => {
     if (rFalsy[0].s.empty !== "") throw new Error("Expected empty=''");
 });
 
-/** 10. Adding a new nested object field */
-test("10. Adding a new nested object field", () => {
+test("Adding a new nested object field", () => {
     const rNestedField = df.select([
         $df.col("s").struct.withFields({ meta: $df.lit({ v: 1 }) }).alias("s")
     ]).toDicts() as any[];
@@ -138,8 +127,7 @@ test("10. Adding a new nested object field", () => {
     }
 });
 
-/** 11. withFields self-reference: new value reads the pre-mutation field */
-test("11. withFields self-reference: new value reads the pre-mutation field", () => {
+test("withFields self-reference: new value reads the pre-mutation field", () => {
     const dfSelfRef = $df.dataFrame([
         { s: { a: 4, b: 1 } },
         { s: { a: 7, b: 2 } }
@@ -154,8 +142,7 @@ test("11. withFields self-reference: new value reads the pre-mutation field", ()
     if (rSelfRef[0].s.b !== 1)  throw new Error(`SelfRef: Expected b=1 preserved`);
 });
 
-/** 12. withFields adding an array-valued field */
-test("12. withFields adding an array-valued field", () => {
+test("withFields adding an array-valued field", () => {
     const dfArrVal = $df.dataFrame([{ s: { x: 1 } }, { s: null }]);
     const rArrVal = dfArrVal.select([
         $df.col("s").struct.withFields({ tags: $df.lit([10, 20, 30]) }).alias("s")
@@ -166,8 +153,7 @@ test("12. withFields adding an array-valued field", () => {
     if (rArrVal[1].s !== null) throw new Error(`ArrVal: Expected null row preserved`);
 });
 
-/** 13. Double-chained withFields — both chains read original column snapshot */
-test("13. Double-chained withFields — both chains read original column snapshot", () => {
+test("Double-chained withFields — both chains read original column snapshot", () => {
     const dfDoubleChain = $df.dataFrame([{ s: { a: 1 } }, { s: null }]);
     const rDoubleChain = dfDoubleChain.select([
         $df.col("s").struct
@@ -181,8 +167,7 @@ test("13. Double-chained withFields — both chains read original column snapsho
     if (rDoubleChain[1].s !== null)  throw new Error(`DoubleChain: Expected null row preserved`);
 });
 
-/** 14. Edge case: withFields updating with falsy values (false, 0, "", null) */
-test("14. Edge case: withFields updating with falsy values (false, 0, \"\", null)", () => {
+test("Edge case: withFields updating with falsy values (false, 0, \"\", null)", () => {
     const dfFalsyUpdates = $df.dataFrame([{ s: { active: true, count: 5, str: "initial" } }]);
     const rFalsyUpdates = dfFalsyUpdates.select([
         $df.col("s").struct.withFields({
@@ -198,8 +183,7 @@ test("14. Edge case: withFields updating with falsy values (false, 0, \"\", null
     if (rFalsyUpdates[0].s.cleared !== null) throw new Error("Expected cleared to be null");
 });
 
-/** 15. Edge case: withFields adding a nested struct */
-test("15. Edge case: withFields adding a nested struct", () => {
+test("Edge case: withFields adding a nested struct", () => {
     const dfNestedAdd = $df.dataFrame([{ s: { id: 10 } }]);
     const rNestedAdd = dfNestedAdd.select([
         $df.col("s").struct.withFields({

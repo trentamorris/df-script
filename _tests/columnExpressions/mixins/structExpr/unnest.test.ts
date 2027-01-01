@@ -1,7 +1,6 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/structExpr/unnest.test.ts...");
 
 const df = $df.dataFrame([
     { s: { a: 1, b: "foo" } },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { s: { a: 3, b: "baz" } }
 ]);
 
-/** 1. unnest() with explicit schema */
-test("1. unnest() with explicit schema", () => {
+test("unnest() with explicit schema", () => {
     const schema = {
         s: $df.Struct({
             a: $df.Int32,
@@ -34,8 +32,7 @@ test("1. unnest() with explicit schema", () => {
     if (r6[2].a !== null || r6[2].b !== null) throw new Error("r6 row 2 mismatch");
 });
 
-/** 2. unnest() without schema (dynamically resolved) */
-test("2. unnest() without schema (dynamically resolved)", () => {
+test("unnest() without schema (dynamically resolved)", () => {
     const r7 = df.select([
         $df.col("s").struct.unnest()
     ]).toDicts() as any[];
@@ -45,8 +42,7 @@ test("2. unnest() without schema (dynamically resolved)", () => {
     if (r7[2].a !== null || r7[2].b !== null) throw new Error("r7 row 2 mismatch");
 });
 
-/** 3. unnest() inside withColumns */
-test("3. unnest() inside withColumns", () => {
+test("unnest() inside withColumns", () => {
     const r8 = df.withColumns([
         $df.col("s").struct.unnest()
     ]).toDicts() as any[];
@@ -57,8 +53,7 @@ test("3. unnest() inside withColumns", () => {
     }
 });
 
-/** 4. unnest() when all struct values are null */
-test("4. unnest() when all struct values are null", () => {
+test("unnest() when all struct values are null", () => {
     const dfAllNull = $df.dataFrame([
         { s: null },
         { s: null }
@@ -70,8 +65,7 @@ test("4. unnest() when all struct values are null", () => {
     if ("s" in rAllNull[0]) throw new Error("Expected 's' removed after unnest in select");
 });
 
-/** 5. unnest() on struct with a single field */
-test("5. unnest() on struct with a single field", () => {
+test("unnest() on struct with a single field", () => {
     const dfSingle = $df.dataFrame([
         { s: { only: 42 } },
         { s: null }
@@ -83,8 +77,7 @@ test("5. unnest() on struct with a single field", () => {
     if (rSingle[1].only !== null) throw new Error("Expected only=null for null struct");
 });
 
-/** 6. unnest() on struct with nested object field (child object is preserved as-is) */
-test("6. unnest() on struct with nested object field (child object is preserved as-is)", () => {
+test("unnest() on struct with nested object field (child object is preserved as-is)", () => {
     const dfNestedObj = $df.dataFrame([
         { s: { meta: { x: 1 }, val: 10 } }
     ], { s: $df.Object });
@@ -97,8 +90,7 @@ test("6. unnest() on struct with nested object field (child object is preserved 
     if (rNestedObj[0].val !== 10) throw new Error("Expected val=10 after unnest");
 });
 
-/** 7. unnest() mixed with literal column in select */
-test("7. unnest() mixed with literal column in select", () => {
+test("unnest() mixed with literal column in select", () => {
     const rMixed = df.select([
         $df.col("s").struct.unnest(),
         $df.lit(1).alias("extra")
@@ -106,8 +98,7 @@ test("7. unnest() mixed with literal column in select", () => {
     if (rMixed[0].a !== 1 || rMixed[0].extra !== 1) throw new Error("Expected unnest + lit in same select");
 });
 
-/** 8. unnest column-name collision: struct field "a" vs existing sibling column "a" */
-test("8. unnest column-name collision: struct field \"a\" vs existing sibling column \"a\"", () => {
+test("unnest column-name collision: struct field \"a\" vs existing sibling column \"a\"", () => {
     // In select(), only the struct fields survive — the sibling "a" is not included.
     const dfCollision = $df.dataFrame([
         { a: 99, s: { a: 1, b: "foo" } },
@@ -119,8 +110,7 @@ test("8. unnest column-name collision: struct field \"a\" vs existing sibling co
     if ("s" in rCollision[0]) throw new Error(`Collision: Expected s column removed`);
 });
 
-/** 9. Full round-trip: unnest → mutate top-level columns → re-pack via withFields */
-test("9. Full round-trip: unnest → mutate top-level columns → re-pack via withFields", () => {
+test("Full round-trip: unnest → mutate top-level columns → re-pack via withFields", () => {
     const dfRoundTrip = $df.dataFrame([
         { s: { x: 3, y: 4 } },
         { s: { x: 10, y: 0 } }

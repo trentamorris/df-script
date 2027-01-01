@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/replace.test.ts...");
 
-/** 1. replace */
-test("1. replace", () => {
+test("replace", () => {
     const df = $df.dataFrame({
         ts: [
             "2024-02-29T23:45:15.123Z",

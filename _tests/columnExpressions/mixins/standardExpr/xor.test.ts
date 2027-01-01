@@ -1,7 +1,6 @@
 import { $df } from "df-script";
-import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/xor.test.ts...");
 
 const dfCol = $df.dataFrame([
     { a: true, b: false },
@@ -10,44 +9,39 @@ const dfCol = $df.dataFrame([
     { a: false, b: true }
 ]);
 
-// 1. Column vs Column boolean logic
-{
+test("Column vs Column boolean logic", () => {
     const res = dfCol.select([
         $df.col("a").xor($df.col("b")).alias("x")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x), [true, false, false, true], "col vs col xor");
-}
+});
 
-// 2. Boolean scalar true / false arguments
-{
+test("Boolean scalar true / false arguments", () => {
     const res = dfCol.select([
         $df.col("a").xor(true).alias("xor_true"),
         $df.col("a").xor(false).alias("xor_false")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.xor_true), [false, false, true, true], "xor with scalar true");
     assertDeepEqual(res.map(r => r.xor_false), [true, true, false, false], "xor with scalar false");
-}
+});
 
-// 3. $df.lit(true) and $df.lit(false)
-{
+test("$df.lit(true) and $df.lit(false)", () => {
     const res = dfCol.select([
         $df.col("a").xor($df.lit(true)).alias("lit_true"),
         $df.col("a").xor($df.lit(false)).alias("lit_false")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.lit_true), [false, false, true, true], "xor with lit(true)");
     assertDeepEqual(res.map(r => r.lit_false), [true, true, false, false], "xor with lit(false)");
-}
+});
 
-// 4. Boolean array / vector argument
-{
+test("Boolean array / vector argument", () => {
     const res = dfCol.select([
         $df.col("a").xor([false, true, true, false]).alias("x")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x), [true, false, true, false], "vector array xor");
-}
+});
 
-// 5. Complete 9-cell truth table (true / false / null)
-{
+test("Complete 9-cell truth table (true / false / null)", () => {
     const dfTable = $df.dataFrame([
         { a: true, b: true },
         { a: true, b: false },
@@ -71,18 +65,16 @@ const dfCol = $df.dataFrame([
     assertEqual(res[6].x, null, "null ^ true === null");
     assertEqual(res[7].x, null, "null ^ false === null");
     assertEqual(res[8].x, null, "null ^ null === null");
-}
+});
 
-// 6. xor with literal null yields null
-{
+test("xor with literal null yields null", () => {
     const res = dfCol.select([
         $df.col("a").xor(null as any).alias("x")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x), [null, null, null, null], "xor(null) yields all nulls");
-}
+});
 
-// 7. Algebraic properties: commutativity, identity, self-cancellation
-{
+test("Algebraic properties: commutativity, identity, self-cancellation", () => {
     const res = dfCol.select([
         $df.col("a").xor($df.col("b")).alias("ab"),
         $df.col("b").xor($df.col("a")).alias("ba"),
@@ -93,10 +85,9 @@ const dfCol = $df.dataFrame([
     assertDeepEqual(res.map(r => r.ab), res.map(r => r.ba), "commutativity: a^b === b^a");
     assertDeepEqual(res.map(r => r.id), res.map(r => r.a), "identity: a^false === a");
     assertDeepEqual(res.map(r => r.self), [false, false, false, false], "self-cancellation: a^a === false");
-}
+});
 
-// 8. Associativity: (a ^ b) ^ c === a ^ (b ^ c)
-{
+test("Associativity: (a ^ b) ^ c === a ^ (b ^ c)", () => {
     const dfAssoc = $df.dataFrame([
         { a: true, b: true, c: true },
         { a: true, b: true, c: false },
@@ -112,10 +103,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").xor($df.col("b").xor($df.col("c"))).alias("right")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.left), res.map(r => r.right), "associativity of xor");
-}
+});
 
-// 9. undefined handling yields null
-{
+test("undefined handling yields null", () => {
     const dfUndef = $df.dataFrame([
         { a: undefined, b: true },
         { a: false, b: undefined },
@@ -125,10 +115,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").xor($df.col("b")).alias("x")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x), [null, null, null], "undefined propagates as null in xor");
-}
+});
 
-// 10. Truthy / falsy numeric coercion (1 and 0 via !!)
-{
+test("Truthy / falsy numeric coercion (1 and 0 via !!)", () => {
     const dfNumeric = $df.dataFrame([
         { a: 1, b: 0 },
         { a: 1, b: 1 },
@@ -138,10 +127,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").xor($df.col("b")).alias("x")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x), [true, false, false], "truthy/falsy numeric xor");
-}
+});
 
-// 11. Multi-column projection with xor
-{
+test("Multi-column projection with xor", () => {
     const dfMulti = $df.dataFrame([
         { a: true, b: false },
         { a: false, b: true }
@@ -153,18 +141,16 @@ const dfCol = $df.dataFrame([
     assertEqual(res[0].b, true, "multi-column row 0 col b");
     assertEqual(res[1].a, true, "multi-column row 1 col a");
     assertEqual(res[1].b, false, "multi-column row 1 col b");
-}
+});
 
-// 12. Expression chaining: xor().not()
-{
+test("Expression chaining: xor().not()", () => {
     const res = dfCol.select([
         $df.col("a").xor($df.col("b")).not().alias("x_not")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.x_not), [false, true, true, false], "xor().not() chaining");
-}
+});
 
-// 13. withColumns() and filter() usage
-{
+test("withColumns() and filter() usage", () => {
     const withRes = dfCol.withColumns({
         diff: $df.col("a").xor($df.col("b"))
     }).toDicts() as any[];
@@ -172,10 +158,9 @@ const dfCol = $df.dataFrame([
 
     const filtered = dfCol.filter($df.col("a").xor($df.col("b"))).toDicts() as any[];
     assertEqual(filtered.length, 2, "filter xor keeps 2 rows");
-}
+});
 
-// 14. Single-row, empty, and all-null DataFrames
-{
+test("Single-row, empty, and all-null DataFrames", () => {
     const dfSingle = $df.dataFrame([{ a: true, b: false }]);
     const resSingle = dfSingle.select([$df.col("a").xor($df.col("b")).alias("x")]).toDicts() as any[];
     assertEqual(resSingle[0].x, true, "single-row xor");
@@ -190,10 +175,9 @@ const dfCol = $df.dataFrame([
     ]);
     const resNull = dfAllNull.select([$df.col("a").xor($df.col("b")).alias("x")]).toDicts() as any[];
     assertDeepEqual(resNull.map(r => r.x), [null, null], "all-null DataFrame xor");
-}
+});
 
-// 15. 10,000-row stress test
-{
+test("10,000-row stress test", () => {
     const n = 10000;
     const a = new Array<boolean>(n);
     const b = new Array<boolean>(n);
@@ -211,10 +195,9 @@ const dfCol = $df.dataFrame([
             throw new Error(`10,000-row xor mismatch at index ${i}`);
         }
     }
-}
+});
 
-// 16. Missing column error
-{
+test("Missing column error", () => {
     let threw = false;
     try {
         dfCol.select([
@@ -224,4 +207,4 @@ const dfCol = $df.dataFrame([
         threw = true;
     }
     assert(threw, "missing column in xor throws error");
-}
+});

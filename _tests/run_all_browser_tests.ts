@@ -39,7 +39,6 @@ import "./exceptions/run_all.ts";
 
 // 5. Utils
 import "./utils/array/run_all.ts";
-import "./utils/binary/run_all.ts";
 import "./utils/csv/run_all.ts";
 import "./utils/date/run_all.ts";
 import "./utils/duration/run_all.ts";

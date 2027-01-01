@@ -13,3 +13,8 @@ export type Expect<T extends true> = T;
 export type Equal<X, Y> =
     (<T>() => T extends X ? 1 : 2) extends
     (<T>() => T extends Y ? 1 : 2) ? true : false;
+
+/**
+ * Compile-time-only test wrapper for `*.test-d.ts` files (never executed at runtime).
+ */
+export function testType(_name: string, _fn: () => void): void {}

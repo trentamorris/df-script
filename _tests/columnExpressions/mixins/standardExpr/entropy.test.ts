@@ -1,53 +1,45 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, assertApproxEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/entropy.test.ts...");
 
-/** 1. Degenerate / constant column yields 0 */
-test("1. Degenerate / constant column yields 0", () => {
+test("Degenerate / constant column yields 0", () => {
     const df = $df.dataFrame({ val: [1, 1, 1] });
     const res = df.select($df.col("val").entropy().alias("e")).toDicts() as any[];
     assert(Object.is(res[0].e, 0), "Case 1: Constant column has strict +0 entropy");
 });
 
-/** 2. Uniform 2-class distribution with default base=Math.E yields ln(2) */
-test("2. Uniform 2-class distribution with default base=Math.E yields ln(2)", () => {
+test("Uniform 2-class distribution with default base=Math.E yields ln(2)", () => {
     const df = $df.dataFrame({ val: ["A", "B", "A", "B"] });
     const res = df.select($df.col("val").entropy().alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, Math.LN2, 1e-9, "Case 2: Default base Math.E yields ln(2)");
 });
 
-/** 3. Uniform 2-class distribution with base=2 yields 1.0 bit */
-test("3. Uniform 2-class distribution with base=2 yields 1.0 bit", () => {
+test("Uniform 2-class distribution with base=2 yields 1.0 bit", () => {
     const df = $df.dataFrame({ val: ["A", "B", "A", "B"] });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 3: base=2 yields 1.0 bit");
 });
 
-/** 4. Uniform 4-class distribution with base=2 yields 2.0 bits */
-test("4. Uniform 4-class distribution with base=2 yields 2.0 bits", () => {
+test("Uniform 4-class distribution with base=2 yields 2.0 bits", () => {
     const df = $df.dataFrame({ val: ["A", "B", "C", "D"] });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 2.0, 1e-9, "Case 4: 4 classes base=2 yields 2.0 bits");
 });
 
-/** 5. Uniform 10-class distribution with base=10 yields 1.0 Hartley */
-test("5. Uniform 10-class distribution with base=10 yields 1.0 Hartley", () => {
+test("Uniform 10-class distribution with base=10 yields 1.0 Hartley", () => {
     const df = $df.dataFrame({ val: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] });
     const res = df.select($df.col("val").entropy({ base: 10 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 5: base=10 yields 1.0 Hartley");
 });
 
-/** 6. Empty options {} matches default */
-test("6. Empty options {} matches default", () => {
+test("Empty options {} matches default", () => {
     const df = $df.dataFrame({ val: ["A", "B"] });
     const dflt = (df.select($df.col("val").entropy().alias("e")).toDicts() as any[])[0].e;
     const empty = (df.select($df.col("val").entropy({}).alias("e")).toDicts() as any[])[0].e;
     assertEqual(dflt, empty, "Case 6: Empty options matches default");
 });
 
-/** 7. normalize: true vs normalize: false */
-test("7. normalize: true vs normalize: false", () => {
+test("normalize: true vs normalize: false", () => {
     const df = $df.dataFrame({ val: ["A", "A", "B", "B"] });
     const normTrue = (df.select($df.col("val").entropy({ base: 2, normalize: true }).alias("e")).toDicts() as any[])[0].e;
     const normFalse = (df.select($df.col("val").entropy({ base: 2, normalize: false }).alias("e")).toDicts() as any[])[0].e;
@@ -55,16 +47,14 @@ test("7. normalize: true vs normalize: false", () => {
     assert(Object.is(normFalse, null), "Case 7b: normalize: false on non-numeric strings returns null");
 });
 
-/** 8. Invalid base (<= 0 or === 1) returns null */
-test("8. Invalid base (<= 0 or === 1) returns null", () => {
+test("Invalid base (<= 0 or === 1) returns null", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     assert(Object.is((df.select($df.col("val").entropy({ base: 1 }).alias("e")).toDicts() as any[])[0].e, null), "Case 8a: base=1");
     assert(Object.is((df.select($df.col("val").entropy({ base: 0 }).alias("e")).toDicts() as any[])[0].e, null), "Case 8b: base=0");
     assert(Object.is((df.select($df.col("val").entropy({ base: -2 }).alias("e")).toDicts() as any[])[0].e, null), "Case 8c: base=-2");
 });
 
-/** 9. null, undefined, NaN, ±Infinity handling */
-test("9. null, undefined, NaN, ±Infinity handling", () => {
+test("null, undefined, NaN, ±Infinity handling", () => {
     const dfNulls = $df.dataFrame({ val: ["A", null, undefined, "B"] as any[] });
     const resNulls = dfNulls.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(resNulls[0].e, 1.0, 1e-9, "Case 9a: null and undefined are ignored");
@@ -78,50 +68,43 @@ test("9. null, undefined, NaN, ±Infinity handling", () => {
     assertApproxEqual(resOnlyNonFinite[0].e, 1.0, 1e-9, "Case 9c: Only NaN/±Infinity ignores NaN and treats ±Infinity as 2 categories");
 });
 
-/** 10. All-null column returns null */
-test("10. All-null column returns null", () => {
+test("All-null column returns null", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select($df.col("val").entropy().alias("e")).toDicts() as any[];
     assert(Object.is(res[0].e, null), "Case 10: All-null returns null");
 });
 
-/** 11. Single-row DataFrame returns 0 */
-test("11. Single-row DataFrame returns 0", () => {
+test("Single-row DataFrame returns 0", () => {
     const df = $df.dataFrame({ val: ["only"] });
     const res = df.select($df.col("val").entropy().alias("e")).toDicts() as any[];
     assert(Object.is(res[0].e, 0), "Case 11: Single row returns strict +0");
 });
 
-/** 12. Boolean column support */
-test("12. Boolean column support", () => {
+test("Boolean column support", () => {
     const df = $df.dataFrame({ val: [true, false, true, false] });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 12: Boolean column entropy");
 });
 
-/** 13. TypedArray: Int32Array */
-test("13. TypedArray: Int32Array", () => {
+test("TypedArray: Int32Array", () => {
     const df = $df.dataFrame({ val: new Int32Array([1, 2, 1, 2]) });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 13: Int32Array");
 });
 
-/** 14. TypedArray: Float64Array */
-test("14. TypedArray: Float64Array", () => {
+test("TypedArray: Float64Array", () => {
     const df = $df.dataFrame({ val: new Float64Array([1.5, 2.5, 1.5, 2.5]) });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 14: Float64Array");
 });
 
-/** 15. TypedArray: Float32Array */
-test("15. TypedArray: Float32Array", () => {
+test("TypedArray: Float32Array", () => {
     const df = $df.dataFrame({ val: new Float32Array([1, 2, 1, 2]) });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-6, "Case 15: Float32Array");
 });
 
-/** 16. TypedArray subarray with non-zero byteOffset does not mutate backing buffer */
-test("16. TypedArray subarray with non-zero byteOffset does not mutate backing buffer", () => {
+test("TypedArray subarray with non-zero byteOffset does not mutate backing buffer", () => {
     const buf = new Float64Array([99, 1, 2, 1, 2, 99]);
     const snap = Array.from(buf);
     const sub = buf.subarray(1, 5);
@@ -132,8 +115,7 @@ test("16. TypedArray subarray with non-zero byteOffset does not mutate backing b
     assertDeepEqual(Array.from(buf), snap, "Case 16: Backing buffer unchanged");
 });
 
-/** 17. 0-row DataFrame returns null with Float64 schema */
-test("17. 0-row DataFrame returns null with Float64 schema", () => {
+test("0-row DataFrame returns null with Float64 schema", () => {
     const df = $df.dataFrame({ val: [] }, { val: DataTypeRegistry.Float64 });
     const out = df.select($df.col("val").entropy().alias("e"));
     assertEqual(out.height, 1, "Case 17: Output height is 1");
@@ -141,15 +123,13 @@ test("17. 0-row DataFrame returns null with Float64 schema", () => {
     assert(Object.is((out.toDicts() as any[])[0].e, null), "Case 17: 0-row returns null");
 });
 
-/** 18. slice() (end-exclusive) */
-test("18. slice() (end-exclusive)", () => {
+test("slice() (end-exclusive)", () => {
     const df = $df.dataFrame({ val: ["Z", "A", "B", "A", "B", "Z"] });
     const res = df.slice(1, 5).select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 18: slice(1, 5)");
 });
 
-/** 19. Empty filter() returns null */
-test("19. Empty filter() returns null", () => {
+test("Empty filter() returns null", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     const out = df.filter($df.col("val").gt(100)).select($df.col("val").entropy().alias("e"));
     assertEqual(out.height, 1, "Case 19: Output height is 1");
@@ -157,8 +137,7 @@ test("19. Empty filter() returns null", () => {
     assert(Object.is((out.toDicts() as any[])[0].e, null), "Case 19: Empty filter returns null");
 });
 
-/** 20. Interleaved & null-key groupBy().agg() */
-test("20. Interleaved & null-key groupBy().agg()", () => {
+test("Interleaved & null-key groupBy().agg()", () => {
     const df = $df.dataFrame({
         g: ["b", "a", null, "b", "a", null],
         val: ["X", "A", "M", "Y", "A", "N"]
@@ -176,8 +155,7 @@ test("20. Interleaved & null-key groupBy().agg()", () => {
     assertApproxEqual(rowNull.e, 1.0, 1e-9, "Case 20c: Group null");
 });
 
-/** 21. Interleaved & null-key .over("g") */
-test("21. Interleaved & null-key .over(\"g\")", () => {
+test("Interleaved & null-key .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["b", "a", null, "b", "a", null],
         val: ["X", "A", "M", "Y", "A", "N"]
@@ -191,8 +169,7 @@ test("21. Interleaved & null-key .over(\"g\")", () => {
     assertApproxEqual(res[5].e, 1.0, 1e-9, "Case 21f: row 5 (null)");
 });
 
-/** 22. Default unaliased column name matches source column */
-test("22. Default unaliased column name matches source column", () => {
+test("Default unaliased column name matches source column", () => {
     const df = $df.dataFrame({ val: ["A", "B"] });
     const out = df.select($df.col("val").entropy({ base: 2 }));
     assertDeepEqual(out.columns, ["val"], "Case 22: Default output columns is ['val']");
@@ -200,8 +177,7 @@ test("22. Default unaliased column name matches source column", () => {
     assertApproxEqual(res[0].val, 1.0, 1e-9, "Case 22: Default output value");
 });
 
-/** 23. Missing column throws error citing "missing" */
-test("23. Missing column throws error citing \"missing\"", () => {
+test("Missing column throws error citing \"missing\"", () => {
     const df = $df.dataFrame({ val: [1, 2] });
     let threw = false;
     try {
@@ -212,8 +188,7 @@ test("23. Missing column throws error citing \"missing\"", () => {
     assert(threw, "Case 23: Missing column error cites 'missing'");
 });
 
-/** 24. Cross-DF expression reuse */
-test("24. Cross-DF expression reuse", () => {
+test("Cross-DF expression reuse", () => {
     const expr = $df.col("val").entropy({ base: 2 }).alias("e");
     const df1 = $df.dataFrame({ val: ["A", "A"] });
     const df2 = $df.dataFrame({ val: ["A", "B"] });
@@ -221,8 +196,7 @@ test("24. Cross-DF expression reuse", () => {
     assertApproxEqual((df2.select(expr).toDicts() as any[])[0].e, 1.0, 1e-9, "Case 24b: df2");
 });
 
-/** 25. Materialized source immutability */
-test("25. Materialized source immutability", () => {
+test("Materialized source immutability", () => {
     const src = ["A", "B", "A", "B"];
     const snap = src.slice();
     const df = $df.dataFrame({ val: src });
@@ -231,8 +205,7 @@ test("25. Materialized source immutability", () => {
     assertDeepEqual(df.toDicts(), [{ val: "A" }, { val: "B" }, { val: "A" }, { val: "B" }], "Case 25b: Source DF unchanged");
 });
 
-/** 26. Large 10k-row check */
-test("26. Large 10k-row check", () => {
+test("Large 10k-row check", () => {
     const n = 10_000;
     const val = new Int32Array(n);
     for (let i = 0; i < n; i++) val[i] = i % 4;
@@ -241,8 +214,7 @@ test("26. Large 10k-row check", () => {
     assertApproxEqual(res[0].e, 2.0, 1e-6, "Case 26: 10k-row 4-class entropy");
 });
 
-/** 27. Skewed / non-uniform distributions */
-test("27. Skewed / non-uniform distributions", () => {
+test("Skewed / non-uniform distributions", () => {
     const df2 = $df.dataFrame({ val: ["A", "A", "A", "B"] });
     const expectedBits2 = 0.8112781244591328;
     const resBase2 = df2.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
@@ -257,8 +229,7 @@ test("27. Skewed / non-uniform distributions", () => {
     assertApproxEqual(res3[0].e, 1.4591479170272448, 1e-9, "Case 27d: Skewed 3-class base=2");
 });
 
-/** 28. normalize: false on valid numeric probabilities and edge cases */
-test("28. normalize: false on valid numeric probabilities and edge cases", () => {
+test("normalize: false on valid numeric probabilities and edge cases", () => {
     const dfUniform = $df.dataFrame({ p: [0.5, 0.5] });
     assertApproxEqual((dfUniform.select($df.col("p").entropy({ base: 2, normalize: false }).alias("e")).toDicts() as any[])[0].e, 1.0, 1e-9, "Case 28a: [0.5, 0.5]");
 
@@ -281,8 +252,7 @@ test("28. normalize: false on valid numeric probabilities and edge cases", () =>
     assert(Object.is(resNegative, null), "Case 28f: Negative probability [-0.5, 1.5] returns null");
 });
 
-/** 29. Additional base edge cases (0.5, NaN, Infinity, -Infinity, undefined, null) */
-test("29. Additional base edge cases (0.5, NaN, Infinity, -Infinity, undefined, null)", () => {
+test("Additional base edge cases (0.5, NaN, Infinity, -Infinity, undefined, null)", () => {
     const df = $df.dataFrame({ val: ["A", "B", "A", "B"] });
     const resHalf = (df.select($df.col("val").entropy({ base: 0.5 }).alias("e")).toDicts() as any[])[0].e;
     assert(Object.is(resHalf, 0), `Case 29a: base=0.5 is clamped to 0, got ${String(resHalf)}`);
@@ -303,8 +273,7 @@ test("29. Additional base edge cases (0.5, NaN, Infinity, -Infinity, undefined, 
     assert(Object.is(resNull, null), "Case 29f: base=null returns null");
 });
 
-/** 30. Base-change identity: H_b(X) === H_e(X) / Math.log(b) */
-test("30. Base-change identity: H_b(X) === H_e(X) / Math.log(b)", () => {
+test("Base-change identity: H_b(X) === H_e(X) / Math.log(b)", () => {
     const df = $df.dataFrame({ val: ["A", "A", "A", "B", "B", "C", "D"] });
     const hE = (df.select($df.col("val").entropy({ base: Math.E }).alias("e")).toDicts() as any[])[0].e;
     for (const b of [2, 3, 10, 16]) {
@@ -313,15 +282,13 @@ test("30. Base-change identity: H_b(X) === H_e(X) / Math.log(b)", () => {
     }
 });
 
-/** 31. Prototype keys */
-test("31. Prototype keys", () => {
+test("Prototype keys", () => {
     const df = $df.dataFrame({ val: ["__proto__", "constructor", "toString", "hasOwnProperty"] });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assertApproxEqual(res[0].e, 2.0, 1e-9, "Case 31: Prototype keys yield 2.0 bits");
 });
 
-/** 32. null vs "null" vs "" */
-test("32. null vs \"null\" vs \"\"", () => {
+test("null vs \"null\" vs \"\"", () => {
     const df1 = $df.dataFrame({ val: ["null", "null", ""] });
     const expected1 = -(2 / 3) * Math.log2(2 / 3) - (1 / 3) * Math.log2(1 / 3);
     assertApproxEqual((df1.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[])[0].e, expected1, 1e-9, "Case 32a: 'null' vs ''");
@@ -330,16 +297,14 @@ test("32. null vs \"null\" vs \"\"", () => {
     assert(Object.is((df2.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[])[0].e, 0), "Case 32b: null ignored, two 'null' strings yield +0");
 });
 
-/** 33. Distinct Date instances with identical timestamps */
-test("33. Distinct Date instances with identical timestamps", () => {
+test("Distinct Date instances with identical timestamps", () => {
     const t = 1700000000000;
     const df = $df.dataFrame({ val: [new Date(t), new Date(t), new Date(t)] });
     const res = df.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[];
     assert(Object.is(res[0].e, 0), "Case 33: Distinct Date instances with identical timestamps yield +0");
 });
 
-/** 34. Signed zero and BigInt */
-test("34. Signed zero and BigInt", () => {
+test("Signed zero and BigInt", () => {
     const dfZero = $df.dataFrame({ val: [-0, 0, -0, 0] });
     const resZero = (dfZero.select($df.col("val").entropy({ base: 2 }).alias("e")).toDicts() as any[])[0].e;
     assert(Object.is(resZero, 0), "Case 34a: [-0, 0, -0, 0] yields strict +0");
@@ -349,8 +314,7 @@ test("34. Signed zero and BigInt", () => {
     assertApproxEqual(resBig, 1.0, 1e-9, "Case 34b: [1n, 2n, 1n, 2n] yields 1.0 bit");
 });
 
-/** 35. Sparse JS array holes */
-test("35. Sparse JS array holes", () => {
+test("Sparse JS array holes", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = ["A", , "B", ,] as any[];
     const df = $df.dataFrame({ val: sparse });
@@ -358,8 +322,7 @@ test("35. Sparse JS array holes", () => {
     assertApproxEqual(res[0].e, 1.0, 1e-9, "Case 35: Sparse array holes treated as missing");
 });
 
-/** 36. Multi-column .over(["g1", "g2"]), all-null group, and 0-row groupBy */
-test("36. Multi-column .over([\"g1\", \"g2\"]), all-null group, and 0-row groupBy", () => {
+test("Multi-column .over([\"g1\", \"g2\"]), all-null group, and 0-row groupBy", () => {
     const dfOver = $df.dataFrame({
         g1: ["a", "a", "a", "b", "b", "b"],
         g2: [1, 1, 2, 1, 1, 2],
@@ -386,8 +349,7 @@ test("36. Multi-column .over([\"g1\", \"g2\"]), all-null group, and 0-row groupB
     assertEqual(resEmpty.schema.e, DataTypeRegistry.Float64, "Case 36h: 0-row groupBy schema is Float64");
 });
 
-/** 37. Multiple .entropy() calls with different base/normalize in one select */
-test("37. Multiple .entropy() calls with different base/normalize in one select", () => {
+test("Multiple .entropy() calls with different base/normalize in one select", () => {
     const df = $df.dataFrame({
         val: ["A", "A", "B", "B"],
         p: [0.25, 0.75, 0, 0]
@@ -402,8 +364,7 @@ test("37. Multiple .entropy() calls with different base/normalize in one select"
     assertApproxEqual(res[0].e_prob, 0.8112781244591328, 1e-9, "Case 37c: e_prob");
 });
 
-/** 38. Extended cross-DF reuse (0-row -> all-null -> constant -> skewed -> 0-row) */
-test("38. Extended cross-DF reuse (0-row -> all-null -> constant -> skewed -> 0-row)", () => {
+test("Extended cross-DF reuse (0-row -> all-null -> constant -> skewed -> 0-row)", () => {
     const expr = $df.col("val").entropy({ base: 2 }).alias("e");
     const df0 = $df.dataFrame({ val: [] }, { val: DataTypeRegistry.Utf8 });
     const dfNull = $df.dataFrame({ val: [null, null] });
@@ -417,4 +378,3 @@ test("38. Extended cross-DF reuse (0-row -> all-null -> constant -> skewed -> 0-
     assert(Object.is((df0.select(expr).toDicts() as any[])[0].e, null), "Case 38e: 0-row again");
 });
 
-console.log("columnExpressions/mixins/standardExpr/entropy.test.ts passed!");

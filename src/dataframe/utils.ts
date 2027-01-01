@@ -1,12 +1,12 @@
 /** @internalfile */
 import type { ColumnExprInternal, DatetimeTimeUnit, IExpr, ColumnData, ColumnDict, ColumnOrExprArg, DataFrameSchema, RowRecord, StrictOptions } from "../types";
-import type { GroupMap, JoinOptions, JoinAsofOptions, JoinWhereOptions, WritableStreamTarget, WriteFileTargetArg } from "./types";
+import type { GroupMap, JoinOptions, JoinAsofOptions, JoinWhereOptions, WritableStreamTarget } from "./types";
 import { DataType, DatetimeType, DurationType, ArrayType, StructType, Float64Type, Float32Type, DecimalType } from "../datatypes/dataTypes";
 import { DataTypeRegistry, type RegisteredDataType } from "../datatypes";
 import { DataFrame } from "./dataframe";
 import { isExpr } from "../columnExpressions/exprBase";
 import { KEY_SEPARATOR, UNMATCHED_ROW_INDEX } from "../constants";
-import { isValidBigInt, isValidBinary, isArrayOfType, unboxPrimitiveObj, typedArrayTagGetter, isObj, isTypedArray, toCanonicalString, isArrayOrTypedArray, isValidDateObj, computeCartesianProduct, toValidNumber, isValidNumber, isValidInt, binarySearch, toArrayOfType } from "../utils";
+import { isValidBigInt, isArrayOfType, unboxPrimitiveObj, typedArrayTagGetter, isObj, isTypedArray, toCanonicalString, isArrayOrTypedArray, isValidDateObj, computeCartesianProduct, toValidNumber, isValidNumber, isValidInt, binarySearch, toArrayOfType } from "../utils";
 import { assertColumnExists, IOStreamError, InvalidArgumentError } from "../exceptions";
 
 export function partitionByColumns(
@@ -121,7 +121,6 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
     let isBigInt = true;
     let isDate = true;
     let isArrayVal = true;
-    let isBinary = true;
     let isObject = true;
     let isString = true;
     let fitsInInt64 = true;
@@ -134,10 +133,7 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
         if (val == null) continue;
         hasNonNull = true;
 
-        const isUint8 = val instanceof Uint8Array;
-        if (!isUint8) isBinary = false;
-
-        if (isUint8 || !isArrayOrTypedArray(val)) {
+        if (!isArrayOrTypedArray(val)) {
             isArrayVal = false;
         } else if (isArrayVal) {
             const valArr = val as unknown[];
@@ -163,19 +159,18 @@ export function inferColumnType(col: ColumnData, options?: StrictOptions): Regis
         if (!isDateObj && (typeof val !== "string" || isNaN(Date.parse(val)))) {
             isDate = false;
         }
-        if (!isObj(val) || isUint8) {
+        if (!isObj(val)) {
             isObject = false;
         }
         if (typeof val !== "string") isString = false;
 
-        if (!isBinary && !isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject && !isString) {
+        if (!isArrayVal && !isBoolean && !isBigInt && !isNumeric && !isDate && !isObject && !isString) {
             if (strict) throw new TypeError("Cannot infer a single column type from mixed incompatible values");
             return DataTypeRegistry.Utf8;
         }
     }
 
     if (!hasNonNull) return DataTypeRegistry.Null;
-    if (isBinary) return DataTypeRegistry.Binary;
     if (isArrayVal) return DataTypeRegistry.Array(inferColumnType(allArrayElements, { strict }));
     if (isBoolean) return DataTypeRegistry.Boolean;
     if (isBigInt) return fitsInInt64 ? DataTypeRegistry.Int64 : DataTypeRegistry.UInt64;
@@ -280,28 +275,18 @@ export function coerceColumn(col: ColumnData, type: RegisteredDataType, height: 
     return newCol;
 }
 
-export function writeStringToFileOrStream(
-    file: WriteFileTargetArg | undefined,
-    content: string
-): void {
-    if (!file) return;
+export function isWritableStream(v: unknown): v is WritableStreamTarget {
+    return isObj(v) && typeof (v as { write?: unknown }).write === "function";
+}
 
-    if (typeof file === "string") {
-        if (typeof require !== "function") {
-            throw new IOStreamError("File writing unsupported: missing require('fs').");
-        }
+export function getNodeFs(): any {
+    const fs = (globalThis as any).process?.getBuiltinModule?.("node:fs");
+    if (fs) return fs;
+    if (typeof require === "function") {
         const req = require;
-        const fs = req("fs");
-        fs.writeFileSync(file, content, "utf8");
-        return;
+        return req("fs");
     }
-
-    if (isObj(file) && typeof (file as WritableStreamTarget).write === "function") {
-        (file as WritableStreamTarget).write(content);
-        return;
-    }
-
-    throw new InvalidArgumentError("Invalid file argument: expected path string or writable stream.");
+    throw new IOStreamError("File writing is not supported (missing Node fs module).");
 }
 
 function _alignEmptySideIndices(
@@ -788,7 +773,6 @@ function _resolveOperandType(
         return Number.isInteger(unboxed) ? DataTypeRegistry.Int64 : DataTypeRegistry.Float64;
     }
     if (isValidDateObj(unboxed)) return DataTypeRegistry.Datetime;
-    if (isValidBinary(unboxed, { strict: true })) return DataTypeRegistry.Binary;
 
     // 2. Collections & Structures
     if (Array.isArray(unboxed)) {
@@ -803,7 +787,7 @@ function _resolveOperandType(
     if (isTypedArray(unboxed)) {
         const tag = typedArrayTagGetter ? typedArrayTagGetter.call(unboxed) : (unboxed as { constructor: { name: string } }).constructor.name;
         const inner = _TYPED_ARRAY_MAP[tag];
-        return inner ? DataTypeRegistry.Array(inner) : DataTypeRegistry.Binary;
+        return inner ? DataTypeRegistry.Array(inner) : DataTypeRegistry.Object;
     }
 
     if (isObj(unboxed)) return DataTypeRegistry.Object;

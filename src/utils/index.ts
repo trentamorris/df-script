@@ -6,5 +6,4 @@ export * from "./array";
 export * from "./string";
 export * from "./json";
 export * from "./csv";
-export * from "./binary";
 export * from "./duration";

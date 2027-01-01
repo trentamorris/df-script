@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/microsecond.test.ts...");
 
-/** 1. microsecond */
-test("1. microsecond", () => {
+test("microsecond", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-20T10:00:00.123Z" },
         { ts: "2026-05-20T10:00:00.000Z" },

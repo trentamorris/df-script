@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/arrayExpr/filter.test.ts...");
 
-/** 1. Filter out null elements with isNotNull */
-test("1. Filter out null elements with isNotNull", () => {
+test("Filter out null elements with isNotNull", () => {
     const df1 = $df.dataFrame([
         { numbers: [3, 1, 4, 1, 5, 9, null, 2] },
         { numbers: null }
@@ -17,8 +15,7 @@ test("1. Filter out null elements with isNotNull", () => {
     if (res1[1].no_nulls !== null) throw new Error("1. null array failed");
 });
 
-/** 2. Basic numeric filter (gt) */
-test("2. Basic numeric filter (gt)", () => {
+test("Basic numeric filter (gt)", () => {
     const df1 = $df.dataFrame([
         { numbers: [3, 1, 4, 1, 5, 9, null, 2] }
     ]);
@@ -29,8 +26,7 @@ test("2. Basic numeric filter (gt)", () => {
     if (res1[0].gt_3.length !== 3 || res1[0].gt_3[0] !== 4 || res1[0].gt_3[1] !== 5 || res1[0].gt_3[2] !== 9) throw new Error("2. gt_3 failed");
 });
 
-/** 3. Empty array rows */
-test("3. Empty array rows", () => {
+test("Empty array rows", () => {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resEmpty = dfEmpty.select([$df.col("a").arr.filter($df.element().gt(0)).alias("f")]).toDicts() as any[];
     if (resEmpty[0].f.length !== 0 || resEmpty[1].f.length !== 2 || resEmpty[2].f.length !== 0) {
@@ -38,8 +34,7 @@ test("3. Empty array rows", () => {
     }
 });
 
-/** 4. Filter matches none in array */
-test("4. Filter matches none in array", () => {
+test("Filter matches none in array", () => {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resNone = dfEmpty.select([$df.col("a").arr.filter($df.element().gt(100)).alias("f")]).toDicts() as any[];
     if (resNone[0].f.length !== 0 || resNone[1].f.length !== 0 || resNone[2].f.length !== 0) {
@@ -47,8 +42,7 @@ test("4. Filter matches none in array", () => {
     }
 });
 
-/** 5. Filter matches all in array */
-test("5. Filter matches all in array", () => {
+test("Filter matches all in array", () => {
     const dfEmpty = $df.dataFrame({ a: [[], [1, 2], []] });
     const resAll = dfEmpty.select([$df.col("a").arr.filter($df.element().lt(100)).alias("f")]).toDicts() as any[];
     if (resAll[0].f.length !== 0 || resAll[1].f.length !== 2 || resAll[2].f.length !== 0) {
@@ -56,8 +50,7 @@ test("5. Filter matches all in array", () => {
     }
 });
 
-/** 6. String element filtering with .str namespace */
-test("6. String element filtering with .str namespace", () => {
+test("String element filtering with .str namespace", () => {
     const dfStr = $df.dataFrame({
         tags: [["apple", "banana", "avocado"], ["cherry", "apricot"], []]
     });
@@ -69,8 +62,7 @@ test("6. String element filtering with .str namespace", () => {
     if (JSON.stringify(resStr[2].a_tags) !== JSON.stringify([])) throw new Error("5. String startsWith failed for empty row");
 });
 
-/** 7. Filtering NaNs inside array */
-test("7. Filtering NaNs inside array", () => {
+test("Filtering NaNs inside array", () => {
     const dfNans = $df.dataFrame({
         vals: [[1, NaN, 2, NaN, 3], [NaN, NaN], [4, 5]]
     });
@@ -82,8 +74,7 @@ test("7. Filtering NaNs inside array", () => {
     if (JSON.stringify(resNans[2].clean) !== JSON.stringify([4, 5])) throw new Error("6. NaN filter failed for row 2");
 });
 
-/** 8. Boolean elements in array (falsy preservation: false !== null) */
-test("8. Boolean elements in array (falsy preservation: false !== null)", () => {
+test("Boolean elements in array (falsy preservation: false !== null)", () => {
     const dfBools = $df.dataFrame({
         flags: [[true, false, true, false], [false, false], [null, true]]
     });
@@ -95,8 +86,7 @@ test("8. Boolean elements in array (falsy preservation: false !== null)", () => 
     if (JSON.stringify(resBools[2].falses) !== JSON.stringify([])) throw new Error("7. Falsy boolean filter failed row 2");
 });
 
-/** 9. Zero and signed zero preservation */
-test("9. Zero and signed zero preservation", () => {
+test("Zero and signed zero preservation", () => {
     const dfZeros = $df.dataFrame({
         nums: [[0, -0, 1, 2, 0], [-1, 0, 1]]
     });
@@ -107,8 +97,7 @@ test("9. Zero and signed zero preservation", () => {
     if (resZeros[1].zeros.length !== 1) throw new Error("8. Zero elements filter failed row 1");
 });
 
-/** 10. TypedArray inside cells (Float64Array, Int32Array) */
-test("10. TypedArray inside cells (Float64Array, Int32Array)", () => {
+test("TypedArray inside cells (Float64Array, Int32Array)", () => {
     const dfTyped = $df.dataFrame({
         floats: [new Float64Array([10.5, 20.5, 30.5]), new Int32Array([1, 2, 3, 4])]
     });
@@ -119,8 +108,7 @@ test("10. TypedArray inside cells (Float64Array, Int32Array)", () => {
     if (JSON.stringify(resTyped[1].gt15) !== JSON.stringify([])) throw new Error("9. Int32Array filter failed");
 });
 
-/** 11. Chained array operations: .arr.filter(...).arr.len() */
-test("11. Chained array operations: .arr.filter(...).arr.len()", () => {
+test("Chained array operations: .arr.filter(...).arr.len()", () => {
     const dfChain = $df.dataFrame({
         items: [[1, 2, 3, 4, 5], [10, 20], [100]]
     });
@@ -132,8 +120,7 @@ test("11. Chained array operations: .arr.filter(...).arr.len()", () => {
     }
 });
 
-/** 12. Array filter + explode */
-test("12. Array filter + explode", () => {
+test("Array filter + explode", () => {
     const dfExplode = $df.dataFrame({
         id: [1, 2],
         vals: [[10, 20, 30], [5, 15]]
@@ -147,8 +134,7 @@ test("12. Array filter + explode", () => {
     }
 });
 
-/** 13. Non-array row cell values (null, undefined, arrays) */
-test("13. Non-array row cell values (null, undefined, arrays)", () => {
+test("Non-array row cell values (null, undefined, arrays)", () => {
     const dfMixed = $df.dataFrame({
         v: [[1, 2, 3], null, undefined, [4, 5]]
     });
@@ -161,8 +147,7 @@ test("13. Non-array row cell values (null, undefined, arrays)", () => {
     if (JSON.stringify(resMixed[3].f) !== JSON.stringify([4, 5])) throw new Error("12. Mixed row 3 failed");
 });
 
-/** 14. Logical AND condition on elements */
-test("14. Logical AND condition on elements", () => {
+test("Logical AND condition on elements", () => {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
     });
@@ -173,8 +158,7 @@ test("14. Logical AND condition on elements", () => {
     if (JSON.stringify(resAnd[1].between) !== JSON.stringify([6, 8])) throw new Error("13. AND filter row 1 failed");
 });
 
-/** 15. Logical OR condition on elements */
-test("15. Logical OR condition on elements", () => {
+test("Logical OR condition on elements", () => {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
     });
@@ -185,8 +169,7 @@ test("15. Logical OR condition on elements", () => {
     if (JSON.stringify(resOr[1].ends) !== JSON.stringify([2])) throw new Error("14. OR filter row 1 failed");
 });
 
-/** 16. Element .between() test */
-test("16. Element .between() test", () => {
+test("Element .between() test", () => {
     const dfAnd = $df.dataFrame({
         v: [[1, 5, 10, 15, 20], [2, 4, 6, 8]]
     });
@@ -196,8 +179,7 @@ test("16. Element .between() test", () => {
     if (JSON.stringify(resBetween[0].between) !== JSON.stringify([5, 10, 15])) throw new Error("15. Between filter failed");
 });
 
-/** 17. Negative values filtering */
-test("17. Negative values filtering", () => {
+test("Negative values filtering", () => {
     const dfNeg = $df.dataFrame({
         v: [[-10, -5, 0, 5, 10], [-1, -2, -3]]
     });
@@ -208,8 +190,7 @@ test("17. Negative values filtering", () => {
     if (JSON.stringify(resNeg[1].negs) !== JSON.stringify([-1, -2, -3])) throw new Error("16. Neg filter row 1 failed");
 });
 
-/** 18. Single element arrays */
-test("18. Single element arrays", () => {
+test("Single element arrays", () => {
     const dfSingle = $df.dataFrame({ v: [[1], [2], [3]] });
     const resSingle = dfSingle.select([
         $df.col("v").arr.filter($df.element().eq(2)).alias("two")
@@ -219,8 +200,7 @@ test("18. Single element arrays", () => {
     if (JSON.stringify(resSingle[2].two) !== JSON.stringify([])) throw new Error("17. Single mismatch 2 failed");
 });
 
-/** 19. Large array in cell (1000 items) */
-test("19. Large array in cell (1000 items)", () => {
+test("Large array in cell (1000 items)", () => {
     const largeArr = Array.from({ length: 1000 }, (_, i) => i);
     const dfLarge = $df.dataFrame({ v: [largeArr] });
     const resLarge = dfLarge.select([
@@ -231,8 +211,7 @@ test("19. Large array in cell (1000 items)", () => {
     }
 });
 
-/** 20. Empty strings in string arrays */
-test("20. Empty strings in string arrays", () => {
+test("Empty strings in string arrays", () => {
     const dfEmptyStrs = $df.dataFrame({
         s: [["", "hello", "", "world"], ["", ""]]
     });
@@ -243,8 +222,7 @@ test("20. Empty strings in string arrays", () => {
     if (JSON.stringify(resEmptyStrs[1].non_empty) !== JSON.stringify([])) throw new Error("19. Empty string filter failed row 1");
 });
 
-/** 21. Immutability check: original data untouched */
-test("21. Immutability check: original data untouched", () => {
+test("Immutability check: original data untouched", () => {
     const originalArr = [1, 2, 3, 4];
     const dfImmut = $df.dataFrame({ a: [originalArr] });
     dfImmut.select([$df.col("a").arr.filter($df.element().gt(2)).alias("gt2")]);
@@ -253,8 +231,7 @@ test("21. Immutability check: original data untouched", () => {
     }
 });
 
-/** 22. Outer column reference in predicate (including null threshold and empty array) */
-test("22. Outer column reference in predicate (including null threshold and empty array)", () => {
+test("Outer column reference in predicate (including null threshold and empty array)", () => {
     const df = $df.dataFrame({
         vals: [[1, 5, 10], [2, 8], []],
         threshold: [4, null, 5]
@@ -268,8 +245,7 @@ test("22. Outer column reference in predicate (including null threshold and empt
     if (JSON.stringify(res[2].out) !== JSON.stringify([])) throw new Error("22. empty array failed");
 });
 
-/** 23. Aggregation in predicate: element().gt(element().mean()) */
-test("23. Aggregation in predicate: element().gt(element().mean())", () => {
+test("Aggregation in predicate: element().gt(element().mean())", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3, 10], [5, 5, 5], []] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt($df.element().mean())).alias("above_mean")
@@ -280,8 +256,7 @@ test("23. Aggregation in predicate: element().gt(element().mean())", () => {
     if (JSON.stringify(res[2].above_mean) !== JSON.stringify([])) throw new Error("23. empty row failed");
 });
 
-/** 24. Scalar literal boolean masks ($df.lit(true), false, null) */
-test("24. Scalar literal boolean masks ($df.lit(true), false, null)", () => {
+test("Scalar literal boolean masks ($df.lit(true), false, null)", () => {
     const df = $df.dataFrame({ a: [[1, 2, 3], []] });
     const res = df.select(
         $df.col("a").arr.filter($df.lit(true)).alias("all_kept"),
@@ -295,8 +270,7 @@ test("24. Scalar literal boolean masks ($df.lit(true), false, null)", () => {
     if (JSON.stringify(res[1].all_kept) !== JSON.stringify([])) throw new Error("24. empty lit(true) failed");
 });
 
-/** 25. TypedArray subarray with non-zero byteOffset and Int32Array matching */
-test("25. TypedArray subarray with non-zero byteOffset and Int32Array matching", () => {
+test("TypedArray subarray with non-zero byteOffset and Int32Array matching", () => {
     const backing = new Int32Array([99, -2, 5, 10, 88]);
     const view = backing.subarray(1, 4); // [-2, 5, 10]
     const df = $df.dataFrame({ a: [view, new Int32Array([])] });
@@ -308,8 +282,7 @@ test("25. TypedArray subarray with non-zero byteOffset and Int32Array matching",
     if (JSON.stringify(Array.from(res[1].pos)) !== JSON.stringify([])) throw new Error("25. empty Int32Array failed");
 });
 
-/** 26. TypedArray full-match preserves all elements and type */
-test("26. TypedArray full-match preserves all elements and type", () => {
+test("TypedArray full-match preserves all elements and type", () => {
     const df = $df.dataFrame({ f: [new Float64Array([1.5, 2.5, 3.5])] });
     const res = df.select(
         $df.col("f").arr.filter($df.element().gt(0)).alias("all_pos")
@@ -318,8 +291,7 @@ test("26. TypedArray full-match preserves all elements and type", () => {
     if (JSON.stringify(Array.from(res[0].all_pos)) !== JSON.stringify([1.5, 2.5, 3.5])) throw new Error("26. Expected full match [1.5, 2.5, 3.5]");
 });
 
-/** 27. Non-array cell values return null */
-test("27. Non-array cell values return null", () => {
+test("Non-array cell values return null", () => {
     const df = $df.dataFrame({ num: [42], str: ["abc"], obj: [{}] });
     const res = df.select(
         $df.col("num").arr.filter($df.element().gt(0)).alias("n"),
@@ -332,8 +304,7 @@ test("27. Non-array cell values return null", () => {
     }
 });
 
-/** 28. All-null and mixed undefined/null arrays */
-test("28. All-null and mixed undefined/null arrays", () => {
+test("All-null and mixed undefined/null arrays", () => {
     const df = $df.dataFrame({ a: [[null, null], [1, undefined, 2, null]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt(0)).alias("pos")
@@ -343,8 +314,7 @@ test("28. All-null and mixed undefined/null arrays", () => {
     if (JSON.stringify(res[1].pos) !== JSON.stringify([1, 2])) throw new Error("28. mixed null/undef failed");
 });
 
-/** 29. Infinity, -Infinity, and -0 sign preservation */
-test("29. Infinity, -Infinity, and -0 sign preservation", () => {
+test("Infinity, -Infinity, and -0 sign preservation", () => {
     const df = $df.dataFrame({ a: [[-Infinity, -0, 0, Infinity, 1.5]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().eq(0)).alias("zeros"),
@@ -357,8 +327,7 @@ test("29. Infinity, -Infinity, and -0 sign preservation", () => {
     if (JSON.stringify(res[0].gt1) !== JSON.stringify([Infinity, 1.5])) throw new Error("29. Infinity failed");
 });
 
-/** 30. BigInt64Array */
-test("30. BigInt64Array", () => {
+test("BigInt64Array", () => {
     const df = $df.dataFrame({ a: [new BigInt64Array([-5n, 0n, 10n, 20n])] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt(0n)).alias("pos")
@@ -369,8 +338,7 @@ test("30. BigInt64Array", () => {
     }
 });
 
-/** 31. Sparse arrays */
-test("31. Sparse arrays", () => {
+test("Sparse arrays", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = [1, , 3, , 5];
     const df = $df.dataFrame({ a: [sparse, new Array(3)] });
@@ -382,8 +350,7 @@ test("31. Sparse arrays", () => {
     if (JSON.stringify(res[1].gt2) !== JSON.stringify([])) throw new Error("31. all-hole array failed");
 });
 
-/** 32. Object.freeze() immutability */
-test("32. Object.freeze() immutability", () => {
+test("Object.freeze() immutability", () => {
     const frozen = Object.freeze([1, 2, 3, 4]);
     const df = $df.dataFrame({ a: [frozen] });
     const res = df.select(
@@ -393,8 +360,7 @@ test("32. Object.freeze() immutability", () => {
     if (JSON.stringify(res[0].gt2) !== JSON.stringify([3, 4])) throw new Error("32. frozen array failed");
 });
 
-/** 33. Array of structs filtered by field */
-test("33. Array of structs filtered by field", () => {
+test("Array of structs filtered by field", () => {
     const df = $df.dataFrame({
         items: [[{ name: "a", price: 10 }, { name: "b", price: 50 }, { name: "c", price: 5 }]]
     });
@@ -407,8 +373,7 @@ test("33. Array of structs filtered by field", () => {
     }
 });
 
-/** 34. Chaining arr.filter().arr.sort().arr.sum() */
-test("34. Chaining arr.filter().arr.sort().arr.sum()", () => {
+test("Chaining arr.filter().arr.sort().arr.sum()", () => {
     const df = $df.dataFrame({ a: [[5, -1, 3, 5, -2, 1]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt(0)).arr.unique().arr.sort().alias("pipeline"),
@@ -419,8 +384,7 @@ test("34. Chaining arr.filter().arr.sort().arr.sum()", () => {
     if (res[0].pos_sum !== 14) throw new Error("34. pos_sum failed");
 });
 
-/** 35. Nested 2D arr.filter() via .arr.eval() */
-test("35. Nested 2D arr.filter() via .arr.eval()", () => {
+test("Nested 2D arr.filter() via .arr.eval()", () => {
     const df = $df.dataFrame({ m: [[[-1, 2, 3], [-5, -1], [0, 10]]] });
     const res = df.select(
         $df.col("m").arr.eval($df.element().arr.filter($df.element().gt(0))).alias("pos")
@@ -431,8 +395,7 @@ test("35. Nested 2D arr.filter() via .arr.eval()", () => {
     }
 });
 
-/** 36. when().then().otherwise() inside predicate */
-test("36. when().then().otherwise() inside predicate", () => {
+test("when().then().otherwise() inside predicate", () => {
     const df = $df.dataFrame({ a: [[-3, -1, 0, 2, 5]] });
     const res = df.select(
         $df.col("a").arr.filter(
@@ -443,8 +406,7 @@ test("36. when().then().otherwise() inside predicate", () => {
     if (JSON.stringify(res[0].pos) !== JSON.stringify([2, 5])) throw new Error("36. when predicate failed");
 });
 
-/** 37. df.filter() and 0-row DataFrame */
-test("37. df.filter() and 0-row DataFrame", () => {
+test("df.filter() and 0-row DataFrame", () => {
     const df = $df.dataFrame({ a: [[-1, -2], [1, 2], [3, -1]] });
     const kept = df.filter($df.col("a").arr.filter($df.element().gt(0)).arr.len().gt(0)).toDicts() as any[];
     if (kept.length !== 2) throw new Error("37. df.filter failed");
@@ -454,8 +416,7 @@ test("37. df.filter() and 0-row DataFrame", () => {
     if (emptyRes.length !== 0) throw new Error("37. empty df failed");
 });
 
-/** 38. Large array (100,000 elements) */
-test("38. Large array (100,000 elements)", () => {
+test("Large array (100,000 elements)", () => {
     const N = 100_000;
     const big = new Array<number>(N);
     for (let i = 0; i < N; i++) big[i] = i;
@@ -469,8 +430,7 @@ test("38. Large array (100,000 elements)", () => {
     }
 });
 
-/** 39. Non-boolean predicate (truthiness) */
-test("39. Non-boolean predicate (truthiness)", () => {
+test("Non-boolean predicate (truthiness)", () => {
     const df = $df.dataFrame({ nums: [[0, 1, 2]], strs: [["", "a", "b"]] });
     const res = df.select(
         $df.col("nums").arr.filter($df.element()).alias("n"),
@@ -481,8 +441,7 @@ test("39. Non-boolean predicate (truthiness)", () => {
     if (JSON.stringify(res[0].s) !== JSON.stringify(["a", "b"])) throw new Error("39. string truthy predicate failed");
 });
 
-/** 40. Keeping null elements: isNull(), gt().not(), and Kleene or(lit(true)) */
-test("40. Keeping null elements: isNull(), gt().not(), and Kleene or(lit(true))", () => {
+test("Keeping null elements: isNull(), gt().not(), and Kleene or(lit(true))", () => {
     const df = $df.dataFrame({ a: [[1, null, 2, null]], b: [[null, 1]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().isNull()).alias("only_nulls"),
@@ -495,8 +454,7 @@ test("40. Keeping null elements: isNull(), gt().not(), and Kleene or(lit(true))"
     if (JSON.stringify(res[0].kleene_or) !== JSON.stringify([null, 1])) throw new Error("40. Kleene or failed");
 });
 
-/** 41. Order-dependent & window predicates on $df.element() */
-test("41. Order-dependent & window predicates on $df.element()", () => {
+test("Order-dependent & window predicates on $df.element()", () => {
     const df = $df.dataFrame({ a: [[1, 3, 2, 5, 4]], b: [[1, 2, 2, 3, 1]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt($df.element().shift(1))).alias("inc"),
@@ -509,8 +467,7 @@ test("41. Order-dependent & window predicates on $df.element()", () => {
     if (JSON.stringify(res[0].uniq_only) !== JSON.stringify([3])) throw new Error("41. isUnique predicate failed");
 });
 
-/** 42. Temporal (Date) arrays filtered via .dt.year() */
-test("42. Temporal (Date) arrays filtered via .dt.year()", () => {
+test("Temporal (Date) arrays filtered via .dt.year()", () => {
     const df = $df.dataFrame({
         d: [[new Date("2024-06-01T00:00:00Z"), new Date("2025-01-15T00:00:00Z"), new Date("2026-03-01T00:00:00Z")]]
     });
@@ -521,8 +478,7 @@ test("42. Temporal (Date) arrays filtered via .dt.year()", () => {
     if (res[0].recent.length !== 2) throw new Error("42. Expected 2 recent dates");
 });
 
-/** 43. Outer column reference: null vals row and NaN threshold */
-test("43. Outer column reference: null vals row and NaN threshold", () => {
+test("Outer column reference: null vals row and NaN threshold", () => {
     const df = $df.dataFrame({
         vals: [null, [1, 5, 10]],
         threshold: [4, NaN]
@@ -535,8 +491,7 @@ test("43. Outer column reference: null vals row and NaN threshold", () => {
     if (JSON.stringify(res[1].out) !== JSON.stringify([])) throw new Error("43. Expected [] for NaN threshold");
 });
 
-/** 44. Nested 2D array with null inner array */
-test("44. Nested 2D array with null inner array", () => {
+test("Nested 2D array with null inner array", () => {
     const df = $df.dataFrame({ m: [[[-1, 2], null, [3]]] });
     const res = df.select(
         $df.col("m").arr.eval($df.element().arr.filter($df.element().gt(0))).alias("pos")
@@ -547,8 +502,7 @@ test("44. Nested 2D array with null inner array", () => {
     }
 });
 
-/** 45. Column literally named "element" does not collide with $df.element() */
-test("45. Column literally named \"element\" does not collide with $df.element()", () => {
+test("Column literally named \"element\" does not collide with $df.element()", () => {
     const df = $df.dataFrame({ element: [10, 20], arr: [[5, 15], [25, 10]] });
     const res = df.select(
         $df.col("arr").arr.filter($df.element().gt($df.col("element"))).alias("out")
@@ -559,8 +513,7 @@ test("45. Column literally named \"element\" does not collide with $df.element()
     }
 });
 
-/** 46. Ragged arrays + multiple outer columns with between() */
-test("46. Ragged arrays + multiple outer columns with between()", () => {
+test("Ragged arrays + multiple outer columns with between()", () => {
     const df = $df.dataFrame({
         vals: [[1, 5, 10], [], null, [2, 8], [3]],
         lo: [2, 0, 0, 5, 1],
@@ -575,8 +528,7 @@ test("46. Ragged arrays + multiple outer columns with between()", () => {
     }
 });
 
-/** 47. All-null column does not throw */
-test("47. All-null column does not throw", () => {
+test("All-null column does not throw", () => {
     const df = $df.dataFrame({ a: [null, null] });
     const res = df.select($df.col("a").arr.filter($df.element().gt(0)).alias("out")).toDicts() as any[];
 
@@ -585,8 +537,7 @@ test("47. All-null column does not throw", () => {
     }
 });
 
-/** 48. Dual side-by-side filters & chained filters */
-test("48. Dual side-by-side filters & chained filters", () => {
+test("Dual side-by-side filters & chained filters", () => {
     const df = $df.dataFrame({ a: [[-5, 2, 12, -1, 7]] });
     const res = df.select(
         $df.col("a").arr.filter($df.element().gt(0)).alias("pos"),
@@ -599,8 +550,7 @@ test("48. Dual side-by-side filters & chained filters", () => {
     if (JSON.stringify(res[0].mid) !== JSON.stringify([2, 7])) throw new Error("48. mid failed");
 });
 
-/** 49. BigUint64Array above MAX_SAFE_INTEGER & empty subarray */
-test("49. BigUint64Array above MAX_SAFE_INTEGER & empty subarray", () => {
+test("BigUint64Array above MAX_SAFE_INTEGER & empty subarray", () => {
     const emptyView = new Int32Array([1, 2, 3]).subarray(2, 2);
     const df = $df.dataFrame({
         u64: [new BigUint64Array([0n, 18446744073709551615n])],
@@ -619,8 +569,7 @@ test("49. BigUint64Array above MAX_SAFE_INTEGER & empty subarray", () => {
     }
 });
 
-/** 50. Surrogate pairs / emoji with str.lenChars() */
-test("50. Surrogate pairs / emoji with str.lenChars()", () => {
+test("Surrogate pairs / emoji with str.lenChars()", () => {
     const df = $df.dataFrame({ s: [["🚀", "a", "🔥", "ab"]] });
     const res = df.select(
         $df.col("s").arr.filter($df.element().str.lenChars().eq(1)).alias("single")
@@ -631,8 +580,7 @@ test("50. Surrogate pairs / emoji with str.lenChars()", () => {
     }
 });
 
-/** 51. df.slice() before .arr.filter() with outer column */
-test("51. df.slice() before .arr.filter() with outer column", () => {
+test("df.slice() before .arr.filter() with outer column", () => {
     const df = $df.dataFrame({
         a: [[1, 10], [2, 20], [3, 30], [4, 40]],
         t: [5, 15, 25, 35]

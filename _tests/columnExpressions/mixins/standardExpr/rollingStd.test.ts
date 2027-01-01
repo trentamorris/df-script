@@ -1,10 +1,8 @@
 import { $df } from "df-script";
 import { assertEqual, assertApproxEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/rollingStd.test.ts...");
 
-/** 1. rollingStd basic increasing values with window size 2 (sample std, ddof=1) */
-test("1. rollingStd basic increasing values with window size 2 (sample std, ddof=1)", () => {
+test("rollingStd basic increasing values with window size 2 (sample std, ddof=1)", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").rollingStd(2).alias("s")]).toDicts() as { s: number }[];
     assertEqual(res[0].s, 0, "first row std is 0");
@@ -12,8 +10,7 @@ test("1. rollingStd basic increasing values with window size 2 (sample std, ddof
     assertApproxEqual(res[2].s, Math.sqrt(50), 1e-9, "window [20,30] std");
 });
 
-/** 2. rollingStd basic values with window size 3 */
-test("2. rollingStd basic values with window size 3", () => {
+test("rollingStd basic values with window size 3", () => {
     const df = $df.dataFrame({ val: [10, 20, 30, 40] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertEqual(res[0].s, 0, "row 0");
@@ -22,8 +19,7 @@ test("2. rollingStd basic values with window size 3", () => {
     assertApproxEqual(res[3].s, 10, 1e-9, "row 3 window [20,30,40]");
 });
 
-/** 3. rollingStd of constant values is 0 */
-test("3. rollingStd of constant values is 0", () => {
+test("rollingStd of constant values is 0", () => {
     const df = $df.dataFrame({ val: [5, 5, 5, 5] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     for (let i = 0; i < res.length; i++) {
@@ -31,8 +27,7 @@ test("3. rollingStd of constant values is 0", () => {
     }
 });
 
-/** 4. rollingStd with window size 1 always returns 0 */
-test("4. rollingStd with window size 1 always returns 0", () => {
+test("rollingStd with window size 1 always returns 0", () => {
     const df = $df.dataFrame({ val: [1, 100, -50] });
     const res = df.select([$df.col("val").rollingStd(1).alias("s")]).toDicts() as { s: number }[];
     for (let i = 0; i < res.length; i++) {
@@ -40,30 +35,26 @@ test("4. rollingStd with window size 1 always returns 0", () => {
     }
 });
 
-/** 5. rollingStd with window size larger than DataFrame length */
-test("5. rollingStd with window size larger than DataFrame length", () => {
+test("rollingStd with window size larger than DataFrame length", () => {
     const df = $df.dataFrame({ val: [2, 4, 4, 4, 5, 5, 7, 9] });
     const res = df.select([$df.col("val").rollingStd(20).alias("s")]).toDicts() as { s: number }[];
     // Sample std of [2,4,4,4,5,5,7,9]: mean=5, sum((x-5)^2)=32, variance=32/7
     assertApproxEqual(res[res.length - 1].s, Math.sqrt(32 / 7), 1e-9, "expanding sample std");
 });
 
-/** 6. rollingStd on single-row DataFrame returns 0 */
-test("6. rollingStd on single-row DataFrame returns 0", () => {
+test("rollingStd on single-row DataFrame returns 0", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertEqual(res[0].s, 0, "single row std");
 });
 
-/** 7. rollingStd on empty DataFrame returns empty result */
-test("7. rollingStd on empty DataFrame returns empty result", () => {
+test("rollingStd on empty DataFrame returns empty result", () => {
     const df = $df.dataFrame({ val: [] as number[] });
     const res = df.select([$df.col("val").rollingStd(2).alias("s")]).toDicts();
     assertEqual(res.length, 0, "empty dataframe length");
 });
 
-/** 8. rollingStd skips null values inside window */
-test("8. rollingStd skips null values inside window", () => {
+test("rollingStd skips null values inside window", () => {
     const df = $df.dataFrame({ val: [10, null, 20, 30] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertEqual(res[0].s, 0, "row 0 [10]");
@@ -72,8 +63,7 @@ test("8. rollingStd skips null values inside window", () => {
     assertApproxEqual(res[3].s, Math.sqrt(50), 1e-9, "row 3 [null, 20, 30]");
 });
 
-/** 9. rollingStd on all-null window returns 0 */
-test("9. rollingStd on all-null window returns 0", () => {
+test("rollingStd on all-null window returns 0", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select([$df.col("val").rollingStd(2).alias("s")]).toDicts() as { s: number }[];
     for (let i = 0; i < res.length; i++) {
@@ -81,44 +71,38 @@ test("9. rollingStd on all-null window returns 0", () => {
     }
 });
 
-/** 10. rollingStd skips NaN values inside window */
-test("10. rollingStd skips NaN values inside window", () => {
+test("rollingStd skips NaN values inside window", () => {
     const df = $df.dataFrame({ val: [10, NaN, 20] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(res[2].s, Math.sqrt(50), 1e-9, "NaN skipped in window");
 });
 
-/** 11. rollingStd with negative numbers and zero */
-test("11. rollingStd with negative numbers and zero", () => {
+test("rollingStd with negative numbers and zero", () => {
     const df = $df.dataFrame({ val: [-10, 0, 10] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(res[2].s, 10, 1e-9, "symmetric around zero");
 });
 
-/** 12. rollingStd with floating-point values */
-test("12. rollingStd with floating-point values", () => {
+test("rollingStd with floating-point values", () => {
     const df = $df.dataFrame({ val: [1.5, 2.5, 3.5] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(res[2].s, 1, 1e-9, "floating point std");
 });
 
-/** 13. rollingStd in withColumns preserves existing columns */
-test("13. rollingStd in withColumns preserves existing columns", () => {
+test("rollingStd in withColumns preserves existing columns", () => {
     const df = $df.dataFrame({ id: [1, 2, 3], val: [10, 20, 30] });
     const res = df.withColumns($df.col("val").rollingStd(2).alias("s")).toDicts() as { id: number; s: number }[];
     assertEqual(res[0].id, 1, "id preserved");
     assertApproxEqual(res[1].s, Math.sqrt(50), 1e-9, "std computed");
 });
 
-/** 14. rollingStd after df.sort */
-test("14. rollingStd after df.sort", () => {
+test("rollingStd after df.sort", () => {
     const df = $df.dataFrame({ val: [30, 10, 20] }).sort({ by: "val" });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(res[2].s, 10, 1e-9, "rollingStd after sort");
 });
 
-/** 15. rollingStd does not mutate backing TypedArray */
-test("15. rollingStd does not mutate backing TypedArray", () => {
+test("rollingStd does not mutate backing TypedArray", () => {
     const raw = new Float64Array([10, 20, 30, 40]);
     const snapshot = Array.from(raw);
     const df = $df.dataFrame({ val: raw });
@@ -127,8 +111,7 @@ test("15. rollingStd does not mutate backing TypedArray", () => {
     assertEqual(Array.from(raw).every((v, i) => v === snapshot[i]), true, "TypedArray remains unmutated");
 });
 
-/** 16. rollingStd on sliced and filtered DataFrames */
-test("16. rollingStd on sliced and filtered DataFrames", () => {
+test("rollingStd on sliced and filtered DataFrames", () => {
     const base = $df.dataFrame({ val: [5, 10, 20, 30, 40, 2] });
     const sliced = base.slice(1, 4).select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(sliced[2].s, 10, 1e-9, "sliced rollingStd");
@@ -136,8 +119,7 @@ test("16. rollingStd on sliced and filtered DataFrames", () => {
     assertApproxEqual(filtered[2].s, 10, 1e-9, "filtered rollingStd");
 });
 
-/** 17. rollingStd with interleaved, null-key, and multi-column .over() partitions */
-test("17. rollingStd with interleaved, null-key, and multi-column .over() partitions", () => {
+test("rollingStd with interleaved, null-key, and multi-column .over() partitions", () => {
     const df = $df.dataFrame({
         g1: ["a", "b", "a", null, "b", null, "a"],
         g2: [1, 1, 1, 1, 1, 1, 2],
@@ -151,8 +133,7 @@ test("17. rollingStd with interleaved, null-key, and multi-column .over() partit
     assertEqual(multi[6].s, 0, "multi-col .over() new subgroup resets window");
 });
 
-/** 18. rollingStd with NaN, Infinity, -Infinity, and -0 */
-test("18. rollingStd with NaN, Infinity, -Infinity, and -0", () => {
+test("rollingStd with NaN, Infinity, -Infinity, and -0", () => {
     const df = $df.dataFrame({ val: [-0, 0, 10, Infinity, -Infinity, NaN] });
     const res = df.select([$df.col("val").rollingStd(2).alias("s")]).toDicts() as { s: number }[];
     assertEqual(res[1].s, 0, "-0 and 0 std is 0");
@@ -160,15 +141,13 @@ test("18. rollingStd with NaN, Infinity, -Infinity, and -0", () => {
     assertEqual(res[5].s, 0, "NaN/-Infinity skipped leaves 0");
 });
 
-/** 19. rollingStd with constant [0.1, 0.1, 0.1] */
-test("19. rollingStd with constant [0.1, 0.1, 0.1]", () => {
+test("rollingStd with constant [0.1, 0.1, 0.1]", () => {
     const df = $df.dataFrame({ val: [0.1, 0.1, 0.1] });
     const res = df.select([$df.col("val").rollingStd(3).alias("s")]).toDicts() as { s: number }[];
     assertApproxEqual(res[2].s, 0, 1e-9, "constant 0.1 std is 0");
 });
 
-/** 20. Reusing a rollingStd Expr across DataFrames of different sizes */
-test("20. Reusing a rollingStd Expr across DataFrames of different sizes", () => {
+test("Reusing a rollingStd Expr across DataFrames of different sizes", () => {
     const expr = $df.col("val").rollingStd(3).alias("s");
     const dfSmall = $df.dataFrame({ val: [10, 20] });
     const dfLarge = $df.dataFrame({ val: [10, 20, 30, 40] });
@@ -178,8 +157,7 @@ test("20. Reusing a rollingStd Expr across DataFrames of different sizes", () =>
     assertApproxEqual(rLarge[3].s, 10, 1e-9, "reused expr on large df");
 });
 
-/** 21. rollingStd is idempotent across repeated evaluations */
-test("21. rollingStd is idempotent across repeated evaluations", () => {
+test("rollingStd is idempotent across repeated evaluations", () => {
     const df = $df.dataFrame({ val: [10, 20, 30, 40] });
     const expr = $df.col("val").rollingStd(3).alias("s");
     const first = df.select([expr]).toDicts() as { s: number }[];
@@ -189,15 +167,13 @@ test("21. rollingStd is idempotent across repeated evaluations", () => {
     }
 });
 
-/** 22. rollingStd with special column names */
-test("22. rollingStd with special column names", () => {
+test("rollingStd with special column names", () => {
     const df = $df.dataFrame({ "val with spaces & $!": [10, 20, 30] });
     const res = df.select([$df.col("val with spaces & $!").rollingStd(3).alias("s.out[0]")]).toDicts() as Record<string, number>[];
     assertApproxEqual(res[2]["s.out[0]"], 10, 1e-9, "special column names");
 });
 
-/** 23. rollingStd throws a clear error for a missing column */
-test("23. rollingStd throws a clear error for a missing column", () => {
+test("rollingStd throws a clear error for a missing column", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     let errMsg = "";
     try {
@@ -208,8 +184,7 @@ test("23. rollingStd throws a clear error for a missing column", () => {
     assertEqual(errMsg.toLowerCase().includes("missing_col"), true, `missing column error mentions column name: ${errMsg}`);
 });
 
-/** 24. rollingStd on a 10,000-row dataset */
-test("24. rollingStd on a 10,000-row dataset", () => {
+test("rollingStd on a 10,000-row dataset", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) vals[i] = i;
@@ -221,4 +196,3 @@ test("24. rollingStd on a 10,000-row dataset", () => {
     assertApproxEqual(res[n - 1].s, 1, 1e-9, "10k last row");
 });
 
-console.log("All rollingStd tests passed!");

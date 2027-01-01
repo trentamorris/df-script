@@ -2,15 +2,13 @@ import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running dataframe/withColumns.test.ts...");
 
 const df = new DataFrame([
     { name: "Alice", age: 30 },
     { name: "Bob", age: 25 }
 ]);
 
-/** 1. Add static values and expressions using a record */
-test("1. Add static values and expressions using a record", () => {
+test("Add static values and expressions using a record", () => {
     const dfWithRecord = df.withColumns({
         status: "active",
         doubleAge: $df.col("age").mul(2)
@@ -34,8 +32,7 @@ test("1. Add static values and expressions using a record", () => {
     }
 });
 
-/** 2. Add column using alias expression directly */
-test("2. Add column using alias expression directly", () => {
+test("Add column using alias expression directly", () => {
     const dfWithExpr = df.withColumns(
         $df.col("age").add(5).alias("agePlusFive")
     );
@@ -49,8 +46,7 @@ test("2. Add column using alias expression directly", () => {
     }
 });
 
-/** 3. Multi-column modification via array ColumnExpr */
-test("3. Multi-column modification via array ColumnExpr", () => {
+test("Multi-column modification via array ColumnExpr", () => {
     const dfMultiInput = new DataFrame([
         { name: "Alice", status: "active", age: 30 },
         { name: "Bob", status: "inactive", age: 25 }
@@ -71,8 +67,7 @@ test("3. Multi-column modification via array ColumnExpr", () => {
     }
 });
 
-/** 4. Multiple variadic expressions */
-test("4. Multiple variadic expressions", () => {
+test("Multiple variadic expressions", () => {
     const dfVariadic = df.withColumns(
         $df.col("age").add(1).alias("nextAge"),
         $df.lit("member").alias("role")
@@ -88,8 +83,7 @@ test("4. Multiple variadic expressions", () => {
     }
 });
 
-/** 5. Array of expressions */
-test("5. Array of expressions", () => {
+test("Array of expressions", () => {
     const dfArrayArgs = df.withColumns([
         $df.col("age").sub(1).alias("prevAge"),
         $df.col("name").str.toLowerCase().alias("lowerName")
@@ -105,8 +99,7 @@ test("5. Array of expressions", () => {
     }
 });
 
-/** 6. Overwriting an existing column (via alias and via record) */
-test("6. Overwriting an existing column (via alias and via record)", () => {
+test("Overwriting an existing column (via alias and via record)", () => {
     const dfOverwriteAlias = df.withColumns($df.col("age").mul(10).alias("age"));
     const collectedOverwriteAlias = dfOverwriteAlias.toDicts() as any[];
     if (collectedOverwriteAlias[0].age !== 300 || collectedOverwriteAlias[1].age !== 250) {
@@ -120,16 +113,14 @@ test("6. Overwriting an existing column (via alias and via record)", () => {
     }
 });
 
-/** 7. Zero-argument withColumns preserves original schema and data */
-test("7. Zero-argument withColumns preserves original schema and data", () => {
+test("Zero-argument withColumns preserves original schema and data", () => {
     const dfNoArgs = df.withColumns();
     if (dfNoArgs.height !== 2 || dfNoArgs.columns.length !== 2) {
         throw new Error("Zero-argument withColumns did not preserve DataFrame");
     }
 });
 
-/** 8. Mixing record and expression arguments */
-test("8. Mixing record and expression arguments", () => {
+test("Mixing record and expression arguments", () => {
     const dfMixed = df.withColumns(
         { tag: "v1" },
         $df.col("age").mul(2).alias("doubleAge")
@@ -145,8 +136,7 @@ test("8. Mixing record and expression arguments", () => {
     }
 });
 
-/** 9. Literal expression and null values in record */
-test("9. Literal expression and null values in record", () => {
+test("Literal expression and null values in record", () => {
     const dfLiterals = df.withColumns({
         score: $df.lit(100),
         empty: null
@@ -162,8 +152,7 @@ test("9. Literal expression and null values in record", () => {
     }
 });
 
-/** 10. Empty DataFrame (height === 0) preserves 0 height and updates schema */
-test("10. Empty DataFrame (height === 0) preserves 0 height and updates schema", () => {
+test("Empty DataFrame (height === 0) preserves 0 height and updates schema", () => {
     const dfEmpty = df.filter($df.lit(false)).withColumns({
         doubleAge: $df.col("age").mul(2),
         tag: "none"
@@ -173,16 +162,14 @@ test("10. Empty DataFrame (height === 0) preserves 0 height and updates schema",
     }
 });
 
-/** 11. Immutability: original DataFrame is not mutated */
-test("11. Immutability: original DataFrame is not mutated", () => {
+test("Immutability: original DataFrame is not mutated", () => {
     const dfImmutableCheck = df.withColumns({ extra: 999 });
     if ((df.columns as string[]).includes("extra") || !dfImmutableCheck.columns.includes("extra")) {
         throw new Error("withColumns mutated original DataFrame");
     }
 });
 
-/** 12. Sequential chaining where later withColumns references earlier added column */
-test("12. Sequential chaining where later withColumns references earlier added column", () => {
+test("Sequential chaining where later withColumns references earlier added column", () => {
     const dfChained = df
         .withColumns({ step1: $df.col("age").add(10) })
         .withColumns({ step2: $df.col("step1").mul(2) });
@@ -192,8 +179,7 @@ test("12. Sequential chaining where later withColumns references earlier added c
     }
 });
 
-/** 13. Boolean comparison expression */
-test("13. Boolean comparison expression", () => {
+test("Boolean comparison expression", () => {
     const dfBool = df.withColumns({ isThirty: $df.col("age").eq(30) });
     const collectedBool = dfBool.toDicts() as any[];
     if (collectedBool[0].isThirty !== true || collectedBool[1].isThirty !== false) {
@@ -201,8 +187,7 @@ test("13. Boolean comparison expression", () => {
     }
 });
 
-/** 14. Empty DataFrame (0 rows, 0 cols) adding static values and literals evaluates to 1 row */
-test("14. Empty DataFrame (0 rows, 0 cols) adding static values and literals evaluates to 1 row", () => {
+test("Empty DataFrame (0 rows, 0 cols) adding static values and literals evaluates to 1 row", () => {
     const dfZero = new DataFrame([]);
     const res = dfZero.withColumns({ a: 1, b: $df.lit("x") });
     if (res.height !== 1 || res.width !== 2) {
@@ -217,8 +202,7 @@ test("14. Empty DataFrame (0 rows, 0 cols) adding static values and literals eva
     }
 });
 
-/** 15. Empty object and empty array arguments preserve original DataFrame */
-test("15. Empty object and empty array arguments preserve original DataFrame", () => {
+test("Empty object and empty array arguments preserve original DataFrame", () => {
     const resObj = df.withColumns({});
     const resArr = df.withColumns([]);
     if (resObj.height !== 2 || resObj.width !== 2) {
@@ -233,8 +217,7 @@ test("15. Empty object and empty array arguments preserve original DataFrame", (
     }
 });
 
-/** 16. Overwriting an existing column with a different dtype */
-test("16. Overwriting an existing column with a different dtype", () => {
+test("Overwriting an existing column with a different dtype", () => {
     const resStr = df.withColumns({ age: $df.col("name") });
     const rowsStr = resStr.toDicts() as any[];
     if (rowsStr[0].age !== "Alice" || rowsStr[1].age !== "Bob") {
@@ -247,8 +230,7 @@ test("16. Overwriting an existing column with a different dtype", () => {
     }
 });
 
-/** 17. Column order preservation when overwriting existing columns and appending new ones */
-test("17. Column order preservation when overwriting existing columns and appending new ones", () => {
+test("Column order preservation when overwriting existing columns and appending new ones", () => {
     const res = df.withColumns({
         name: $df.col("name").str.toUpperCase(),
         extra: 1
@@ -259,8 +241,7 @@ test("17. Column order preservation when overwriting existing columns and append
     }
 });
 
-/** 18. Duplicate output column names / alias collisions (last one wins) */
-test("18. Duplicate output column names / alias collisions (last one wins)", () => {
+test("Duplicate output column names / alias collisions (last one wins)", () => {
     const res = df.withColumns(
         $df.lit(1).alias("dup"),
         $df.lit(2).alias("dup"),
@@ -275,8 +256,7 @@ test("18. Duplicate output column names / alias collisions (last one wins)", () 
     }
 });
 
-/** 19. Alias collision between record and trailing expression (last one wins) */
-test("19. Alias collision between record and trailing expression (last one wins)", () => {
+test("Alias collision between record and trailing expression (last one wins)", () => {
     const res = df.withColumns(
         { score: 10 },
         $df.lit(99).alias("score")
@@ -287,8 +267,7 @@ test("19. Alias collision between record and trailing expression (last one wins)
     }
 });
 
-/** 20. Expression referencing a newly added column in the same withColumns call throws */
-test("20. Expression referencing a newly added column in the same withColumns call throws", () => {
+test("Expression referencing a newly added column in the same withColumns call throws", () => {
     let threw = false;
     try {
         df.withColumns(
@@ -303,8 +282,7 @@ test("20. Expression referencing a newly added column in the same withColumns ca
     }
 });
 
-/** 21. Expression referencing a non-existent column throws */
-test("21. Expression referencing a non-existent column throws", () => {
+test("Expression referencing a non-existent column throws", () => {
     let threw = false;
     try {
         df.withColumns({ bad: $df.col("doesNotExist").add(1) });
@@ -316,8 +294,7 @@ test("21. Expression referencing a non-existent column throws", () => {
     }
 });
 
-/** 22. Scalar broadcasting of undefined, NaN, -0, and Infinity */
-test("22. Scalar broadcasting of undefined, NaN, -0, and Infinity", () => {
+test("Scalar broadcasting of undefined, NaN, -0, and Infinity", () => {
     const res = df.withColumns({
         u: undefined as any,
         nan: NaN,
@@ -340,8 +317,7 @@ test("22. Scalar broadcasting of undefined, NaN, -0, and Infinity", () => {
     }
 });
 
-/** 23. Scalar broadcasting of BigInt, Date, boolean, and empty string */
-test("23. Scalar broadcasting of BigInt, Date, boolean, and empty string", () => {
+test("Scalar broadcasting of BigInt, Date, boolean, and empty string", () => {
     const d = new Date("2025-01-01T00:00:00.000Z");
     const res = df.withColumns({
         big: BigInt(42),
@@ -364,8 +340,7 @@ test("23. Scalar broadcasting of BigInt, Date, boolean, and empty string", () =>
     }
 });
 
-/** 24. All-null derived column via null and $df.lit(null) */
-test("24. All-null derived column via null and $df.lit(null)", () => {
+test("All-null derived column via null and $df.lit(null)", () => {
     const res = df.withColumns({
         n1: null,
         n2: $df.lit(null)
@@ -376,8 +351,7 @@ test("24. All-null derived column via null and $df.lit(null)", () => {
     }
 });
 
-/** 25. Plain array in record is broadcast as an array literal to every row */
-test("25. Plain array in record is broadcast as an array literal to every row", () => {
+test("Plain array in record is broadcast as an array literal to every row", () => {
     const res = df.withColumns({ arr: [100, 200] });
     const rows = res.toDicts() as any[];
     if (
@@ -392,8 +366,7 @@ test("25. Plain array in record is broadcast as an array literal to every row", 
     }
 });
 
-/** 26. TypedArray in record is broadcast as a literal value to every row */
-test("26. TypedArray in record is broadcast as a literal value to every row", () => {
+test("TypedArray in record is broadcast as a literal value to every row", () => {
     const res = df.withColumns({
         i32: new Int32Array([7, 8]),
         f64: new Float64Array([1.5, 2.5])
@@ -410,8 +383,7 @@ test("26. TypedArray in record is broadcast as a literal value to every row", ()
     }
 });
 
-/** 27. Plain array of mismatched length is also broadcast as an array literal */
-test("27. Plain array of mismatched length is also broadcast as an array literal", () => {
+test("Plain array of mismatched length is also broadcast as an array literal", () => {
     const res = df.withColumns({ badArr: [1, 2, 3] });
     const rows = res.toDicts() as any[];
     if (rows[0].badArr.length !== 3 || rows[1].badArr.length !== 3) {
@@ -419,8 +391,7 @@ test("27. Plain array of mismatched length is also broadcast as an array literal
     }
 });
 
-/** 28. TypedArray of mismatched length is also broadcast as a literal value */
-test("28. TypedArray of mismatched length is also broadcast as a literal value", () => {
+test("TypedArray of mismatched length is also broadcast as a literal value", () => {
     const res = df.withColumns({ badTyped: new Int32Array([1, 2, 3, 4]) });
     const rows = res.toDicts() as any[];
     if (rows[0].badTyped.length !== 4 || rows[1].badTyped.length !== 4) {
@@ -428,8 +399,7 @@ test("28. TypedArray of mismatched length is also broadcast as a literal value",
     }
 });
 
-/** 29. Special column names: empty string maps to *literal* and unicode keys are preserved */
-test("29. Special column names: empty string maps to *literal* and unicode keys are preserved", () => {
+test("Special column names: empty string maps to *literal* and unicode keys are preserved", () => {
     const res = df.withColumns({
         "": "emptyKey",
         "日本語": 123,
@@ -447,8 +417,7 @@ test("29. Special column names: empty string maps to *literal* and unicode keys 
     }
 });
 
-/** 30. Prototype-property column names: constructor and toString */
-test("30. Prototype-property column names: constructor and toString", () => {
+test("Prototype-property column names: constructor and toString", () => {
     const res = df.withColumns(
         $df.lit("ctor").alias("constructor"),
         $df.lit("tostr").alias("toString")
@@ -463,8 +432,7 @@ test("30. Prototype-property column names: constructor and toString", () => {
     }
 });
 
-/** 31. Column name __proto__ via alias expression is safely ignored */
-test("31. Column name __proto__ via alias expression is safely ignored", () => {
+test("Column name __proto__ via alias expression is safely ignored", () => {
     const res = df.withColumns($df.lit("safe").alias("__proto__"));
     const cols = res.columns as string[];
     if (cols.includes("__proto__") || cols.join(",") !== "name,age") {
@@ -472,8 +440,7 @@ test("31. Column name __proto__ via alias expression is safely ignored", () => {
     }
 });
 
-/** 32. Deeply chained withColumns calls */
-test("32. Deeply chained withColumns calls", () => {
+test("Deeply chained withColumns calls", () => {
     const res = df
         .withColumns({ c1: $df.col("age").add(1) })
         .withColumns({ c2: $df.col("c1").add(1) })
@@ -486,8 +453,7 @@ test("32. Deeply chained withColumns calls", () => {
     }
 });
 
-/** 33. Overwriting a column using itself and another column */
-test("33. Overwriting a column using itself and another column", () => {
+test("Overwriting a column using itself and another column", () => {
     const dfNum = new DataFrame([
         { a: 10, b: 3 },
         { a: 20, b: 5 }
@@ -501,8 +467,7 @@ test("33. Overwriting a column using itself and another column", () => {
     }
 });
 
-/** 34. Non-mutation of original DataFrame data values when overwriting a column */
-test("34. Non-mutation of original DataFrame data values when overwriting a column", () => {
+test("Non-mutation of original DataFrame data values when overwriting a column", () => {
     df.withColumns({ age: 0, name: "OVERWRITTEN" });
     const rows = df.toDicts() as any[];
     if (rows[0].age !== 30 || rows[1].age !== 25 || rows[0].name !== "Alice" || rows[1].name !== "Bob") {
@@ -510,8 +475,7 @@ test("34. Non-mutation of original DataFrame data values when overwriting a colu
     }
 });
 
-/** 35. Empty DataFrame with schema (0 rows, non-zero cols) adding derived and literal columns */
-test("35. Empty DataFrame with schema (0 rows, non-zero cols) adding derived and literal columns", () => {
+test("Empty DataFrame with schema (0 rows, non-zero cols) adding derived and literal columns", () => {
     const dfEmptyWithSchema = df.slice(0, 0);
     const res = dfEmptyWithSchema.withColumns({
         doubled: $df.col("age").mul(2),
@@ -525,8 +489,7 @@ test("35. Empty DataFrame with schema (0 rows, non-zero cols) adding derived and
     }
 });
 
-/** 36. Wide withColumns adding 50 columns at once */
-test("36. Wide withColumns adding 50 columns at once", () => {
+test("Wide withColumns adding 50 columns at once", () => {
     const spec: Record<string, any> = {};
     for (let i = 0; i < 50; i++) {
         spec[`col_${i}`] = i;

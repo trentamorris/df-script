@@ -2,10 +2,8 @@ import { test } from "../../testHelper";
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running GroupedData.agg tests...");
 
-/** 1. Basic aggregation */
-test("1. Basic aggregation", () => {
+test("Basic aggregation", () => {
     const df = new DataFrame([
         { dept: "HR", salary: 1000 },
         { dept: "HR", salary: 2000 },
@@ -26,8 +24,7 @@ test("1. Basic aggregation", () => {
     if (!itRow || itRow.avg_salary !== 4000) throw new Error("IT average salary mismatch");
 });
 
-/** 2. null key aggregation */
-test("2. null key aggregation", () => {
+test("null key aggregation", () => {
     const dfNull = new DataFrame([
         { cat: null, val: 10 },
         { cat: null, val: 20 },
@@ -44,8 +41,7 @@ test("2. null key aggregation", () => {
     if (!aGroup || aGroup.total !== 5) throw new Error("'A' group wrong");
 });
 
-/** 3. Multi-key aggregation */
-test("3. Multi-key aggregation", () => {
+test("Multi-key aggregation", () => {
     const dfMulti = new DataFrame([
         { a: 1, b: null, val: 10 },
         { a: 1, b: null, val: 20 },
@@ -56,8 +52,7 @@ test("3. Multi-key aggregation", () => {
     if (dfMultiAgg.height !== 2) throw new Error("Multi-key: (1,null) and (1,2) should be distinct groups");
 });
 
-/** 4. Delegated Shorthand Aggregations (.sum, .mean, .min, .max, .first, .last) */
-test("4. Delegated Shorthand Aggregations (.sum, .mean, .min, .max, .first, .last)", () => {
+test("Delegated Shorthand Aggregations (.sum, .mean, .min, .max, .first, .last)", () => {
     const dfShorthand = new DataFrame([
         { dept: "HR", salary: 1000, bonus: 100 },
         { dept: "HR", salary: 2000, bonus: 200 },
@@ -98,23 +93,20 @@ test("4. Delegated Shorthand Aggregations (.sum, .mean, .min, .max, .first, .las
     if (!hrLast || hrLast.salary !== 2000) throw new Error("HR last() mismatch");
 });
 
-/** 5. Edge Case: Empty DataFrame grouping */
-test("5. Edge Case: Empty DataFrame grouping", () => {
+test("Edge Case: Empty DataFrame grouping", () => {
     const emptyDf = new DataFrame([] as { grp: string; num: number }[], { grp: $df.Utf8, num: $df.Float64 });
     const emptyAgg = emptyDf.groupBy("grp").sum();
     if (emptyAgg.height !== 0) throw new Error("Empty DataFrame groupBy should produce height 0");
     if (emptyAgg.width !== 2) throw new Error("Empty DataFrame groupBy should preserve schema columns");
 });
 
-/** 6. Edge Case: Single-row group and single-item dataset */
-test("6. Edge Case: Single-row group and single-item dataset", () => {
+test("Edge Case: Single-row group and single-item dataset", () => {
     const singleDf = new DataFrame([{ g: "Z", score: 99 }]);
     const singleSum = singleDf.groupBy("g").sum();
     if (singleSum.height !== 1 || singleSum.toDicts()[0].score !== 99) throw new Error("Single row groupBy mismatch");
 });
 
-/** 7. Edge Case: Group with all null values */
-test("7. Edge Case: Group with all null values", () => {
+test("Edge Case: Group with all null values", () => {
     const allNullValsDf = new DataFrame([
         { grp: "G1", v: null },
         { grp: "G1", v: null },
@@ -127,8 +119,7 @@ test("7. Edge Case: Group with all null values", () => {
     if (!g2Sum || g2Sum.v !== 42) throw new Error("G2 group sum should be 42");
 });
 
-/** 8. Edge Case: Floating-point NaN handling (NaN is skipped like null in standard sum; all-NaN yields null) */
-test("8. Edge Case: Floating-point NaN handling (NaN is skipped like null in standard sum; all-NaN yields null)", () => {
+test("Edge Case: Floating-point NaN handling (NaN is skipped like null in standard sum; all-NaN yields null)", () => {
     const nanDf = new DataFrame([
         { grp: "N", val: 10 },
         { grp: "N", val: NaN },
@@ -141,8 +132,7 @@ test("8. Edge Case: Floating-point NaN handling (NaN is skipped like null in sta
     if (!allNaNRow || allNaNRow.val !== null) throw new Error("All-NaN group sum should be null");
 });
 
-/** 9. Edge Case: Delegated count() with and without includeNulls */
-test("9. Edge Case: Delegated count() with and without includeNulls", () => {
+test("Edge Case: Delegated count() with and without includeNulls", () => {
     const countTestDf = new DataFrame([
         { grp: "A", val: 1 },
         { grp: "A", val: null },
@@ -162,8 +152,7 @@ test("9. Edge Case: Delegated count() with and without includeNulls", () => {
     if (!bInc || bInc.val !== 1) throw new Error("count({ includeNulls: true }) should count all rows, expected 1 for group B");
 });
 
-/** 10. Edge Case: Delegated nUnique() uniqueness */
-test("10. Edge Case: Delegated nUnique() uniqueness", () => {
+test("Edge Case: Delegated nUnique() uniqueness", () => {
     const nUniqueDf = new DataFrame([
         { grp: "A", val: "foo" },
         { grp: "A", val: "bar" },
@@ -177,8 +166,7 @@ test("10. Edge Case: Delegated nUnique() uniqueness", () => {
     if (!bUniq || bUniq.val !== 1) throw new Error("nUnique() should count distinct values, expected 1 for group B");
 });
 
-/** 11. Edge Case: Delegated variance() and std() */
-test("11. Edge Case: Delegated variance() and std()", () => {
+test("Edge Case: Delegated variance() and std()", () => {
     const statsDf = new DataFrame([
         { grp: "A", val: 10 },
         { grp: "A", val: 20 },
@@ -196,8 +184,7 @@ test("11. Edge Case: Delegated variance() and std()", () => {
     if (!aStd || aStd.val !== 10) throw new Error("std() calculation mismatch for group A, expected 10");
 });
 
-/** 12. Edge Case: Delegated median() with odd and even length groups */
-test("12. Edge Case: Delegated median() with odd and even length groups", () => {
+test("Edge Case: Delegated median() with odd and even length groups", () => {
     const medianDf = new DataFrame([
         { grp: "Odd", val: 1 },
         { grp: "Odd", val: 9 },
@@ -212,8 +199,7 @@ test("12. Edge Case: Delegated median() with odd and even length groups", () => 
     if (!evenMedian || evenMedian.val !== 15) throw new Error("median() even group should be 15");
 });
 
-/** 13. Edge Case: Delegated all() boolean reduction */
-test("13. Edge Case: Delegated all() boolean reduction", () => {
+test("Edge Case: Delegated all() boolean reduction", () => {
     const allTestDf = new DataFrame([
         { grp: "T", flag: true },
         { grp: "T", flag: true },
@@ -227,8 +213,7 @@ test("13. Edge Case: Delegated all() boolean reduction", () => {
     if (!fAll || fAll.flag !== false) throw new Error("all() on mixed values should be false");
 });
 
-/** 14. Edge Case: Delegated skew() and kurtosis() options */
-test("14. Edge Case: Delegated skew() and kurtosis() options", () => {
+test("Edge Case: Delegated skew() and kurtosis() options", () => {
     const distDf = new DataFrame([
         { grp: "D", val: 1 },
         { grp: "D", val: 2 },
@@ -242,8 +227,7 @@ test("14. Edge Case: Delegated skew() and kurtosis() options", () => {
     if (kurtDf.height !== 1) throw new Error("kurtosis() should succeed with options");
 });
 
-/** 15. Edge Case: Multi-expression agg() mixing calculations & aliases */
-test("15. Edge Case: Multi-expression agg() mixing calculations & aliases", () => {
+test("Edge Case: Multi-expression agg() mixing calculations & aliases", () => {
     const multiAggDf = new DataFrame([
         { k: "A", x: 10, y: 100 },
         { k: "A", x: 20, y: 200 },
@@ -262,8 +246,7 @@ test("15. Edge Case: Multi-expression agg() mixing calculations & aliases", () =
     }
 });
 
-/** 16. Compile-Time Type Assertion: Prove that GroupedData parameter types strictly match ColumnExpr */
-test("16. Compile-Time Type Assertion: Prove that GroupedData parameter types strictly match ColumnExpr", () => {
+test("Compile-Time Type Assertion: Prove that GroupedData parameter types strictly match ColumnExpr", () => {
     type Assert<T extends true> = T;
     type Extends<A, B> = [A] extends [B] ? true : false;
     type Exact<A, B> = Extends<A, B> extends true ? (Extends<B, A> extends true ? true : false) : false;
@@ -298,8 +281,7 @@ test("16. Compile-Time Type Assertion: Prove that GroupedData parameter types st
     ]);
 });
 
-/** 17. Edge Case: Non-aggregation expression inside agg (e.g. literal, arithmetic on key, scalar expr) */
-test("17. Edge Case: Non-aggregation expression inside agg (e.g. literal, arithmetic on key, scalar expr)", () => {
+test("Edge Case: Non-aggregation expression inside agg (e.g. literal, arithmetic on key, scalar expr)", () => {
     const literalExprDf = new DataFrame([
         { grp: "A", val: 10 },
         { grp: "A", val: 20 },
@@ -321,8 +303,7 @@ test("17. Edge Case: Non-aggregation expression inside agg (e.g. literal, arithm
     }
 });
 
-/** 18. Edge Case: Post-aggregation scalar arithmetic (e.g. $df.col("score").sum().add(100)) */
-test("18. Edge Case: Post-aggregation scalar arithmetic (e.g. $df.col(\"score\").sum().add(100))", () => {
+test("Edge Case: Post-aggregation scalar arithmetic (e.g. $df.col(\"score\").sum().add(100))", () => {
     const postAggTestDf = new DataFrame([
         { grp: "A", score: 10 },
         { grp: "A", score: 20 },
@@ -343,8 +324,7 @@ test("18. Edge Case: Post-aggregation scalar arithmetic (e.g. $df.col(\"score\")
     }
 });
 
-/** 19. Edge Case: Grouping with complex types (Date, BigInt, Boolean keys) */
-test("19. Edge Case: Grouping with complex types (Date, BigInt, Boolean keys)", () => {
+test("Edge Case: Grouping with complex types (Date, BigInt, Boolean keys)", () => {
     const complexKeyDf = new DataFrame([
         { dateKey: new Date("2025-01-01T00:00:00Z"), big: 100n, flag: true, val: 5 },
         { dateKey: new Date("2025-01-01T00:00:00Z"), big: 100n, flag: true, val: 15 },
@@ -361,8 +341,7 @@ test("19. Edge Case: Grouping with complex types (Date, BigInt, Boolean keys)", 
     if (!d2 || d2.total !== 50 || d2.flag !== false) throw new Error("Complex key group 2 failed");
 });
 
-/** 20. Edge Case: Nested and array/implode aggregations inside agg() */
-test("20. Edge Case: Nested and array/implode aggregations inside agg()", () => {
+test("Edge Case: Nested and array/implode aggregations inside agg()", () => {
     const arrayAggDf = new DataFrame([
         { grp: "X", item: "apple" },
         { grp: "X", item: "banana" },
@@ -384,8 +363,7 @@ test("20. Edge Case: Nested and array/implode aggregations inside agg()", () => 
     }
 });
 
-/** 21. Edge Case: Zero matching rows / empty groups filter condition */
-test("21. Edge Case: Zero matching rows / empty groups filter condition", () => {
+test("Edge Case: Zero matching rows / empty groups filter condition", () => {
     const sparseDf = new DataFrame([
         { cat: "A", num: 1 },
         { cat: "A", num: 2 },
@@ -400,8 +378,7 @@ test("21. Edge Case: Zero matching rows / empty groups filter condition", () => 
     if (!bFiltered || bFiltered.sum_gt_5 !== 10) throw new Error("Group B sum_gt_5 should be 10");
 });
 
-/** 22. Edge Case: Duplicate output column aliases (last expression wins) */
-test("22. Edge Case: Duplicate output column aliases (last expression wins)", () => {
+test("Edge Case: Duplicate output column aliases (last expression wins)", () => {
     const dupAliasDf = new DataFrame([
         { grp: "A", val: 10 },
         { grp: "A", val: 20 },
@@ -415,8 +392,7 @@ test("22. Edge Case: Duplicate output column aliases (last expression wins)", ()
     }
 });
 
-/** 23. Edge Case: Grouping by entire dataset as a single group vs unique per row */
-test("23. Edge Case: Grouping by entire dataset as a single group vs unique per row", () => {
+test("Edge Case: Grouping by entire dataset as a single group vs unique per row", () => {
     const uniformDf = new DataFrame([
         { id: 1, v: 100 },
         { id: 2, v: 200 },
@@ -440,8 +416,7 @@ test("23. Edge Case: Grouping by entire dataset as a single group vs unique per 
     }
 });
 
-/** 24. Edge Case: String operations on grouped partitions */
-test("24. Edge Case: String operations on grouped partitions", () => {
+test("Edge Case: String operations on grouped partitions", () => {
     const strAggDf = new DataFrame([
         { cat: "A", str: "hello" },
         { cat: "A", str: "world" },
@@ -457,8 +432,7 @@ test("24. Edge Case: String operations on grouped partitions", () => {
     }
 });
 
-/** 25. Edge Case: Dictionary aggregation mapping (via _normalizeArgs) */
-test("25. Edge Case: Dictionary aggregation mapping (via _normalizeArgs)", () => {
+test("Edge Case: Dictionary aggregation mapping (via _normalizeArgs)", () => {
     const dictAggDf = new DataFrame([
         { dept: "Eng", salary: 100 },
         { dept: "Eng", salary: 150 },
@@ -480,7 +454,6 @@ test("25. Edge Case: Dictionary aggregation mapping (via _normalizeArgs)", () =>
     }
 });
 
-console.log("✓ GroupedData.agg tests passed!");
 
 
 

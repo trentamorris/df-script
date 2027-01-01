@@ -13,10 +13,8 @@ import {
     IOStreamError
 } from "../../src/exceptions";
 
-console.log("Running exceptions/exceptions.test.ts...");
 
-/** 1. DFScriptError direct instantiation, name, message, and stack */
-test("1. DFScriptError direct instantiation, name, message, and stack", () => {
+test("DFScriptError direct instantiation, name, message, and stack", () => {
     const baseErr = new DFScriptError("base message");
     if (!(baseErr instanceof Error) || !(baseErr instanceof DFScriptError)) {
         throw new Error("DFScriptError prototype chain failed");
@@ -29,8 +27,7 @@ test("1. DFScriptError direct instantiation, name, message, and stack", () => {
     }
 });
 
-/** 2. DataFrameError direct instantiation, prototype chain, name, and message */
-test("2. DataFrameError direct instantiation, prototype chain, name, and message", () => {
+test("DataFrameError direct instantiation, prototype chain, name, and message", () => {
     const dfErr = new DataFrameError("df message");
     if (!(dfErr instanceof Error) || !(dfErr instanceof DFScriptError) || !(dfErr instanceof DataFrameError)) {
         throw new Error("DataFrameError prototype chain failed");
@@ -40,8 +37,7 @@ test("2. DataFrameError direct instantiation, prototype chain, name, and message
     }
 });
 
-/** 3. ColumnNotFoundError default message and prototype chain */
-test("3. ColumnNotFoundError default message and prototype chain", () => {
+test("ColumnNotFoundError default message and prototype chain", () => {
     const colDefaultErr = new ColumnNotFoundError("price");
     if (!(colDefaultErr instanceof Error) || !(colDefaultErr instanceof DFScriptError) || !(colDefaultErr instanceof DataFrameError) || !(colDefaultErr instanceof ColumnNotFoundError)) {
         throw new Error("ColumnNotFoundError prototype chain failed");
@@ -51,16 +47,14 @@ test("3. ColumnNotFoundError default message and prototype chain", () => {
     }
 });
 
-/** 4. ColumnNotFoundError custom message */
-test("4. ColumnNotFoundError custom message", () => {
+test("ColumnNotFoundError custom message", () => {
     const colCustomErr = new ColumnNotFoundError("price", "Custom missing column error");
     if (colCustomErr.message !== "Custom missing column error") {
         throw new Error(`ColumnNotFoundError custom message mismatch: ${colCustomErr.message}`);
     }
 });
 
-/** 5. SchemaError instantiation and prototype chain */
-test("5. SchemaError instantiation and prototype chain", () => {
+test("SchemaError instantiation and prototype chain", () => {
     const inst = new SchemaError("SchemaError msg");
     if (!(inst instanceof Error) || !(inst instanceof DFScriptError) || !(inst instanceof SchemaError)) {
         throw new Error("SchemaError prototype chain failed");
@@ -70,8 +64,7 @@ test("5. SchemaError instantiation and prototype chain", () => {
     }
 });
 
-/** 6. ComputeError instantiation and prototype chain */
-test("6. ComputeError instantiation and prototype chain", () => {
+test("ComputeError instantiation and prototype chain", () => {
     const inst = new ComputeError("ComputeError msg");
     if (!(inst instanceof Error) || !(inst instanceof DFScriptError) || !(inst instanceof ComputeError)) {
         throw new Error("ComputeError prototype chain failed");
@@ -81,8 +74,7 @@ test("6. ComputeError instantiation and prototype chain", () => {
     }
 });
 
-/** 7. ShapeError instantiation and prototype chain */
-test("7. ShapeError instantiation and prototype chain", () => {
+test("ShapeError instantiation and prototype chain", () => {
     const inst = new ShapeError("ShapeError msg");
     if (!(inst instanceof Error) || !(inst instanceof DFScriptError) || !(inst instanceof ShapeError)) {
         throw new Error("ShapeError prototype chain failed");
@@ -92,8 +84,7 @@ test("7. ShapeError instantiation and prototype chain", () => {
     }
 });
 
-/** 8. InvalidArgumentError instantiation and prototype chain */
-test("8. InvalidArgumentError instantiation and prototype chain", () => {
+test("InvalidArgumentError instantiation and prototype chain", () => {
     const inst = new InvalidArgumentError("InvalidArgumentError msg");
     if (!(inst instanceof Error) || !(inst instanceof DFScriptError) || !(inst instanceof InvalidArgumentError)) {
         throw new Error("InvalidArgumentError prototype chain failed");
@@ -103,8 +94,7 @@ test("8. InvalidArgumentError instantiation and prototype chain", () => {
     }
 });
 
-/** 9. IOStreamError instantiation and prototype chain */
-test("9. IOStreamError instantiation and prototype chain", () => {
+test("IOStreamError instantiation and prototype chain", () => {
     const inst = new IOStreamError("IOStreamError msg");
     if (!(inst instanceof Error) || !(inst instanceof DFScriptError) || !(inst instanceof IOStreamError)) {
         throw new Error("IOStreamError prototype chain failed");
@@ -114,8 +104,7 @@ test("9. IOStreamError instantiation and prototype chain", () => {
     }
 });
 
-/** 10. DataFrame.toArray throws ColumnNotFoundError for missing column */
-test("10. DataFrame.toArray throws ColumnNotFoundError for missing column", () => {
+test("DataFrame.toArray throws ColumnNotFoundError for missing column", () => {
     try {
         const df = $df.dataFrame([{ a: 1 }]);
         df.toArray("non_existent" as any);
@@ -127,8 +116,7 @@ test("10. DataFrame.toArray throws ColumnNotFoundError for missing column", () =
     }
 });
 
-/** 11. ColumnExpr arr.get out-of-bounds throws ComputeError when nullOnOutOfBounds is false */
-test("11. ColumnExpr arr.get out-of-bounds throws ComputeError when nullOnOutOfBounds is false", () => {
+test("ColumnExpr arr.get out-of-bounds throws ComputeError when nullOnOutOfBounds is false", () => {
     try {
         const df = $df.dataFrame([{ a: [1, 2, 3] }]);
         df.select($df.col("a").arr.get(5, false)).toDicts();
@@ -140,8 +128,7 @@ test("11. ColumnExpr arr.get out-of-bounds throws ComputeError when nullOnOutOfB
     }
 });
 
-/** 12. ColumnExpr quantile throws ComputeError for out-of-range quantile */
-test("12. ColumnExpr quantile throws ComputeError for out-of-range quantile", () => {
+test("ColumnExpr quantile throws ComputeError for out-of-range quantile", () => {
     try {
         const df = $df.dataFrame([{ a: 1 }]);
         df.select($df.col("a").quantile(1.5)).toDicts();

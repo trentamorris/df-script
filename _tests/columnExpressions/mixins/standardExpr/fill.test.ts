@@ -1,7 +1,6 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/fill.test.ts...");
 
 const df = $df.dataFrame([
     { val: 10, other: 100 },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { val: 40, other: 400 }
 ]);
 
-/** 1. Target "null" */
-test("1. Target \"null\"", () => {
+test("Target \"null\"", () => {
     const resNull = df.select([
         $df.col("val").fill("null", { value: 99 }).alias("f_null_val"),
         $df.col("val").fill("null", { value: $df.col("other") }).alias("f_null_col"),
@@ -26,8 +24,7 @@ test("1. Target \"null\"", () => {
     if (resNull[1].f_null_zero !== 0) throw new Error("fill null zero strategy failed");
 });
 
-/** 2. Target "nan" */
-test("2. Target \"nan\"", () => {
+test("Target \"nan\"", () => {
     const resNan = df.select([
         $df.col("val").fill("nan", { value: 88 }).alias("f_nan_val"),
         $df.col("val").fill("nan", { value: $df.col("other") }).alias("f_nan_col")
@@ -40,8 +37,7 @@ test("2. Target \"nan\"", () => {
     if (resNan[2].f_nan_col !== 300) throw new Error("fill nan col expr failed");
 });
 
-/** 3. Target "all" */
-test("3. Target \"all\"", () => {
+test("Target \"all\"", () => {
     const resAll = df.select([
         $df.col("val").fill("all", { value: 77 }).alias("f_all_val")
     ]).toDicts() as any[];
@@ -52,8 +48,7 @@ test("3. Target \"all\"", () => {
     if (resAll[3].f_all_val !== 40) throw new Error("fill all [3] failed");
 });
 
-/** 4. Fill using $df.seqRange */
-test("4. Fill using $df.seqRange", () => {
+test("Fill using $df.seqRange", () => {
     const dfSeq = $df.dataFrame([
         { val: 10 },
         { val: null },
@@ -71,8 +66,7 @@ test("4. Fill using $df.seqRange", () => {
     if (resSeq[3].f_seq !== 40) throw new Error("fill seq [3] failed");
 });
 
-/** 5. Strategies: forward and backward with target "nan" */
-test("5. Strategies: forward and backward with target \"nan\"", () => {
+test("Strategies: forward and backward with target \"nan\"", () => {
     const dfFwd = $df.dataFrame([
         { val: 1 },
         { val: NaN },
@@ -89,15 +83,13 @@ test("5. Strategies: forward and backward with target \"nan\"", () => {
     if (resFwd[1].bwd !== 4 || resFwd[2].bwd !== 4) throw new Error("fill nan backward failed");
 });
 
-/** 6. Empty DataFrame (Height 0) */
-test("6. Empty DataFrame (Height 0)", () => {
+test("Empty DataFrame (Height 0)", () => {
     const emptyDf = $df.dataFrame({ a: [] as number[] });
     const resEmpty = emptyDf.select([$df.col("a").fill("null", { value: 0 })]).toDicts();
     if (resEmpty.length !== 0) throw new Error("Empty DataFrame fill failed");
 });
 
-/** 7. All Target Rows (All NULLs / All NaNs) */
-test("7. All Target Rows (All NULLs / All NaNs)", () => {
+test("All Target Rows (All NULLs / All NaNs)", () => {
     // Forward and backward should remain null/NaN when there is NO valid value to propagate
     const allNullDf = $df.dataFrame([{ a: null }, { a: null }, { a: null }]);
     const resAllNullFwd = allNullDf.select([
@@ -110,8 +102,7 @@ test("7. All Target Rows (All NULLs / All NaNs)", () => {
     if (resAllNullFwd[0].mean !== null) throw new Error("All null mean should be null");
 });
 
-/** 8. Leading / Trailing Targets with Forward/Backward */
-test("8. Leading / Trailing Targets with Forward/Backward", () => {
+test("Leading / Trailing Targets with Forward/Backward", () => {
     // Forward cannot fill leading nulls; Backward cannot fill trailing nulls
     const edgeBookendDf = $df.dataFrame([
         { v: null },
@@ -133,8 +124,7 @@ test("8. Leading / Trailing Targets with Forward/Backward", () => {
     if (resBookend[4].bwd !== null) throw new Error("Backward fill should NOT fill trailing null at index 4");
 });
 
-/** 9. Consecutive Limit Boundary Exactness */
-test("9. Consecutive Limit Boundary Exactness", () => {
+test("Consecutive Limit Boundary Exactness", () => {
     // Verify limit=0 (fills nothing), limit=1, limit=2, limit > gap
     const limitEdgeDf = $df.dataFrame([
         { v: 100 },
@@ -156,8 +146,7 @@ test("9. Consecutive Limit Boundary Exactness", () => {
     if (resLimitEdge[1].l10 !== 100 || resLimitEdge[2].l10 !== 100 || resLimitEdge[3].l10 !== 100) throw new Error("limit: 10 failed");
 });
 
-/** 10. Chained Dynamic Expressions with Binary Math & When/Then */
-test("10. Chained Dynamic Expressions with Binary Math & When/Then", () => {
+test("Chained Dynamic Expressions with Binary Math & When/Then", () => {
     // Fill nulls using an expression derived from multiple columns ($df.col("x") * 2 + $df.col("y"))
     const exprDf = $df.dataFrame([
         { a: 1, x: 10, y: 5 },
@@ -172,8 +161,7 @@ test("10. Chained Dynamic Expressions with Binary Math & When/Then", () => {
     if (resExpr[2].filled_computed !== 3) throw new Error("Expr fill row 2 failed");
 });
 
-/** 11. Filling with Conditional $df.when().then().otherwise() Expression */
-test("11. Filling with Conditional $df.when().then().otherwise() Expression", () => {
+test("Filling with Conditional $df.when().then().otherwise() Expression", () => {
     const whenDf = $df.dataFrame([
         { a: null, tier: "gold" },
         { a: null, tier: "silver" },
@@ -190,8 +178,7 @@ test("11. Filling with Conditional $df.when().then().otherwise() Expression", ()
     if (resWhen[2].tiered_fill !== 50) throw new Error("When/then fill row 2 preserved valid value failed");
 });
 
-/** 12. Falsey Primitive Values (0, false, empty string "", -0) */
-test("12. Falsey Primitive Values (0, false, empty string \"\", -0)", () => {
+test("Falsey Primitive Values (0, false, empty string \"\", -0)", () => {
     // Must NEVER be treated as null or NaN!
     const falseyDf = $df.dataFrame([
         { v: 0, s: "", b: false },
@@ -211,8 +198,7 @@ test("12. Falsey Primitive Values (0, false, empty string \"\", -0)", () => {
     if (resFalsey[1].f_bool !== true) throw new Error("Null bool replacement failed");
 });
 
-/** 13. Target "all" with Mixed Null, NaN, and Valid Numbers */
-test("13. Target \"all\" with Mixed Null, NaN, and Valid Numbers", () => {
+test("Target \"all\" with Mixed Null, NaN, and Valid Numbers", () => {
     const mixedDf = $df.dataFrame([
         { x: null },
         { x: NaN },
@@ -230,8 +216,7 @@ test("13. Target \"all\" with Mixed Null, NaN, and Valid Numbers", () => {
     if (resMixed[4].filled_all !== -99) throw new Error("fill 'all' failed on trailing NaN");
 });
 
-/** 14. Cumulative Forward Propagation across intermingled Null and NaN */
-test("14. Cumulative Forward Propagation across intermingled Null and NaN", () => {
+test("Cumulative Forward Propagation across intermingled Null and NaN", () => {
     // When target is "nan", nulls are non-target values and will be propagated!
     // When target is "null", NaNs are non-target values and will be propagated!
     const intermingledDf = $df.dataFrame([
@@ -249,8 +234,7 @@ test("14. Cumulative Forward Propagation across intermingled Null and NaN", () =
     if (!Number.isNaN(resIntermingled[3].fill_null_fwd)) throw new Error("Intermingled [3] null should receive forward NaN");
 });
 
-/** 15. Statistical Strategies ("min", "max", "mean") */
-test("15. Statistical Strategies (\"min\", \"max\", \"mean\")", () => {
+test("Statistical Strategies (\"min\", \"max\", \"mean\")", () => {
     const statsDf = $df.dataFrame([
         { val: 10 },
         { val: 30 },
@@ -266,8 +250,7 @@ test("15. Statistical Strategies (\"min\", \"max\", \"mean\")", () => {
     if (resStats[2].max !== 30) throw new Error(`Statistical max failed: expected 30, got ${resStats[2].max}`);
 });
 
-/** 16. Expression as Target with Directional Forward-Fill ($df.col("a").eq($df.col("b")).not()) */
-test("16. Expression as Target with Directional Forward-Fill ($df.col(\"a\").eq($df.col(\"b\")).not())", () => {
+test("Expression as Target with Directional Forward-Fill ($df.col(\"a\").eq($df.col(\"b\")).not())", () => {
     // When a !== b, forward fill 'a' with the last row where a === b!
     const diffDf = $df.dataFrame([
         { a: 10, b: 10 }, // match
@@ -286,8 +269,7 @@ test("16. Expression as Target with Directional Forward-Fill ($df.col(\"a\").eq(
     if (resDiffExpr[4].synced !== 40) throw new Error("Expression target row 4 forward fill failed");
 });
 
-/** 17. Arbitrary Sentinel Value (-999, "MISSING") with Backward Fill and Limit */
-test("17. Arbitrary Sentinel Value (-999, \"MISSING\") with Backward Fill and Limit", () => {
+test("Arbitrary Sentinel Value (-999, \"MISSING\") with Backward Fill and Limit", () => {
     const sentinelDf = $df.dataFrame([
         { sensor: -999 },
         { sensor: -999 },
@@ -305,8 +287,7 @@ test("17. Arbitrary Sentinel Value (-999, \"MISSING\") with Backward Fill and Li
     if (resSentinel[4].cleaned !== 30.1) throw new Error("Sentinel valid row 4 modified");
 });
 
-/** 18. DFScript Expression Target (e.g. negative numbers) with constant replacement */
-test("18. DFScript Expression Target (e.g. negative numbers) with constant replacement", () => {
+test("DFScript Expression Target (e.g. negative numbers) with constant replacement", () => {
     const customFnDf = $df.dataFrame([
         { v: 10 },
         { v: -1 }, // target: negative
@@ -322,8 +303,7 @@ test("18. DFScript Expression Target (e.g. negative numbers) with constant repla
     if (resCustomFn[3].clamped_zero !== 0) throw new Error("Expression predicate row 3 replacement failed");
 });
 
-/** 19. Expression Target replacing with another Expression */
-test("19. Expression Target replacing with another Expression", () => {
+test("Expression Target replacing with another Expression", () => {
     const crossColDf = $df.dataFrame([
         { status: "ERR", reading: 0, baseline: 50 },
         { status: "OK", reading: 75, baseline: 50 },
@@ -337,8 +317,7 @@ test("19. Expression Target replacing with another Expression", () => {
     if (resCrossCol[2].fixed !== 120) throw new Error("Cross column expression target row 2 failed");
 });
 
-/** 20. Multi-Column Compound Boolean Expression Target ($df.col("a").gt(5).and($df.col("b").eq("INVALID"))) with Forward Fill */
-test("20. Multi-Column Compound Boolean Expression Target ($df.col(\"a\").gt(5).and($df.col(\"b\").eq(\"INVALID\"))) with Forward Fill", () => {
+test("Multi-Column Compound Boolean Expression Target ($df.col(\"a\").gt(5).and($df.col(\"b\").eq(\"INVALID\"))) with Forward Fill", () => {
     const compoundDf = $df.dataFrame([
         { val: 100, a: 1, b: "VALID" },
         { val: 200, a: 6, b: "INVALID" }, // target! forward fill with 100
@@ -359,8 +338,7 @@ test("20. Multi-Column Compound Boolean Expression Target ($df.col(\"a\").gt(5).
     if (resCompound[4].filled_val !== 400) throw new Error("Compound target row 4 forward fill failed");
 });
 
-/** 21. TypedArray Data Input (Int32Array / Float64Array) Preservation with Directional Limit Fill */
-test("21. TypedArray Data Input (Int32Array / Float64Array) Preservation with Directional Limit Fill", () => {
+test("TypedArray Data Input (Int32Array / Float64Array) Preservation with Directional Limit Fill", () => {
     const typedDf = $df.dataFrame({
         arr: new Float64Array([NaN, 1.5, NaN, NaN, NaN, 5.5, NaN])
     });
@@ -382,8 +360,7 @@ test("21. TypedArray Data Input (Int32Array / Float64Array) Preservation with Di
     if (!Number.isNaN(resTyped[3].bwd_lim)) throw new Error("TypedArray bwd row 3 should remain NaN");
 });
 
-/** 22. Alternating Target Pattern with Backward Fill and Consecutive Limit Boundary */
-test("22. Alternating Target Pattern with Backward Fill and Consecutive Limit Boundary", () => {
+test("Alternating Target Pattern with Backward Fill and Consecutive Limit Boundary", () => {
     // Pattern: [T, T, V, T, T, V] with backward limit 1
     const altDf = $df.dataFrame([
         { x: null }, // index 0 (dist 2 from row 2 -> stays null)
@@ -404,8 +381,7 @@ test("22. Alternating Target Pattern with Backward Fill and Consecutive Limit Bo
     if (resAlt[5].alt_bwd !== 20) throw new Error("Alt pattern row 5 should be 20");
 });
 
-/** 23. All Target Column (Every single row matches target) with Directional Forward and Backward */
-test("23. All Target Column (Every single row matches target) with Directional Forward and Backward", () => {
+test("All Target Column (Every single row matches target) with Directional Forward and Backward", () => {
     const allTargetDf = $df.dataFrame([
         { a: null },
         { a: null },
@@ -423,8 +399,7 @@ test("23. All Target Column (Every single row matches target) with Directional F
     }
 });
 
-/** 24. Complex Chaining of fill() with Arithmetic and Aliasing */
-test("24. Complex Chaining of fill() with Arithmetic and Aliasing", () => {
+test("Complex Chaining of fill() with Arithmetic and Aliasing", () => {
     const chainDf = $df.dataFrame([
         { id: 1, val: null, mult: 10 },
         { id: 2, val: 5, mult: 2 },
@@ -448,8 +423,7 @@ test("24. Complex Chaining of fill() with Arithmetic and Aliasing", () => {
     if (resChain[3].computed_total !== 20) throw new Error(`Chained fill row 3 failed: expected 20, got ${resChain[3].computed_total}`);
 });
 
-/** 25. Backward Fill with NaN as propagation value when target is "null" */
-test("25. Backward Fill with NaN as propagation value when target is \"null\"", () => {
+test("Backward Fill with NaN as propagation value when target is \"null\"", () => {
     // Backward fill propagating NaN to earlier null positions
     const bwdNanDf = $df.dataFrame([
         { a: null },
@@ -467,8 +441,7 @@ test("25. Backward Fill with NaN as propagation value when target is \"null\"", 
     if (resBwdNan[3].bwd_null !== 10) throw new Error("Row 3 should remain 10");
 });
 
-/** 26. Date Reference Preservation across fill */
-test("26. Date Reference Preservation across fill", () => {
+test("Date Reference Preservation across fill", () => {
     const d1 = new Date("2026-01-01T00:00:00Z");
     const d2 = new Date("2026-01-02T00:00:00Z");
     const dateDf = $df.dataFrame([
@@ -482,8 +455,7 @@ test("26. Date Reference Preservation across fill", () => {
     if (resDate[1].dt_fwd !== d1) throw new Error("Date object reference / value failed during forward fill");
 });
 
-/** 27. Backward strategy with limit: 0 */
-test("27. Backward strategy with limit: 0", () => {
+test("Backward strategy with limit: 0", () => {
     const bwdLimitZeroDf = $df.dataFrame([
         { a: null },
         { a: null },
@@ -497,8 +469,7 @@ test("27. Backward strategy with limit: 0", () => {
     }
 });
 
-/** 28. Single-Row DataFrame (Height 1) with null value */
-test("28. Single-Row DataFrame (Height 1) with null value", () => {
+test("Single-Row DataFrame (Height 1) with null value", () => {
     const singleRowNullDf = $df.dataFrame([{ v: null }]);
     const resSingleNull = singleRowNullDf.select([
         $df.col("v").fill("null", { value: 42 }).alias("val_filled"),
@@ -510,8 +481,7 @@ test("28. Single-Row DataFrame (Height 1) with null value", () => {
     if (resSingleNull[0].bwd !== null) throw new Error("Single row null backward fill should remain null");
 });
 
-/** 29. Single-Row DataFrame (Height 1) with valid value */
-test("29. Single-Row DataFrame (Height 1) with valid value", () => {
+test("Single-Row DataFrame (Height 1) with valid value", () => {
     const singleRowValidDf = $df.dataFrame([{ v: 100 }]);
     const resSingleValid = singleRowValidDf.select([
         $df.col("v").fill("null", { value: 42 }).alias("val_filled"),
@@ -521,8 +491,7 @@ test("29. Single-Row DataFrame (Height 1) with valid value", () => {
     if (resSingleValid[0].fwd !== 100) throw new Error("Single row valid forward fill modified unexpectedly");
 });
 
-/** 30. Column with explicit undefined values filled via target "null" and target "all" */
-test("30. Column with explicit undefined values filled via target \"null\" and target \"all\"", () => {
+test("Column with explicit undefined values filled via target \"null\" and target \"all\"", () => {
     const undefDf = $df.dataFrame([
         { u: undefined },
         { u: 20 },
@@ -537,8 +506,7 @@ test("30. Column with explicit undefined values filled via target \"null\" and t
     if (resUndef[2].u_fwd !== 20) throw new Error("Forward fill of undefined row 2 should receive 20");
 });
 
-/** 31. Strict FillOptions with { value: ... } object argument pattern */
-test("31. Strict FillOptions with { value: ... } object argument pattern", () => {
+test("Strict FillOptions with { value: ... } object argument pattern", () => {
     const dfOpts = $df.dataFrame({
         a: [10, null, 30],
         b: [null, 20, null]
@@ -554,8 +522,7 @@ test("31. Strict FillOptions with { value: ... } object argument pattern", () =>
     if (resOpts[0].filled_strat !== 0 || resOpts[2].filled_strat !== 0) throw new Error("Case 31c: FillOptions.strategy zero failed");
 });
 
-/** 32. Filling with BigInt and Date scalar values */
-test("32. Filling with BigInt and Date scalar values", () => {
+test("Filling with BigInt and Date scalar values", () => {
     const dFallback = new Date("2026-01-01T00:00:00Z");
     const dfBigDate = $df.dataFrame({
         big: [100n, null, 300n],
@@ -570,8 +537,7 @@ test("32. Filling with BigInt and Date scalar values", () => {
     if (resBigDate[1].dt_filled.getTime() !== dFallback.getTime()) throw new Error("Case 32b: Date scalar fill failed");
 });
 
-/** 33. Multi-Column Expression Projection with FillOptions */
-test("33. Multi-Column Expression Projection with FillOptions", () => {
+test("Multi-Column Expression Projection with FillOptions", () => {
     const dfMulti = $df.dataFrame({
         x: [1, null, 3],
         y: [null, 20, null],
@@ -586,8 +552,7 @@ test("33. Multi-Column Expression Projection with FillOptions", () => {
     }
 });
 
-/** 34. Limit larger than total consecutive gap size (Graceful boundary saturation) */
-test("34. Limit larger than total consecutive gap size (Graceful boundary saturation)", () => {
+test("Limit larger than total consecutive gap size (Graceful boundary saturation)", () => {
     const dfGap = $df.dataFrame({
         v: [10, null, null, 40]
     });
@@ -599,8 +564,7 @@ test("34. Limit larger than total consecutive gap size (Graceful boundary satura
     }
 });
 
-/** 35. All statistical strategies on mixed numeric series (min, max, mean, zero, one) */
-test("35. All statistical strategies on mixed numeric series (min, max, mean, zero, one)", () => {
+test("All statistical strategies on mixed numeric series (min, max, mean, zero, one)", () => {
     const dfStats = $df.dataFrame({
         v: [10, null, 30, null] // non-nulls: 10, 30 -> min=10, max=30, mean=20
     });
@@ -618,8 +582,7 @@ test("35. All statistical strategies on mixed numeric series (min, max, mean, ze
 });
 
 
-/** 36. Unsupported fill strategy throws an error */
-test("36. Unsupported fill strategy throws an error", () => {
+test("Unsupported fill strategy throws an error", () => {
     const dfErr = $df.dataFrame({ v: [1, null, 3] });
     let msg = "";
     try {
@@ -630,8 +593,7 @@ test("36. Unsupported fill strategy throws an error", () => {
     assert(msg.toLowerCase().includes("strategy") || msg.toLowerCase().includes("median"), `36. Unsupported fill strategy error should mention strategy/median, got: ${msg}`);
 });
 
-/** 37. Sparse array input with holes */
-test("37. Sparse array input with holes", () => {
+test("Sparse array input with holes", () => {
     const sparse = new Array<number | null>(4);
     sparse[0] = 10;
     sparse[3] = 40;
@@ -644,8 +606,7 @@ test("37. Sparse array input with holes", () => {
     assertDeepEqual(resSparse.map(r => r.c), [10, -1, -1, 40], "37. Sparse array constant fill");
 });
 
-/** 38. Int32Array typed array input */
-test("38. Int32Array typed array input", () => {
+test("Int32Array typed array input", () => {
     const dfInt = $df.dataFrame({ v: new Int32Array([0, 5, 0, 10]) });
     const resInt = dfInt.select([
         $df.col("v").fill(0, { strategy: "forward" }).alias("fwd")
@@ -653,8 +614,7 @@ test("38. Int32Array typed array input", () => {
     assertDeepEqual(resInt.map(r => r.fwd), [0, 5, 5, 10], "38. Int32Array sentinel forward fill");
 });
 
-/** 39. Float64Array.subarray() view and backing buffer immutability */
-test("39. Float64Array.subarray() view and backing buffer immutability", () => {
+test("Float64Array.subarray() view and backing buffer immutability", () => {
     const backing = new Float64Array([99, NaN, 2.5, NaN, 4.5, 88]);
     const view = backing.subarray(1, 5);
     const snapshot = Array.from(backing);
@@ -666,16 +626,14 @@ test("39. Float64Array.subarray() view and backing buffer immutability", () => {
     assertDeepEqual(Array.from(backing), snapshot, "39. Backing buffer must remain unmodified");
 });
 
-/** 40. 0-row DataFrame schema preservation with DataTypeRegistry */
-test("40. 0-row DataFrame schema preservation with DataTypeRegistry", () => {
+test("0-row DataFrame schema preservation with DataTypeRegistry", () => {
     const emptyTyped = $df.dataFrame({ a: [] as number[] }, { a: DataTypeRegistry.Float64 });
     const resEmptyTyped = emptyTyped.select([$df.col("a").fill("null", { value: 0 })]);
     assertEqual(resEmptyTyped.height, 0, "40. 0-row height preserved");
     assertEqual(resEmptyTyped.schema.a, DataTypeRegistry.Float64, "40. 0-row schema preserved");
 });
 
-/** 41. slice(start, end) view with forward fill */
-test("41. slice(start, end) view with forward fill", () => {
+test("slice(start, end) view with forward fill", () => {
     const dfBase = $df.dataFrame({ v: [1, null, 3, null, null, 6] });
     const resSlice = dfBase.slice(1, 5).select([
         $df.col("v").fill("null", { strategy: "forward" }).alias("fwd")
@@ -683,8 +641,7 @@ test("41. slice(start, end) view with forward fill", () => {
     assertDeepEqual(resSlice.map(r => r.fwd), [null, 3, 3, 3], "41. slice(1,5) forward fill");
 });
 
-/** 42. Empty filter() result passed to fill() */
-test("42. Empty filter() result passed to fill()", () => {
+test("Empty filter() result passed to fill()", () => {
     const dfBase = $df.dataFrame({ v: [1, null, 3] });
     const resEmpty = dfBase.filter($df.col("v").eq(999)).select([
         $df.col("v").fill("null", { value: 42 }).alias("filled")
@@ -692,8 +649,7 @@ test("42. Empty filter() result passed to fill()", () => {
     assertEqual(resEmpty.height, 0, "42. Empty filter result fill height is 0");
 });
 
-/** 43. Interleaved .over("g") with forward fill */
-test("43. Interleaved .over(\"g\") with forward fill", () => {
+test("Interleaved .over(\"g\") with forward fill", () => {
     const dfInterleaved = $df.dataFrame({
         g: ["A", "B", "A", "B", "A"],
         v: [10, 100, null, null, null]
@@ -707,8 +663,7 @@ test("43. Interleaved .over(\"g\") with forward fill", () => {
     assertDeepEqual(gB, [100, 100], "43. Interleaved over('g') group B");
 });
 
-/** 44. Null-key .over("g") with forward fill */
-test("44. Null-key .over(\"g\") with forward fill", () => {
+test("Null-key .over(\"g\") with forward fill", () => {
     const dfNullKey = $df.dataFrame({
         g: [null, "A", null, "A"],
         v: [5, 10, null, null]
@@ -719,8 +674,7 @@ test("44. Null-key .over(\"g\") with forward fill", () => {
     assertDeepEqual(resNullKey.map(r => r.fwd), [5, 10, 10, 10], "44. Null-key over('g') forward fill");
 });
 
-/** 45. Multi-column .over(["g1", "g2"]) with mean fill */
-test("45. Multi-column .over([\"g1\", \"g2\"]) with mean fill", () => {
+test("Multi-column .over([\"g1\", \"g2\"]) with mean fill", () => {
     const dfMultiOver = $df.dataFrame({
         g1: ["A", "A", "A", "A"],
         g2: [1, 1, 2, 2],
@@ -732,23 +686,20 @@ test("45. Multi-column .over([\"g1\", \"g2\"]) with mean fill", () => {
     assertDeepEqual(resMultiOver.map(r => r.filled), [10, 15, 20, 15], "45. Multi-col over(['g1','g2']) mean fill");
 });
 
-/** 46. withColumns() overwrite existing column leaves source untouched */
-test("46. withColumns() overwrite existing column leaves source untouched", () => {
+test("withColumns() overwrite existing column leaves source untouched", () => {
     const dfSrc = $df.dataFrame({ v: [1, null, 3] });
     const dfOut = dfSrc.withColumns($df.col("v").fill("null", { value: 99 }));
     assertDeepEqual(dfOut.toDicts().map((r: any) => r.v), [1, 99, 3], "46. withColumns overwrite");
     assertDeepEqual(dfSrc.toDicts().map((r: any) => r.v), [1, null, 3], "46. Source untouched");
 });
 
-/** 47. Default unaliased column name matches source column name */
-test("47. Default unaliased column name matches source column name", () => {
+test("Default unaliased column name matches source column name", () => {
     const dfUnaliased = $df.dataFrame({ score: [10, null, 30] });
     const res = dfUnaliased.select([$df.col("score").fill("null", { value: 0 })]);
     assertDeepEqual(res.columns, ["score"], "47. Unaliased fill preserves column name");
 });
 
-/** 48. Missing column error cites "missing" */
-test("48. Missing column error cites \"missing\"", () => {
+test("Missing column error cites \"missing\"", () => {
     const dfMiss = $df.dataFrame({ a: [1, 2] });
     let msg = "";
     try {
@@ -759,8 +710,7 @@ test("48. Missing column error cites \"missing\"", () => {
     assert(msg.toLowerCase().includes("missing"), `48. Missing column error should cite 'missing', got: ${msg}`);
 });
 
-/** 49. Cross-DataFrame expression reuse */
-test("49. Cross-DataFrame expression reuse", () => {
+test("Cross-DataFrame expression reuse", () => {
     const fillExpr = $df.col("v").fill("null", { value: 77 }).alias("f");
     const r1 = $df.dataFrame({ v: [1, null] }).select([fillExpr]).toDicts() as any[];
     const r2 = $df.dataFrame({ v: [null, 2] }).select([fillExpr]).toDicts() as any[];
@@ -768,16 +718,14 @@ test("49. Cross-DataFrame expression reuse", () => {
     assertDeepEqual(r2.map(r => r.f), [77, 2], "49. Reuse on df2");
 });
 
-/** 50. Materialized source DataFrame immutability check */
-test("50. Materialized source DataFrame immutability check", () => {
+test("Materialized source DataFrame immutability check", () => {
     const dfMat = $df.dataFrame({ v: [10, null, 30] });
     const before = dfMat.toDicts();
     dfMat.select([$df.col("v").fill("null", { value: 999 })]).toDicts();
     assertDeepEqual(dfMat.toDicts(), before, "50. Source DF immutable after fill");
 });
 
-/** 51. Full 10,000-row forward fill check */
-test("51. Full 10,000-row forward fill check", () => {
+test("Full 10,000-row forward fill check", () => {
     const n = 10000;
     const data = Array.from({ length: n }, (_, i) => (i % 10 === 0 ? i : null));
     const dfLarge = $df.dataFrame({ v: data });
@@ -791,8 +739,7 @@ test("51. Full 10,000-row forward fill check", () => {
     assertEqual(resLarge[9999].f, 9990, "51. 10k row [9999]");
 });
 
-/** 52. NaN, +Infinity, -Infinity, and -0 handling */
-test("52. NaN, +Infinity, -Infinity, and -0 handling", () => {
+test("NaN, +Infinity, -Infinity, and -0 handling", () => {
     const dfSpec = $df.dataFrame({ v: [NaN, Infinity, -Infinity, -0, null, 1] });
     const resSpec = dfSpec.select([
         $df.col("v").fill("null", { value: 99 }).alias("f_null"),
@@ -809,8 +756,7 @@ test("52. NaN, +Infinity, -Infinity, and -0 handling", () => {
     assertEqual(resSpec[4].f_nan, null, "52. fill nan leaves null");
 });
 
-/** 53. withColumns() append new column leaves source untouched */
-test("53. withColumns() append new column leaves source untouched", () => {
+test("withColumns() append new column leaves source untouched", () => {
     const dfSrc = $df.dataFrame({ v: [1, null, 3] });
     const dfOut = dfSrc.withColumns($df.col("v").fill("null", { value: 99 }).alias("v_filled"));
     assertDeepEqual(dfOut.columns, ["v", "v_filled"], "53. withColumns appends column");
@@ -818,8 +764,7 @@ test("53. withColumns() append new column leaves source untouched", () => {
     assertDeepEqual(dfOut.toDicts().map((r: any) => r.v_filled), [1, 99, 3], "53. Appended column filled");
 });
 
-/** 54. Empty slice(2, 2) passed to fill() */
-test("54. Empty slice(2, 2) passed to fill()", () => {
+test("Empty slice(2, 2) passed to fill()", () => {
     const dfBase = $df.dataFrame({ v: [1, null, 3, 4] });
     const resEmptySlice = dfBase.slice(2, 2).select([
         $df.col("v").fill("null", { value: 42 }).alias("f")
@@ -827,8 +772,7 @@ test("54. Empty slice(2, 2) passed to fill()", () => {
     assertEqual(resEmptySlice.height, 0, "54. Empty slice(2,2) fill height is 0");
 });
 
-/** 55. 0-row DataFrame with over("g") */
-test("55. 0-row DataFrame with over(\"g\")", () => {
+test("0-row DataFrame with over(\"g\")", () => {
     const dfZeroOver = $df.dataFrame({ g: [] as string[], v: [] as number[] });
     const resZeroOver = dfZeroOver.withColumns(
         $df.col("v").fill("null", { strategy: "forward" }).over("g").alias("f")
@@ -837,8 +781,7 @@ test("55. 0-row DataFrame with over(\"g\")", () => {
     assertDeepEqual(resZeroOver.columns, ["g", "v", "f"], "55. 0-row over('g') columns preserved");
 });
 
-/** 56. Distinct null, "null", and "" group keys in over("g") */
-test("56. Distinct null, \"null\", and \"\" group keys in over(\"g\")", () => {
+test("Distinct null, \"null\", and \"\" group keys in over(\"g\")", () => {
     const dfKeys = $df.dataFrame({
         g: [null, "null", "", null, "null", ""],
         v: [1, 20, 300, null, null, null]
@@ -849,8 +792,7 @@ test("56. Distinct null, \"null\", and \"\" group keys in over(\"g\")", () => {
     assertDeepEqual(resKeys.map(r => r.f), [1, 20, 300, 300, 300, 300], "56. null vs 'null' vs '' group keys stay distinct");
 });
 
-/** 57. Pre-alias preservation across fill() */
-test("57. Pre-alias preservation across fill()", () => {
+test("Pre-alias preservation across fill()", () => {
     const dfPre = $df.dataFrame({ raw: [10, null, 30] });
     const resPre = dfPre.select([
         $df.col("raw").alias("renamed").fill("null", { value: 0 })
@@ -859,8 +801,7 @@ test("57. Pre-alias preservation across fill()", () => {
     assertDeepEqual(resPre.toDicts().map((r: any) => r.renamed), [10, 0, 30], "57. Pre-alias values filled");
 });
 
-/** 58. Multiple fill() calls on the same column in one select() */
-test("58. Multiple fill() calls on the same column in one select()", () => {
+test("Multiple fill() calls on the same column in one select()", () => {
     const dfMultiCall = $df.dataFrame({ v: [null, 10, null, NaN, 20] });
     const resMultiCall = dfMultiCall.select([
         $df.col("v").fill("null", { value: -1 }).alias("c"),
@@ -873,8 +814,7 @@ test("58. Multiple fill() calls on the same column in one select()", () => {
     assertDeepEqual(resMultiCall.map(r => r.all0), [0, 10, 0, 0, 20], "58. Multi-call all fill");
 });
 
-/** 59. Extended cross-DataFrame expression reuse with different heights */
-test("59. Extended cross-DataFrame expression reuse with different heights", () => {
+test("Extended cross-DataFrame expression reuse with different heights", () => {
     const expr = $df.col("v").fill("null", { strategy: "forward" }).alias("f");
     const r1 = $df.dataFrame({ v: [1, null, null] }).select([expr]).toDicts() as any[];
     const r2 = $df.dataFrame({ v: [null, 50, null, 60, null] }).select([expr]).toDicts() as any[];
@@ -882,8 +822,7 @@ test("59. Extended cross-DataFrame expression reuse with different heights", () 
     assertDeepEqual(r2.map(r => r.f), [null, 50, 50, 60, 60], "59. Extended reuse df2");
 });
 
-/** 60. Non-empty TypedArray input immutability */
-test("60. Non-empty TypedArray input immutability", () => {
+test("Non-empty TypedArray input immutability", () => {
     const srcArr = new Float64Array([1.5, NaN, 3.5, NaN]);
     const snap = Array.from(srcArr);
     const dfTa = $df.dataFrame({ v: srcArr });
@@ -892,4 +831,3 @@ test("60. Non-empty TypedArray input immutability", () => {
     assertDeepEqual(Array.from(srcArr), snap, "60. Non-empty TypedArray untouched");
 });
 
-console.log("Passed columnExpressions/mixins/standardExpr/fill.test.ts");

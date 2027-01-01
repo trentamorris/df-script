@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running dataframe/schema.test.ts...");
 
 const data = [
     { name: "Alice", age: 30, is_active: 1, joined: "2026-05-20" },
@@ -9,11 +8,9 @@ const data = [
     { name: null, age: null, is_active: null, joined: null },
 ];
 
-console.log("Input data for schema tests:");
 console.table(data);
 
-/** 1. Test automatic schema inference */
-test("1. Test automatic schema inference", () => {
+test("Test automatic schema inference", () => {
         const df = $df.dataFrame(data);
         const schema = df.schema;
         
@@ -29,8 +26,7 @@ test("1. Test automatic schema inference", () => {
         if (schema.joined.name !== "Datetime") throw new Error(`Expected joined to be Datetime, got ${schema.joined.name}`);
 });
 
-/** 2. Test explicit schema coercion */
-test("2. Test explicit schema coercion", () => {
+test("Test explicit schema coercion", () => {
         const explicitSchema = {
             name: $df.Utf8,
             age: $df.Int32, // coerce float string to int
@@ -54,8 +50,7 @@ test("2. Test explicit schema coercion", () => {
         if (coercedData[0].missing_col !== null) throw new Error(`Expected missing_col null, got ${coercedData[0].missing_col}`);
 });
 
-/** 3. Test Array and Struct types coercion */
-test("3. Test Array and Struct types coercion", () => {
+test("Test Array and Struct types coercion", () => {
         const complexData = [
             {
                 tags: ["ts", "js"],
@@ -89,8 +84,7 @@ test("3. Test Array and Struct types coercion", () => {
         if (complexResult[1].info.label !== "B") throw new Error("Struct field label string preserve failed");
 });
 
-/** 4. Test inferred schema TypedArray coercion */
-test("4. Test inferred schema TypedArray coercion", () => {
+test("Test inferred schema TypedArray coercion", () => {
         const inferredDf = $df.dataFrame({
             age: [30, 25, 40],
             price: [10.5, 20.3, 30.1]
@@ -105,8 +99,7 @@ test("4. Test inferred schema TypedArray coercion", () => {
         if (!(cols.price instanceof Float64Array)) throw new Error("Expected price column array to be instantiated as Float64Array");
 });
 
-/** 5. Test nested TypedArrays array type inference */
-test("5. Test nested TypedArrays array type inference", () => {
+test("Test nested TypedArrays array type inference", () => {
         const listTypedArrayData = {
             nested_lists: [
                 new Int32Array([1, 2]),
@@ -119,8 +112,7 @@ test("5. Test nested TypedArrays array type inference", () => {
         if ((listTypedArraySchema.nested_lists as any).innerType.name !== "Int32") throw new Error(`Expected nested array inner type to be Int32, got ${(listTypedArraySchema.nested_lists as any).innerType.name}`);
 });
 
-/** 6. Test NaN column type inference (numbers + NaN must infer as Float64) */
-test("6. Test NaN column type inference (numbers + NaN must infer as Float64)", () => {
+test("Test NaN column type inference (numbers + NaN must infer as Float64)", () => {
         const nanNumDf = $df.dataFrame({
             vals: [10, NaN, 20],
             only_nan: [NaN, NaN, NaN],

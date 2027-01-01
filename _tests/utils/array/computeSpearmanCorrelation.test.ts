@@ -1,10 +1,8 @@
 import { test } from "../../testHelper";
 import { computeSpearmanCorrelation } from "../../../src/utils/array";
 
-console.log("Running utils/array/computeSpearmanCorrelation.test.ts...");
 
-/** 1. Perfect positive monotonic correlation */
-test("1. Perfect positive monotonic correlation", () => {
+test("Perfect positive monotonic correlation", () => {
     const pairs: [number, number][] = [
         [10, 2],
         [20, 4],
@@ -18,8 +16,7 @@ test("1. Perfect positive monotonic correlation", () => {
     }
 });
 
-/** 2. Perfect negative monotonic correlation */
-test("2. Perfect negative monotonic correlation", () => {
+test("Perfect negative monotonic correlation", () => {
     const negPairs: [number, number][] = [
         [10, 50],
         [20, 40],

@@ -77,17 +77,6 @@ export interface BinarySearchOptions<T = unknown> {
 export type BinarySearchSide = "left" | "right";
 
 /**
- * Configuration options for binary buffer validation utilities.
- */
-export interface BinaryValidationOptions {
-    /**
-     * When `true`, requires strict binary buffer type matching.
-     * @default false
-     */
-    strict?: boolean;
-}
-
-/**
  * Internal regex match candidate used during multi-pattern string matching and replacement.
  * @internal
  */

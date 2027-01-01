@@ -1,59 +1,51 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ a: [1, 2], b: [true, false] });
 const numCol = $df.col<number>("a");
 
-/** 1. Signature takes zero arguments */
-{
+testType("Signature takes zero arguments", () => {
     type _Test1_Sig = Expect<Equal<Parameters<typeof numCol.exp>, []>>;
-}
+});
 
-/** 2. Returns ColumnExpr<number> */
-{
+testType("Returns ColumnExpr<number>", () => {
     const res = numCol.exp();
     type _Test2_Return = Expect<Equal<typeof res, ColumnExpr<number>>>;
-}
+});
 
-/** 3. Supports chaining with alias() */
-{
+testType("Supports chaining with alias()", () => {
     const aliased = numCol.exp().alias("out");
     type _Test3_Alias = Expect<Equal<typeof aliased, ColumnExpr<number>>>;
-}
+});
 
-/** 4. Supports chaining with arithmetic methods */
-{
+testType("Supports chaining with arithmetic methods", () => {
     const chained = numCol.exp().add(1);
     type _Test4_Chained = Expect<Equal<typeof chained, ColumnExpr<number>>>;
-}
+});
 
-/** 5. Works inside df.select() */
-{
+testType("Works inside df.select()", () => {
     const selected = df.select(numCol.exp().alias("out"));
     type _Test5_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 6. Works inside df.withColumns() */
-{
+testType("Works inside df.withColumns()", () => {
     const updated = df.withColumns(numCol.exp().alias("out"));
     type _Test6_WithColumns = Expect<Equal<typeof updated, DataFrame<RowRecord>>>;
-}
+});
 
-/** 7. Negative: unexpected string argument */
-{
+testType("Negative: unexpected string argument", () => {
     // @ts-expect-error - exp() takes 0 arguments
     numCol.exp("invalid");
-}
+});
 
-/** 8. Negative: unexpected number argument */
-{
+testType("Negative: unexpected number argument", () => {
     // @ts-expect-error - exp() takes 0 arguments
     numCol.exp(123);
-}
+});
 
-/** 9. Negative: unexpected options object */
-{
+testType("Negative: unexpected options object", () => {
     // @ts-expect-error - exp() takes 0 arguments
     numCol.exp({});
-}
+});

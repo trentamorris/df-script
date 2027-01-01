@@ -1,10 +1,8 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/writeCsv.bench.ts...");
 
 const ROW_COUNT = 10_000;
-console.log(`Generating dataset with ${ROW_COUNT.toLocaleString()} rows...`);
 
 const ids: number[] = new Array(ROW_COUNT);
 const prices: number[] = new Array(ROW_COUNT);
@@ -22,8 +20,6 @@ const df = new DataFrame({
     name: names
 });
 
-/** 1. Serialize CSV with default quoting (10k rows) */
-{
 benchCompare(
     "writeCsv quoteStyle='necessary' (10k rows)",
     () => {
@@ -36,10 +32,7 @@ benchCompare(
     },
     () => df.writeCsv()
 );
-}
 
-/** 2. Serialize CSV with quoteStyle='always' (10k rows) */
-{
 benchCompare(
     "writeCsv quoteStyle='always' (10k rows)",
     () => {
@@ -52,4 +45,3 @@ benchCompare(
     },
     () => df.writeCsv(undefined, { quoteStyle: "always" })
 );
-}

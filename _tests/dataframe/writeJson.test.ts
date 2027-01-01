@@ -6,23 +6,20 @@ import { DataFrame } from "df-script";
 const fs = (typeof process !== "undefined" && typeof require === "function") ? (function () { try { return require("fs"); } catch { return null; } })() : null;
 const path = (typeof process !== "undefined" && typeof require === "function") ? (function () { try { return require("path"); } catch { return null; } })() : null;
 
-console.log("Running dataframe/writeJson.test.ts...");
 
 const df = new DataFrame([
     { a: 1, b: "hello" },
     { a: 2, b: "world" }
 ]);
 
-/** 1. Standard JSON array output */
-test("1. Standard JSON array output", () => {
+test("Standard JSON array output", () => {
     const jsonStr = df.writeJson();
     const parsed = JSON.parse(jsonStr);
     if (!Array.isArray(parsed) || parsed.length !== 2) throw new Error("JSON array output invalid");
     if (parsed[0].a !== 1 || parsed[1].b !== "world") throw new Error("JSON array values mismatch");
 });
 
-/** 2. NDJSON output */
-test("2. NDJSON output", () => {
+test("NDJSON output", () => {
     const ndjsonStr = df.writeJson(undefined, { format: "ndjson" });
     const lines = ndjsonStr.split("\n").filter(l => l.trim().length > 0);
     if (lines.length !== 2) throw new Error("NDJSON lines count mismatch");
@@ -30,8 +27,7 @@ test("2. NDJSON output", () => {
     if (parsedLine0.a !== 1 || parsedLine0.b !== "hello") throw new Error("NDJSON line 0 mismatch");
 });
 
-/** 3. Writing JSON to a file path */
-test("3. Writing JSON to a file path", () => {
+test("Writing JSON to a file path", () => {
     if (fs && path) {
         const tempFilePath = path.join(__dirname, "temp_test_output.json");
         if (fs.existsSync(tempFilePath)) {
@@ -47,8 +43,7 @@ test("3. Writing JSON to a file path", () => {
     }
 });
 
-/** 4. Writing JSON to a writable-like object (with .write method) */
-test("4. Writing JSON to a writable-like object (with .write method)", () => {
+test("Writing JSON to a writable-like object (with .write method)", () => {
     let writtenStr = "";
     const mockWritable = {
         write(str: string) {
@@ -59,8 +54,7 @@ test("4. Writing JSON to a writable-like object (with .write method)", () => {
     if (JSON.parse(writtenStr).length !== 2) throw new Error("writeJson to writable-like object failed");
 });
 
-/** 5. Custom replacer function in writeJson */
-test("5. Custom replacer function in writeJson", () => {
+test("Custom replacer function in writeJson", () => {
     const dfForReplacer = new DataFrame([{ a: 1, b: "hello" }]);
     const replacerStr = dfForReplacer.writeJson(undefined, {
         replacerOptions: {
@@ -76,8 +70,7 @@ test("5. Custom replacer function in writeJson", () => {
     }
 });
 
-/** 6. Whitelist array replacer in writeJson */
-test("6. Whitelist array replacer in writeJson", () => {
+test("Whitelist array replacer in writeJson", () => {
     const dfForReplacer = new DataFrame([{ a: 10, b: "hello" }]);
     const whitelistStr = dfForReplacer.writeJson(undefined, {
         replacerOptions: {
@@ -90,8 +83,7 @@ test("6. Whitelist array replacer in writeJson", () => {
     }
 });
 
-/** 7. Circular reference handling in writeJson */
-test("7. Circular reference handling in writeJson", () => {
+test("Circular reference handling in writeJson", () => {
     const circularObj: any = { id: 1 };
     circularObj.self = circularObj;
     const dfCircular = new DataFrame([{ id: 1, self: circularObj }]);
@@ -102,36 +94,31 @@ test("7. Circular reference handling in writeJson", () => {
     }
 });
 
-/** 8. Empty 0x0 DataFrame as JSON array */
-test("8. Empty 0x0 DataFrame as JSON array", () => {
+test("Empty 0x0 DataFrame as JSON array", () => {
     const emptyDf = new DataFrame([]);
     const out = emptyDf.writeJson();
     if (out !== "[]") throw new Error(`Expected "[]", got "${out}"`);
 });
 
-/** 9. Empty 0x0 DataFrame as NDJSON */
-test("9. Empty 0x0 DataFrame as NDJSON", () => {
+test("Empty 0x0 DataFrame as NDJSON", () => {
     const emptyDf = new DataFrame([]);
     const out = emptyDf.writeJson(undefined, { format: "ndjson" });
     if (out !== "") throw new Error(`Expected "", got "${out}"`);
 });
 
-/** 10. 0-row DataFrame with schema as JSON array */
-test("10. 0-row DataFrame with schema as JSON array", () => {
+test("0-row DataFrame with schema as JSON array", () => {
     const schemaOnlyDf = new DataFrame({ a: [], b: [] });
     const out = schemaOnlyDf.writeJson();
     if (out !== "[]") throw new Error(`Expected "[]", got "${out}"`);
 });
 
-/** 11. 0-row DataFrame with schema as NDJSON */
-test("11. 0-row DataFrame with schema as NDJSON", () => {
+test("0-row DataFrame with schema as NDJSON", () => {
     const schemaOnlyDf = new DataFrame({ a: [], b: [] });
     const out = schemaOnlyDf.writeJson(undefined, { format: "ndjson" });
     if (out !== "") throw new Error(`Expected "", got "${out}"`);
 });
 
-/** 12. Single-row DataFrame as JSON and NDJSON */
-test("12. Single-row DataFrame as JSON and NDJSON", () => {
+test("Single-row DataFrame as JSON and NDJSON", () => {
     const singleDf = new DataFrame([{ x: 42, y: "only" }]);
     const jsonOut = singleDf.writeJson();
     const ndjsonOut = singleDf.writeJson(undefined, { format: "ndjson" });
@@ -139,15 +126,13 @@ test("12. Single-row DataFrame as JSON and NDJSON", () => {
     if (ndjsonOut !== '{"x":42,"y":"only"}') throw new Error(`Unexpected NDJSON: ${ndjsonOut}`);
 });
 
-/** 13. Explicit format: "json" matches default */
-test("13. Explicit format: \"json\" matches default", () => {
+test("Explicit format: \"json\" matches default", () => {
     const defaultOut = df.writeJson();
     const explicitOut = df.writeJson(undefined, { format: "json" });
     if (defaultOut !== explicitOut) throw new Error("Explicit json format differs from default");
 });
 
-/** 14. BigInt handling with default safe replacer vs custom replacer */
-test("14. BigInt handling with default safe replacer vs custom replacer", () => {
+test("BigInt handling with default safe replacer vs custom replacer", () => {
     const bigDf = new DataFrame([{ n: BigInt("9007199254740993") }]);
     let defaultOut: string | undefined;
     let threw = false;
@@ -172,8 +157,7 @@ test("14. BigInt handling with default safe replacer vs custom replacer", () => 
     }
 });
 
-/** 15. Date and Invalid Date serialization */
-test("15. Date and Invalid Date serialization", () => {
+test("Date and Invalid Date serialization", () => {
     const d = new Date("2025-01-02T03:04:05.000Z");
     const invalid = new Date("not-a-date");
     const dateDf = new DataFrame([{ valid: d, invalid }]);
@@ -186,8 +170,7 @@ test("15. Date and Invalid Date serialization", () => {
     }
 });
 
-/** 16. NaN, Infinity, -Infinity, -0, null, and undefined values */
-test("16. NaN, Infinity, -Infinity, -0, null, and undefined values", () => {
+test("NaN, Infinity, -Infinity, -0, null, and undefined values", () => {
     const specialDf = new DataFrame([{
         nan: NaN,
         inf: Infinity,
@@ -212,8 +195,7 @@ test("16. NaN, Infinity, -Infinity, -0, null, and undefined values", () => {
     }
 });
 
-/** 17. Special characters, unicode, emoji, control chars, and empty key */
-test("17. Special characters, unicode, emoji, control chars, and empty key", () => {
+test("Special characters, unicode, emoji, control chars, and empty key", () => {
     const val = "quote\" back\\ nl\n tab\t ctrl\u0000\u001f unicode:\u00e9 emoji:\uD83D\uDE80";
     const charDf = new DataFrame([{ "": val, text: val }]);
     const out = charDf.writeJson();
@@ -223,8 +205,7 @@ test("17. Special characters, unicode, emoji, control chars, and empty key", () 
     }
 });
 
-/** 18. Prototype-property keys (__proto__, constructor, toString) */
-test("18. Prototype-property keys (__proto__, constructor, toString)", () => {
+test("Prototype-property keys (__proto__, constructor, toString)", () => {
     const row: Record<string, any> = { constructor: "ctorVal", toString: "toStrVal" };
     Object.defineProperty(row, "__proto__", { value: "protoVal", enumerable: true });
     const protoDf = new DataFrame([row]);
@@ -238,8 +219,7 @@ test("18. Prototype-property keys (__proto__, constructor, toString)", () => {
     }
 });
 
-/** 19. Nested objects, arrays, and Uint8Array / TypedArrays */
-test("19. Nested objects, arrays, and Uint8Array / TypedArrays", () => {
+test("Nested objects, arrays, and Uint8Array / TypedArrays", () => {
     const nestedDf = new DataFrame([{
         obj: { a: [1, { b: true }] },
         bytes: new Uint8Array([10, 20, 30]),
@@ -255,8 +235,7 @@ test("19. Nested objects, arrays, and Uint8Array / TypedArrays", () => {
     }
 });
 
-/** 20. Circular reference throws when handleCircular is false or default */
-test("20. Circular reference throws when handleCircular is false or default", () => {
+test("Circular reference throws when handleCircular is false or default", () => {
     const circ: any = { id: 1 };
     circ.self = circ;
     const circDf = new DataFrame([{ circ }]);
@@ -270,8 +249,7 @@ test("20. Circular reference throws when handleCircular is false or default", ()
     if (!threwFalse) throw new Error("Expected handleCircular: false to throw");
 });
 
-/** 21. Circular reference inside NDJSON */
-test("21. Circular reference inside NDJSON", () => {
+test("Circular reference inside NDJSON", () => {
     const circ: any = { id: 1 };
     circ.self = circ;
     const circDf = new DataFrame([{ id: 1, node: circ }, { id: 2, node: { ok: true } }]);
@@ -287,8 +265,7 @@ test("21. Circular reference inside NDJSON", () => {
     if (row1.node.ok !== true) throw new Error("Expected normal object in NDJSON line 1");
 });
 
-/** 22. Circular array handling */
-test("22. Circular array handling", () => {
+test("Circular array handling", () => {
     const arr: any[] = [1, 2];
     arr.push(arr);
     try {
@@ -307,8 +284,7 @@ test("22. Circular array handling", () => {
     }
 });
 
-/** 23. Shared non-circular DAG object references preserved with handleCircular */
-test("23. Shared non-circular DAG object references preserved with handleCircular", () => {
+test("Shared non-circular DAG object references preserved with handleCircular", () => {
     const shared = { label: "shared" };
     const dagDf = new DataFrame([{ first: shared, second: shared }]);
     const out = dagDf.writeJson(undefined, { replacerOptions: { handleCircular: true } });
@@ -318,8 +294,7 @@ test("23. Shared non-circular DAG object references preserved with handleCircula
     }
 });
 
-/** 24. Custom replacer throwing propagates the error */
-test("24. Custom replacer throwing propagates the error", () => {
+test("Custom replacer throwing propagates the error", () => {
     let threw = false;
     try {
         df.writeJson(undefined, {
@@ -336,8 +311,7 @@ test("24. Custom replacer throwing propagates the error", () => {
     if (!threw) throw new Error("Expected custom replacer error to propagate");
 });
 
-/** 25. Custom replacer returning undefined omits properties */
-test("25. Custom replacer returning undefined omits properties", () => {
+test("Custom replacer returning undefined omits properties", () => {
     const out = df.writeJson(undefined, {
         replacerOptions: {
             replacer: (key: string, value: any) => key === "b" ? undefined : value
@@ -349,8 +323,7 @@ test("25. Custom replacer returning undefined omits properties", () => {
     }
 });
 
-/** 26. Empty array replacer [] serializes empty objects */
-test("26. Empty array replacer [] serializes empty objects", () => {
+test("Empty array replacer [] serializes empty objects", () => {
     const out = df.writeJson(undefined, { replacerOptions: { replacer: [] } });
     const parsed = JSON.parse(out);
     if (parsed.length !== 2 || Object.keys(parsed[0]).length !== 0 || Object.keys(parsed[1]).length !== 0) {
@@ -358,8 +331,7 @@ test("26. Empty array replacer [] serializes empty objects", () => {
     }
 });
 
-/** 27. File path output cleans up temp file in finally */
-test("27. File path output cleans up temp file in finally", () => {
+test("File path output cleans up temp file in finally", () => {
     if (!fs || !path) return;
     const tempFilePath = path.join(__dirname, "temp_writejson_cleanup_test.json");
     try {
@@ -374,8 +346,7 @@ test("27. File path output cleans up temp file in finally", () => {
     }
 });
 
-/** 28. Writable-like object receives NDJSON and propagates write errors */
-test("28. Writable-like object receives NDJSON and propagates write errors", () => {
+test("Writable-like object receives NDJSON and propagates write errors", () => {
     let written = "";
     const okWritable = {
         write(str: string) {
@@ -399,8 +370,7 @@ test("28. Writable-like object receives NDJSON and propagates write errors", () 
     if (!threw) throw new Error("Expected writable error to propagate");
 });
 
-/** 29. Invalid format option throws error */
-test("29. Invalid format option throws error", () => {
+test("Invalid format option throws error", () => {
     let threw = false;
     try {
         df.writeJson(undefined, { format: "xml" as any });
@@ -410,8 +380,7 @@ test("29. Invalid format option throws error", () => {
     if (!threw) throw new Error("Expected invalid format option to throw");
 });
 
-/** 30. writeJson does not mutate original DataFrame */
-test("30. writeJson does not mutate original DataFrame", () => {
+test("writeJson does not mutate original DataFrame", () => {
     const orig = new DataFrame([{ a: 1, b: "x" }, { a: 2, b: "y" }]);
     const before = orig.toDicts();
     orig.writeJson(undefined, {

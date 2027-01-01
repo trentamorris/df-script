@@ -161,15 +161,16 @@ export function syncReadmeTables(readmeContent, docs, bundleSizeLabel = _getLoca
     const rows = entries.map(([k, op]) => {
       const method = prefix ? k.slice(prefix.length) : (k.startsWith(namePrefix) ? k.slice(namePrefix.length) : k);
       const desc = (op.desc || "").split(/\r?\n/)[0].replace(/\|/g, "\\|").trim();
-      return `| [**\`${namePrefix}${method}\`**](${DOCS_BASE_URL}/${k}) | ${desc} |`;
+      const mcpCol = op.mcpUri ? `\`${op.mcpUri}\`` : "";
+      return `| [**\`${namePrefix}${method}\`**](${op.url ?? `${DOCS_BASE_URL}/${k}`}) | ${desc} | ${mcpCol} |`;
     });
 
     const headerPart = intro ? `${heading}\n\n${intro}` : heading;
-    const detailsBlock = `${headerPart}\n\n<details>\n<summary><strong>${summary}</strong> (${entries.length})</summary>\n\n| ${colHeader} | Description |\n| :--- | :--- |\n${rows.join("\n")}\n\n</details>`;
+    const detailsBlock = `${headerPart}\n\n<details>\n<summary><strong>${summary}</strong> (${entries.length})</summary>\n\n| ${colHeader} | Description | MCP |\n| :--- | :--- | :--- |\n${rows.join("\n")}\n\n</details>`;
     const escHeader = headerPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const escCol = colHeader.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(
-      `${escHeader}\\n\\n(?:<details>[\\s\\S]*?<\\/details>\\n?|\\| ${escCol} \\| Description \\|\\n\\| :--- \\| :--- \\|\\n(?:\\|.*\\n?)*)`
+      `${escHeader}\\n\\n(?:<details>[\\s\\S]*?<\\/details>\\n?|\\| ${escCol} \\| Description(?: \\| MCP)? \\|\\n\\| :--- \\| :---(?: \\| :---)? \\|\\n(?:\\|.*\\n?)*)`
     );
     updated = updated.replace(regex, detailsBlock + "\n");
   }
@@ -186,7 +187,7 @@ export function buildLlmsTxtFromReadme(readmeContent) {
   let clean = normalized.replace(/\[\!\[.*?\]\(.*?\)\]\(.*?\)\s*\n?/g, "");
 
   // 1b. Strip "## Why df-script?" marketing section (AI doesn't need it)
-  clean = clean.replace(/## Why df-script\?[\s\S]*?(?=\n---\s*\n|\n## )/g, "");
+  clean = clean.replace(/## Why df-script\?[\s\S]*?(?=\n## )/g, "");
 
   // 1c. Unwrap <details>/<summary> tags so llms.txt stays pure Markdown
   clean = clean.replace(/<details>\s*\n<summary>.*?<\/summary>\s*\n+/g, "");
@@ -263,9 +264,10 @@ export function buildLlmsFullTxt({ pkg, docs, readme = "" }) {
       lines.push(op.desc);
       lines.push("");
     }
-    if (op.url || op.tests?.test || op.tests?.["test-d"] || op.tests?.bench) {
+    if (op.url || op.mcpUri || op.tests?.test || op.tests?.["test-d"] || op.tests?.bench) {
       const linkLines = [];
       if (op.url) linkLines.push(`- Docs: ${op.url}`);
+      if (op.mcpUri) linkLines.push(`- MCP: ${op.mcpUri}`);
       const githubPrefix = "https://github.com/trentamorris/df-script/blob/main/";
       if (op.tests?.test) {
         const rel = op.tests.test.githubUrl.replace(githubPrefix, "");
@@ -550,22 +552,33 @@ async function main() {
   console.log(`✓ Generated ${path.relative(rootDir, llmsTxtDest)} (from README.md)`);
   console.log(`✓ Generated ${path.relative(rootDir, llmsFullTxtDest)}`);
 
-  const websitePublicDir = path.resolve(rootDir, "../df-script-website/public");
-  if (fs.existsSync(websitePublicDir)) {
-    const websiteDocs = structuredClone(docs);
-    if (websiteDocs.functions) {
-      for (const fn of Object.values(websiteDocs.functions)) {
-        if (fn?.tests) {
-          for (const suite of Object.values(fn.tests)) {
-            if (suite && typeof suite === "object") delete suite.cases;
-          }
+  const strippedDocs = structuredClone(docs);
+  if (strippedDocs.functions) {
+    for (const fn of Object.values(strippedDocs.functions)) {
+      if (fn?.tests) {
+        for (const suite of Object.values(fn.tests)) {
+          if (suite && typeof suite === "object") delete suite.cases;
         }
       }
     }
-    fs.writeFileSync(path.join(websitePublicDir, "docs.json"), JSON.stringify(websiteDocs, null, 2) + "\n", "utf-8");
+  }
+  const strippedDocsJson = JSON.stringify(strippedDocs, null, 2) + "\n";
+
+  const websitePublicDir = path.resolve(rootDir, "../df-script-website/public");
+  if (fs.existsSync(websitePublicDir)) {
+    fs.writeFileSync(path.join(websitePublicDir, "docs.json"), strippedDocsJson, "utf-8");
     fs.writeFileSync(path.join(websitePublicDir, "llms.txt"), llmsTxt, "utf-8");
     fs.writeFileSync(path.join(websitePublicDir, "llms-full.txt"), llmsFullTxt, "utf-8");
     console.log("✓ Copied docs.json (stripped test cases), llms.txt, and llms-full.txt to df-script-website/public/");
+  }
+
+  const mcpDir = path.resolve(rootDir, "../df-script-mcp");
+  const mcpSrcDir = path.join(mcpDir, "src");
+  const docsTypesPath = path.resolve(rootDir, "scripts/docs.types.ts");
+  if (fs.existsSync(mcpSrcDir) && fs.existsSync(docsTypesPath)) {
+    fs.copyFileSync(docsTypesPath, path.join(mcpSrcDir, "docs.types.ts"));
+    fs.writeFileSync(path.join(mcpDir, "docs.json"), strippedDocsJson, "utf-8");
+    console.log("✓ Synced scripts/docs.types.ts and docs.json to df-script-mcp/");
   }
 
   console.log("Done.");

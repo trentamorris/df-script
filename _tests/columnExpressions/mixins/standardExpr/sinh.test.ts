@@ -1,10 +1,8 @@
 import { $df, DataTypeRegistry } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
 
-// 1. sinh basic behavior and exact values
-{
+test("sinh basic behavior and exact values", () => {
     const df = $df.dataFrame([{ val: -5.5 }, { val: 4.88 }, { val: 0 }, { val: Math.LN2 }, { val: null }]);
     const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
     assertApproxEqual(res[0].s, Math.sinh(-5.5), 1e-10, "sinh(-5.5)");
@@ -12,19 +10,17 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(res[2].s, 0, "sinh(0) === 0");
     assertApproxEqual(res[3].s, 0.75, 1e-12, "sinh(ln(2)) ≈ 0.75");
     assertEqual(res[4].s, null, "sinh(null)");
-}
+});
 
-// 2. Non-numeric coercion guards
-{
+test("Non-numeric coercion guards", () => {
     const df = $df.dataFrame({ val: ["", "-42", "0", false, true, new Date("invalid"), {}, [], Symbol("s"), null] });
     const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sinh coercion guard ${i} should be null`);
     }
-}
+});
 
-// 3. IEEE-754 special floats (NaN, +-Infinity, -0, +0, null)
-{
+test("IEEE-754 special floats (NaN, +-Infinity, -0, +0, null)", () => {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, +0, null] });
     const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
     assert(res[0].s === null || Number.isNaN(res[0].s), `sinh(NaN) unexpected: ${res[0].s}`);
@@ -33,10 +29,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(res[3].s, -0, "sinh(-0) should be -0");
     assertEqual(res[4].s, 0, "sinh(+0) should be 0");
     assertEqual(res[5].s, null, "sinh(null) should be null");
-}
+});
 
-// 4. All TypedArray inputs & source buffer immutability
-{
+test("All TypedArray inputs & source buffer immutability", () => {
     const i8 = new Int8Array([0, 1, -1]);
     const u8 = new Uint8Array([0, 1, 2]);
     const i16 = new Int16Array([0, 1, -1]);
@@ -78,18 +73,16 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertDeepEqual(Array.from(u32), [0, 1, 2], "u32 source buffer immutable");
     assertDeepEqual(Array.from(f32), [0, 1, -1], "f32 source buffer immutable");
     assertDeepEqual(Array.from(f64), [0, 1, -1], "f64 source buffer immutable");
-}
+});
 
-// 5. Empty DataFrame preserves schema
-{
+test("Empty DataFrame preserves schema", () => {
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const out = df.select([$df.col("val").sinh().alias("s")]);
     assertEqual(out.height, 0, "empty DataFrame height");
     assertEqual(out.schema.s, DataTypeRegistry.Float64, "empty DataFrame schema is Float64");
-}
+});
 
-// 6. Nested array evaluation with arr.eval()
-{
+test("Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[0, 1, -1], [], null] });
     const res = df.select([$df.col("arr").arr.eval($df.element().sinh()).alias("s")]).toDicts() as any[];
     assertEqual(res[0].s[0], 0, "sinh arr.eval [0]");
@@ -97,10 +90,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertApproxEqual(res[0].s[2], Math.sinh(-1), 1e-12, "sinh arr.eval [-1]");
     assertDeepEqual(res[1].s, [], "sinh arr.eval empty array");
     assertEqual(res[2].s, null, "sinh arr.eval null");
-}
+});
 
-// 7. Missing column throws
-{
+test("Missing column throws", () => {
     const df = $df.dataFrame({ val: [0] });
     let threw = false;
     try {
@@ -109,10 +101,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
         threw = true;
     }
     assert(threw, "sinh on missing column should throw");
-}
+});
 
-// 8. Overflow boundary for large magnitudes
-{
+test("Overflow boundary for large magnitudes", () => {
     const df = $df.dataFrame({ val: [709, 710, 711, -711, 1000, -1000, Number.MAX_VALUE, -Number.MAX_VALUE] });
     const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
     assertApproxEqual(res[0].s, Math.sinh(709), 1e295, "sinh(709) finite");
@@ -123,10 +114,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(res[5].s, -Infinity, "sinh(-1000) overflows to -Infinity");
     assertEqual(res[6].s, Infinity, "sinh(MAX_VALUE) overflows to Infinity");
     assertEqual(res[7].s, -Infinity, "sinh(-MAX_VALUE) overflows to -Infinity");
-}
+});
 
-// 9. Odd-function symmetry: sinh(-x) === -sinh(x)
-{
+test("Odd-function symmetry: sinh(-x) === -sinh(x)", () => {
     const vals = [0, 0.5, 1, 2, 5, 10, -3];
     const df = $df.dataFrame({ a: vals });
     const res = df.select([
@@ -137,10 +127,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
         assertApproxEqual(res[i].pos, Math.sinh(vals[i]), 1e-10, `sinh(${vals[i]})`);
         assertApproxEqual(res[i].neg, -res[i].pos, 1e-10, `sinh(-x) === -sinh(x) at ${i}`);
     }
-}
+});
 
-// 10. Single row and all-null column
-{
+test("Single row and all-null column", () => {
     const dfSingle = $df.dataFrame([{ val: 1 }]);
     const resSingle = dfSingle.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
     assertApproxEqual(resSingle[0].s, Math.sinh(1), 1e-12, "single row sinh(1)");
@@ -150,10 +139,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(outNulls.schema.s, DataTypeRegistry.Float64, "all-null schema is Float64");
     const resNulls = outNulls.toDicts() as any[];
     assertDeepEqual(resNulls.map(r => r.s), [null, null, null], "all-null rows");
-}
+});
 
-// 11. Very small and subnormal numbers (sinh(x) ≈ x)
-{
+test("Very small and subnormal numbers (sinh(x) ≈ x)", () => {
     const vals = [1e-10, -1e-10, 1e-15, Number.EPSILON, Number.MIN_VALUE, -Number.MIN_VALUE];
     const df = $df.dataFrame({ val: vals });
     const res = df.select([$df.col("val").sinh().alias("s")]).toDicts() as any[];
@@ -161,10 +149,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
         assertApproxEqual(res[i].s, Math.sinh(vals[i]), 1e-15, `small value ${vals[i]}`);
         assertApproxEqual(res[i].s, vals[i], 1e-15, `sinh(x) ≈ x for ${vals[i]}`);
     }
-}
+});
 
-// 12. Chaining with alias, add, mul, abs, round, undefined, and output dtype check
-{
+test("Chaining with alias, add, mul, abs, round, undefined, and output dtype check", () => {
     const df = $df.dataFrame({ val: [undefined, 0, 1, undefined] });
     const out = df.select([
         $df.col("val").sinh().add(1).alias("shifted"),
@@ -179,10 +166,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(res[0].chain, null, "chained undefined");
     assertApproxEqual(res[1].chain, Number(Math.abs(-Math.sinh(1)).toFixed(2)), 1e-12, "chained row 1");
     assertApproxEqual(res[2].chain, Number(Math.abs(-Math.sinh(2)).toFixed(2)), 1e-12, "chained row 2");
-}
+});
 
-// 13. Hyperbolic identities: cosh(x)^2 - sinh(x)^2 ≈ 1 and sinh(x) ≈ (exp(x) - exp(-x)) / 2
-{
+test("Hyperbolic identities: cosh(x)^2 - sinh(x)^2 ≈ 1 and sinh(x) ≈ (exp(x) - exp(-x)) / 2", () => {
     const vals = [-2, -0.5, 0, 0.5, 1, 2];
     const df = $df.dataFrame({ x: vals });
     const res = df.select([
@@ -195,10 +181,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
         assertApproxEqual(identity, 1, 1e-10, `cosh^2 - sinh^2 === 1 at x=${vals[i]}`);
         assertApproxEqual(res[i].s, res[i].def, 1e-10, `sinh === (exp(x)-exp(-x))/2 at x=${vals[i]}`);
     }
-}
+});
 
-// 14. withColumns(), unaliased column name preservation, and mixed null/undefined/NaN/valid
-{
+test("withColumns(), unaliased column name preservation, and mixed null/undefined/NaN/valid", () => {
     const df = $df.dataFrame({ val: [null, undefined, NaN, 0, 1] });
     const unaliased = df.select([$df.col("val").sinh()]);
     assertDeepEqual(unaliased.columns, ["val"], "unaliased column name preserved");
@@ -210,10 +195,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assert(res[2].s === null || Number.isNaN(res[2].s), "mixed NaN");
     assertEqual(res[3].s, 0, "mixed 0");
     assertApproxEqual(res[4].s, Math.sinh(1), 1e-12, "mixed 1");
-}
+});
 
-// 15. .over() windowing, groupBy().agg(), and filter()
-{
+test(".over() windowing, groupBy().agg(), and filter()", () => {
     const df = $df.dataFrame({ grp: ["a", "a", "b", "b"], val: [0, 1, -1, 2] });
     const winRes = df.select([$df.col("val").sinh().over("grp").alias("w")]).toDicts() as any[];
     assertEqual(winRes[0].w, 0, "over() row 0");
@@ -229,10 +213,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertEqual(filtered.length, 2, "filter() keeps positive sinh rows");
     assertEqual(filtered[0].val, 1, "filter() row 0");
     assertEqual(filtered[1].val, 2, "filter() row 1");
-}
+});
 
-// 16. Large column stress test (10,000 rows)
-{
+test("Large column stress test (10,000 rows)", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -244,4 +227,4 @@ console.log("Running columnExpressions/mixins/standardExpr/sinh.test.ts...");
     assertApproxEqual(res[0].s, Math.sinh(vals[0]), 1e-10, "stress test first");
     assertApproxEqual(res[n / 2].s, 0, 1e-12, "stress test middle");
     assertApproxEqual(res[n - 1].s, Math.sinh(vals[n - 1]), 1e-10, "stress test last");
-}
+});

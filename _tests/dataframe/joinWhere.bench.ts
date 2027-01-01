@@ -2,11 +2,9 @@ import { DataFrame } from "df-script";
 import { $df } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/joinWhere.bench.ts...");
 
 const LEFT_COUNT = 1_000;
 const RIGHT_COUNT = 1_000;
-console.log(`Generating datasets (Left: ${LEFT_COUNT.toLocaleString()}, Right: ${RIGHT_COUNT.toLocaleString()} rows)...`);
 
 const leftDur: number[] = new Array(LEFT_COUNT);
 const leftRev: number[] = new Array(LEFT_COUNT);
@@ -25,8 +23,6 @@ for (let i = 0; i < RIGHT_COUNT; i++) {
 const dfLeft = new DataFrame({ dur: leftDur, rev: leftRev });
 const dfRight = new DataFrame({ time: rightTime, cost: rightCost });
 
-/** 1. joinWhere with Conjunction (dur < time AND rev < cost) */
-{
 benchCompare(
     "joinWhere (dur < time AND rev < cost, 1k x 1k rows)",
     // Raw V8 Baseline: nested loops with condition check
@@ -54,10 +50,7 @@ benchCompare(
         );
     }
 );
-}
 
-/** 2. joinWhere with Disjunction ((dur < time) OR (rev < cost)) */
-{
 benchCompare(
     "joinWhere ((dur < time) OR (rev < cost), 1k x 1k rows)",
     // Raw V8 Baseline
@@ -84,4 +77,3 @@ benchCompare(
         );
     }
 );
-}

@@ -1,7 +1,6 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/structExpr/field.test.ts...");
 
 const df = $df.dataFrame([
     { s: { a: 1, b: "foo" } },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { s: { a: 3, b: "baz" } }
 ]);
 
-/** 1. Basic field extraction */
-test("1. Basic field extraction", () => {
+test("Basic field extraction", () => {
     const r1 = df.select([
         $df.col("s").struct.field("a").alias("a_val"),
         $df.col("s").struct.field("b").alias("b_val")
@@ -24,8 +22,7 @@ test("1. Basic field extraction", () => {
     if (r1[3].a_val !== 3 || r1[3].b_val !== "baz") throw new Error("r1 row 3 mismatch");
 });
 
-/** 2. Proxy dot/bracket accessor shorthand */
-test("2. Proxy dot/bracket accessor shorthand", () => {
+test("Proxy dot/bracket accessor shorthand", () => {
     const r2 = df.select([
         $df.col("s").struct.a.alias("a_val"),
         $df.col("s").struct["b"].alias("b_val")
@@ -35,8 +32,7 @@ test("2. Proxy dot/bracket accessor shorthand", () => {
     if (r2[2].a_val !== null || r2[2].b_val !== null) throw new Error("r2 row 2 mismatch");
 });
 
-/** 3. Non-existent field returns undefined/null */
-test("3. Non-existent field returns undefined/null", () => {
+test("Non-existent field returns undefined/null", () => {
     const rNonExistent = df.select([
         $df.col("s").struct.field("non_existent").alias("missing")
     ]).toDicts() as any[];
@@ -44,8 +40,7 @@ test("3. Non-existent field returns undefined/null", () => {
     if (rNonExistent[2].missing !== null) throw new Error("Expected null for missing field on null object");
 });
 
-/** 4. Primitive / non-object column values evaluate to null */
-test("4. Primitive / non-object column values evaluate to null", () => {
+test("Primitive / non-object column values evaluate to null", () => {
     const dfPrimitives = $df.dataFrame([
         { s: 123 },
         { s: "string_val" },
@@ -61,8 +56,7 @@ test("4. Primitive / non-object column values evaluate to null", () => {
     if (rPrim[3].a_val !== null) throw new Error("Expected null for empty struct");
 });
 
-/** 5. Nested structs extraction */
-test("5. Nested structs extraction", () => {
+test("Nested structs extraction", () => {
     const dfNested = $df.dataFrame([
         { s: { nested: { x: 42 } } },
         { s: { nested: null } },
@@ -76,8 +70,7 @@ test("5. Nested structs extraction", () => {
     if (rNested[2].x_val !== null) throw new Error("Expected null for outer null struct");
 });
 
-/** 6. Falsy-but-valid values (0, false, "") inside struct are preserved */
-test("6. Falsy-but-valid values (0, false, \"\") inside struct are preserved", () => {
+test("Falsy-but-valid values (0, false, \"\") inside struct are preserved", () => {
     const dfFalsy = $df.dataFrame([
         { s: { x: 0, y: false, z: "" } },
         { s: { x: -1, y: true, z: "ok" } }
@@ -92,8 +85,7 @@ test("6. Falsy-but-valid values (0, false, \"\") inside struct are preserved", (
     if (rFalsy[0].z !== "") throw new Error("Expected '' for falsy string");
 });
 
-/** 7. Struct field holding an array value */
-test("7. Struct field holding an array value", () => {
+test("Struct field holding an array value", () => {
     const dfArrField = $df.dataFrame([
         { s: { tags: [1, 2, 3] } },
         { s: { tags: [] } },
@@ -111,8 +103,7 @@ test("7. Struct field holding an array value", () => {
     if (rArrField[2].tags !== null) throw new Error("Expected null for null struct");
 });
 
-/** 8. field() used inside withColumns (keeps sibling columns) */
-test("8. field() used inside withColumns (keeps sibling columns)", () => {
+test("field() used inside withColumns (keeps sibling columns)", () => {
     const rWithCols = df.withColumns([
         $df.col("s").struct.field("a").alias("a_val")
     ]).toDicts() as any[];
@@ -121,16 +112,14 @@ test("8. field() used inside withColumns (keeps sibling columns)", () => {
     if (rWithCols[2].a_val !== null) throw new Error("Expected null for null struct row in withColumns");
 });
 
-/** 9. Non-object with array type should return null */
-test("9. Non-object with array type should return null", () => {
+test("Non-object with array type should return null", () => {
     const dfArr = $df.dataFrame([{ s: [1, 2, 3] }], { s: $df.Object });
     const rArr = dfArr.select([$df.col("s").struct.field("0").alias("v")]).toDicts() as any[];
     // Arrays are objects in JS — field "0" should still resolve
     if (rArr[0].v === undefined) throw new Error("Expected array index field to resolve");
 });
 
-/** 10. Triple-chained mutations: renameFields → withFields → field() */
-test("10. Triple-chained mutations: renameFields → withFields → field()", () => {
+test("Triple-chained mutations: renameFields → withFields → field()", () => {
     // Rename "a"→"x", add "y" derived from original "a", then extract "y".
     const dfChain = $df.dataFrame([
         { s: { a: 5, b: "hi" } },
@@ -149,8 +138,7 @@ test("10. Triple-chained mutations: renameFields → withFields → field()", ()
     if (rChain[2].y !== null) throw new Error(`Chain: Expected y=null for null struct`);
 });
 
-/** 11. sort() by struct field extracted via field() — integration with DataFrame sort */
-test("11. sort() by struct field extracted via field() — integration with DataFrame sort", () => {
+test("sort() by struct field extracted via field() — integration with DataFrame sort", () => {
     const dfSort = $df.dataFrame([
         { s: { score: 30 } },
         { s: { score: 10 } },
@@ -166,8 +154,7 @@ test("11. sort() by struct field extracted via field() — integration with Data
     if (rSort[3].score !== null) throw new Error(`Sort: Expected last score=null`);
 });
 
-/** 12. Prototype-safe field access: key "constructor" must return own property, not prototype */
-test("12. Prototype-safe field access: key \"constructor\" must return own property, not prototype", () => {
+test("Prototype-safe field access: key \"constructor\" must return own property, not prototype", () => {
     const dfProto = $df.dataFrame([
         { s: { normal: 42 } },
         { s: { constructor: "hacked" } }
@@ -178,8 +165,7 @@ test("12. Prototype-safe field access: key \"constructor\" must return own prope
     if (rProto[1].ctor !== "hacked") throw new Error(`Proto: Expected own 'constructor' property returned`);
 });
 
-/** 13. field() returning undefined/null propagates into further arithmetic */
-test("13. field() returning undefined/null propagates into further arithmetic", () => {
+test("field() returning undefined/null propagates into further arithmetic", () => {
     const dfNullProp = $df.dataFrame([
         { s: { a: 5 } },
         { s: { b: 99 } },
@@ -193,8 +179,7 @@ test("13. field() returning undefined/null propagates into further arithmetic", 
     if (rNullProp[2].result !== null) throw new Error(`NullProp: Expected null for null struct * 10`);
 });
 
-/** 14. Edge case: field extraction from primitive non-objects returns null */
-test("14. Edge case: field extraction from primitive non-objects returns null", () => {
+test("Edge case: field extraction from primitive non-objects returns null", () => {
     const dfNonObj = $df.dataFrame([
         { s: "hello" },
         { s: 123 },
@@ -211,8 +196,7 @@ test("14. Edge case: field extraction from primitive non-objects returns null", 
     }
 });
 
-/** 15. Edge case: struct field with falsy boolean and 0 values */
-test("15. Edge case: struct field with falsy boolean and 0 values", () => {
+test("Edge case: struct field with falsy boolean and 0 values", () => {
     const dfFalsyValues = $df.dataFrame([
         { s: { flag: false, count: 0, str: "", empty: null } }
     ], { s: $df.Object });

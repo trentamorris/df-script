@@ -1,10 +1,8 @@
 import { $df } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
 
-// 1. Basic behavior: column vs column (positive, negative, zero, floats)
-{
+test("Basic behavior: column vs column (positive, negative, zero, floats)", () => {
     const df = $df.dataFrame([
         { a: 10, b: 3 },
         { a: -20, b: 5 },
@@ -15,10 +13,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]);
     const res = df.select([$df.col("a").sub($df.col("b")).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [7, -25, -15, 0, 2.25, 0], "sub col vs col");
-}
+});
 
-// 2. Subtracting a column from itself always yields 0 for finite numbers
-{
+test("Subtracting a column from itself always yields 0 for finite numbers", () => {
     const df = $df.dataFrame([
         { a: 0 },
         { a: 1 },
@@ -30,24 +27,21 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]);
     const res = df.select([$df.col("a").sub($df.col("a")).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [0, 0, 0, 0, 0, 0, 0], "sub self yields 0");
-}
+});
 
-// 3. Scalar literal RHS: positive integer
-{
+test("Scalar literal RHS: positive integer", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: 3 }, { a: 0 }, { a: -5 }]);
     const res = df.select([$df.col("a").sub(3).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [7, 0, -3, -8], "sub positive scalar");
-}
+});
 
-// 4. Scalar literal RHS: negative integer
-{
+test("Scalar literal RHS: negative integer", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -4 }, { a: 0 }, { a: -5 }]);
     const res = df.select([$df.col("a").sub(-4).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [14, 0, 4, -1], "sub negative scalar");
-}
+});
 
-// 5. Scalar literal RHS: zero (+0 and -0)
-{
+test("Scalar literal RHS: zero (+0 and -0)", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -5 }, { a: 0 }, { a: -0 }]);
     const res = df.select([
         $df.col("a").sub(0).alias("pos0"),
@@ -58,10 +52,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assert(Object.is(res[3].pos0, -0), "-0 - (+0) === -0");
     assert(Object.is(res[2].neg0, 0), "0 - (-0) === +0");
     assert(Object.is(res[3].neg0, 0), "-0 - (-0) === +0");
-}
+});
 
-// 6. Scalar literal RHS: floating point
-{
+test("Scalar literal RHS: floating point", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -5 }, { a: 0 }, { a: 0.5 }]);
     const res = df.select([
         $df.col("a").sub(0.5).alias("half"),
@@ -69,10 +62,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.half), [9.5, -5.5, -0.5, 0], "sub 0.5 scalar");
     assertDeepEqual(res.map(r => r.negFloat), [11.25, -3.75, 1.25, 1.75], "sub -1.25 scalar");
-}
+});
 
-// 7. Scalar literal RHS: Infinity and -Infinity
-{
+test("Scalar literal RHS: Infinity and -Infinity", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -10 }, { a: 0 }, { a: Infinity }, { a: -Infinity }]);
     const res = df.select([
         $df.col("a").sub(Infinity).alias("subInf"),
@@ -89,10 +81,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertEqual(res[2].subNegInf, Infinity, "0 - (-Inf)");
     assertEqual(res[3].subNegInf, Infinity, "Inf - (-Inf)");
     assert(Number.isNaN(res[4].subNegInf), "-Inf - (-Inf) is NaN");
-}
+});
 
-// 8. Scalar literal RHS: NaN
-{
+test("Scalar literal RHS: NaN", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: 0 }, { a: -5 }, { a: Infinity }, { a: null }]);
     const res = df.select([$df.col("a").sub(NaN).alias("s")]).toDicts() as any[];
     assert(Number.isNaN(res[0].s), "10 - NaN");
@@ -100,17 +91,15 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assert(Number.isNaN(res[2].s), "-5 - NaN");
     assert(Number.isNaN(res[3].s), "Inf - NaN");
     assertEqual(res[4].s, null, "null - NaN should be null");
-}
+});
 
-// 9. Scalar literal RHS: null
-{
+test("Scalar literal RHS: null", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: 0 }, { a: -5 }, { a: null }]);
     const res = df.select([$df.col("a").sub(null).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [null, null, null, null], "sub null scalar");
-}
+});
 
-// 10. $df.lit() RHS: positive, negative, zero, -0, float
-{
+test("$df.lit() RHS: positive, negative, zero, -0, float", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: 2 }, { a: 0 }, { a: -3 }]);
     const res = df.select([
         $df.col("a").sub($df.lit(5)).alias("litPos"),
@@ -125,10 +114,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assert(Object.is(res[2].lit0, 0), "0 - lit(0) === +0");
     assert(Object.is(res[2].litNeg0, 0), "0 - lit(-0) === +0");
     assertDeepEqual(res.map(r => r.litFlt), [8.5, 0.5, -1.5, -4.5], "sub lit(1.5)");
-}
+});
 
-// 11. $df.lit() RHS: null, NaN, Infinity, -Infinity
-{
+test("$df.lit() RHS: null, NaN, Infinity, -Infinity", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -2 }, { a: null }]);
     const res = df.select([
         $df.col("a").sub($df.lit(null)).alias("litNull"),
@@ -146,24 +134,21 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertEqual(res[0].litNegInf, Infinity, "10 - lit(-Inf)");
     assertEqual(res[1].litNegInf, Infinity, "-2 - lit(-Inf)");
     assertEqual(res[2].litNegInf, null, "null - lit(-Inf)");
-}
+});
 
-// 12. $df.lit() on LHS minus column
-{
+test("$df.lit() on LHS minus column", () => {
     const df = $df.dataFrame([{ a: 10 }, { a: -3 }, { a: 0 }, { a: null }]);
     const res = df.select([$df.lit(100).sub($df.col("a")).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [90, 103, 100, null], "lit(100) - col");
-}
+});
 
-// 13. $df.lit() minus $df.lit()
-{
+test("$df.lit() minus $df.lit()", () => {
     const df = $df.dataFrame([{ a: 1 }, { a: 2 }, { a: 3 }]);
     const res = df.select([$df.lit(15).sub($df.lit(7)).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [8, 8, 8], "lit(15) - lit(7)");
-}
+});
 
-// 14. Null propagation in all 4 combinations
-{
+test("Null propagation in all 4 combinations", () => {
     const df = $df.dataFrame([
         { a: 10, b: 3 },
         { a: 10, b: null },
@@ -172,10 +157,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]);
     const res = df.select([$df.col("a").sub($df.col("b")).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [7, null, null, null], "sub null 4-combo");
-}
+});
 
-// 15. Undefined propagation in all 4 combinations
-{
+test("Undefined propagation in all 4 combinations", () => {
     const df = $df.dataFrame([
         { a: 10, b: 3 },
         { a: 10, b: undefined as any },
@@ -184,10 +168,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]);
     const res = df.select([$df.col("a").sub($df.col("b")).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [7, null, null, null], "sub undefined 4-combo");
-}
+});
 
-// 16. Mixed null and undefined combinations
-{
+test("Mixed null and undefined combinations", () => {
     const df = $df.dataFrame([
         { a: null, b: undefined as any },
         { a: undefined as any, b: null },
@@ -200,10 +183,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sub mixed null/undefined/special at row ${i}`);
     }
-}
+});
 
-// 17. All-null column minus valid column and vice versa
-{
+test("All-null column minus valid column and vice versa", () => {
     const df = $df.dataFrame({
         n: [null, null, null, null] as (number | null)[],
         v: [1, 2, 3, 4],
@@ -218,10 +200,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.vn), [null, null, null, null], "valid - all-null");
     assertDeepEqual(res.map(r => r.nn), [null, null, null, null], "all-null - all-null");
     assertDeepEqual(res.map(r => r.n5), [null, null, null, null], "all-null - scalar");
-}
+});
 
-// 18. Non-numeric coercion guard: strings on LHS and RHS
-{
+test("Non-numeric coercion guard: strings on LHS and RHS", () => {
     const df = $df.dataFrame([
         { a: "" as any, b: 1 },
         { a: " " as any, b: 1 },
@@ -240,10 +221,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sub string guard failed at index ${i}`);
     }
-}
+});
 
-// 19. Non-numeric coercion guard: booleans on LHS and RHS
-{
+test("Non-numeric coercion guard: booleans on LHS and RHS", () => {
     const df = $df.dataFrame([
         { a: true as any, b: 1 },
         { a: false as any, b: 1 },
@@ -255,10 +235,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sub boolean guard failed at index ${i}`);
     }
-}
+});
 
-// 20. Non-numeric coercion guard: Date objects (valid and invalid)
-{
+test("Non-numeric coercion guard: Date objects (valid and invalid)", () => {
     const df = $df.dataFrame([
         { a: new Date(0) as any, b: 1 },
         { a: new Date("2025-01-01") as any, b: 1 },
@@ -270,10 +249,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sub Date guard failed at index ${i}`);
     }
-}
+});
 
-// 21. Non-numeric coercion guard: plain objects, arrays, symbols
-{
+test("Non-numeric coercion guard: plain objects, arrays, symbols", () => {
     const sym = Symbol("x");
     const df = $df.dataFrame([
         { a: {} as any, b: 1 },
@@ -289,10 +267,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sub object/array/symbol guard failed at index ${i}`);
     }
-}
+});
 
-// 22. Complete IEEE-754 NaN matrix
-{
+test("Complete IEEE-754 NaN matrix", () => {
     const df = $df.dataFrame([
         { a: NaN, b: 0 },
         { a: NaN, b: 1 },
@@ -310,10 +287,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assert(Number.isNaN(res[i].s), `sub NaN matrix failed at row ${i}`);
     }
-}
+});
 
-// 23. Complete IEEE-754 Infinity matrix
-{
+test("Complete IEEE-754 Infinity matrix", () => {
     const df = $df.dataFrame([
         { a: Infinity, b: 0 },
         { a: Infinity, b: 1 },
@@ -353,10 +329,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assert(Number.isNaN(res[15].s), "-Inf - (-Inf) is NaN");
     assertEqual(res[16].s, Infinity, "Inf - (-Inf)");
     assertEqual(res[17].s, -Infinity, "-Inf - Inf");
-}
+});
 
-// 24. Signed zero matrix (+0 and -0)
-{
+test("Signed zero matrix (+0 and -0)", () => {
     const df = $df.dataFrame([
         { a: 0, b: 0 },
         { a: 0, b: -0 },
@@ -368,10 +343,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assert(Object.is(res[1].s, 0), "(+0) - (-0) === +0");
     assert(Object.is(res[2].s, -0), "(-0) - (+0) === -0");
     assert(Object.is(res[3].s, 0), "(-0) - (-0) === +0");
-}
+});
 
-// 25. Extreme magnitudes: Number.MAX_VALUE overflow & cancellation
-{
+test("Extreme magnitudes: Number.MAX_VALUE overflow & cancellation", () => {
     const df = $df.dataFrame([
         { a: Number.MAX_VALUE, b: -Number.MAX_VALUE },
         { a: -Number.MAX_VALUE, b: Number.MAX_VALUE },
@@ -383,10 +357,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertEqual(res[1].s, -Infinity, "-MAX_VALUE - MAX_VALUE overflows to -Inf");
     assertEqual(res[2].s, 0, "MAX_VALUE - MAX_VALUE === 0");
     assertEqual(res[3].s, 0, "-MAX_VALUE - (-MAX_VALUE) === 0");
-}
+});
 
-// 26. Extreme magnitudes: Number.MIN_VALUE and subnormals
-{
+test("Extreme magnitudes: Number.MIN_VALUE and subnormals", () => {
     const df = $df.dataFrame([
         { a: Number.MIN_VALUE, b: Number.MIN_VALUE },
         { a: Number.MIN_VALUE, b: 0 },
@@ -400,10 +373,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertEqual(res[2].s, -Number.MIN_VALUE, "0 - MIN_VALUE");
     assertEqual(res[3].s, Number.MIN_VALUE * 3, "4*MIN_VALUE - MIN_VALUE");
     assertEqual(res[4].s, 0, "1e-300 - 1e-300");
-}
+});
 
-// 27. Safe integer boundaries & Number.EPSILON
-{
+test("Safe integer boundaries & Number.EPSILON", () => {
     const df = $df.dataFrame([
         { a: Number.MAX_SAFE_INTEGER, b: 1 },
         { a: Number.MAX_SAFE_INTEGER, b: Number.MAX_SAFE_INTEGER },
@@ -417,10 +389,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertEqual(res[2].s, Number.MIN_SAFE_INTEGER + 1, "MIN_SAFE_INTEGER - (-1)");
     assertEqual(res[3].s, 0, "MIN_SAFE_INTEGER - MIN_SAFE_INTEGER");
     assertEqual(res[4].s, Number.EPSILON, "(1 + EPSILON) - 1");
-}
+});
 
-// 28. Floating-point precision & catastrophic cancellation
-{
+test("Floating-point precision & catastrophic cancellation", () => {
     const df = $df.dataFrame([
         { a: 0.3, b: 0.1 },
         { a: 1.0, b: 0.9 },
@@ -434,10 +405,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertApproxEqual(res[2].s, 0.3, 1e-12, "0.7 - 0.4");
     assertEqual(res[3].s, 2, "(1e16 + 2) - 1e16");
     assertEqual(res[4].s, 0, "(1e16 + 1) - 1e16 precision loss matches IEEE-754");
-}
+});
 
-// 29. TypedArray: Int8Array and Uint8Array + source buffer immutability
-{
+test("TypedArray: Int8Array and Uint8Array + source buffer immutability", () => {
     const i8 = new Int8Array([-100, 0, 50, 127]);
     const u8 = new Uint8Array([10, 20, 30, 255]);
     const df = $df.dataFrame({ a: i8, b: u8 });
@@ -445,10 +415,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.s), [-110, -20, 20, -128], "sub Int8Array - Uint8Array");
     assertDeepEqual(Array.from(i8), [-100, 0, 50, 127], "Int8Array source unchanged");
     assertDeepEqual(Array.from(u8), [10, 20, 30, 255], "Uint8Array source unchanged");
-}
+});
 
-// 30. TypedArray: Int16Array and Uint16Array + source buffer immutability
-{
+test("TypedArray: Int16Array and Uint16Array + source buffer immutability", () => {
     const i16 = new Int16Array([-30000, 0, 32767]);
     const u16 = new Uint16Array([1000, 2000, 32767]);
     const df = $df.dataFrame({ a: i16, b: u16 });
@@ -456,10 +425,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.s), [-31000, -2000, 0], "sub Int16Array - Uint16Array");
     assertDeepEqual(Array.from(i16), [-30000, 0, 32767], "Int16Array source unchanged");
     assertDeepEqual(Array.from(u16), [1000, 2000, 32767], "Uint16Array source unchanged");
-}
+});
 
-// 31. TypedArray: Int32Array and Uint32Array + source buffer immutability
-{
+test("TypedArray: Int32Array and Uint32Array + source buffer immutability", () => {
     const i32 = new Int32Array([-1000000, 0, 2000000]);
     const u32 = new Uint32Array([500000, 1000000, 3000000]);
     const df = $df.dataFrame({ a: i32, b: u32 });
@@ -467,10 +435,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.s), [-1500000, -1000000, -1000000], "sub Int32Array - Uint32Array");
     assertDeepEqual(Array.from(i32), [-1000000, 0, 2000000], "Int32Array source unchanged");
     assertDeepEqual(Array.from(u32), [500000, 1000000, 3000000], "Uint32Array source unchanged");
-}
+});
 
-// 32. TypedArray: Float32Array and Float64Array + source buffer immutability
-{
+test("TypedArray: Float32Array and Float64Array + source buffer immutability", () => {
     const f32 = new Float32Array([1.5, -2.5, 10.25]);
     const f64 = new Float64Array([0.5, 1.5, -0.75]);
     const df = $df.dataFrame({ a: f32, b: f64 });
@@ -478,29 +445,26 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.s), [1, -4, 11], "sub Float32Array - Float64Array");
     assertEqual(f32[0], 1.5, "Float32Array source unchanged");
     assertEqual(f64[0], 0.5, "Float64Array source unchanged");
-}
+});
 
-// 33. TypedArray minus scalar literal
-{
+test("TypedArray minus scalar literal", () => {
     const i32 = new Int32Array([10, 20, 30]);
     const df = $df.dataFrame({ a: i32 });
     const res = df.select([$df.col("a").sub(15).alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [-5, 5, 15], "TypedArray - scalar");
     assertDeepEqual(Array.from(i32), [10, 20, 30], "TypedArray source unchanged after scalar sub");
-}
+});
 
-// 34. Single row DataFrame
-{
+test("Single row DataFrame", () => {
     const df = $df.dataFrame([{ a: 42, b: 17 }]);
     const res = df.select([
         $df.col("a").sub($df.col("b")).alias("colCol"),
         $df.col("a").sub(10).alias("colLit"),
     ]).toDicts() as any[];
     assertDeepEqual(res, [{ colCol: 25, colLit: 32 }], "sub single row");
-}
+});
 
-// 35. Empty DataFrame
-{
+test("Empty DataFrame", () => {
     const df = $df.dataFrame({ a: [] as number[], b: [] as number[] });
     const res = df.select([
         $df.col("a").sub($df.col("b")).alias("colCol"),
@@ -508,19 +472,17 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]).toDicts() as any[];
     assertEqual(res.length, 0, "sub empty DataFrame");
     assertDeepEqual(df.select([$df.col("a").sub($df.col("b")).alias("s")]).columns, ["s"], "empty df schema preserved");
-}
+});
 
-// 36. Multi-step chaining: sub().sub().sub()
-{
+test("Multi-step chaining: sub().sub().sub()", () => {
     const df = $df.dataFrame([{ a: 100 }, { a: 50 }, { a: 0 }, { a: null }]);
     const res = df.select([
         $df.col("a").sub(10).sub(5).sub(2).alias("chained"),
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.chained), [83, 33, -17, null], "chained sub().sub().sub()");
-}
+});
 
-// 37. Mixed arithmetic chaining: add().sub(), sub().mul(), sub().abs(), sub().round()
-{
+test("Mixed arithmetic chaining: add().sub(), sub().mul(), sub().abs(), sub().round()", () => {
     const df = $df.dataFrame([{ a: 10, b: 4 }, { a: 3, b: 7 }, { a: 5.75, b: 2.1 }]);
     const res = df.select([
         $df.col("a").add(5).sub($df.col("b")).alias("addSub"),
@@ -532,10 +494,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res.map(r => r.subMul), [12, -8, 7.3], "sub().mul()");
     assertDeepEqual(res.map(r => r.subAbs), [6, 4, 3.65], "sub().abs()");
     assertDeepEqual(res.map(r => r.subRound), [6, -4, 3.7], "sub().round(1)");
-}
+});
 
-// 38. Non-commutativity check: a.sub(b) !== b.sub(a)
-{
+test("Non-commutativity check: a.sub(b) !== b.sub(a)", () => {
     const df = $df.dataFrame([
         { a: 10, b: 3 },
         { a: -5, b: 8 },
@@ -548,10 +509,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].ab, -res[i].ba, `sub anti-symmetry failed at row ${i}`);
     }
-}
+});
 
-// 39. df.withColumns() preserves existing columns
-{
+test("df.withColumns() preserves existing columns", () => {
     const df = $df.dataFrame([
         { a: 10, b: 4 },
         { a: 20, b: 7 },
@@ -561,18 +521,16 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         { a: 10, b: 4, diff: 6 },
         { a: 20, b: 7, diff: 13 },
     ], "withColumns preserves existing columns");
-}
+});
 
-// 40. Unaliased column name preservation (defaults to LHS column name)
-{
+test("Unaliased column name preservation (defaults to LHS column name)", () => {
     const df = $df.dataFrame([{ price: 100, discount: 15 }, { price: 50, discount: 5 }]);
     const res = df.select([$df.col("price").sub($df.col("discount"))]);
     assertDeepEqual(res.columns, ["price"], "unaliased sub preserves LHS column name");
     assertDeepEqual(res.toDicts(), [{ price: 85 }, { price: 45 }], "unaliased sub values");
-}
+});
 
-// 41. groupBy().agg() + withColumns(): range = max - min
-{
+test("groupBy().agg() + withColumns(): range = max - min", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "A", x: 25 },
@@ -590,10 +548,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         { g: "A", range: 15 },
         { g: "B", range: 10 },
     ], "groupBy agg max - min");
-}
+});
 
-// 42. groupBy().agg() + withColumns(): mean - constant baseline
-{
+test("groupBy().agg() + withColumns(): mean - constant baseline", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "A", x: 20 },
@@ -609,10 +566,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         { g: "A", meanDiff: 5 },
         { g: "B", meanDiff: 0 },
     ], "groupBy agg mean - 10");
-}
+});
 
-// 43. Window .over(): demeaning col - mean(col).over("g")
-{
+test("Window .over(): demeaning col - mean(col).over(\"g\")", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "A", x: 20 },
@@ -624,10 +580,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         $df.col("x").sub($df.col("x").mean().over("g")).alias("demeaned"),
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.demeaned), [-5, 5, -10, 10], "window demeaning with over()");
-}
+});
 
-// 44. Window .over(): lag diff col - shift(1).over("g")
-{
+test("Window .over(): lag diff col - shift(1).over(\"g\")", () => {
     const df = $df.dataFrame([
         { g: "A", x: 10 },
         { g: "A", x: 13 },
@@ -639,10 +594,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         $df.col("x").sub($df.col("x").shift(1).over("g")).alias("diff"),
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.diff), [null, 3, 7, null, -1], "window lag diff with over()");
-}
+});
 
-// 45. arr.eval() with sub() on nested arrays (including empty and null)
-{
+test("arr.eval() with sub() on nested arrays (including empty and null)", () => {
     const df = $df.dataFrame({
         arr: [[10, 2, -5], [0], [], null] as (number[] | null)[],
     });
@@ -653,10 +607,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     assertDeepEqual(res[1].s, [-2], "sub arr.eval single element");
     assertDeepEqual(res[2].s, [], "sub arr.eval empty array");
     assertEqual(res[3].s, null, "sub arr.eval null");
-}
+});
 
-// 46. arr.eval() with nulls inside nested arrays
-{
+test("arr.eval() with nulls inside nested arrays", () => {
     const df = $df.dataFrame({
         arr: [[10, null, 3, null]] as ((number | null)[] | null)[],
     });
@@ -664,10 +617,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         $df.col("arr").arr.eval($df.element().sub(5)).alias("s"),
     ]).toDicts() as any[];
     assertDeepEqual(res[0].s, [5, null, -2, null], "sub arr.eval preserves inner nulls");
-}
+});
 
-// 47. Large column stress test (10,000 rows)
-{
+test("Large column stress test (10,000 rows)", () => {
     const n = 10000;
     const a = new Array<number>(n);
     const b = new Array<number>(n);
@@ -681,10 +633,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     for (let i = 0; i < n; i++) {
         assertEqual(res[i].s, i * 2, `stress test mismatch at row ${i}`);
     }
-}
+});
 
-// 48. Source DataFrame immutability after select/withColumns with sub()
-{
+test("Source DataFrame immutability after select/withColumns with sub()", () => {
     const df = $df.dataFrame([
         { a: 10, b: 3 },
         { a: 20, b: 7 },
@@ -695,10 +646,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         { a: 10, b: 3 },
         { a: 20, b: 7 },
     ], "original DataFrame must remain unchanged");
-}
+});
 
-// 49. Filter using sub() result
-{
+test("Filter using sub() result", () => {
     const df = $df.dataFrame([
         { a: 10, b: 4 },
         { a: 5, b: 5 },
@@ -710,10 +660,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         { a: 10, b: 4 },
         { a: 100, b: 1 },
     ], "filter on sub() > 0");
-}
+});
 
-// 50. Sort by sub() result
-{
+test("Sort by sub() result", () => {
     const df = $df.dataFrame([
         { id: 1, a: 10, b: 2 },
         { id: 2, a: 5, b: 9 },
@@ -721,10 +670,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
     ]);
     const res = df.withColumns({ diff: $df.col("a").sub($df.col("b")) }).sort("diff").toDicts() as any[];
     assertDeepEqual(res.map(r => r.diff), [8, -4, 0], "withColumns diff values");
-}
+});
 
-// 51. Missing LHS column throws
-{
+test("Missing LHS column throws", () => {
     const df = $df.dataFrame([{ a: 1 }]);
     let threw = false;
     try {
@@ -733,10 +681,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         threw = true;
     }
     assert(threw, "sub missing LHS column should throw");
-}
+});
 
-// 52. Missing RHS column throws
-{
+test("Missing RHS column throws", () => {
     const df = $df.dataFrame([{ a: 1 }]);
     let threw = false;
     try {
@@ -745,4 +692,4 @@ console.log("Running columnExpressions/mixins/standardExpr/sub.test.ts...");
         threw = true;
     }
     assert(threw, "sub missing RHS column should throw");
-}
+});

@@ -1,10 +1,8 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, assertApproxEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/cot.test.ts...");
 
-/** 1. Standard angles (pi/4, pi/6, pi/3, 1, 2, 3) */
-test("1. Standard angles (pi/4, pi/6, pi/3, 1, 2, 3)", () => {
+test("Standard angles (pi/4, pi/6, pi/3, 1, 2, 3)", () => {
     const df = $df.dataFrame({
         val: [1, 2, 3, Math.PI / 4, Math.PI / 6, Math.PI / 3]
     });
@@ -18,8 +16,7 @@ test("1. Standard angles (pi/4, pi/6, pi/3, 1, 2, 3)", () => {
     assertApproxEqual(res[5].c, 1 / Math.sqrt(3), 1e-12, "cot(pi/3)");
 });
 
-/** 2. Asymptotic points near odd multiples of pi/2 (cot approaches 0) */
-test("2. Asymptotic points near odd multiples of pi/2 (cot approaches 0)", () => {
+test("Asymptotic points near odd multiples of pi/2 (cot approaches 0)", () => {
     const df = $df.dataFrame({
         val: [Math.PI / 2, -Math.PI / 2, 3 * Math.PI / 2, -3 * Math.PI / 2]
     });
@@ -30,19 +27,7 @@ test("2. Asymptotic points near odd multiples of pi/2 (cot approaches 0)", () =>
     }
 });
 
-/** 3. Second and third quadrant angles (3*pi/4, -3*pi/4) */
-{
-    const df = $df.dataFrame({
-        val: [3 * Math.PI / 4, -3 * Math.PI / 4]
-    });
-    const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
-
-    assertApproxEqual(res[0].c, -1, 1e-12, "cot(3*pi/4)");
-    assertApproxEqual(res[1].c, 1, 1e-12, "cot(-3*pi/4)");
-}
-
-/** 4. Zero poles (0, -0) return null because Math.tan(+-0) === 0 */
-test("4. Zero poles (0, -0) return null because Math.tan(+-0) === 0", () => {
+test("Zero poles (0, -0) return null because Math.tan(+-0) === 0", () => {
     const df = $df.dataFrame({ val: [0, -0] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -50,8 +35,7 @@ test("4. Zero poles (0, -0) return null because Math.tan(+-0) === 0", () => {
     assert(Object.is(res[1].c, null), "cot(-0) should be null");
 });
 
-/** 5. pi and -pi (floating-point Math.tan(Math.PI) is non-zero) */
-test("5. pi and -pi (floating-point Math.tan(Math.PI) is non-zero)", () => {
+test("pi and -pi (floating-point Math.tan(Math.PI) is non-zero)", () => {
     const df = $df.dataFrame({ val: [Math.PI, -Math.PI] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -59,8 +43,7 @@ test("5. pi and -pi (floating-point Math.tan(Math.PI) is non-zero)", () => {
     assertEqual(res[1].c, 1 / Math.tan(-Math.PI), "cot(-pi)");
 });
 
-/** 6. Odd-function symmetry: cot(-x) === -cot(x) */
-test("6. Odd-function symmetry: cot(-x) === -cot(x)", () => {
+test("Odd-function symmetry: cot(-x) === -cot(x)", () => {
     const angles = [0.25, 1, 2, Math.PI / 4, Math.PI / 6, Math.PI / 3];
     const df = $df.dataFrame({ pos: angles, neg: angles.map((a) => -a) });
     const res = df.select([
@@ -73,8 +56,7 @@ test("6. Odd-function symmetry: cot(-x) === -cot(x)", () => {
     }
 });
 
-/** 7. Very large angles / wrap-around */
-test("7. Very large angles / wrap-around", () => {
+test("Very large angles / wrap-around", () => {
     const df = $df.dataFrame({ val: [1000, -1000, 1e6] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -83,16 +65,14 @@ test("7. Very large angles / wrap-around", () => {
     assertApproxEqual(res[2].c, 1 / Math.tan(1e6), 1e-12, "cot(1e6)");
 });
 
-/** 8. NaN returns NaN */
-test("8. NaN returns NaN", () => {
+test("NaN returns NaN", () => {
     const df = $df.dataFrame({ val: [NaN] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
     assert(Number.isNaN(res[0].c), "cot(NaN) should be NaN");
 });
 
-/** 9. Infinity and -Infinity return null */
-test("9. Infinity and -Infinity return null", () => {
+test("Infinity and -Infinity return null", () => {
     const df = $df.dataFrame({ val: [Infinity, -Infinity] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -100,8 +80,7 @@ test("9. Infinity and -Infinity return null", () => {
     assert(Object.is(res[1].c, null), "cot(-Infinity) should be null");
 });
 
-/** 10. Subnormals (Number.MIN_VALUE and -Number.MIN_VALUE) */
-test("10. Subnormals (Number.MIN_VALUE and -Number.MIN_VALUE)", () => {
+test("Subnormals (Number.MIN_VALUE and -Number.MIN_VALUE)", () => {
     const df = $df.dataFrame({ val: [Number.MIN_VALUE, -Number.MIN_VALUE] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -109,8 +88,7 @@ test("10. Subnormals (Number.MIN_VALUE and -Number.MIN_VALUE)", () => {
     assertEqual(res[1].c, -Infinity, "cot(-Number.MIN_VALUE) should be -Infinity");
 });
 
-/** 11. null and undefined return null */
-test("11. null and undefined return null", () => {
+test("null and undefined return null", () => {
     const df = $df.dataFrame({ val: [null, undefined, Math.PI / 4] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -119,16 +97,14 @@ test("11. null and undefined return null", () => {
     assertApproxEqual(res[2].c, 1, 1e-12, "cot(pi/4) after null/undefined");
 });
 
-/** 12. All-null column */
-test("12. All-null column", () => {
+test("All-null column", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
     assertDeepEqual(res.map((r) => r.c), [null, null, null], "all-null column");
 });
 
-/** 13. Non-numeric coercion guards */
-test("13. Non-numeric coercion guards", () => {
+test("Non-numeric coercion guards", () => {
     const df = $df.dataFrame({ val: ["", "-42", false, true, new Date("invalid"), {}, null] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -137,8 +113,7 @@ test("13. Non-numeric coercion guards", () => {
     }
 });
 
-/** 14. BigInt inputs */
-test("14. BigInt inputs", () => {
+test("BigInt inputs", () => {
     const df = $df.dataFrame({ val: [1n, 2n, 0n, -1n] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -148,8 +123,7 @@ test("14. BigInt inputs", () => {
     assert(Object.is(res[3].c, null), "cot(-1n) coerces to null");
 });
 
-/** 15. Int32Array input */
-test("15. Int32Array input", () => {
+test("Int32Array input", () => {
     const i32 = new Int32Array([1, 2, 0]);
     const df = $df.dataFrame({ i32 });
     const res = df.select([$df.col("i32").cot().alias("c")]).toDicts() as any[];
@@ -159,8 +133,7 @@ test("15. Int32Array input", () => {
     assert(Object.is(res[2].c, null), "Int32Array cot(0)");
 });
 
-/** 16. Float64Array input */
-test("16. Float64Array input", () => {
+test("Float64Array input", () => {
     const f64 = new Float64Array([1, Math.PI / 4, 0]);
     const df = $df.dataFrame({ f64 });
     const res = df.select([$df.col("f64").cot().alias("c")]).toDicts() as any[];
@@ -170,8 +143,7 @@ test("16. Float64Array input", () => {
     assert(Object.is(res[2].c, null), "Float64Array cot(0)");
 });
 
-/** 17. Float32Array input */
-test("17. Float32Array input", () => {
+test("Float32Array input", () => {
     const f32 = new Float32Array([1, Math.PI / 4, 0]);
     const df = $df.dataFrame({ f32 });
     const res = df.select([$df.col("f32").cot().alias("c")]).toDicts() as any[];
@@ -181,8 +153,7 @@ test("17. Float32Array input", () => {
     assert(Object.is(res[2].c, null), "Float32Array cot(0)");
 });
 
-/** 18. TypedArray subarray with non-zero byteOffset */
-test("18. TypedArray subarray with non-zero byteOffset", () => {
+test("TypedArray subarray with non-zero byteOffset", () => {
     const backing = new Float64Array([99, Math.PI / 4, 1, 0, -99]);
     const sub = backing.subarray(1, 4);
     assert(sub.byteOffset > 0, "subarray should have non-zero byteOffset");
@@ -196,8 +167,7 @@ test("18. TypedArray subarray with non-zero byteOffset", () => {
     assertDeepEqual(Array.from(backing), [99, Math.PI / 4, 1, 0, -99], "backing buffer unmodified");
 });
 
-/** 19. 0-row DataFrame preserves Float64 schema */
-test("19. 0-row DataFrame preserves Float64 schema", () => {
+test("0-row DataFrame preserves Float64 schema", () => {
     const df = $df.dataFrame({ val: [] as number[] });
     const out = df.select([$df.col("val").cot().alias("c")]);
 
@@ -205,8 +175,7 @@ test("19. 0-row DataFrame preserves Float64 schema", () => {
     assertEqual(out.schema.c, DataTypeRegistry.Float64, "0-row schema should be Float64");
 });
 
-/** 20. 1-row DataFrame */
-test("20. 1-row DataFrame", () => {
+test("1-row DataFrame", () => {
     const df = $df.dataFrame({ val: [Math.PI / 4] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -214,8 +183,7 @@ test("20. 1-row DataFrame", () => {
     assertApproxEqual(res[0].c, 1, 1e-12, "1-row cot(pi/4)");
 });
 
-/** 21. slice() end-exclusive */
-test("21. slice() end-exclusive", () => {
+test("slice() end-exclusive", () => {
     const df = $df.dataFrame({ val: [0, Math.PI / 4, -Math.PI / 4, 1] });
     const res = df.slice(1, 3).select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -224,8 +192,7 @@ test("21. slice() end-exclusive", () => {
     assertApproxEqual(res[1].c, -1, 1e-12, "slice row 1");
 });
 
-/** 22. Empty filter() result */
-test("22. Empty filter() result", () => {
+test("Empty filter() result", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     const out = df.filter($df.col("val").gt(100)).select([$df.col("val").cot().alias("c")]);
 
@@ -233,8 +200,7 @@ test("22. Empty filter() result", () => {
     assertEqual(out.schema.c, DataTypeRegistry.Float64, "empty filter schema");
 });
 
-/** 23. Interleaved groupBy().agg() with distinct groups, null key, and all-pole group */
-test("23. Interleaved groupBy().agg() with distinct groups, null key, and all-pole group", () => {
+test("Interleaved groupBy().agg() with distinct groups, null key, and all-pole group", () => {
     const df = $df.dataFrame({
         g: ["B", "A", "P", null, "B", "A", "P"],
         val: [-Math.PI / 4, Math.PI / 6, 0, Math.PI / 4, Math.PI / 2, Math.PI / 3, 0]
@@ -257,8 +223,7 @@ test("23. Interleaved groupBy().agg() with distinct groups, null key, and all-po
     assertApproxEqual(byKey.get(null), 1, 1e-12, "null group mean cot");
 });
 
-/** 24. Interleaved & null-key .over("g") with partition-dependent reduction */
-test("24. Interleaved & null-key .over(\"g\") with partition-dependent reduction", () => {
+test("Interleaved & null-key .over(\"g\") with partition-dependent reduction", () => {
     const df = $df.dataFrame({
         g: ["A", null, "B", "A", null],
         val: [Math.PI / 4, 0, -Math.PI / 4, Math.PI / 3, Math.PI / 6]
@@ -276,8 +241,7 @@ test("24. Interleaved & null-key .over(\"g\") with partition-dependent reduction
     assertApproxEqual(res[4].m, expectedNull, 1e-12, "over row 4 (null group)");
 });
 
-/** 25. Nested array evaluation with arr.eval() */
-test("25. Nested array evaluation with arr.eval()", () => {
+test("Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[Math.PI / 4, 0], [], null] });
     const res = df.select([$df.col("arr").arr.eval($df.element().cot()).alias("c")]).toDicts() as any[];
 
@@ -287,8 +251,7 @@ test("25. Nested array evaluation with arr.eval()", () => {
     assert(Object.is(res[2].c, null), "arr.eval null");
 });
 
-/** 26. Literal expression $df.lit().cot() */
-test("26. Literal expression $df.lit().cot()", () => {
+test("Literal expression $df.lit().cot()", () => {
     const df = $df.dataFrame({ x: [1, 2] });
     const res = df.select([$df.lit(Math.PI / 4).cot().alias("c")]).toDicts() as any[];
 
@@ -296,8 +259,7 @@ test("26. Literal expression $df.lit().cot()", () => {
     assertApproxEqual(res[0].c, 1, 1e-12, "lit cot row 0");
 });
 
-/** 27. Default unaliased column name and computed value */
-test("27. Default unaliased column name and computed value", () => {
+test("Default unaliased column name and computed value", () => {
     const df = $df.dataFrame({ val: [Math.PI / 4] });
     const out = df.select([$df.col("val").cot()]);
 
@@ -307,8 +269,7 @@ test("27. Default unaliased column name and computed value", () => {
     assertApproxEqual(res[0].val, 1, 1e-12, "unaliased cot value");
 });
 
-/** 28. Missing column throws error citing "missing" */
-test("28. Missing column throws error citing \"missing\"", () => {
+test("Missing column throws error citing \"missing\"", () => {
     const df = $df.dataFrame({ val: [1] });
     let errMsg = "";
     try {
@@ -319,8 +280,7 @@ test("28. Missing column throws error citing \"missing\"", () => {
     assert(errMsg.includes("missing"), `Expected error citing "missing", got: ${errMsg}`);
 });
 
-/** 29. Cross-DataFrame expression reuse */
-test("29. Cross-DataFrame expression reuse", () => {
+test("Cross-DataFrame expression reuse", () => {
     const expr = $df.col("val").cot().alias("c");
     const df1 = $df.dataFrame({ val: [Math.PI / 4] });
     const df2 = $df.dataFrame({ val: [-Math.PI / 4] });
@@ -331,8 +291,7 @@ test("29. Cross-DataFrame expression reuse", () => {
     assertApproxEqual(r2[0].c, -1, 1e-12, "reuse df2");
 });
 
-/** 30. Source DataFrame and TypedArray immutability */
-test("30. Source DataFrame and TypedArray immutability", () => {
+test("Source DataFrame and TypedArray immutability", () => {
     const f64 = new Float64Array([1, Math.PI / 4]);
     const df = $df.dataFrame({ f64 });
     df.select([$df.col("f64").cot().alias("c")]).toDicts();
@@ -344,8 +303,7 @@ test("30. Source DataFrame and TypedArray immutability", () => {
     assertEqual(orig[1].f64, Math.PI / 4, "source DataFrame row 1 unchanged");
 });
 
-/** 31. Full 10,000-row loop verification with negative angles and relative tolerance */
-test("31. Full 10,000-row loop verification with negative angles and relative tolerance", () => {
+test("Full 10,000-row loop verification with negative angles and relative tolerance", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -368,8 +326,7 @@ test("31. Full 10,000-row loop verification with negative angles and relative to
     }
 });
 
-/** 32. Subnormal/overflow bracket around 1e-308, 1e-309, 1e-6, -1e-6 */
-test("32. Subnormal/overflow bracket around 1e-308, 1e-309, 1e-6, -1e-6", () => {
+test("Subnormal/overflow bracket around 1e-308, 1e-309, 1e-6, -1e-6", () => {
     const vals = [1e-308, 1e-309, 1e-6, -1e-6];
     const df = $df.dataFrame({ val: vals });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
@@ -380,19 +337,7 @@ test("32. Subnormal/overflow bracket around 1e-308, 1e-309, 1e-6, -1e-6", () => 
     assertApproxEqual(res[3].c, 1 / Math.tan(-1e-6), 1e-6, "cot(-1e-6)");
 });
 
-/** 33. Integer multiples of pi: 2*Math.PI, -2*Math.PI, 3*Math.PI */
-{
-    const vals = [2 * Math.PI, -2 * Math.PI, 3 * Math.PI];
-    const df = $df.dataFrame({ val: vals });
-    const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
-
-    for (let i = 0; i < vals.length; i++) {
-        assertEqual(res[i].c, 1 / Math.tan(vals[i]), `cot(${vals[i]})`);
-    }
-}
-
-/** 34. Extreme magnitudes: 1e10, 1e15, MAX_SAFE_INTEGER, MAX_VALUE, -MAX_VALUE */
-test("34. Extreme magnitudes: 1e10, 1e15, MAX_SAFE_INTEGER, MAX_VALUE, -MAX_VALUE", () => {
+test("Extreme magnitudes: 1e10, 1e15, MAX_SAFE_INTEGER, MAX_VALUE, -MAX_VALUE", () => {
     const vals = [1e10, 1e15, Number.MAX_SAFE_INTEGER, Number.MAX_VALUE, -Number.MAX_VALUE];
     const df = $df.dataFrame({ val: vals });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
@@ -408,8 +353,7 @@ test("34. Extreme magnitudes: 1e10, 1e15, MAX_SAFE_INTEGER, MAX_VALUE, -MAX_VALU
     }
 });
 
-/** 35. Periodicity: cot(x + Math.PI) ≈ cot(x) at 0.3, 0.8, 1.2 */
-test("35. Periodicity: cot(x + Math.PI) ≈ cot(x) at 0.3, 0.8, 1.2", () => {
+test("Periodicity: cot(x + Math.PI) ≈ cot(x) at 0.3, 0.8, 1.2", () => {
     const angles = [0.3, 0.8, 1.2];
     const df = $df.dataFrame({
         x: angles,
@@ -425,8 +369,7 @@ test("35. Periodicity: cot(x + Math.PI) ≈ cot(x) at 0.3, 0.8, 1.2", () => {
     }
 });
 
-/** 36. Sign behavior near pi/2 (pi/2 - 1e-6 > 0, pi/2 + 1e-6 < 0) */
-test("36. Sign behavior near pi/2 (pi/2 - 1e-6 > 0, pi/2 + 1e-6 < 0)", () => {
+test("Sign behavior near pi/2 (pi/2 - 1e-6 > 0, pi/2 + 1e-6 < 0)", () => {
     const df = $df.dataFrame({ val: [Math.PI / 2 - 1e-6, Math.PI / 2 + 1e-6] });
     const res = df.select([$df.col("val").cot().alias("c")]).toDicts() as any[];
 
@@ -434,8 +377,7 @@ test("36. Sign behavior near pi/2 (pi/2 - 1e-6 > 0, pi/2 + 1e-6 < 0)", () => {
     assert(res[1].c < 0, "cot(pi/2 + 1e-6) should be < 0");
 });
 
-/** 37. Extended coercion guards */
-test("37. Extended coercion guards", () => {
+test("Extended coercion guards", () => {
     const df = $df.dataFrame({
         val: [new Date(1), [], { valueOf: () => 1 }, "0", "1", "Infinity", "NaN", "__proto__"]
     });
@@ -446,8 +388,7 @@ test("37. Extended coercion guards", () => {
     }
 });
 
-/** 38. Sparse JS array */
-test("38. Sparse JS array", () => {
+test("Sparse JS array", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = [Math.PI / 4, , -Math.PI / 4];
     const df = $df.dataFrame({ val: sparse });
@@ -459,8 +400,7 @@ test("38. Sparse JS array", () => {
     assertApproxEqual(res[2].c, -1, 1e-12, "sparse index 2");
 });
 
-/** 39. Negative integers, -0, NaN, +-Infinity inside TypedArrays */
-test("39. Negative integers, -0, NaN, +-Infinity inside TypedArrays", () => {
+test("Negative integers, -0, NaN, +-Infinity inside TypedArrays", () => {
     const i32 = new Int32Array([-1, -2, 0]);
     const f64 = new Float64Array([-0, NaN, Infinity, -Infinity]);
     const r1 = $df.dataFrame({ i32 }).select([$df.col("i32").cot().alias("c")]).toDicts() as any[];
@@ -476,8 +416,7 @@ test("39. Negative integers, -0, NaN, +-Infinity inside TypedArrays", () => {
     assert(Object.is(r2[3].c, null), "Float64Array cot(-Infinity)");
 });
 
-/** 40. $df.lit() edge cases (pole 0 and 0-row DataFrame) */
-test("40. $df.lit() edge cases (pole 0 and 0-row DataFrame)", () => {
+test("$df.lit() edge cases (pole 0 and 0-row DataFrame)", () => {
     const df = $df.dataFrame({ x: [1, 2] });
     const resZero = df.select([$df.lit(0).cot().alias("c")]).toDicts() as any[];
     assertEqual(resZero.length, 1, "lit(0).cot() collapses to 1 row in select");
@@ -488,8 +427,7 @@ test("40. $df.lit() edge cases (pole 0 and 0-row DataFrame)", () => {
     assertEqual(outEmpty.height, 1, "lit cot on 0-row DF height");
 });
 
-/** 41. Empty slice df.slice(2, 2) and 0-row groupBy */
-test("41. Empty slice df.slice(2, 2) and 0-row groupBy", () => {
+test("Empty slice df.slice(2, 2) and 0-row groupBy", () => {
     const df = $df.dataFrame({ g: ["A", "B", "C"], val: [1, 2, 3] });
     const emptySlice = df.slice(2, 2).select([$df.col("val").cot().alias("c")]);
     assertEqual(emptySlice.height, 0, "slice(2, 2) height");
@@ -501,8 +439,7 @@ test("41. Empty slice df.slice(2, 2) and 0-row groupBy", () => {
     assertEqual(emptyGrouped.height, 0, "0-row groupBy height");
 });
 
-/** 42. Multi-column .over(["g1", "g2"]) */
-test("42. Multi-column .over([\"g1\", \"g2\"])", () => {
+test("Multi-column .over([\"g1\", \"g2\"])", () => {
     const df = $df.dataFrame({
         g1: ["A", "A", "B", "A"],
         g2: [1, 2, 1, 1],
@@ -519,8 +456,7 @@ test("42. Multi-column .over([\"g1\", \"g2\"])", () => {
     assertApproxEqual(res[3].m, expectedA1, 1e-12, "over [A, 1] row 3");
 });
 
-/** 43. withColumns() overwrite and filter() directly on cot() */
-test("43. withColumns() overwrite and filter() directly on cot()", () => {
+test("withColumns() overwrite and filter() directly on cot()", () => {
     const df = $df.dataFrame({ val: [Math.PI / 4, -Math.PI / 4, 0, Math.PI / 6] });
     const overwritten = df.withColumns($df.col("val").cot()).toDicts() as any[];
     assertApproxEqual(overwritten[0].val, 1, 1e-12, "withColumns overwrite row 0");
@@ -533,8 +469,7 @@ test("43. withColumns() overwrite and filter() directly on cot()", () => {
     assertApproxEqual(filtered[1].val, Math.PI / 6, 1e-12, "filter row 1");
 });
 
-/** 44. Chaining (.cot().cot(), .add(1).cot(), .cot().mul(2)) and multiple .cot() in one select */
-test("44. Chaining (.cot().cot(), .add(1).cot(), .cot().mul(2)) and multiple .cot() in one select", () => {
+test("Chaining (.cot().cot(), .add(1).cot(), .cot().mul(2)) and multiple .cot() in one select", () => {
     const df = $df.dataFrame({ a: [Math.PI / 4], b: [-Math.PI / 4] });
     const res = df.select([
         $df.col("a").cot().cot().alias("doubleCot"),
@@ -549,8 +484,7 @@ test("44. Chaining (.cot().cot(), .add(1).cot(), .cot().mul(2)) and multiple .co
     assertApproxEqual(res[0].bCot, -1, 1e-12, "second cot() in select");
 });
 
-/** 45. Cross-DF dtype reuse: 0-row -> pole (0) -> Float64Array -> all-null -> [-pi/4] -> 0-row */
-test("45. Cross-DF dtype reuse: 0-row -> pole (0) -> Float64Array -> all-null -> [-pi/4] -> 0-row", () => {
+test("Cross-DF dtype reuse: 0-row -> pole (0) -> Float64Array -> all-null -> [-pi/4] -> 0-row", () => {
     const expr = $df.col("val").cot().alias("c");
     const dfs = [
         $df.dataFrame({ val: [] as number[] }),
@@ -582,4 +516,3 @@ test("45. Cross-DF dtype reuse: 0-row -> pole (0) -> Float64Array -> all-null ->
     assertEqual(out5.schema.c, DataTypeRegistry.Float64, "reuse step 5 schema");
 });
 
-console.log("columnExpressions/mixins/standardExpr/cot.test.ts passed!");

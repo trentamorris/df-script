@@ -1,17 +1,15 @@
 import { reduceBitwise } from "../../../src/utils/array";
+import { assertEqual, test } from "../../testHelper";
 
-console.log("Running utils/array/reduceBitwise.test.ts...");
 
-/** 1. Bitwise AND reduction */ {
-    const andRes = reduceBitwise([12, 10], (a, b) => a & b);
-    if (andRes !== 8) throw new Error(`Expected 8, got ${andRes}`);
-}
+test("Bitwise AND reduction", () => {
+    assertEqual(reduceBitwise([12, 10], (a, b) => a & b), 8, "Bitwise AND reduction");
+});
 
-/** 2. Bitwise OR reduction */ {
-    const orRes = reduceBitwise([4, 2], (a, b) => a | b);
-    if (orRes !== 6) throw new Error(`Expected 6, got ${orRes}`);
-}
+test("Bitwise OR reduction", () => {
+    assertEqual(reduceBitwise([4, 2], (a, b) => a | b), 6, "Bitwise OR reduction");
+});
 
-/** 3. Empty array returns null */ {
-    if (reduceBitwise([], (a, b) => a & b) !== null) throw new Error("Empty array should return null");
-}
+test("Empty array returns null", () => {
+    assertEqual(reduceBitwise([], (a, b) => a & b), null, "Empty array should return null");
+});

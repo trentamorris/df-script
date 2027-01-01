@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/isoYear.test.ts...");
 
-/** 1. isoYear */
-test("1. isoYear", () => {
+test("isoYear", () => {
     const df = $df.dataFrame([
         { date: "2024-02-29" },
         { date: "2023-03-15" },

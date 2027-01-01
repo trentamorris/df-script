@@ -1,17 +1,14 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/isNan.test.ts...");
 
-/** 1. Basic NaN detection */
-test("1. Basic NaN detection", () => {
+test("Basic NaN detection", () => {
     const df = $df.dataFrame({ val: [10, NaN, -5, 0] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, true, false, false], "basic isNan");
 });
 
-/** 2. Null and undefined yield null (strict Object.is) */
-test("2. Null and undefined yield null (strict Object.is)", () => {
+test("Null and undefined yield null (strict Object.is)", () => {
     const df = $df.dataFrame({ val: [NaN, null, undefined, 1] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assert(Object.is(res[0], true), "NaN should be true");
@@ -20,57 +17,49 @@ test("2. Null and undefined yield null (strict Object.is)", () => {
     assert(Object.is(res[3], false), "1 should be false");
 });
 
-/** 3. All-null column */
-test("3. All-null column", () => {
+test("All-null column", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [null, null, null], "all-null column");
 });
 
-/** 4. 0 and -0 are not NaN */
-test("4. 0 and -0 are not NaN", () => {
+test("0 and -0 are not NaN", () => {
     const df = $df.dataFrame({ val: [0, -0] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false], "0 and -0 are false");
 });
 
-/** 5. Infinity and -Infinity are not NaN */
-test("5. Infinity and -Infinity are not NaN", () => {
+test("Infinity and -Infinity are not NaN", () => {
     const df = $df.dataFrame({ val: [Infinity, -Infinity, NaN] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, true], "infinities are false");
 });
 
-/** 6. Strings including "NaN", "__proto__", "constructor" are not NaN */
-test("6. Strings including \"NaN\", \"__proto__\", \"constructor\" are not NaN", () => {
+test("Strings including \"NaN\", \"__proto__\", \"constructor\" are not NaN", () => {
     const df = $df.dataFrame({ s: ["NaN", "__proto__", "constructor", ""] });
     const res = df.select($df.col("s").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, false, false], "strings are never NaN under Number.isNaN");
 });
 
-/** 7. Booleans are not NaN */
-test("7. Booleans are not NaN", () => {
+test("Booleans are not NaN", () => {
     const df = $df.dataFrame({ b: [true, false, null] });
     const res = df.select($df.col("b").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, null], "booleans are false");
 });
 
-/** 8. Date objects including invalid Date are not NaN */
-test("8. Date objects including invalid Date are not NaN", () => {
+test("Date objects including invalid Date are not NaN", () => {
     const df = $df.dataFrame({ d: [new Date("2025-01-01"), new Date(NaN), null] });
     const res = df.select($df.col("d").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, null], "Date objects are not NaN");
 });
 
-/** 9. BigInt values are not NaN */
-test("9. BigInt values are not NaN", () => {
+test("BigInt values are not NaN", () => {
     const df = $df.dataFrame({ bi: [0n, 42n, null] });
     const res = df.select($df.col("bi").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, null], "BigInt values are false");
 });
 
-/** 10. Sparse array column */
-test("10. Sparse array column", () => {
+test("Sparse array column", () => {
     const sparse: (number | null)[] = new Array(4);
     sparse[0] = NaN;
     sparse[2] = 5;
@@ -79,29 +68,25 @@ test("10. Sparse array column", () => {
     assertDeepEqual(res, [true, null, false, null], "sparse array column");
 });
 
-/** 11. Int32Array column */
-test("11. Int32Array column", () => {
+test("Int32Array column", () => {
     const df = $df.dataFrame({ val: new Int32Array([0, 1, -1]) });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, false, false], "Int32Array has no NaN");
 });
 
-/** 12. Float64Array column */
-test("12. Float64Array column", () => {
+test("Float64Array column", () => {
     const df = $df.dataFrame({ val: new Float64Array([1.5, NaN, Infinity, -Infinity]) });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, true, false, false], "Float64Array column");
 });
 
-/** 13. Float32Array column */
-test("13. Float32Array column", () => {
+test("Float32Array column", () => {
     const df = $df.dataFrame({ val: new Float32Array([NaN, 0, 1.5]) });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [true, false, false], "Float32Array column");
 });
 
-/** 14. TypedArray subarray with non-zero byteOffset and backing buffer immutability */
-test("14. TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
+test("TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
     const backing = new Float64Array([NaN, 1, NaN, 2, NaN]);
     const snapshot = Array.from(backing);
     const sub = backing.subarray(1, 4);
@@ -112,38 +97,33 @@ test("14. TypedArray subarray with non-zero byteOffset and backing buffer immuta
     assertDeepEqual(Array.from(backing), snapshot, "backing buffer untouched");
 });
 
-/** 15. Zero-row DataFrame preserves Boolean schema */
-test("15. Zero-row DataFrame preserves Boolean schema", () => {
+test("Zero-row DataFrame preserves Boolean schema", () => {
     const df = $df.dataFrame({ val: [] }, { val: DataTypeRegistry.Float64 });
     const out = df.select($df.col("val").isNan().alias("r"));
     assertEqual(out.height, 0, "0-row height");
     assertEqual(out.schema["r"], DataTypeRegistry.Boolean, "0-row Boolean schema");
 });
 
-/** 16. Single-row DataFrame */
-test("16. Single-row DataFrame", () => {
+test("Single-row DataFrame", () => {
     const df = $df.dataFrame({ val: [NaN] });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [true], "single-row NaN");
 });
 
-/** 17. Works after slice() */
-test("17. Works after slice()", () => {
+test("Works after slice()", () => {
     const df = $df.dataFrame({ val: [NaN, 1, NaN, 2, NaN] }).slice(1, 4);
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assertDeepEqual(res, [false, true, false], "after slice(1, 4)");
 });
 
-/** 18. Works after empty filter() */
-test("18. Works after empty filter()", () => {
+test("Works after empty filter()", () => {
     const df = $df.dataFrame({ val: [1, NaN, 3] }).filter($df.col("val").gt(100));
     const out = df.select($df.col("val").isNan().alias("r"));
     assertEqual(out.height, 0, "empty filter height");
     assertEqual(out.schema["r"], DataTypeRegistry.Boolean, "empty filter Boolean schema");
 });
 
-/** 19. Interleaved and null-key groupBy().agg() and .over("g") */
-test("19. Interleaved and null-key groupBy().agg() and .over(\"g\")", () => {
+test("Interleaved and null-key groupBy().agg() and .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["a", null, "b", "a", null, "b"],
         val: [NaN, 2, NaN, 4, NaN, 6]
@@ -154,15 +134,13 @@ test("19. Interleaved and null-key groupBy().agg() and .over(\"g\")", () => {
     assertEqual(aggRes.height, 3, "groupBy agg height");
 });
 
-/** 20. Works inside arr.eval() */
-test("20. Works inside arr.eval()", () => {
+test("Works inside arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[1, NaN, 3], [NaN, NaN]] });
     const res = df.select($df.col("arr").arr.eval($df.element().isNan()).alias("r")).toDict()["r"];
     assertDeepEqual(res, [[false, true, false], [true, true]], "arr.eval isNan");
 });
 
-/** 21. withColumns() overwrite and append */
-test("21. withColumns() overwrite and append", () => {
+test("withColumns() overwrite and append", () => {
     const df = $df.dataFrame({ val: [1, NaN, 3] });
     const appended = df.withColumns($df.col("val").isNan().alias("flag"));
     assertEqual(appended.toDict()["val"].length, 3, "append keeps original");
@@ -171,16 +149,14 @@ test("21. withColumns() overwrite and append", () => {
     assertDeepEqual(overwritten.toDict()["val"], [false, true, false], "overwrite replaces val");
 });
 
-/** 22. Default unaliased column name */
-test("22. Default unaliased column name", () => {
+test("Default unaliased column name", () => {
     const df = $df.dataFrame({ val: [1, NaN] });
     const out = df.select($df.col("val").isNan());
     assertEqual(out.columns.length, 1, "single column");
     assertDeepEqual(out.toDict()[out.columns[0]], [false, true], "unaliased column values");
 });
 
-/** 23. Missing column throws error citing missing */
-test("23. Missing column throws error citing missing", () => {
+test("Missing column throws error citing missing", () => {
     const df = $df.dataFrame({ val: [1, NaN] });
     let threw = false;
     try {
@@ -191,8 +167,7 @@ test("23. Missing column throws error citing missing", () => {
     assert(threw, "missing column error should mention missing");
 });
 
-/** 24. Cross-DataFrame expression reuse */
-test("24. Cross-DataFrame expression reuse", () => {
+test("Cross-DataFrame expression reuse", () => {
     const expr = $df.col("val").isNan().alias("r");
     const df1 = $df.dataFrame({ val: [NaN, 2] });
     const df2 = $df.dataFrame({ val: [3, NaN] });
@@ -200,8 +175,7 @@ test("24. Cross-DataFrame expression reuse", () => {
     assertDeepEqual(df2.select(expr).toDict()["r"], [false, true], "reuse df2");
 });
 
-/** 25. Materialized source immutability */
-test("25. Materialized source immutability", () => {
+test("Materialized source immutability", () => {
     const src = [1, NaN, 3];
     const df = $df.dataFrame({ val: src });
     const res = df.select($df.col("val").isNan().alias("r")).toDict()["r"];
@@ -211,8 +185,7 @@ test("25. Materialized source immutability", () => {
     assertEqual(src[2], 3, "src[2] unchanged");
 });
 
-/** 26. Large 10,000-row DataFrame */
-test("26. Large 10,000-row DataFrame", () => {
+test("Large 10,000-row DataFrame", () => {
     const N = 10000;
     const vals = new Float64Array(N);
     for (let i = 0; i < N; i++) vals[i] = i % 4 === 0 ? NaN : i;
@@ -228,8 +201,7 @@ test("26. Large 10,000-row DataFrame", () => {
     assertEqual(count, 2500, "10k NaN count");
 });
 
-/** 27. All-NaN, all-non-NaN, numeric extremes, single-row false/null, and sparse hole variants */
-test("27. All-NaN, all-non-NaN, numeric extremes, single-row false/null, and sparse hole variants", () => {
+test("All-NaN, all-non-NaN, numeric extremes, single-row false/null, and sparse hole variants", () => {
     assertDeepEqual(
         $df.dataFrame({ val: [NaN, NaN, NaN] }).select($df.col("val").isNan().alias("r")).toDict()["r"],
         [true, true, true],
@@ -268,8 +240,7 @@ test("27. All-NaN, all-non-NaN, numeric extremes, single-row false/null, and spa
     );
 });
 
-/** 28. Global isNaN coercion traps (non-numeric strings, objects with valueOf->NaN, nested arrays, negative/large BigInt) */
-test("28. Global isNaN coercion traps (non-numeric strings, objects with valueOf->NaN, nested arrays, negative/large BigInt)", () => {
+test("Global isNaN coercion traps (non-numeric strings, objects with valueOf->NaN, nested arrays, negative/large BigInt)", () => {
     const strings = ["abc", " ", "\t", "0", "Infinity", "-Infinity", "null", "undefined", "toString", "valueOf", "hasOwnProperty"];
     assertDeepEqual(
         $df.dataFrame({ s: strings }).select($df.col("s").isNan().alias("r")).toDict()["r"],
@@ -291,8 +262,7 @@ test("28. Global isNaN coercion traps (non-numeric strings, objects with valueOf
     );
 });
 
-/** 29. TypedArray specials, non-canonical NaN bit patterns, Float32 subarray, and empty non-zero-offset subarray */
-test("29. TypedArray specials, non-canonical NaN bit patterns, Float32 subarray, and empty non-zero-offset subarray", () => {
+test("TypedArray specials, non-canonical NaN bit patterns, Float32 subarray, and empty non-zero-offset subarray", () => {
     const i32 = new Int32Array([-2147483648, 2147483647, 0]);
     assertDeepEqual(
         $df.dataFrame({ val: i32 }, { val: DataTypeRegistry.Int32 }).select($df.col("val").isNan().alias("r")).toDict()["r"],
@@ -356,8 +326,7 @@ test("29. TypedArray specials, non-canonical NaN bit patterns, Float32 subarray,
     assertEqual(emptyOut.schema["r"], DataTypeRegistry.Boolean, "empty subarray Boolean schema");
 });
 
-/** 30. slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN slice */
-test("30. slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN slice", () => {
+test("slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN slice", () => {
     const emptySlice = $df.dataFrame({ val: [1, NaN, 2] }).slice(2, 2).select($df.col("val").isNan().alias("r"));
     assertEqual(emptySlice.height, 0, "empty slice height");
     assertEqual(emptySlice.schema["r"], DataTypeRegistry.Boolean, "empty slice Boolean schema");
@@ -372,8 +341,7 @@ test("30. slice() edge cases: empty slice, Float64Array slice, and mixed null/un
     assert(Object.is(res[2], null), "slice row 2 undefined");
 });
 
-/** 31. Non-empty filter(), sort(), and isNan() as a filter() predicate */
-test("31. Non-empty filter(), sort(), and isNan() as a filter() predicate", () => {
+test("Non-empty filter(), sort(), and isNan() as a filter() predicate", () => {
     const dfFiltered = $df.dataFrame({ k: [10, 1, 20, 2, 30], val: [NaN, 1, null, NaN, 5] }).filter($df.col("k").gt(5));
     const filtRes = dfFiltered.select($df.col("val").isNan().alias("r")).toDict()["r"];
     assert(Object.is(filtRes[0], true), "filtered row 0 NaN");
@@ -393,8 +361,7 @@ test("31. Non-empty filter(), sort(), and isNan() as a filter() predicate", () =
     assert(Object.is(sortRes[3], null), "sorted row 3 null");
 });
 
-/** 32. Actual value assertions for over(), multi-column over(), unaggregated groupBy().agg(), slice+over, and 0-row windows */
-test("32. Actual value assertions for over(), multi-column over(), unaggregated groupBy().agg(), slice+over, and 0-row windows", () => {
+test("Actual value assertions for over(), multi-column over(), unaggregated groupBy().agg(), slice+over, and 0-row windows", () => {
     const df = $df.dataFrame({
         g: ["a", null, "b", "a", null, "b"],
         val: [NaN, 2, NaN, 4, NaN, null]
@@ -433,8 +400,7 @@ test("32. Actual value assertions for over(), multi-column over(), unaggregated 
     assertEqual(dfEmpty.groupBy("g").agg($df.col("val").isNan().alias("r")).height, 0, "0-row groupBy height");
 });
 
-/** 33. arr.eval() row isolation, empty inner array, inner null/undefined, and non-numeric strings/booleans */
-test("33. arr.eval() row isolation, empty inner array, inner null/undefined, and non-numeric strings/booleans", () => {
+test("arr.eval() row isolation, empty inner array, inner null/undefined, and non-numeric strings/booleans", () => {
     const df = $df.dataFrame({
         arr: [[1, 2], [NaN, 1], [1, NaN], [null, undefined, NaN], [], ["NaN", false]]
     }, { arr: DataTypeRegistry.Object });
@@ -446,8 +412,7 @@ test("33. arr.eval() row isolation, empty inner array, inner null/undefined, and
     );
 });
 
-/** 34. Multi-expression isolation, original-value preservation, three-valued .not(), and Boolean schema checks */
-test("34. Multi-expression isolation, original-value preservation, three-valued .not(), and Boolean schema checks", () => {
+test("Multi-expression isolation, original-value preservation, three-valued .not(), and Boolean schema checks", () => {
     const dfMulti = $df.dataFrame({ a: [NaN, 1, null], b: [2, NaN, NaN] });
     const multiOut = dfMulti.select([
         $df.col("a").isNan().alias("ra"),
@@ -488,8 +453,7 @@ test("34. Multi-expression isolation, original-value preservation, three-valued 
     }
 });
 
-/** 35. Cross-DF expression reuse across heterogeneous column types */
-test("35. Cross-DF expression reuse across heterogeneous column types", () => {
+test("Cross-DF expression reuse across heterogeneous column types", () => {
     const expr = $df.col("val").isNan().alias("r");
     assertDeepEqual($df.dataFrame({ val: new Int32Array([1, 2]) }, { val: DataTypeRegistry.Int32 }).select(expr).toDict()["r"], [false, false], "reuse Int32");
     assertDeepEqual($df.dataFrame({ val: new Float64Array([NaN, 0]) }, { val: DataTypeRegistry.Float64 }).select(expr).toDict()["r"], [true, false], "reuse Float64");
@@ -501,8 +465,7 @@ test("35. Cross-DF expression reuse across heterogeneous column types", () => {
     assertEqual(emptyOut.schema["r"], DataTypeRegistry.Boolean, "reuse 0-row schema is Boolean");
 });
 
-/** 36. Source DataFrame immutability check */
-test("36. Source DataFrame immutability check", () => {
+test("Source DataFrame immutability check", () => {
     const df = $df.dataFrame({ val: [1, NaN, 3] });
     assertDeepEqual(df.select($df.col("val").isNan().alias("r")).toDict()["r"], [false, true, false], "isNan result");
     const after = df.toDict()["val"] as number[];
@@ -511,8 +474,7 @@ test("36. Source DataFrame immutability check", () => {
     assertEqual(after[2], 3, "df[2] unchanged");
 });
 
-/** 37. 10,000-row tail-NaN and mixed nullable plain-array word-boundary checks */
-test("37. 10,000-row tail-NaN and mixed nullable plain-array word-boundary checks", () => {
+test("10,000-row tail-NaN and mixed nullable plain-array word-boundary checks", () => {
     const N = 10000;
     const onlyLast = new Float64Array(N).fill(1);
     onlyLast[N - 1] = NaN;
@@ -537,4 +499,3 @@ test("37. 10,000-row tail-NaN and mixed nullable plain-array word-boundary check
     }
 });
 
-console.log("ALL columnExpressions/mixins/standardExpr/isNan.test.ts PASSED!");

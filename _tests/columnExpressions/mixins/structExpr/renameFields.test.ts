@@ -1,7 +1,6 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/structExpr/renameFields.test.ts...");
 
 const df = $df.dataFrame([
     { s: { a: 1, b: "foo" } },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { s: { a: 3, b: "baz" } }
 ]);
 
-/** 1. Basic renameFields */
-test("1. Basic renameFields", () => {
+test("Basic renameFields", () => {
     const r3 = df.select([
         $df.col("s").struct.renameFields({ a: "a_new", b: "b_new" }).alias("renamed")
     ]).toDicts() as any[];
@@ -22,8 +20,7 @@ test("1. Basic renameFields", () => {
     if (r3[2].renamed !== null) throw new Error("r3 row 2 mismatch");
 });
 
-/** 2. Empty mapping keeps existing fields untouched */
-test("2. Empty mapping keeps existing fields untouched", () => {
+test("Empty mapping keeps existing fields untouched", () => {
     const rEmptyMap = df.select([
         $df.col("s").struct.renameFields({}).alias("renamed")
     ]).toDicts() as any[];
@@ -32,8 +29,7 @@ test("2. Empty mapping keeps existing fields untouched", () => {
     }
 });
 
-/** 3. Mapping keys that don't exist in the struct */
-test("3. Mapping keys that don't exist in the struct", () => {
+test("Mapping keys that don't exist in the struct", () => {
     const rNonExistentKey = df.select([
         $df.col("s").struct.renameFields({ non_existent: "never_added" }).alias("renamed")
     ]).toDicts() as any[];
@@ -42,8 +38,7 @@ test("3. Mapping keys that don't exist in the struct", () => {
     }
 });
 
-/** 4. Primitive / non-object values evaluate to null */
-test("4. Primitive / non-object values evaluate to null", () => {
+test("Primitive / non-object values evaluate to null", () => {
     const dfPrimitives = $df.dataFrame([
         { s: 123 },
         { s: "string_val" },
@@ -57,8 +52,7 @@ test("4. Primitive / non-object values evaluate to null", () => {
     }
 });
 
-/** 5. Rename to an already-existing key (overwrite the existing key) */
-test("5. Rename to an already-existing key (overwrite the existing key)", () => {
+test("Rename to an already-existing key (overwrite the existing key)", () => {
     const rSwap = df.select([
         $df.col("s").struct.renameFields({ a: "b" }).alias("renamed")
     ]).toDicts() as any[];
@@ -66,16 +60,14 @@ test("5. Rename to an already-existing key (overwrite the existing key)", () => 
     if ("a" in rSwap[0].renamed) throw new Error("Expected 'a' to be removed after rename");
 });
 
-/** 6. Rename to the same name (identity rename — no-op in effect) */
-test("6. Rename to the same name (identity rename — no-op in effect)", () => {
+test("Rename to the same name (identity rename — no-op in effect)", () => {
     const rIdentity = df.select([
         $df.col("s").struct.renameFields({ a: "a" }).alias("renamed")
     ]).toDicts() as any[];
     if (rIdentity[0].renamed.a !== 1) throw new Error("Expected identity rename to preserve value");
 });
 
-/** 7. Struct with nested object value — rename operates on top-level keys only */
-test("7. Struct with nested object value — rename operates on top-level keys only", () => {
+test("Struct with nested object value — rename operates on top-level keys only", () => {
     const dfNested = $df.dataFrame([
         { s: { outer: { inner: 42 }, x: 1 } }
     ], { s: $df.Object });
@@ -87,8 +79,7 @@ test("7. Struct with nested object value — rename operates on top-level keys o
     if (rNestedRename[0].s.renamed_outer.inner !== 42) throw new Error("Expected inner value preserved");
 });
 
-/** 8. renameFields then unnest — renamed field names must appear as columns */
-test("8. renameFields then unnest — renamed field names must appear as columns", () => {
+test("renameFields then unnest — renamed field names must appear as columns", () => {
     // Previously buggy: schema path returned stale pre-rename names after unnest.
     const dfRenameUnnest = $df.dataFrame([
         { s: { a: 100, b: 200 } },
@@ -103,8 +94,7 @@ test("8. renameFields then unnest — renamed field names must appear as columns
     if (rRenameUnnest[1].renamed_a !== null) throw new Error("Expected null for null struct after rename+unnest");
 });
 
-/** 9. Edge case: struct with undefined/null property values preserved correctly */
-test("9. Edge case: struct with undefined/null property values preserved correctly", () => {
+test("Edge case: struct with undefined/null property values preserved correctly", () => {
     const dfNullProps = $df.dataFrame([
         { s: { x: null, y: undefined, z: 0, w: false } }
     ], { s: $df.Object });
@@ -117,8 +107,7 @@ test("9. Edge case: struct with undefined/null property values preserved correct
     if (rNullProps[0].s_new.w_new !== false) throw new Error("Expected false preserved across rename");
 });
 
-/** 10. Edge case: empty object `{}` struct rename */
-test("10. Edge case: empty object `{}` struct rename", () => {
+test("Edge case: empty object `{}` struct rename", () => {
     const dfEmptyStruct = $df.dataFrame([{ s: {} }], { s: $df.Object });
     const rEmptyStruct = dfEmptyStruct.select([
         $df.col("s").struct.renameFields({ a: "b" }).alias("s")
@@ -126,8 +115,7 @@ test("10. Edge case: empty object `{}` struct rename", () => {
     if (Object.keys(rEmptyStruct[0].s).length !== 0) throw new Error("Expected empty struct after rename on empty object");
 });
 
-/** 11. Edge case: multiple fields renamed simultaneously */
-test("11. Edge case: multiple fields renamed simultaneously", () => {
+test("Edge case: multiple fields renamed simultaneously", () => {
     const dfMulti = $df.dataFrame([{ s: { a: 1, b: 2, c: 3, d: 4 } }]);
     const rMulti = dfMulti.select([
         $df.col("s").struct.renameFields({ a: "alpha", b: "beta", c: "gamma" }).alias("s")

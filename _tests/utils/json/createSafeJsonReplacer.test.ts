@@ -3,10 +3,8 @@ import { createSafeJsonReplacer } from "../../../src/utils/json";
 import { InvalidArgumentError, IOStreamError } from "../../../src/exceptions";
 import { assert, assertEqual, test } from "../../testHelper";
 
-console.log("Running utils/json/createSafeJsonReplacer.test.ts...");
 
-/** 1. createSafeJsonReplacer with bigintStrategy: "string" */
-test("1. createSafeJsonReplacer with bigintStrategy: \"string\"", () => {
+test("createSafeJsonReplacer with bigintStrategy: \"string\"", () => {
     const bigIntObj = {
         safeNumber: 123n,
         unsafeLarge: 9007199254740999n,
@@ -19,8 +17,7 @@ test("1. createSafeJsonReplacer with bigintStrategy: \"string\"", () => {
     assertEqual(strSerialized.unsafeLarge, "9007199254740999", "large BigInt serializes to string when bigintStrategy=string");
 });
 
-/** 2. createSafeJsonReplacer with bigintStrategy: "number" */
-test("2. createSafeJsonReplacer with bigintStrategy: \"number\"", () => {
+test("createSafeJsonReplacer with bigintStrategy: \"number\"", () => {
     const bigIntObj = {
         safeNumber: 123n,
         unsafeLarge: 9007199254740999n,
@@ -34,16 +31,14 @@ test("2. createSafeJsonReplacer with bigintStrategy: \"number\"", () => {
     assertEqual(numSerialized.unsafeLarge, "9007199254740999", "unsafe large BigInt falls back to string to preserve precision when bigintStrategy=number");
 });
 
-/** 3. Boxed BigInt Object(123n) serialization via unboxPrimitiveObj */
-test("3. Boxed BigInt Object(123n) serialization via unboxPrimitiveObj", () => {
+test("Boxed BigInt Object(123n) serialization via unboxPrimitiveObj", () => {
     const numReplacer = createSafeJsonReplacer({ bigintStrategy: "number" });
     const boxedObj = { boxed: Object(BigInt(456)) };
     const boxedSerialized = JSON.parse(JSON.stringify(boxedObj, numReplacer));
     assertEqual(boxedSerialized.boxed, 456, "boxed BigInt Object(456n) unboxed and serialized to number");
 });
 
-/** 4. Circular Reference Handling with default placeholder */
-test("4. Circular Reference Handling with default placeholder", () => {
+test("Circular Reference Handling with default placeholder", () => {
     const circularObj: any = { name: "root" };
     circularObj.self = circularObj;
     circularObj.nested = { parent: circularObj };
@@ -55,8 +50,7 @@ test("4. Circular Reference Handling with default placeholder", () => {
     assertEqual(circSerialized.nested.parent, "[Circular]", "nested circular reference replaced with [Circular]");
 });
 
-/** 5. Circular Reference Handling with custom onCircular */
-test("5. Circular Reference Handling with custom onCircular", () => {
+test("Circular Reference Handling with custom onCircular", () => {
     const circularObj: any = { name: "root" };
     circularObj.self = circularObj;
     circularObj.nested = { parent: circularObj };
@@ -69,8 +63,7 @@ test("5. Circular Reference Handling with custom onCircular", () => {
     assertEqual(customCircSerialized.self, { $ref: "#/root" }, "custom onCircular callback override works");
 });
 
-/** 6. Set, Map, RegExp, and TypedArray Serialization */
-test("6. Set, Map, RegExp, and TypedArray Serialization", () => {
+test("Set, Map, RegExp, and TypedArray Serialization", () => {
     const complexStructures = {
         setVal: new Set([1, 2, 3]),
         mapVal: new Map([["k1", "v1"], ["k2", "v2"]]),
@@ -85,8 +78,7 @@ test("6. Set, Map, RegExp, and TypedArray Serialization", () => {
     assertEqual(serializedComplex.typedArr, [10, 20, 30], "Uint8Array serialized to number array");
 });
 
-/** 7. Date formatting: default ISO string */
-test("7. Date formatting: default ISO string", () => {
+test("Date formatting: default ISO string", () => {
     const testDate = new Date("2026-05-20T12:00:00.000Z");
     const dateObjContainer = { d: testDate };
 
@@ -94,8 +86,7 @@ test("7. Date formatting: default ISO string", () => {
     assertEqual(JSON.parse(JSON.stringify(dateObjContainer, defaultDateRep)).d, "2026-05-20T12:00:00.000Z", "default Date serialized as ISO string");
 });
 
-/** 8. Date formatting: custom formatDate callback */
-test("8. Date formatting: custom formatDate callback", () => {
+test("Date formatting: custom formatDate callback", () => {
     const testDate = new Date("2026-05-20T12:00:00.000Z");
     const dateObjContainer = { d: testDate };
 
@@ -105,8 +96,7 @@ test("8. Date formatting: custom formatDate callback", () => {
     assertEqual(JSON.parse(JSON.stringify(dateObjContainer, customFormatDateRep)).d, "2026-5", "formatDate callback produces custom date string");
 });
 
-/** 9. Date formatting: onDate takes precedence over formatDate */
-test("9. Date formatting: onDate takes precedence over formatDate", () => {
+test("Date formatting: onDate takes precedence over formatDate", () => {
     const testDate = new Date("2026-05-20T12:00:00.000Z");
     const dateObjContainer = { d: testDate };
 
@@ -117,8 +107,7 @@ test("9. Date formatting: onDate takes precedence over formatDate", () => {
     assertEqual(JSON.parse(JSON.stringify(dateObjContainer, onDatePrecedenceRep)).d, { timestamp: 1779278400000 }, "onDate takes precedence over formatDate");
 });
 
-/** 10. Error Objects Serialization (default name, message, stack) */
-test("10. Error Objects Serialization (default name, message, stack)", () => {
+test("Error Objects Serialization (default name, message, stack)", () => {
     const errObj = { error: new TypeError("Invalid argument supplied") };
     const errRep = createSafeJsonReplacer();
     const serializedErr = JSON.parse(JSON.stringify(errObj, errRep));
@@ -127,8 +116,7 @@ test("10. Error Objects Serialization (default name, message, stack)", () => {
     assert(serializedErr.error.stack === undefined || typeof serializedErr.error.stack === "string", "Error stack trace is string or undefined");
 });
 
-/** 11. Error Objects Serialization with custom onError */
-test("11. Error Objects Serialization with custom onError", () => {
+test("Error Objects Serialization with custom onError", () => {
     const errObj = { error: new TypeError("Invalid argument supplied") };
     const customErrRep = createSafeJsonReplacer({
         onError: (e) => `[ERR: ${e.name} - ${e.message}]`
@@ -136,15 +124,13 @@ test("11. Error Objects Serialization with custom onError", () => {
     assertEqual(JSON.parse(JSON.stringify(errObj, customErrRep)).error, "[ERR: TypeError - Invalid argument supplied]", "custom onError callback formats error");
 });
 
-/** 12. URLSearchParams Serialization */
-test("12. URLSearchParams Serialization", () => {
+test("URLSearchParams Serialization", () => {
     const paramsObj = { query: new URLSearchParams("page=2&sort=desc&tag=a&tag=b") };
     const paramsRep = createSafeJsonReplacer();
     assertEqual(JSON.parse(JSON.stringify(paramsObj, paramsRep)).query, "page=2&sort=desc&tag=a&tag=b", "URLSearchParams serialized to query string");
 });
 
-/** 13. Voiding default Replacements (voidSetReplacement, voidMapReplacement, voidRegExpReplacement, etc.) */
-test("13. Voiding default Replacements (voidSetReplacement, voidMapReplacement, voidRegExpReplacement, etc.)", () => {
+test("Voiding default Replacements (voidSetReplacement, voidMapReplacement, voidRegExpReplacement, etc.)", () => {
     const voidReplacer = createSafeJsonReplacer({
         voidSetReplacement: true,
         voidMapReplacement: true,
@@ -165,15 +151,13 @@ test("13. Voiding default Replacements (voidSetReplacement, voidMapReplacement, 
     assertEqual(voidSerialized.date, "2026-01-01T00:00:00.000Z", "voidDateReplacement falls back to native Date.prototype.toJSON");
 });
 
-/** 14. Whitelist Array filtering */
-test("14. Whitelist Array filtering", () => {
+test("Whitelist Array filtering", () => {
     const multiKeyObj = { a: 1, b: 2, c: 3, d: 4 };
     const whitelistRep = createSafeJsonReplacer({ replacer: ["a", "c"] });
     assertEqual(JSON.parse(JSON.stringify(multiKeyObj, whitelistRep)), { a: 1, c: 3 }, "array whitelist filters out unlisted keys");
 });
 
-/** 15. Custom function replacer composition */
-test("15. Custom function replacer composition", () => {
+test("Custom function replacer composition", () => {
     const multiKeyObj = { a: 1, b: 2, c: 3, d: 4 };
     const composedFnRep = createSafeJsonReplacer({
         replacer: (k, v: any) => (k === "b" ? v * 10 : v)
@@ -181,8 +165,7 @@ test("15. Custom function replacer composition", () => {
     assertEqual(JSON.parse(JSON.stringify(multiKeyObj, composedFnRep)), { a: 1, b: 20, c: 3, d: 4 }, "custom function replacer mutates target key");
 });
 
-/** 16. onCustom catch-all handler execution order */
-test("16. onCustom catch-all handler execution order", () => {
+test("onCustom catch-all handler execution order", () => {
     const customTypeObj = { symbolKey: "SPECIAL_MARKER", other: 100 };
     const customCatchAllRep = createSafeJsonReplacer({
         onCustom: (_k, v) => {
@@ -195,8 +178,7 @@ test("16. onCustom catch-all handler execution order", () => {
 
 const bigintObj = { big: 9007199254740991n, huge: 9007199254740999n };
 
-/** 17. BigInt default ("string") */
-test("17. BigInt default (\"string\")", () => {
+test("BigInt default (\"string\")", () => {
     assertEqual(
         JSON.stringify(bigintObj, createSafeJsonReplacer()),
         '{"big":"9007199254740991","huge":"9007199254740999"}',
@@ -204,8 +186,7 @@ test("17. BigInt default (\"string\")", () => {
     );
 });
 
-/** 18. BigInt "number" strategy (safe int -> number, unsafe int -> string fallback) */
-test("18. BigInt \"number\" strategy (safe int -> number, unsafe int -> string fallback)", () => {
+test("BigInt \"number\" strategy (safe int -> number, unsafe int -> string fallback)", () => {
     assertEqual(
         JSON.stringify(bigintObj, createSafeJsonReplacer({ bigintStrategy: "number" })),
         '{"big":9007199254740991,"huge":"9007199254740999"}',
@@ -213,8 +194,7 @@ test("18. BigInt \"number\" strategy (safe int -> number, unsafe int -> string f
     );
 });
 
-/** 19. BigInt custom onBigInt hook */
-test("19. BigInt custom onBigInt hook", () => {
+test("BigInt custom onBigInt hook", () => {
     assertEqual(
         JSON.stringify({ val: 42n }, createSafeJsonReplacer({ onBigInt: (b) => `BI:${b}` })),
         '{"val":"BI:42"}',
@@ -222,8 +202,7 @@ test("19. BigInt custom onBigInt hook", () => {
     );
 });
 
-/** 20. BigInt voidBigIntReplacement flag */
-test("20. BigInt voidBigIntReplacement flag", () => {
+test("BigInt voidBigIntReplacement flag", () => {
     let threwBigIntVoid = false;
     try {
         JSON.stringify({ val: 42n }, createSafeJsonReplacer({ voidBigIntReplacement: true }));
@@ -233,8 +212,7 @@ test("20. BigInt voidBigIntReplacement flag", () => {
     assert(threwBigIntVoid, "voidBigIntReplacement causes native BigInt TypeError");
 });
 
-/** 21. Collection Serializations (Map & Set) */
-test("21. Collection Serializations (Map & Set)", () => {
+test("Collection Serializations (Map & Set)", () => {
     // 52a. Set conversion to array
     const setObj = { tags: new Set(["a", "b", "c"]) };
     assertEqual(
@@ -244,8 +222,7 @@ test("21. Collection Serializations (Map & Set)", () => {
     );
 });
 
-/** 22. Map conversion to entries array */
-test("22. Map conversion to entries array", () => {
+test("Map conversion to entries array", () => {
     const mapObj = { lookup: new Map([["key1", 1], ["key2", 2]]) };
     assertEqual(
         JSON.stringify(mapObj, createSafeJsonReplacer()),
@@ -254,8 +231,7 @@ test("22. Map conversion to entries array", () => {
     );
 });
 
-/** 23. Nested and Empty Maps/Sets */
-test("23. Nested and Empty Maps/Sets", () => {
+test("Nested and Empty Maps/Sets", () => {
     assertEqual(
         JSON.stringify({ emptySet: new Set(), emptyMap: new Map() }, createSafeJsonReplacer()),
         '{"emptySet":[],"emptyMap":[]}',
@@ -263,8 +239,7 @@ test("23. Nested and Empty Maps/Sets", () => {
     );
 });
 
-/** 24. TypedArray & Buffer Serializations */
-test("24. TypedArray & Buffer Serializations", () => {
+test("TypedArray & Buffer Serializations", () => {
     const typedArrayObj = {
         u8: new Uint8Array([1, 2, 3]),
         i32: new Int32Array([10, -20, 30]),
@@ -277,8 +252,7 @@ test("24. TypedArray & Buffer Serializations", () => {
     );
 });
 
-/** 25. RegExp, URLSearchParams, & Error Objects */
-test("25. RegExp, URLSearchParams, & Error Objects", () => {
+test("RegExp, URLSearchParams, & Error Objects", () => {
     // 54a. RegExp to string
     assertEqual(
         JSON.stringify({ pattern: /abc/gi }, createSafeJsonReplacer()),
@@ -287,8 +261,7 @@ test("25. RegExp, URLSearchParams, & Error Objects", () => {
     );
 });
 
-/** 26. URLSearchParams to query string */
-test("26. URLSearchParams to query string", () => {
+test("URLSearchParams to query string", () => {
     const searchParams = new URLSearchParams({ search: "query", page: "1" });
     assertEqual(
         JSON.stringify({ params: searchParams }, createSafeJsonReplacer()),
@@ -297,8 +270,7 @@ test("26. URLSearchParams to query string", () => {
     );
 });
 
-/** 27. Error object serialization (prevents empty {}) */
-test("27. Error object serialization (prevents empty {})", () => {
+test("Error object serialization (prevents empty {})", () => {
     const errObjBattery = new Error("Database failed");
     const serializedErrBattery = JSON.parse(JSON.stringify({ error: errObjBattery }, createSafeJsonReplacer()));
     assertEqual(serializedErrBattery.error.name, "Error", "preserves error name");
@@ -308,8 +280,7 @@ test("27. Error object serialization (prevents empty {})", () => {
 
 const fixedDate = new Date("2026-08-16T12:00:00.000Z");
 
-/** 28. Date Formatting & Invalid Date Handling */
-test("28. Date Formatting & Invalid Date Handling", () => {
+test("Date Formatting & Invalid Date Handling", () => {
     // 55a. Valid Date with custom formatDate
     assertEqual(
         JSON.stringify({ date: fixedDate }, createSafeJsonReplacer({
@@ -320,8 +291,7 @@ test("28. Date Formatting & Invalid Date Handling", () => {
     );
 });
 
-/** 29. onDate custom override */
-test("29. onDate custom override", () => {
+test("onDate custom override", () => {
     assertEqual(
         JSON.stringify({ date: fixedDate }, createSafeJsonReplacer({
             onDate: (d) => ({ timestamp: d.getTime() })
@@ -331,8 +301,7 @@ test("29. onDate custom override", () => {
     );
 });
 
-/** 30. Invalid Date (new Date(NaN)) */
-test("30. Invalid Date (new Date(NaN))", () => {
+test("Invalid Date (new Date(NaN))", () => {
     const invalidDate = new Date(NaN);
     assertEqual(
         JSON.stringify({ date: invalidDate }, createSafeJsonReplacer()),
@@ -344,8 +313,7 @@ test("30. Invalid Date (new Date(NaN))", () => {
 const selfCircular: any = { name: "Root" };
 selfCircular.self = selfCircular;
 
-/** 31. Circular Reference Handling */
-test("31. Circular Reference Handling", () => {
+test("Circular Reference Handling", () => {
     // 56a. Direct Self-Reference
     assertEqual(
         JSON.stringify(selfCircular, createSafeJsonReplacer({ handleCircular: true })),
@@ -354,8 +322,7 @@ test("31. Circular Reference Handling", () => {
     );
 });
 
-/** 32. Deep/Mutual Circular Reference */
-test("32. Deep/Mutual Circular Reference", () => {
+test("Deep/Mutual Circular Reference", () => {
     const nodeA: any = { id: "A" };
     const nodeB: any = { id: "B", toA: nodeA };
     nodeA.toB = nodeB;
@@ -366,8 +333,7 @@ test("32. Deep/Mutual Circular Reference", () => {
     );
 });
 
-/** 33. Custom onCircular replacer */
-test("33. Custom onCircular replacer", () => {
+test("Custom onCircular replacer", () => {
     assertEqual(
         JSON.stringify(selfCircular, createSafeJsonReplacer({
             handleCircular: true,
@@ -378,8 +344,7 @@ test("33. Custom onCircular replacer", () => {
     );
 });
 
-/** 34. Repeated (Non-Circular) Identical Object References (Preserved by ancestor-stack replacer) */
-test("34. Repeated (Non-Circular) Identical Object References (Preserved by ancestor-stack replacer)", () => {
+test("Repeated (Non-Circular) Identical Object References (Preserved by ancestor-stack replacer)", () => {
     const sharedLeaf = { leaf: true };
     const dagObj = { left: sharedLeaf, right: sharedLeaf };
     assertEqual(
@@ -389,8 +354,7 @@ test("34. Repeated (Non-Circular) Identical Object References (Preserved by ance
     );
 });
 
-/** 35. Circular Array Reference */
-test("35. Circular Array Reference", () => {
+test("Circular Array Reference", () => {
     const circularArr: any = [1, 2];
     circularArr.push(circularArr);
     assertEqual(
@@ -400,8 +364,7 @@ test("35. Circular Array Reference", () => {
     );
 });
 
-/** 36. Whitelist & User Replacer Interoperability */
-test("36. Whitelist & User Replacer Interoperability", () => {
+test("Whitelist & User Replacer Interoperability", () => {
     // 57a. Array Whitelist filtering
     const multiKeyObjBattery = { a: 1, b: 2, c: 3 };
     assertEqual(
@@ -411,8 +374,7 @@ test("36. Whitelist & User Replacer Interoperability", () => {
     );
 });
 
-/** 37. Numeric vs String Whitelist keys */
-test("37. Numeric vs String Whitelist keys", () => {
+test("Numeric vs String Whitelist keys", () => {
     assertEqual(
         JSON.stringify({ 0: "zero", 1: "one", test: "no" }, createSafeJsonReplacer({ replacer: [0, "1"] })),
         '{"0":"zero","1":"one"}',
@@ -420,8 +382,7 @@ test("37. Numeric vs String Whitelist keys", () => {
     );
 });
 
-/** 38. User Replacer Function returning undefined (Key Deletion) */
-test("38. User Replacer Function returning undefined (Key Deletion)", () => {
+test("User Replacer Function returning undefined (Key Deletion)", () => {
     assertEqual(
         JSON.stringify({ secret: "hidden", public: "visible" }, createSafeJsonReplacer({
             replacer: (k, v) => (k === "secret" ? undefined : v)
@@ -431,8 +392,7 @@ test("38. User Replacer Function returning undefined (Key Deletion)", () => {
     );
 });
 
-/** 39. Boxed Primitives (String, Number, Boolean, BigInt) */
-test("39. Boxed Primitives (String, Number, Boolean, BigInt)", () => {
+test("Boxed Primitives (String, Number, Boolean, BigInt)", () => {
     const boxedObjBattery = {
         str: new String("boxed text"),
         num: new Number(42),
@@ -446,8 +406,7 @@ test("39. Boxed Primitives (String, Number, Boolean, BigInt)", () => {
     );
 });
 
-/** 40. Replacer Instance Re-use & State Isolation */
-test("40. Replacer Instance Re-use & State Isolation", () => {
+test("Replacer Instance Re-use & State Isolation", () => {
     const sharedReplacerInstance = createSafeJsonReplacer({ handleCircular: true });
     const payload1: any = { id: 1 };
     payload1.self = payload1;
@@ -460,8 +419,7 @@ test("40. Replacer Instance Re-use & State Isolation", () => {
     assertEqual(res2, '{"id":2,"self":"[Circular]"}', "second run on same replacer instance resets seen cache cleanly");
 });
 
-/** 41. onCustom Hook Hierarchy */
-test("41. onCustom Hook Hierarchy", () => {
+test("onCustom Hook Hierarchy", () => {
     // 60a. Intercepting custom classes
     class Point {
         constructor(public x: number, public y: number) { }
@@ -476,8 +434,7 @@ test("41. onCustom Hook Hierarchy", () => {
     );
 });
 
-/** 42. onCustom returning undefined (property omission) */
-test("42. onCustom returning undefined (property omission)", () => {
+test("onCustom returning undefined (property omission)", () => {
     assertEqual(
         JSON.stringify({ removeMe: "bad", keepMe: "good" }, createSafeJsonReplacer({
             onCustom: (_k, v) => (v === "bad" ? undefined : v)
@@ -487,8 +444,7 @@ test("42. onCustom returning undefined (property omission)", () => {
     );
 });
 
-/** 43. Edge Values & Prototype Security */
-test("43. Edge Values & Prototype Security", () => {
+test("Edge Values & Prototype Security", () => {
     // 61a. Object with Object.create(null) (No Prototype)
     const nullProtoObj = Object.create(null);
     nullProtoObj.key = "val";
@@ -500,8 +456,7 @@ test("43. Edge Values & Prototype Security", () => {
     );
 });
 
-/** 44. Negative Zero, NaN, Infinity */
-test("44. Negative Zero, NaN, Infinity", () => {
+test("Negative Zero, NaN, Infinity", () => {
     assertEqual(
         JSON.stringify({ negZero: -0, nan: NaN, inf: Infinity }, createSafeJsonReplacer()),
         '{"negZero":0,"nan":null,"inf":null}',
@@ -509,8 +464,7 @@ test("44. Negative Zero, NaN, Infinity", () => {
     );
 });
 
-/** 45. Objects with overridden toJSON methods */
-test("45. Objects with overridden toJSON methods", () => {
+test("Objects with overridden toJSON methods", () => {
     const objWithToJSON = {
         data: "raw",
         toJSON() {
@@ -524,8 +478,7 @@ test("45. Objects with overridden toJSON methods", () => {
     );
 });
 
-/** 46. voidSetReplacement and voidMapReplacement fall back to native empty object serialization */
-test("46. voidSetReplacement and voidMapReplacement fall back to native empty object serialization", () => {
+test("voidSetReplacement and voidMapReplacement fall back to native empty object serialization", () => {
     assertEqual(
         JSON.stringify({ set: new Set([1, 2]), map: new Map([["a", 1]]) }, createSafeJsonReplacer({
             voidSetReplacement: true,
@@ -536,8 +489,7 @@ test("46. voidSetReplacement and voidMapReplacement fall back to native empty ob
     );
 });
 
-/** 47. voidTypedArrayReplacement falls back to native typed array serialization */
-test("47. voidTypedArrayReplacement falls back to native typed array serialization", () => {
+test("voidTypedArrayReplacement falls back to native typed array serialization", () => {
     assertEqual(
         JSON.stringify({ u8: new Uint8Array([1, 2]) }, createSafeJsonReplacer({ voidTypedArrayReplacement: true })),
         '{"u8":{"0":1,"1":2}}',
@@ -545,8 +497,7 @@ test("47. voidTypedArrayReplacement falls back to native typed array serializati
     );
 });
 
-/** 48. voidRegExpReplacement falls back to native RegExp serialization */
-test("48. voidRegExpReplacement falls back to native RegExp serialization", () => {
+test("voidRegExpReplacement falls back to native RegExp serialization", () => {
     assertEqual(
         JSON.stringify({ reg: /xyz/ }, createSafeJsonReplacer({ voidRegExpReplacement: true })),
         '{"reg":{}}',
@@ -554,8 +505,7 @@ test("48. voidRegExpReplacement falls back to native RegExp serialization", () =
     );
 });
 
-/** 49. voidDateReplacement allows native toJSON to handle Date */
-test("49. voidDateReplacement allows native toJSON to handle Date", () => {
+test("voidDateReplacement allows native toJSON to handle Date", () => {
     assertEqual(
         JSON.stringify({ date: new Date("2026-01-01T00:00:00.000Z") }, createSafeJsonReplacer({ voidDateReplacement: true })),
         '{"date":"2026-01-01T00:00:00.000Z"}',
@@ -563,8 +513,7 @@ test("49. voidDateReplacement allows native toJSON to handle Date", () => {
     );
 });
 
-/** 50. onTypedArray custom formatter */
-test("50. onTypedArray custom formatter", () => {
+test("onTypedArray custom formatter", () => {
     assertEqual(
         JSON.stringify({ bytes: new Uint8Array([0xde, 0xad]) }, createSafeJsonReplacer({
             onTypedArray: (arr: any) => Array.from(arr).map((b: any) => b.toString(16)).join("")
@@ -574,8 +523,7 @@ test("50. onTypedArray custom formatter", () => {
     );
 });
 
-/** 51. onSet custom formatter */
-test("51. onSet custom formatter", () => {
+test("onSet custom formatter", () => {
     assertEqual(
         JSON.stringify({ tags: new Set(["a", "b"]) }, createSafeJsonReplacer({
             onSet: (s) => ({ size: s.size, values: Array.from(s) })
@@ -585,8 +533,7 @@ test("51. onSet custom formatter", () => {
     );
 });
 
-/** 52. onMap custom object transformer */
-test("52. onMap custom object transformer", () => {
+test("onMap custom object transformer", () => {
     assertEqual(
         JSON.stringify({ lookup: new Map([["a", 1], ["b", 2]]) }, createSafeJsonReplacer({
             onMap: (m) => Object.fromEntries(m)
@@ -596,8 +543,7 @@ test("52. onMap custom object transformer", () => {
     );
 });
 
-/** 53. onRegExp custom structured object transformer */
-test("53. onRegExp custom structured object transformer", () => {
+test("onRegExp custom structured object transformer", () => {
     assertEqual(
         JSON.stringify({ re: /hello/i }, createSafeJsonReplacer({
             onRegExp: (r) => ({ source: r.source, flags: r.flags })
@@ -607,8 +553,7 @@ test("53. onRegExp custom structured object transformer", () => {
     );
 });
 
-/** 54. onError custom string formatter */
-test("54. onError custom string formatter", () => {
+test("onError custom string formatter", () => {
     assertEqual(
         JSON.stringify({ err: new TypeError("bad type") }, createSafeJsonReplacer({
             onError: (e) => `[${e.name}] ${e.message}`
@@ -618,8 +563,7 @@ test("54. onError custom string formatter", () => {
     );
 });
 
-/** 55. onURLSearchParams custom transformer */
-test("55. onURLSearchParams custom transformer", () => {
+test("onURLSearchParams custom transformer", () => {
     assertEqual(
         JSON.stringify({ q: new URLSearchParams("a=1&b=2") }, createSafeJsonReplacer({
             onURLSearchParams: (usp) => Object.fromEntries(usp)
@@ -629,8 +573,7 @@ test("55. onURLSearchParams custom transformer", () => {
     );
 });
 
-/** 56. Nested & Deeply Nested Collections Containing BigInts / Special Values */
-test("56. Nested & Deeply Nested Collections Containing BigInts / Special Values", () => {
+test("Nested & Deeply Nested Collections Containing BigInts / Special Values", () => {
     const complexNested = {
         setOfBigInts: new Set([10n, 20n]),
         mapWithSets: new Map([["items", new Set([1n, 2n])]]),
@@ -642,8 +585,7 @@ test("56. Nested & Deeply Nested Collections Containing BigInts / Special Values
     assertEqual(complexSerialized.arrayOfErrors[0].message, "E1", "safely traverses Error objects inside Arrays");
 });
 
-/** 57. Array Whitelist preserves array elements */
-test("57. Array Whitelist preserves array elements", () => {
+test("Array Whitelist preserves array elements", () => {
     const objWithArray = { keep: [1, 2, 3], drop: "skip" };
     assertEqual(
         JSON.stringify(objWithArray, createSafeJsonReplacer({ replacer: ["keep"] })),
@@ -652,8 +594,7 @@ test("57. Array Whitelist preserves array elements", () => {
     );
 });
 
-/** 58. Array Whitelist preserves BigInt serialization */
-test("58. Array Whitelist preserves BigInt serialization", () => {
+test("Array Whitelist preserves BigInt serialization", () => {
     assertEqual(
         JSON.stringify({ bigA: 100n, bigB: 200n }, createSafeJsonReplacer({ replacer: ["bigA"] })),
         '{"bigA":"100"}',
@@ -661,8 +602,7 @@ test("58. Array Whitelist preserves BigInt serialization", () => {
     );
 });
 
-/** 59. `this` Context Binding in custom replacer */
-test("59. `this` Context Binding in custom replacer", () => {
+test("`this` Context Binding in custom replacer", () => {
     let rootContainerSeen = false;
     JSON.stringify({ a: 1 }, createSafeJsonReplacer({
         replacer(this: any, k, v) {
@@ -673,8 +613,7 @@ test("59. `this` Context Binding in custom replacer", () => {
     assert(rootContainerSeen, "replacer correctly binds `this` to container object");
 });
 
-/** 60. Top-Level primitive BigInt serialization */
-test("60. Top-Level primitive BigInt serialization", () => {
+test("Top-Level primitive BigInt serialization", () => {
     assertEqual(
         JSON.stringify(123n, createSafeJsonReplacer()),
         '"123"',
@@ -682,8 +621,7 @@ test("60. Top-Level primitive BigInt serialization", () => {
     );
 });
 
-/** 61. Top-Level Set serialization */
-test("61. Top-Level Set serialization", () => {
+test("Top-Level Set serialization", () => {
     assertEqual(
         JSON.stringify(new Set([1, 2]), createSafeJsonReplacer()),
         '[1,2]',
@@ -691,8 +629,7 @@ test("61. Top-Level Set serialization", () => {
     );
 });
 
-/** 62. Sparse Arrays serialize empty slots to null */
-test("62. Sparse Arrays serialize empty slots to null", () => {
+test("Sparse Arrays serialize empty slots to null", () => {
     const sparseArr = [1, , 3]; // eslint-disable-line no-sparse-arrays
     assertEqual(
         JSON.stringify(sparseArr, createSafeJsonReplacer()),
@@ -701,8 +638,7 @@ test("62. Sparse Arrays serialize empty slots to null", () => {
     );
 });
 
-/** 63. Symbol-keyed properties are ignored */
-test("63. Symbol-keyed properties are ignored", () => {
+test("Symbol-keyed properties are ignored", () => {
     const symKey = Symbol("test");
     const symKeyObj = { [symKey]: "symbolValue", regular: "normal" };
     assertEqual(
@@ -712,8 +648,7 @@ test("63. Symbol-keyed properties are ignored", () => {
     );
 });
 
-/** 64. Top-level primitive variants (null, boolean, number, string) */
-test("64. Top-level primitive variants (null, boolean, number, string)", () => {
+test("Top-level primitive variants (null, boolean, number, string)", () => {
     assertEqual(JSON.stringify(null, createSafeJsonReplacer()), 'null', "handles top-level null");
     assertEqual(JSON.stringify(true, createSafeJsonReplacer()), 'true', "handles top-level boolean true");
     assertEqual(JSON.stringify(false, createSafeJsonReplacer()), 'false', "handles top-level boolean false");
@@ -721,8 +656,7 @@ test("64. Top-level primitive variants (null, boolean, number, string)", () => {
     assertEqual(JSON.stringify("hello", createSafeJsonReplacer()), '"hello"', "handles top-level string");
 });
 
-/** 65. Top-level Map serialization */
-test("65. Top-level Map serialization", () => {
+test("Top-level Map serialization", () => {
     assertEqual(
         JSON.stringify(new Map([["x", 10], ["y", 20]]), createSafeJsonReplacer()),
         '[["x",10],["y",20]]',
@@ -730,8 +664,7 @@ test("65. Top-level Map serialization", () => {
     );
 });
 
-/** 66. Top-level RegExp serialization */
-test("66. Top-level RegExp serialization", () => {
+test("Top-level RegExp serialization", () => {
     assertEqual(
         JSON.stringify(/abc/g, createSafeJsonReplacer()),
         '"/abc/g"',
@@ -739,8 +672,7 @@ test("66. Top-level RegExp serialization", () => {
     );
 });
 
-/** 67. Top-level TypedArray serialization */
-test("67. Top-level TypedArray serialization", () => {
+test("Top-level TypedArray serialization", () => {
     assertEqual(
         JSON.stringify(new Uint8Array([1, 2, 3]), createSafeJsonReplacer()),
         '[1,2,3]',
@@ -753,8 +685,7 @@ test("67. Top-level TypedArray serialization", () => {
     );
 });
 
-/** 68. BigInt safe integer boundary cases with bigintStrategy: "number" */
-test("68. BigInt safe integer boundary cases with bigintStrategy: \"number\"", () => {
+test("BigInt safe integer boundary cases with bigintStrategy: \"number\"", () => {
     const maxSafe = BigInt(Number.MAX_SAFE_INTEGER); // 9007199254740991n
     const minSafe = BigInt(Number.MIN_SAFE_INTEGER); // -9007199254740991n
     const overMaxSafe = maxSafe + 1n;
@@ -767,8 +698,7 @@ test("68. BigInt safe integer boundary cases with bigintStrategy: \"number\"", (
     );
 });
 
-/** 69. BigInt zero and negative zero with bigintStrategy: "number" */
-test("69. BigInt zero and negative zero with bigintStrategy: \"number\"", () => {
+test("BigInt zero and negative zero with bigintStrategy: \"number\"", () => {
     assertEqual(
         JSON.stringify({ zero: 0n, negZero: -0n }, createSafeJsonReplacer({ bigintStrategy: "number" })),
         '{"zero":0,"negZero":0}',
@@ -776,8 +706,7 @@ test("69. BigInt zero and negative zero with bigintStrategy: \"number\"", () => 
     );
 });
 
-/** 70. Custom .toJSON() returning a BigInt */
-test("70. Custom .toJSON() returning a BigInt", () => {
+test("Custom .toJSON() returning a BigInt", () => {
     const objToBigInt = { toJSON: () => 999n };
     assertEqual(
         JSON.stringify({ nested: objToBigInt }, createSafeJsonReplacer()),
@@ -786,8 +715,7 @@ test("70. Custom .toJSON() returning a BigInt", () => {
     );
 });
 
-/** 71. Custom .toJSON() returning a Set */
-test("71. Custom .toJSON() returning a Set", () => {
+test("Custom .toJSON() returning a Set", () => {
     const objToSet = { toJSON: () => new Set(["alpha", "beta"]) };
     assertEqual(
         JSON.stringify({ nested: objToSet }, createSafeJsonReplacer()),
@@ -796,8 +724,7 @@ test("71. Custom .toJSON() returning a Set", () => {
     );
 });
 
-/** 72. Custom .toJSON() returning a Map */
-test("72. Custom .toJSON() returning a Map", () => {
+test("Custom .toJSON() returning a Map", () => {
     const objToMap = { toJSON: () => new Map([["key", "val"]]) };
     assertEqual(
         JSON.stringify({ nested: objToMap }, createSafeJsonReplacer()),
@@ -806,8 +733,7 @@ test("72. Custom .toJSON() returning a Map", () => {
     );
 });
 
-/** 73. onCustom context, returning undefined to omit property, returning primitive, returning object */
-test("73. onCustom context, returning undefined to omit property, returning primitive, returning object", () => {
+test("onCustom context, returning undefined to omit property, returning primitive, returning object", () => {
     let onCustomThisChecks: any[] = [];
     const customContextObj = { propA: "testA", propB: 123, propDrop: "remove" };
     const customResult = JSON.stringify(customContextObj, createSafeJsonReplacer({
@@ -829,8 +755,7 @@ test("73. onCustom context, returning undefined to omit property, returning prim
     );
 });
 
-/** 74. DAG vs. Circular graphs (multiple references without cycle) */
-test("74. DAG vs. Circular graphs (multiple references without cycle)", () => {
+test("DAG vs. Circular graphs (multiple references without cycle)", () => {
     const leaf = { name: "sharedLeaf", val: 42 };
     const dag = { branchA: { item: leaf }, branchB: { item: leaf }, direct: leaf };
     assertEqual(
@@ -840,8 +765,7 @@ test("74. DAG vs. Circular graphs (multiple references without cycle)", () => {
     );
 });
 
-/** 75. Multiple independent cycles in different branches */
-test("75. Multiple independent cycles in different branches", () => {
+test("Multiple independent cycles in different branches", () => {
     const cycle1: any = { id: 1 };
     cycle1.self = cycle1;
     const cycle2: any = { id: 2 };
@@ -857,8 +781,7 @@ test("75. Multiple independent cycles in different branches", () => {
 const selfArr: any[] = [1, 2];
 selfArr.push(selfArr);
 
-/** 76. Circular array referencing itself */
-test("76. Circular array referencing itself", () => {
+test("Circular array referencing itself", () => {
     assertEqual(
         JSON.stringify({ list: selfArr }, createSafeJsonReplacer({ handleCircular: true })),
         '{"list":[1,2,"[Circular]"]}',
@@ -866,8 +789,7 @@ test("76. Circular array referencing itself", () => {
     );
 });
 
-/** 77. Custom onCircular handler */
-test("77. Custom onCircular handler", () => {
+test("Custom onCircular handler", () => {
     assertEqual(
         JSON.stringify({ list: selfArr }, createSafeJsonReplacer({
             handleCircular: true,
@@ -878,8 +800,7 @@ test("77. Custom onCircular handler", () => {
     );
 });
 
-/** 78. Nested array whitelist filtering behavior */
-test("78. Nested array whitelist filtering behavior", () => {
+test("Nested array whitelist filtering behavior", () => {
     const deepWhitelistObj = {
         includeMe: [{ subA: 1, subB: 2 }, { subA: 3, subB: 4 }],
         ignoreMe: { subA: 5 }
@@ -891,8 +812,7 @@ test("78. Nested array whitelist filtering behavior", () => {
     );
 });
 
-/** 79. Boxed primitive objects (String, Number, Boolean) */
-test("79. Boxed primitive objects (String, Number, Boolean)", () => {
+test("Boxed primitive objects (String, Number, Boolean)", () => {
     const boxedObjs = {
         str: new String("boxedStr"),
         num: new Number(42),
@@ -905,8 +825,7 @@ test("79. Boxed primitive objects (String, Number, Boolean)", () => {
     );
 });
 
-/** 80. Special float values (NaN, Infinity, -Infinity) */
-test("80. Special float values (NaN, Infinity, -Infinity)", () => {
+test("Special float values (NaN, Infinity, -Infinity)", () => {
     assertEqual(
         JSON.stringify({ a: NaN, b: Infinity, c: -Infinity }, createSafeJsonReplacer()),
         '{"a":null,"b":null,"c":null}',

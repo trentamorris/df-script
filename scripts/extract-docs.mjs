@@ -33,7 +33,15 @@ const ID_RE = /\b[A-Za-z_$][\w$]*\b/g;
 const CALL_RE = /\b([A-Za-z_$][\w$]*)\s*\(/g;
 const PARAM_RE = /^@param\s+(?:\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s+)?(\[[^\]]+\]|[a-zA-Z0-9_$.?]+)(?:\s+(.*))?/;
 const RETURNS_RE = /^@returns\s+(?:\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*)?(.*)/;
-const DOC_TAG_RE = /<!-- @?doc:([a-zA-Z0-9_]+) -->/g;
+const DOCS_URL_PREFIX = "https://df-script.js.org/docs/";
+const MCP_URI_PREFIX = "df-script://docs/";
+const docLinks = (slug, isPublic = true) => isPublic ? { url: `${DOCS_URL_PREFIX}${slug}`, mcpUri: `${MCP_URI_PREFIX}${slug}` } : {};
+const baseMeta = (slug, filePath, lines, exported, isPublic) => ({
+  ...docLinks(slug, isPublic),
+  filePath, ...lines, exported,
+  visibility: isPublic ? "public" : "internal"
+});
+const readTag = (raw, tag, pattern = "([a-zA-Z0-9_$.]+)") => raw.match(new RegExp(`@${tag}\\s+${pattern}`))?.[1].trim() || null;
 
 // ─── Small Utilities ─────────────────────────────────────────────────────────
 
@@ -598,10 +606,15 @@ function loadFunctionTests(filePath, shortName) {
     const content = fs.readFileSync(candidate, "utf-8");
     const sf = ts.createSourceFile(candidate, content, ts.ScriptTarget.Latest, true);
     const blocks = sf.statements
-      .filter(ts.isBlock)
       .filter(stmt => {
-        const ranges = ts.getLeadingCommentRanges(content, stmt.getFullStart()) || [];
-        return ranges.some(r => /^\s*(?:\/\*+|\*+|\/\/)\s*\d+\./.test(content.slice(r.pos, r.end)));
+        if (ts.isBlock(stmt)) {
+          const ranges = ts.getLeadingCommentRanges(content, stmt.getFullStart()) || [];
+          return ranges.some(r => /^\s*(?:\/\*+|\*+|\/\/)\s*\d+\./.test(content.slice(r.pos, r.end)));
+        }
+        return ts.isExpressionStatement(stmt)
+          && ts.isCallExpression(stmt.expression)
+          && ts.isIdentifier(stmt.expression.expression)
+          && stmt.expression.expression.text === "test";
       })
       .map(stmt => content.slice(stmt.getFullStart(), stmt.getEnd()).trim());
     if (blocks.length) {
@@ -624,8 +637,7 @@ function extractDeclarations(stmt, sf, rel, isExported, checker, { types, consta
   if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) {
     const name = stmt.name.text;
     types[name] = compact({
-      filePath: rel, ...lines, exported: isExported,
-      visibility: name.startsWith("_") ? "internal" : "public",
+      ...baseMeta(name, rel, lines, isExported, !name.startsWith("_")),
       desc: parsedDoc.desc, internal: parsedDoc.internal,
       signature: stmt.getText(sf).trim(),
       properties: extractPropertiesFromType(checker.getTypeAtLocation(stmt), checker)
@@ -638,9 +650,9 @@ function extractDeclarations(stmt, sf, rel, isExported, checker, { types, consta
       if (!ts.isIdentifier(decl.name)) continue;
       const name = decl.name.text;
       constants[isExported ? name : `${rel}:${name}`] = compact({
-        name, exported: isExported, visibility: isExported && !name.startsWith("_") ? "public" : "internal",
-        type: decl.type?.getText(sf), value: decl.initializer?.getText(sf),
-        filePath: rel, ...lines, description: parsedDoc.desc
+        ...baseMeta(name, rel, lines, isExported, isExported && !name.startsWith("_")),
+        name, type: decl.type?.getText(sf), value: decl.initializer?.getText(sf),
+        desc: parsedDoc.desc
       });
     }
     return;
@@ -661,9 +673,9 @@ function extractDeclarations(stmt, sf, rel, isExported, checker, { types, consta
       else if (ts.isSetAccessorDeclaration(m) && m.name) setters.push(m.name.getText(sf));
     }
     classes[name] = compact({
-      name, exported: isExported, visibility: isExported && !name.startsWith("_") ? "public" : "internal",
-      filePath: rel, ...lines, constructor: ctor,
-      properties, methods, getters, setters, description: parsedDoc.desc
+      ...baseMeta(name, rel, lines, isExported, isExported && !name.startsWith("_")),
+      name, constructor: ctor,
+      properties, methods, getters, setters, desc: parsedDoc.desc
     });
     return;
   }
@@ -726,14 +738,18 @@ function extractPublicApi(stmt, sf, fileMeta, isExported, checker, functions) {
     const flatKey = fileMeta.makeFlatKey(ns, symbolName, fileMeta.rel);
     if (flatKey === `$df.${symbolName}`) delete functions[symbolName]; // public $df fn supersedes internal entry
 
+    const callExpression = isClass ? symbolName : isGetter ? `.${symbolName}` : cat === "Function" ? `${symbolName}()` : accessor ? `.${accessor}.${symbolName}()` : `.${symbolName}()`;
+    const cleanSymbol = callExpression.replace(/^\./, "").replace(/\(\)$/, "");
+    const qualifiedPath = cat === "ColumnExpression" && !/^\w/.test(callExpression) ? `col.${cleanSymbol}` : cleanSymbol;
+
     const lines = getLines(node, sf);
     functions[flatKey] = compact({
-      url: `https://df-script.js.org/docs/${flatKey}`,
+      ...docLinks(qualifiedPath),
       githubUrl: `https://github.com/trentamorris/df-script/blob/main/src/${fileMeta.rel}#L${lines.lineStart}-L${lines.lineEnd}`,
       desc: parsed.desc, examples: parsed.examples, params: parsed.params,
       returns: retType, notes: parsed.notes, namespace: ns, accessor,
       propertyAccess: symbolName,
-      callExpression: isClass ? symbolName : isGetter ? `.${symbolName}` : cat === "Function" ? `${symbolName}()` : accessor ? `.${accessor}.${symbolName}()` : `.${symbolName}()`,
+      callExpression,
       ...sigs,
       filePath: fileMeta.rel, ...lines,
       code: node.getText(sf),
@@ -787,9 +803,9 @@ export function extractRawDocs() {
     const fileMeta = {
       rel,
       makeFlatKey,
-      ns: raw.match(/@namespace\s+([a-zA-Z0-9_$.]+)/)?.[1].trim() || null,
-      cat: raw.match(/@category\s+([a-zA-Z0-9_$.]+)/)?.[1].trim() || defaultCat,
-      syntax: raw.match(/@syntax\s+(.+)/)?.[1].trim() || null
+      ns: readTag(raw, "namespace"),
+      cat: readTag(raw, "category") || defaultCat,
+      syntax: readTag(raw, "syntax", "(.+)")
     };
     const skipPublicDocs = raw.includes("@typefile") || raw.includes("@internalfile");
 

@@ -3,10 +3,10 @@ import { GroupedData } from "./grouped"
 import { NEWLINE, MS_PER_DAY, DAY_OF_WEEK_MAP } from "../constants"
 import { createSafeJsonReplacer } from "../utils/json"
 import type { IExpr, ColumnData, ColumnDict, ColumnKeyArg, ColumnOrExprArg, ConcatOptions, DataFrameDataArg, RenameMappingArg, RowRecord, DataFrameSchema, ExplodeOptions, IntoExpr, IntoExprArg, FillOptions, FillTarget, SortArrayOptions, CastOptions, StrictOptions } from "../types"
-import type { CastTargetArg, DataFrameColumns, DataFrameShape, DynamicIndexColumnArg, EqualsOptions, FilterPredicateArg, GroupByDynamicOptions, InsertColumnArg, IterRowResult, IterRowsOptions, JoinAsofOptions, JoinMaintainOrder, JoinOptions, JoinWhereArg, JoinWhereOptions, LimitOptions, PartitionByKey, PartitionByOptions, PartitionByResult, PivotOptions, Rename, RowPredicateFn, SelectArg, SortOptions, TransposeOptions, UnpivotOptions, UnstackOptions, WritableStreamTarget, WriteFileTargetArg, WriteJSONOptions } from "./types"
+import type { CastTargetArg, DataFrameColumns, DataFrameShape, DynamicIndexColumnArg, EqualsOptions, FilterPredicateArg, GroupByDynamicOptions, InsertColumnArg, IterRowResult, IterRowsOptions, JoinAsofOptions, JoinMaintainOrder, JoinOptions, JoinWhereArg, JoinWhereOptions, LimitOptions, PartitionByKey, PartitionByOptions, PartitionByResult, PivotOptions, Rename, RowPredicateFn, SelectArg, SortOptions, TransposeOptions, UnpivotOptions, UnstackOptions, WriteFileTargetArg, WriteJSONOptions } from "./types"
 import { DataTypeRegistry, DataType, type RegisteredDataType } from "../datatypes"
 import { isArrayOrTypedArray, toValidArray, toArrayOfType, isObj, isRegExp, isSafeObjPropertyKey, clamp, stringifyCSV, compareScalarValues, filterByMask, toDuration, toValidDate, toValidNumber, isValidNumber, binarySearch, addCalendarDuration, parseDurationInterval, createUTCDate, type WriteCSVOptions } from "../utils"
-import { assertColumnExists, assertHeight, DataFrameError, ShapeError, InvalidArgumentError, IOStreamError } from "../exceptions"
+import { assertColumnExists, assertHeight, DataFrameError, ShapeError, InvalidArgumentError, } from "../exceptions"
 import { concat } from "../functions/concat"
 import {
     rowsToColumns,
@@ -23,9 +23,10 @@ import {
     alignWhereIndices,
     materializeJoinedDataFrame,
     resolveExprOutputType,
-    writeStringToFileOrStream,
     partitionByColumns,
-    resolveWindowExpr
+    resolveWindowExpr,
+    getNodeFs,
+    isWritableStream,
 } from "./utils"
 
 /**
@@ -60,7 +61,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * @example
      * const df = $df.dataFrame([{ a: 1, b: "x" }, { a: 2, b: "y" }]);
      */
-    constructor(data: DataFrameDataArg<T>, schema?: DataFrameSchema, height?: number, options?: StrictOptions) {
+    constructor(data: DataFrameDataArg<T>, schema?: DataFrameSchema, height?: number, options: StrictOptions = {}) {
         if (Array.isArray(data)) {
             const { columns, height: h } = rowsToColumns(data);
             this._columns = columns as DataFrameColumns<T>;
@@ -296,7 +297,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df2 = df.cast({ a: $df.Float64 });
      * df.equals(df2);
      */
-    equals<U extends RowRecord = RowRecord>(other: DataFrame<U>, { nullsEqual = true }: EqualsOptions = {}): boolean {
+    equals<U extends RowRecord = RowRecord>(other: DataFrame<U>, options: EqualsOptions = {}): boolean {
+        const { nullsEqual = true } = options;
         if ((this as unknown) === other) return true;
         if (!(other instanceof DataFrame)) return false;
 
@@ -354,7 +356,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      */
     explode<U extends RowRecord = RowRecord>(
         columns: IntoExprArg,
-        options?: ExplodeOptions
+        options: ExplodeOptions = {}
     ): DataFrame<U> {
         const targetCols = this._resolveTargetColumns(columns, "Explode column");
         const colsToExplode = new Set<string>(targetCols);
@@ -896,12 +898,13 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Yields a generator iterating over rows as tuples or named objects.
-     * @param [config] Iteration format configuration.
+     * @param [options] Iteration format configuration.
      * @example
      * const df = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
      * Array.from(df.iterRows({ named: true }));
      */
-    *iterRows({ named = false }: IterRowsOptions = {}): Generator<IterRowResult<T>> {
+    *iterRows(options: IterRowsOptions = {}): Generator<IterRowResult<T>> {
+        const { named = false } = options;
         const height = this._height;
         if (height === 0) return;
 
@@ -1270,7 +1273,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df = $df.dataFrame({ a: [1, 2, 3] });
      * df.limit(2, { from: "end" });
      */
-    limit(n: number, { offset = 0, from = "start" }: LimitOptions = {}): DataFrame<T> {
+    limit(n: number, options: LimitOptions = {}): DataFrame<T> {
+        const { offset = 0, from = "start" } = options;
         const len = this._height;
         const safeN = clamp(Math.floor(n), { min: 0, max: len });
         const safeOffset = clamp(Math.floor(offset), { min: 0, max: len });
@@ -1321,7 +1325,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Pivots columns from long format to a wide datagrid structure.
-     * @param config Pivot table configuration options.
+     * @param options Pivot table configuration options.
      * @example
      * const df = $df.dataFrame({ year: [2020, 2020, 2021, 2021], month: ["Jan", "Feb", "Jan", "Feb"], revenue: [100, 150, 120, 180] });
      * df.pivot({ index: "year", columns: "month", values: "revenue" });
@@ -1331,10 +1335,10 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df = $df.dataFrame({ dept: ["eng", "eng", "sales"], q: ["Q2", "Q1", "Q1"], rev: [10, 20, 30] });
      * df.pivot({ index: "dept", columns: "q", values: "rev", agg: "sum" });
      */
-    pivot<U extends RowRecord = RowRecord>(config: PivotOptions<T>): DataFrame<U> {
+    pivot<U extends RowRecord = RowRecord>(options: PivotOptions<T>): DataFrame<U> {
         if (this._height === 0) return DataFrame._createDirect<U>({}, {}, 0);
 
-        const { index, columns, values } = config;
+        const { index, columns, values } = options;
         const indexStr = toArrayOfType<string>(index, "string");
         const indexLen = indexStr.length;
         for (let j = 0; j < indexLen; j++) {
@@ -1581,7 +1585,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Sorts DataFrame rows by one or more column expressions or custom sorters.
-     * @param {SortOptions<T>} [config] Sort configuration options.
+     * @param {SortOptions<T>} [options] Sort configuration options.
      * @example
      * const df = $df.dataFrame({ a: [3, 1, 2] });
      * df.sort({ by: "a" });
@@ -1596,10 +1600,10 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df = $df.dataFrame({ grp: ["a", "a", "b"], val: [null, 2, 1] });
      * df.sort({ by: ["grp", "val"], descending: [false, true], nullsLast: true });
      */
-    sort(config?: SortOptions<T>): DataFrame<T> {
-        if (!config?.by || this._height === 0) return this;
+    sort(options?: SortOptions<T>): DataFrame<T> {
+        if (!options?.by || this._height === 0) return this;
 
-        const { by, descending = false, nullsLast = true, customComp } = config;
+        const { by, descending = false, nullsLast = true, customComp } = options;
         const sortKeys = toValidArray(by);
         const evalCols = Object.values(this.select(...(sortKeys as SelectArg[]))._columns);
         const nCols = evalCols.length;
@@ -1671,11 +1675,12 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df = $df.dataFrame({ q1: [100, 150], q2: [120, 180], q3: [140, 200] });
      * df.transpose({ includeHeader: true, headerName: "metric" });
      */
-    transpose<U extends RowRecord = RowRecord>({
-        includeHeader = false,
-        headerName = "column",
-        columnNames: colNamesOpt
-    }: TransposeOptions = {}): DataFrame<U> {
+    transpose<U extends RowRecord = RowRecord>(options: TransposeOptions = {}): DataFrame<U> {
+        const {
+            includeHeader = false,
+            headerName = "column",
+            columnNames: colNamesOpt
+        } = options;
         const height = this._height;
         if (height === 0) {
             const cols: ColumnDict = includeHeader ? { [headerName]: [] } : {};
@@ -1748,7 +1753,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
 
     /**
      * Unpivots a wide DataFrame into a long format structure.
-     * @param {UnpivotOptions<T>} config Unpivot configuration options.
+     * @param {UnpivotOptions<T>} options Unpivot configuration options.
      * @example
      * const df = $df.dataFrame({ year: [2020, 2021], jan: [100, 120], feb: [150, 180] });
      * df.unpivot({ idVars: "year", valueVars: ["jan", "feb"], varName: "month", valueName: "revenue_amt" });
@@ -1758,8 +1763,8 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      * const df = $df.dataFrame({ a: [1, 2], b: [3, 4] });
      * df.unpivot({ idVars: [], valueVars: ["a", "b"] });
      */
-    unpivot<U extends RowRecord = RowRecord>(config: UnpivotOptions<T>): DataFrame<U> {
-        const { idVars, valueVars, varName = "variable", valueName = "value" } = config;
+    unpivot<U extends RowRecord = RowRecord>(options: UnpivotOptions<T>): DataFrame<U> {
+        const { idVars, valueVars, varName = "variable", valueName = "value" } = options;
         const idVarsStr = toArrayOfType<string>(idVars, "string");
         const valueVarsStr = toArrayOfType<string>(valueVars, "string");
         const idVarsLen = idVarsStr.length;
@@ -1974,10 +1979,10 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             return stringifyCSV(this._columns, this._height, options);
         }
 
-        if (isObj(file) && typeof (file as WritableStreamTarget).write === "function") {
+        if (isWritableStream(file)) {
             stringifyCSV(this._columns, this._height, {
                 ...options,
-                onRow: (str) => (file as WritableStreamTarget).write(str)
+                onRow: (str) => file.write(str)
             });
             return "";
         }
@@ -1986,12 +1991,7 @@ export class DataFrame<T extends RowRecord = RowRecord> {
             throw new InvalidArgumentError("Invalid file argument: expected path string or writable stream");
         }
 
-        if (typeof require !== "function") {
-            throw new IOStreamError("File writing is not supported (missing require('fs')).");
-        }
-
-        const req = require;
-        const fs = req("fs");
+        const fs = getNodeFs();
         const fd = fs.openSync(file, "w");
         try {
             stringifyCSV(this._columns, this._height, {
@@ -2017,30 +2017,39 @@ export class DataFrame<T extends RowRecord = RowRecord> {
      */
     writeJson(
         file?: WriteFileTargetArg,
-        { format = "json", replacerOptions }: WriteJSONOptions = {}
+        options: WriteJSONOptions = {}
     ): string {
+        const { format = "json", replacerOptions } = options;
         if (format !== "json" && format !== "ndjson") {
             throw new InvalidArgumentError(`Unsupported JSON format: "${format}"`);
         }
 
-        const safeReplacer = replacerOptions?.replacer === null
+        const replacer = (replacerOptions?.replacer === null
             ? undefined
-            : createSafeJsonReplacer(replacerOptions);
+            : createSafeJsonReplacer(replacerOptions)) as (key: string, value: unknown) => unknown;
 
+        const dicts = this.toDicts();
         let jsonStr: string;
         if (format === "ndjson") {
-            const dicts = this.toDicts();
             const len = dicts.length;
             const lines = new Array(len);
             for (let i = 0; i < len; i++) {
-                lines[i] = JSON.stringify(dicts[i], safeReplacer as (key: string, value: unknown) => unknown);
+                lines[i] = JSON.stringify(dicts[i], replacer);
             }
             jsonStr = lines.join(NEWLINE);
         } else {
-            jsonStr = JSON.stringify(this.toDicts(), safeReplacer as (key: string, value: unknown) => unknown);
+            jsonStr = JSON.stringify(dicts, replacer);
         }
 
-        writeStringToFileOrStream(file, jsonStr);
-        return jsonStr;
+        if (!file) return jsonStr;
+        if (typeof file === "string") {
+            getNodeFs().writeFileSync(file, jsonStr, "utf8");
+            return jsonStr;
+        }
+        if (isWritableStream(file)) {
+            file.write(jsonStr);
+            return jsonStr;
+        }
+        throw new InvalidArgumentError("Invalid file: expected file path or writable stream.");
     }
 }

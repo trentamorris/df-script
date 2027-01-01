@@ -1,31 +1,26 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/isInfinite.test.ts...");
 
-/** 1. Basic isInfinite behavior */
-test("1. Basic isInfinite behavior", () => {
+test("Basic isInfinite behavior", () => {
     const df = $df.dataFrame([{ val: 10 }, { val: Infinity }, { val: -Infinity }, { val: NaN }]);
     const res = df.select($df.col("val").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, true, true, false], "basic isInfinite");
 });
 
-/** 2. 0 and -0 are not infinite */
-test("2. 0 and -0 are not infinite", () => {
+test("0 and -0 are not infinite", () => {
     const df = $df.dataFrame({ a: [0, -0] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false], "0 and -0 are not infinite");
 });
 
-/** 3. Number.MIN_VALUE and Number.MAX_VALUE are not infinite */
-test("3. Number.MIN_VALUE and Number.MAX_VALUE are not infinite", () => {
+test("Number.MIN_VALUE and Number.MAX_VALUE are not infinite", () => {
     const df = $df.dataFrame({ a: [Number.MIN_VALUE, Number.MAX_VALUE, -Number.MAX_VALUE] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, false], "MIN_VALUE and MAX_VALUE are not infinite");
 });
 
-/** 4. Strict null and undefined yield null (Object.is check) */
-test("4. Strict null and undefined yield null (Object.is check)", () => {
+test("Strict null and undefined yield null (Object.is check)", () => {
     const df = $df.dataFrame({ a: [null, undefined, Infinity] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assert(Object.is(res[0].i, null), "null should yield strictly null");
@@ -33,8 +28,7 @@ test("4. Strict null and undefined yield null (Object.is check)", () => {
     assertEqual(res[2].i, true, "Infinity is infinite");
 });
 
-/** 5. All-null column preserves null output */
-test("5. All-null column preserves null output", () => {
+test("All-null column preserves null output", () => {
     const df = $df.dataFrame({ a: [null, null, null] as (number | null)[] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
@@ -42,22 +36,19 @@ test("5. All-null column preserves null output", () => {
     }
 });
 
-/** 6. Non-numeric coercion guards (strings, booleans, invalid Date) */
-test("6. Non-numeric coercion guards (strings, booleans, invalid Date)", () => {
+test("Non-numeric coercion guards (strings, booleans, invalid Date)", () => {
     const df = $df.dataFrame({ a: ["Infinity", "", true, false, new Date("invalid")] as any[] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, false, false, false], "non-numeric values are not infinite");
 });
 
-/** 7. BigInt inputs */
-test("7. BigInt inputs", () => {
+test("BigInt inputs", () => {
     const df = $df.dataFrame({ a: [0n, 42n, -100n] as any[] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, false], "BigInt values are not infinite");
 });
 
-/** 8. Sparse array holes treated as null */
-test("8. Sparse array holes treated as null", () => {
+test("Sparse array holes treated as null", () => {
     const a: (number | null)[] = new Array(3);
     a[0] = 5;
     a[2] = -Infinity;
@@ -68,32 +59,28 @@ test("8. Sparse array holes treated as null", () => {
     assertEqual(res[2].i, true, "sparse index 2");
 });
 
-/** 9. TypedArray Int32Array input */
-test("9. TypedArray Int32Array input", () => {
+test("TypedArray Int32Array input", () => {
     const a = new Int32Array([-5, 0, 5]);
     const df = $df.dataFrame({ a });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, false], "Int32Array");
 });
 
-/** 10. TypedArray Float64Array input */
-test("10. TypedArray Float64Array input", () => {
+test("TypedArray Float64Array input", () => {
     const a = new Float64Array([1.5, NaN, Infinity, -Infinity]);
     const df = $df.dataFrame({ a });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, true, true], "Float64Array");
 });
 
-/** 11. TypedArray Float32Array input */
-test("11. TypedArray Float32Array input", () => {
+test("TypedArray Float32Array input", () => {
     const a = new Float32Array([2.5, NaN, Infinity, -Infinity]);
     const df = $df.dataFrame({ a });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, false, true, true], "Float32Array");
 });
 
-/** 12. TypedArray subarray with non-zero byteOffset and full backing buffer immutability */
-test("12. TypedArray subarray with non-zero byteOffset and full backing buffer immutability", () => {
+test("TypedArray subarray with non-zero byteOffset and full backing buffer immutability", () => {
     const backing = new Float64Array([99, 1.0, Infinity, 88]);
     const sub = backing.subarray(1, 3);
     assert(sub.byteOffset > 0, "sub should have non-zero byteOffset");
@@ -103,39 +90,34 @@ test("12. TypedArray subarray with non-zero byteOffset and full backing buffer i
     assertDeepEqual(backing, [99, 1.0, Infinity, 88], "backing buffer unchanged");
 });
 
-/** 13. 0-row DataFrame schema check (Boolean) */
-test("13. 0-row DataFrame schema check (Boolean)", () => {
+test("0-row DataFrame schema check (Boolean)", () => {
     const df = $df.dataFrame({ a: [] as number[] }, { a: DataTypeRegistry.Float64 });
     const out = df.select($df.col("a").isInfinite().alias("i"));
     assertEqual(out.height, 0, "0-row height");
     assertEqual(out.schema.i, DataTypeRegistry.Boolean, "0-row schema should be Boolean");
 });
 
-/** 14. 1-row DataFrame */
-test("14. 1-row DataFrame", () => {
+test("1-row DataFrame", () => {
     const df = $df.dataFrame({ a: [-Infinity] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertEqual(res.length, 1, "1-row height");
     assertEqual(res[0].i, true, "1-row value");
 });
 
-/** 15. df.slice(start, end) end-exclusive */
-test("15. df.slice(start, end) end-exclusive", () => {
+test("df.slice(start, end) end-exclusive", () => {
     const df = $df.dataFrame({ a: [1, Infinity, 2, -Infinity] });
     const res = df.slice(1, 3).select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [true, false], "slice(1, 3) end-exclusive");
 });
 
-/** 16. Empty filter() result preserves schema */
-test("16. Empty filter() result preserves schema", () => {
+test("Empty filter() result preserves schema", () => {
     const df = $df.dataFrame({ a: [1, Infinity] });
     const out = df.filter($df.col("a").lt(-1e9)).select($df.col("a").isInfinite().alias("i"));
     assertEqual(out.height, 0, "empty filter height");
     assertEqual(out.schema.i, DataTypeRegistry.Boolean, "empty filter schema");
 });
 
-/** 17. Interleaved and null-key groupBy().agg() */
-test("17. Interleaved and null-key groupBy().agg()", () => {
+test("Interleaved and null-key groupBy().agg()", () => {
     const df = $df.dataFrame({
         g: ["x", null, "y", "x", null, "y"],
         a: [1, NaN, 5, Infinity, -Infinity, 6],
@@ -150,8 +132,7 @@ test("17. Interleaved and null-key groupBy().agg()", () => {
     assertEqual(byKey.get(null), true, "group null");
 });
 
-/** 18. Window function .any().over("g") with interleaved and null keys */
-test("18. Window function .any().over(\"g\") with interleaved and null keys", () => {
+test("Window function .any().over(\"g\") with interleaved and null keys", () => {
     const df = $df.dataFrame({
         g: ["x", null, "y", "x", null, "y"],
         a: [1, NaN, 5, Infinity, -Infinity, 6],
@@ -160,8 +141,7 @@ test("18. Window function .any().over(\"g\") with interleaved and null keys", ()
     assertDeepEqual(res.map((r) => r.w), [true, true, false, true, true, false], "any().over('g')");
 });
 
-/** 19. Multi-column window .over(["g1", "g2"]) */
-test("19. Multi-column window .over([\"g1\", \"g2\"])", () => {
+test("Multi-column window .over([\"g1\", \"g2\"])", () => {
     const df = $df.dataFrame({
         g1: ["a", "a", "b", "b"],
         g2: [1, 2, 1, 2],
@@ -171,8 +151,7 @@ test("19. Multi-column window .over([\"g1\", \"g2\"])", () => {
     assertDeepEqual(res.map((r) => r.w), [true, false, true, false], "multi-col over");
 });
 
-/** 20. Nested array evaluation with arr.eval() */
-test("20. Nested array evaluation with arr.eval()", () => {
+test("Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ a: [[1, Infinity, -Infinity, NaN, null], [], null] });
     const res = df.select($df.col("a").arr.eval($df.element().isInfinite()).alias("i")).toDicts() as any[];
     assertDeepEqual(res[0].i, [false, true, true, false, null], "arr.eval elements");
@@ -180,8 +159,7 @@ test("20. Nested array evaluation with arr.eval()", () => {
     assert(Object.is(res[2].i, null), "arr.eval null array");
 });
 
-/** 21. withColumns() overwrite and append */
-test("21. withColumns() overwrite and append", () => {
+test("withColumns() overwrite and append", () => {
     const df = $df.dataFrame({ a: [1, Infinity] });
     const appended = df.withColumns($df.col("a").isInfinite().alias("flag")).toDicts() as any[];
     assertDeepEqual(appended.map((r) => r.flag), [false, true], "withColumns append");
@@ -189,15 +167,13 @@ test("21. withColumns() overwrite and append", () => {
     assertDeepEqual(overwritten.map((r) => r.a), [false, true], "withColumns overwrite");
 });
 
-/** 22. Default unaliased column name matches source column */
-test("22. Default unaliased column name matches source column", () => {
+test("Default unaliased column name matches source column", () => {
     const df = $df.dataFrame({ a: [1, Infinity] });
     const out = df.select($df.col("a").isInfinite());
     assertEqual(out.columns[0], "a", "default unaliased name is 'a'");
 });
 
-/** 23. Missing column error cites "missing_lhs" */
-test("23. Missing column error cites \"missing_lhs\"", () => {
+test("Missing column error cites \"missing_lhs\"", () => {
     const df = $df.dataFrame({ a: [1, 2] });
     let msg = "";
     try {
@@ -208,8 +184,7 @@ test("23. Missing column error cites \"missing_lhs\"", () => {
     assert(msg.includes("missing_lhs"), `expected error citing 'missing_lhs', got: ${msg}`);
 });
 
-/** 24. Cross-DF expression reuse */
-test("24. Cross-DF expression reuse", () => {
+test("Cross-DF expression reuse", () => {
     const expr = $df.col("a").isInfinite().alias("i");
     const df1 = $df.dataFrame({ a: [1] });
     const df2 = $df.dataFrame({ a: [Infinity] });
@@ -217,8 +192,7 @@ test("24. Cross-DF expression reuse", () => {
     assertEqual((df2.select(expr).toDicts() as any[])[0].i, true, "reuse on df2");
 });
 
-/** 25. Materialized source immutability */
-test("25. Materialized source immutability", () => {
+test("Materialized source immutability", () => {
     const src = [1, Infinity, NaN];
     const df = $df.dataFrame({ a: src });
     const _res = df.select($df.col("a").isInfinite().alias("i")).toDicts();
@@ -227,8 +201,7 @@ test("25. Materialized source immutability", () => {
     assert(Number.isNaN(src[2]), "src[2] still NaN");
 });
 
-/** 26. Full 10,000-row loop */
-test("26. Full 10,000-row loop", () => {
+test("Full 10,000-row loop", () => {
     const n = 10_000;
     const a = new Float64Array(n);
     for (let i = 0; i < n; i++) {
@@ -245,8 +218,7 @@ test("26. Full 10,000-row loop", () => {
     }
 });
 
-/** 27. BigInt double-overflow, extra coercion guards, numeric boundaries, 1-row/all-true/all-false, and sparse holes */
-test("27. BigInt double-overflow, extra coercion guards, numeric boundaries, 1-row/all-true/all-false, and sparse holes", () => {
+test("BigInt double-overflow, extra coercion guards, numeric boundaries, 1-row/all-true/all-false, and sparse holes", () => {
     // Number(10n ** 400n) === Infinity; must still return false for BigInt
     const bigRes = $df.dataFrame({ a: [10n ** 400n, -(10n ** 400n), null] as any[] }, { a: DataTypeRegistry.Object })
         .select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
@@ -299,8 +271,7 @@ test("27. BigInt double-overflow, extra coercion guards, numeric boundaries, 1-r
     }
 });
 
-/** 28. TypedArray extremes, IEEE 754 bit patterns, Float32 overflow/subarray, and empty non-zero-offset subarray */
-test("28. TypedArray extremes, IEEE 754 bit patterns, Float32 overflow/subarray, and empty non-zero-offset subarray", () => {
+test("TypedArray extremes, IEEE 754 bit patterns, Float32 overflow/subarray, and empty non-zero-offset subarray", () => {
     const i32 = new Int32Array([-2147483648, 2147483647, 0]);
     assertDeepEqual(
         ($df.dataFrame({ a: i32 }, { a: DataTypeRegistry.Int32 }).select($df.col("a").isInfinite().alias("i")).toDicts() as any[]).map((r) => r.i),
@@ -369,8 +340,7 @@ test("28. TypedArray extremes, IEEE 754 bit patterns, Float32 overflow/subarray,
     assertEqual(emptyOut.schema.i, DataTypeRegistry.Boolean, "empty subarray schema is Boolean");
 });
 
-/** 29. slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN/Infinity */
-test("29. slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN/Infinity", () => {
+test("slice() edge cases: empty slice, Float64Array slice, and mixed null/undefined/NaN/Infinity", () => {
     const emptySlice = $df.dataFrame({ a: [1, Infinity, 2] }).slice(2, 2).select($df.col("a").isInfinite().alias("i"));
     assertEqual(emptySlice.height, 0, "empty slice height");
     assertEqual(emptySlice.schema.i, DataTypeRegistry.Boolean, "empty slice schema is Boolean");
@@ -390,8 +360,7 @@ test("29. slice() edge cases: empty slice, Float64Array slice, and mixed null/un
     assert(Object.is(mixedRes[3].i, false), "slice row 3 NaN");
 });
 
-/** 30. Non-empty filter(), sort(), and isInfinite() as a filter() predicate */
-test("30. Non-empty filter(), sort(), and isInfinite() as a filter() predicate", () => {
+test("Non-empty filter(), sort(), and isInfinite() as a filter() predicate", () => {
     const dfFiltered = $df.dataFrame({
         k: [10, 1, 20, 2, 30, 40],
         a: [Infinity, 1, null, -Infinity, NaN, 5],
@@ -418,8 +387,7 @@ test("30. Non-empty filter(), sort(), and isInfinite() as a filter() predicate",
     assert(Object.is(sortRes[4].i, false), "sorted row 4 finite");
 });
 
-/** 31. Direct unaggregated over(), multi-row/null-key multi-col over(), groupBy().agg(), slice+over, and 0-row windows */
-test("31. Direct unaggregated over(), multi-row/null-key multi-col over(), groupBy().agg(), slice+over, and 0-row windows", () => {
+test("Direct unaggregated over(), multi-row/null-key multi-col over(), groupBy().agg(), slice+over, and 0-row windows", () => {
     const df = $df.dataFrame({
         g: ["x", null, "y", "x", null, "y"],
         a: [1, NaN, 5, Infinity, -Infinity, null],
@@ -458,8 +426,7 @@ test("31. Direct unaggregated over(), multi-row/null-key multi-col over(), group
     assertEqual(dfEmpty.groupBy("g").agg($df.col("a").isInfinite().alias("i")).height, 0, "0-row groupBy height");
 });
 
-/** 32. arr.eval() cross-row isolation and inner undefined / non-numeric string values */
-test("32. arr.eval() cross-row isolation and inner undefined / non-numeric string values", () => {
+test("arr.eval() cross-row isolation and inner undefined / non-numeric string values", () => {
     const df = $df.dataFrame({
         a: [[1, 2], [Infinity, 1], [1, -Infinity], [undefined, "Infinity", NaN, null], [], [1]],
     }, { a: DataTypeRegistry.Object });
@@ -471,8 +438,7 @@ test("32. arr.eval() cross-row isolation and inner undefined / non-numeric strin
     );
 });
 
-/** 33. Multi-expression isolation, original-column/schema checks, unaliased values, and three-valued .not() */
-test("33. Multi-expression isolation, original-column/schema checks, unaliased values, and three-valued .not()", () => {
+test("Multi-expression isolation, original-column/schema checks, unaliased values, and three-valued .not()", () => {
     const dfMulti = $df.dataFrame({ a: [Infinity, 1, null], b: [NaN, -Infinity, Infinity] });
     const multiOut = dfMulti.select([
         $df.col("a").isInfinite().alias("ia"),
@@ -515,8 +481,7 @@ test("33. Multi-expression isolation, original-column/schema checks, unaliased v
     }
 });
 
-/** 34. Cross-DF expression reuse across heterogeneous column types */
-test("34. Cross-DF expression reuse across heterogeneous column types", () => {
+test("Cross-DF expression reuse across heterogeneous column types", () => {
     const expr = $df.col("a").isInfinite().alias("i");
     assertDeepEqual(($df.dataFrame({ a: new Int32Array([1, 2]) }, { a: DataTypeRegistry.Int32 }).select(expr).toDicts() as any[]).map((r) => r.i), [false, false], "reuse Int32");
     assertDeepEqual(($df.dataFrame({ a: new Float64Array([Infinity, 0]) }, { a: DataTypeRegistry.Float64 }).select(expr).toDicts() as any[]).map((r) => r.i), [true, false], "reuse Float64");
@@ -528,8 +493,7 @@ test("34. Cross-DF expression reuse across heterogeneous column types", () => {
     assertEqual(emptyOut.schema.i, DataTypeRegistry.Boolean, "reuse 0-row schema is Boolean");
 });
 
-/** 35. Source result and DataFrame immutability check */
-test("35. Source result and DataFrame immutability check", () => {
+test("Source result and DataFrame immutability check", () => {
     const df = $df.dataFrame({ a: [1, Infinity, NaN] });
     const res = df.select($df.col("a").isInfinite().alias("i")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.i), [false, true, false], "isInfinite result");
@@ -539,8 +503,7 @@ test("35. Source result and DataFrame immutability check", () => {
     assert(Number.isNaN(after[2]), "df[2] still NaN");
 });
 
-/** 36. 10,000-row tail-infinity and mixed nullable plain-array word-boundary checks */
-test("36. 10,000-row tail-infinity and mixed nullable plain-array word-boundary checks", () => {
+test("10,000-row tail-infinity and mixed nullable plain-array word-boundary checks", () => {
     const N = 10_000;
     const onlyLast = new Float64Array(N).fill(1);
     onlyLast[N - 1] = -Infinity;
@@ -572,4 +535,3 @@ test("36. 10,000-row tail-infinity and mixed nullable plain-array word-boundary 
     }
 });
 
-console.log("columnExpressions/mixins/standardExpr/isInfinite.test.ts passed!");

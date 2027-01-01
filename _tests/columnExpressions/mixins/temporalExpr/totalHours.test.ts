@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/totalHours.test.ts...");
 
-/** 1. totalHours */
-test("1. totalHours", () => {
+test("totalHours", () => {
     const df = $df.dataFrame([
         { dur: 3600000 },
         { dur: -3600000 },
@@ -17,8 +15,7 @@ test("1. totalHours", () => {
     if (res[2].h !== null) throw new Error("Expected null");
 });
 
-/** 2. null and undefined values */
-test("2. null and undefined values", () => {
+test("null and undefined values", () => {
     const df = $df.dataFrame([
         { dur: null },
         { dur: undefined }
@@ -29,8 +26,7 @@ test("2. null and undefined values", () => {
     if (res[1].h !== null) throw new Error(`Expected null for undefined, got ${res[1].h}`);
 });
 
-/** 3. zero and fractional hours */
-test("3. zero and fractional hours", () => {
+test("zero and fractional hours", () => {
     const df = $df.dataFrame([
         { dur: 0 },
         { dur: 1800000 },
@@ -43,8 +39,7 @@ test("3. zero and fractional hours", () => {
     if (res[2].h !== -1.5) throw new Error(`Expected -1.5, got ${res[2].h}`);
 });
 
-/** 4. full day and negative durations */
-test("4. full day and negative durations", () => {
+test("full day and negative durations", () => {
     const df = $df.dataFrame([
         { dur: 86400000 },
         { dur: -86400000 }
@@ -55,15 +50,13 @@ test("4. full day and negative durations", () => {
     if (res[1].h !== -24) throw new Error(`Expected -24, got ${res[1].h}`);
 });
 
-/** 5. empty 0-row DataFrame */
-test("5. empty 0-row DataFrame", () => {
+test("empty 0-row DataFrame", () => {
     const df = $df.dataFrame([], { dur: $df.Float64 });
     const res = df.select([$df.col("dur").dt.totalHours().alias("h")]).toDicts() as any[];
     if (res.length !== 0) throw new Error(`Expected 0 rows, got ${res.length}`);
 });
 
-/** 6. all-null column */
-test("6. all-null column", () => {
+test("all-null column", () => {
     const df = $df.dataFrame([
         { dur: null },
         { dur: null },
@@ -77,8 +70,7 @@ test("6. all-null column", () => {
     }
 });
 
-/** 7. mixed valid and null rows */
-test("7. mixed valid and null rows", () => {
+test("mixed valid and null rows", () => {
     const df = $df.dataFrame([
         { dur: 7200000 },
         { dur: null },
@@ -93,8 +85,7 @@ test("7. mixed valid and null rows", () => {
     if (res[3].h !== null) throw new Error(`Expected null, got ${res[3].h}`);
 });
 
-/** 8. chaining with alias and withColumns */
-test("8. chaining with alias and withColumns", () => {
+test("chaining with alias and withColumns", () => {
     const df = $df.dataFrame([
         { dur: 3600000 },
         { dur: 10800000 }

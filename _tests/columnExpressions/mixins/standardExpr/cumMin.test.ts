@@ -1,52 +1,44 @@
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/cumMin.test.ts...");
 
-/** 1. Basic decreasing values */
-test("1. Basic decreasing values", () => {
+test("Basic decreasing values", () => {
     const df = $df.dataFrame({ val: [5, 4, 3, 2, 1] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [5, 4, 3, 2, 1], "cumMin on decreasing values");
 });
 
-/** 2. Basic increasing values */
-test("2. Basic increasing values", () => {
+test("Basic increasing values", () => {
     const df = $df.dataFrame({ val: [1, 2, 3, 4, 5] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [1, 1, 1, 1, 1], "cumMin on increasing values");
 });
 
-/** 3. Constant values */
-test("3. Constant values", () => {
+test("Constant values", () => {
     const df = $df.dataFrame({ val: [7, 7, 7, 7] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [7, 7, 7, 7], "cumMin on constant values");
 });
 
-/** 4. Alternating values */
-test("4. Alternating values", () => {
+test("Alternating values", () => {
     const df = $df.dataFrame({ val: [50, 10, 20, 5, 30] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [50, 10, 10, 5, 5], "cumMin on alternating values");
 });
 
-/** 5. Reverse cumulative min (reverse: true) */
-test("5. Reverse cumulative min (reverse: true)", () => {
+test("Reverse cumulative min (reverse: true)", () => {
     const df = $df.dataFrame({ val: [50, 10, 40, 20, 35] });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [10, 10, 20, 20, 35], "cumMin(true) computes suffix min");
 });
 
-/** 6. Negative numbers */
-test("6. Negative numbers", () => {
+test("Negative numbers", () => {
     const df = $df.dataFrame({ val: [-5, -10, -2, -20] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [-5, -10, -10, -20], "cumMin on negative numbers");
 });
 
-/** 7. Signed zero (-0 vs 0) with Float64Array */
-test("7. Signed zero (-0 vs 0) with Float64Array", () => {
+test("Signed zero (-0 vs 0) with Float64Array", () => {
     const df = $df.dataFrame({ val: new Float64Array([0, -0, 0]) });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assert(Object.is(res[0].c, 0), "first 0 stays 0");
@@ -54,8 +46,7 @@ test("7. Signed zero (-0 vs 0) with Float64Array", () => {
     assert(Object.is(res[2].c, 0), "third remains 0");
 });
 
-/** 8. NaN behavior (leading NaN sticks; internal NaN after valid is ignored) */
-test("8. NaN behavior (leading NaN sticks; internal NaN after valid is ignored)", () => {
+test("NaN behavior (leading NaN sticks; internal NaN after valid is ignored)", () => {
     const df1 = $df.dataFrame({ val: [NaN, 5, 1] });
     const res1 = df1.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assert(Number.isNaN(res1[0].c), "leading NaN stays NaN at 0");
@@ -67,36 +58,31 @@ test("8. NaN behavior (leading NaN sticks; internal NaN after valid is ignored)"
     assertDeepEqual(res2.map((r) => r.c), [5, 5, 1], "internal NaN after valid is ignored");
 });
 
-/** 9. Infinity and -Infinity */
-test("9. Infinity and -Infinity", () => {
+test("Infinity and -Infinity", () => {
     const df = $df.dataFrame({ val: [Infinity, 100, 0, -Infinity, -999] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [Infinity, 100, 0, -Infinity, -Infinity], "cumMin handles Infinity and -Infinity");
 });
 
-/** 10. Leading, internal, and trailing null and undefined */
-test("10. Leading, internal, and trailing null and undefined", () => {
+test("Leading, internal, and trailing null and undefined", () => {
     const df = $df.dataFrame({ val: [null, undefined, 5, null, 8, undefined, 2, null, undefined] as (number | null | undefined)[] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [null, null, 5, 5, 5, 5, 2, 2, 2], "cumMin skips null/undefined and carries forward");
 });
 
-/** 11. All-null and all-undefined columns */
-test("11. All-null and all-undefined columns", () => {
+test("All-null and all-undefined columns", () => {
     const df = $df.dataFrame({ val: [null, undefined, null] as (number | null | undefined)[] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [null, null, null], "all-null column produces all nulls");
 });
 
-/** 12. String values (lexicographical comparison) */
-test("12. String values (lexicographical comparison)", () => {
+test("String values (lexicographical comparison)", () => {
     const df = $df.dataFrame({ val: ["c", "d", "a", "b"] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), ["c", "c", "a", "a"], "cumMin works lexicographically on strings");
 });
 
-/** 13. Date values */
-test("13. Date values", () => {
+test("Date values", () => {
     const d1 = new Date("2024-06-01T00:00:00Z");
     const d2 = new Date("2024-01-01T00:00:00Z");
     const d3 = new Date("2024-03-01T00:00:00Z");
@@ -107,47 +93,41 @@ test("13. Date values", () => {
     assertEqual(res[2].c.getTime(), d2.getTime(), "date cumMin row 2");
 });
 
-/** 14. BigInt values */
-test("14. BigInt values", () => {
+test("BigInt values", () => {
     const df = $df.dataFrame({ val: [50n, 30n, 40n, 10n] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [50n, 30n, 30n, 10n], "cumMin works on BigInt values");
 });
 
-/** 15. Sparse array with holes */
-test("15. Sparse array with holes", () => {
+test("Sparse array with holes", () => {
     const arr: (number | null | undefined)[] = [1, , 3, , 7];
     const df = $df.dataFrame({ val: arr });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [1, 1, 1, 1, 1], "cumMin handles sparse array with holes");
 });
 
-/** 16. TypedArray: Int32Array */
-test("16. TypedArray: Int32Array", () => {
+test("TypedArray: Int32Array", () => {
     const ta = new Int32Array([4, 9, 1, 2]);
     const df = $df.dataFrame({ val: ta });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [4, 4, 1, 1], "cumMin works on Int32Array");
 });
 
-/** 17. TypedArray: Float64Array */
-test("17. TypedArray: Float64Array", () => {
+test("TypedArray: Float64Array", () => {
     const ta = new Float64Array([5.75, 3.25, 4.0, 1.5]);
     const df = $df.dataFrame({ val: ta });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [5.75, 3.25, 3.25, 1.5], "cumMin works on Float64Array");
 });
 
-/** 18. TypedArray: Float32Array */
-test("18. TypedArray: Float32Array", () => {
+test("TypedArray: Float32Array", () => {
     const ta = new Float32Array([4.5, 5.0, 2.5, 3.0]);
     const df = $df.dataFrame({ val: ta });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [4.5, 4.5, 2.5, 2.5], "cumMin works on Float32Array");
 });
 
-/** 19. TypedArray subarray with non-zero byteOffset and backing buffer immutability */
-test("19. TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
+test("TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
     const base = new Int32Array([-100, 8, 2, 5, -200]);
     const snapshot = Array.from(base);
     const sub = base.subarray(1, 4);
@@ -158,37 +138,32 @@ test("19. TypedArray subarray with non-zero byteOffset and backing buffer immuta
     assertDeepEqual(Array.from(base), snapshot, "backing buffer remains unchanged");
 });
 
-/** 20. 0-row DataFrame schema check */
-test("20. 0-row DataFrame schema check", () => {
+test("0-row DataFrame schema check", () => {
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMin().alias("c")]);
     assertEqual(res.height, 0, "0-row result has height 0");
     assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row result yields Float64 schema");
 });
 
-/** 21. 1-row DataFrame */
-test("21. 1-row DataFrame", () => {
+test("1-row DataFrame", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [42], "1-row DataFrame cumMin");
 });
 
-/** 22. Slice before cumMin */
-test("22. Slice before cumMin", () => {
+test("Slice before cumMin", () => {
     const df = $df.dataFrame({ val: [-100, 9, 5, 8, 2, -200] }).slice(1, 5);
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [9, 5, 5, 2], "cumMin operates on sliced window");
 });
 
-/** 23. Empty filter result before cumMin */
-test("23. Empty filter result before cumMin", () => {
+test("Empty filter result before cumMin", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] }).filter($df.col("val").gt(100));
     const res = df.select([$df.col("val").cumMin().alias("c")]);
     assertEqual(res.height, 0, "empty filter yields 0-row cumMin result");
 });
 
-/** 24. Interleaved and null-key window .over("g") */
-test("24. Interleaved and null-key window .over(\"g\")", () => {
+test("Interleaved and null-key window .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["a", "b", "a", null, "b", null, "a"],
         val: [5, 2, 1, 7, 10, 3, 4],
@@ -197,8 +172,7 @@ test("24. Interleaved and null-key window .over(\"g\")", () => {
     assertDeepEqual(res.map((r) => r.c), [5, 2, 1, 7, 2, 3, 1], "over(g) preserves unsorted row positions");
 });
 
-/** 25. Multi-column window .over(["g1", "g2"]) */
-test("25. Multi-column window .over([\"g1\", \"g2\"])", () => {
+test("Multi-column window .over([\"g1\", \"g2\"])", () => {
     const df = $df.dataFrame({
         g1: ["a", "a", "a", "b"],
         g2: [1, 2, 1, 1],
@@ -208,15 +182,13 @@ test("25. Multi-column window .over([\"g1\", \"g2\"])", () => {
     assertDeepEqual(res.map((r) => r.c), [20, 10, 5, 30], "multi-column over cumMin with cross-combinations");
 });
 
-/** 26. Literal expression $df.lit() */
-test("26. Literal expression $df.lit()", () => {
+test("Literal expression $df.lit()", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     const res = df.withColumns($df.lit(7).cumMin().alias("c")).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [7, 7, 7], "cumMin on literal expression");
 });
 
-/** 27. withColumns() overwrite existing column */
-test("27. withColumns() overwrite existing column", () => {
+test("withColumns() overwrite existing column", () => {
     const df = $df.dataFrame({ val: [3, 4, 1, 2], other: ["a", "b", "c", "d"] });
     const res = df.withColumns($df.col("val").cumMin());
     assertDeepEqual(res.columns, ["val", "other"], "withColumns preserves column order on overwrite");
@@ -226,16 +198,14 @@ test("27. withColumns() overwrite existing column", () => {
     assertDeepEqual(appended.columns, ["val", "other", "cm"], "withColumns appends new column at end");
 });
 
-/** 28. Default unaliased column name */
-test("28. Default unaliased column name", () => {
+test("Default unaliased column name", () => {
     const df = $df.dataFrame({ val: [5, 2, 3] });
     const res = df.select([$df.col("val").cumMin()]);
     assertDeepEqual(res.columns, ["val"], "default unaliased name matches source column");
     assertDeepEqual((res.toDicts() as any[]).map((r) => r.val), [5, 2, 2], "default unaliased column values");
 });
 
-/** 29. Missing column throws error citing "missing" */
-test("29. Missing column throws error citing \"missing\"", () => {
+test("Missing column throws error citing \"missing\"", () => {
     const df = $df.dataFrame({ val: [1, 2, 3] });
     let threw = false;
     let msg = "";
@@ -249,8 +219,7 @@ test("29. Missing column throws error citing \"missing\"", () => {
     assert(msg.includes("missing"), `error message should cite "missing", got: ${msg}`);
 });
 
-/** 30. Cross-DF expression reuse */
-test("30. Cross-DF expression reuse", () => {
+test("Cross-DF expression reuse", () => {
     const expr = $df.col("val").cumMin().alias("c");
     const df1 = $df.dataFrame({ val: [3, 1, 2] });
     const df2 = $df.dataFrame({ val: [20, 10, 5] });
@@ -258,8 +227,7 @@ test("30. Cross-DF expression reuse", () => {
     assertDeepEqual((df2.select([expr]).toDicts() as any[]).map((r) => r.c), [20, 10, 5], "reused expr on df2");
 });
 
-/** 31. Source DataFrame immutability */
-test("31. Source DataFrame immutability", () => {
+test("Source DataFrame immutability", () => {
     const raw = [5, 2, 8, 1];
     const df = $df.dataFrame({ val: raw });
     const before = df.toDicts();
@@ -269,8 +237,7 @@ test("31. Source DataFrame immutability", () => {
     assertDeepEqual(raw, [5, 2, 8, 1], "caller original JS array is unchanged");
 });
 
-/** 32. 10,000-row full check */
-test("32. 10,000-row full check", () => {
+test("10,000-row full check", () => {
     const n = 10_000;
     const vals = new Array<number>(n);
     const expected = new Array<number>(n);
@@ -289,22 +256,19 @@ test("32. 10,000-row full check", () => {
     }
 });
 
-/** 33. reverse: true with leading, internal, and trailing nulls */
-test("33. reverse: true with leading, internal, and trailing nulls", () => {
+test("reverse: true with leading, internal, and trailing nulls", () => {
     const df = $df.dataFrame({ val: [null, 5, null, 2, 9, undefined] as (number | null | undefined)[] });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [2, 2, 2, 2, 9, null], "cumMin(true) handles nulls and steps up to 9");
 });
 
-/** 34. reverse: true with all-null column */
-test("34. reverse: true with all-null column", () => {
+test("reverse: true with all-null column", () => {
     const df = $df.dataFrame({ val: [null, undefined, null] as (number | null | undefined)[] });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [null, null, null], "cumMin(true) on all-null column");
 });
 
-/** 35. reverse: true with NaN */
-test("35. reverse: true with NaN", () => {
+test("reverse: true with NaN", () => {
     const df1 = $df.dataFrame({ val: [10, 5, NaN] });
     const res1 = df1.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertEqual(res1[0].c, 5, "trailing NaN ignored at 0 in reverse");
@@ -318,15 +282,13 @@ test("35. reverse: true with NaN", () => {
     assertEqual(res2[2].c, 5, "internal NaN row 2 in reverse");
 });
 
-/** 36. reverse: true with Infinity and -Infinity */
-test("36. reverse: true with Infinity and -Infinity", () => {
+test("reverse: true with Infinity and -Infinity", () => {
     const df = $df.dataFrame({ val: [-999, -Infinity, 0, 100, Infinity] });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [-Infinity, -Infinity, 0, 100, Infinity], "cumMin(true) handles ±Infinity");
 });
 
-/** 37. reverse: true with signed zero (-0 vs 0) */
-test("37. reverse: true with signed zero (-0 vs 0)", () => {
+test("reverse: true with signed zero (-0 vs 0)", () => {
     const df = $df.dataFrame({ val: new Float64Array([0, -0, 0]) });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assert(Object.is(res[0].c, 0), "reverse signed zero row 0");
@@ -334,8 +296,7 @@ test("37. reverse: true with signed zero (-0 vs 0)", () => {
     assert(Object.is(res[2].c, 0), "reverse signed zero row 2");
 });
 
-/** 38. reverse: true with TypedArray subarray */
-test("38. reverse: true with TypedArray subarray", () => {
+test("reverse: true with TypedArray subarray", () => {
     const base = new Int32Array([-100, 8, 2, 5, -200]);
     const snapshot = Array.from(base);
     const sub = base.subarray(1, 4);
@@ -346,8 +307,7 @@ test("38. reverse: true with TypedArray subarray", () => {
     assertDeepEqual(Array.from(base), snapshot, "backing buffer remains unchanged in reverse");
 });
 
-/** 39. reverse: true with .over("g") */
-test("39. reverse: true with .over(\"g\")", () => {
+test("reverse: true with .over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["a", "b", "a", null, "b", null, "a"],
         val: [5, 2, 1, 7, 10, 3, 4],
@@ -356,44 +316,38 @@ test("39. reverse: true with .over(\"g\")", () => {
     assertDeepEqual(res.map((r) => r.c), [1, 2, 1, 3, 10, 3, 4], "cumMin(true).over(g) preserves row positions");
 });
 
-/** 40. reverse: true on 0-row Datse testsaFrame */
-test("40. reverse: true on 0-row Datse testsaFrame", () => {
+test("reverse: true on 0-row Datse testsaFrame", () => {
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]);
     assertEqual(res.height, 0, "0-row reverse result has height 0");
     assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Float64.name, "0-row reverse result schema");
 });
 
-/** 41. reverse: true on 1-row DataFrame */
-test("41. reverse: true on 1-row DataFrame", () => {
+test("reverse: true on 1-row DataFrame", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [42], "1-row DataFrame cumMin(true)");
 });
 
-/** 42. reverse: true after slice() */
-test("42. reverse: true after slice()", () => {
+test("reverse: true after slice()", () => {
     const df = $df.dataFrame({ val: [-100, 9, 2, 8, 5, -200] }).slice(1, 5);
     const res = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [2, 2, 5, 5], "cumMin(true) operates on sliced window");
 });
 
-/** 43. Explicit reverse: false */
-test("43. Explicit reverse: false", () => {
+test("Explicit reverse: false", () => {
     const df = $df.dataFrame({ val: [50, 10, 40, 20, 35] });
     const res = df.select([$df.col("val").cumMin(false).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [50, 10, 10, 10, 10], "cumMin(false) computes prefix min");
 });
 
-/** 44. Boolean column */
-test("44. Boolean column", () => {
+test("Boolean column", () => {
     const df = $df.dataFrame({ val: [true, true, false, true, false] });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [true, true, false, false, false], "cumMin on boolean column");
 });
 
-/** 45. Invalid Date */
-test("45. Invalid Date", () => {
+test("Invalid Date", () => {
     const valid = new Date("2024-01-01T00:00:00Z");
     const invalid = new Date(NaN);
     const df = $df.dataFrame({ val: [valid, invalid, new Date("2024-06-01T00:00:00Z")] });
@@ -403,8 +357,7 @@ test("45. Invalid Date", () => {
     assertEqual(res[2].c.getTime(), valid.getTime(), "later valid date keeps min");
 });
 
-/** 46. TypedArray: Uint8Array and Int16Array */
-test("46. TypedArray: Uint8Array and Int16Array", () => {
+test("TypedArray: Uint8Array and Int16Array", () => {
     const dfU8 = $df.dataFrame({ val: new Uint8Array([7, 3, 9, 1]) });
     const resU8 = dfU8.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(resU8.map((r) => r.c), [7, 3, 3, 1], "cumMin on Uint8Array");
@@ -414,23 +367,20 @@ test("46. TypedArray: Uint8Array and Int16Array", () => {
     assertDeepEqual(resI16.map((r) => r.c), [-2, -5, -5, -10], "cumMin on Int16Array");
 });
 
-/** 47. Empty Float64Array(0) */
-test("47. Empty Float64Array(0)", () => {
+test("Empty Float64Array(0)", () => {
     const df = $df.dataFrame({ val: new Float64Array(0) });
     const res = df.select([$df.col("val").cumMin().alias("c")]);
     assertEqual(res.height, 0, "empty Float64Array yields 0 rows");
     assertEqual((res.schema as Record<string, any>).c?.name, DataTypeRegistry.Utf8.name, "empty Float64Array schema");
 });
 
-/** 48. Non-empty filter() before cumMin */
-test("48. Non-empty filter() before cumMin", () => {
+test("Non-empty filter() before cumMin", () => {
     const df = $df.dataFrame({ val: [10, 2, 8, 1, 9] }).filter($df.col("val").gt(3));
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [10, 8, 8], "cumMin on non-empty filtered DataFrame");
 });
 
-/** 49. Chaining: cumMin().cumMax() and cumMin().add(1) */
-test("49. Chaining: cumMin().cumMax() and cumMin().add(1)", () => {
+test("Chaining: cumMin().cumMax() and cumMin().add(1)", () => {
     const df = $df.dataFrame({ val: [5, 2, 8, 1, 3] });
     const res1 = df.select([$df.col("val").cumMin().cumMax().alias("c")]).toDicts() as any[];
     assertDeepEqual(res1.map((r) => r.c), [5, 5, 5, 5, 5], "cumMin().cumMax() composes both window steps");
@@ -439,8 +389,7 @@ test("49. Chaining: cumMin().cumMax() and cumMin().add(1)", () => {
     assertDeepEqual(res2.map((r) => r.c), [6, 3, 3, 2, 2], "cumMin().add(1)");
 });
 
-/** 50. Schema checks on non-empty typed columns */
-test("50. Schema checks on non-empty typed columns", () => {
+test("Schema checks on non-empty typed columns", () => {
     const df = $df.dataFrame({
         f: new Float64Array([1, 2, 3]),
         s: ["a", "b", "c"],
@@ -457,8 +406,7 @@ test("50. Schema checks on non-empty typed columns", () => {
     assertEqual(schema.cb?.name, DataTypeRegistry.Boolean.name, "Boolean schema preserved");
 });
 
-/** 51. Leading Invalid Date */
-test("51. Leading Invalid Date", () => {
+test("Leading Invalid Date", () => {
     const d1 = new Date("2024-06-01T00:00:00Z");
     const d2 = new Date("2024-01-01T00:00:00Z");
     const df = $df.dataFrame({ val: [new Date(NaN), d1, d2] });
@@ -468,8 +416,7 @@ test("51. Leading Invalid Date", () => {
     assert(Number.isNaN(res[2].c.getTime()), "leading Invalid Date sticks at 2");
 });
 
-/** 52. All-NaN forward & reverse */
-test("52. All-NaN forward & reverse", () => {
+test("All-NaN forward & reverse", () => {
     const df = $df.dataFrame({ val: [NaN, NaN, NaN] });
     const resFwd = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     const resRev = df.select([$df.col("val").cumMin(true).alias("c")]).toDicts() as any[];
@@ -479,8 +426,7 @@ test("52. All-NaN forward & reverse", () => {
     }
 });
 
-/** 53. Negative numbers with -0 */
-test("53. Negative numbers with -0", () => {
+test("Negative numbers with -0", () => {
     const df = $df.dataFrame({ val: new Float64Array([-5, -0, -2]) });
     const res = df.select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assert(Object.is(res[0].c, -5), "row 0 is -5");
@@ -488,8 +434,7 @@ test("53. Negative numbers with -0", () => {
     assert(Object.is(res[2].c, -5), "row 2 is -5");
 });
 
-/** 54. Sparse array at index 0 & after a peak */
-test("54. Sparse array at index 0 & after a peak", () => {
+test("Sparse array at index 0 & after a peak", () => {
     const a1: (number | null | undefined)[] = [, 3, 7];
     const r1 = $df.dataFrame({ val: a1 }).select([$df.col("val").cumMin().alias("c")]).toDicts() as any[];
     assertDeepEqual(r1.map((r) => r.c), [null, 3, 3], "sparse array hole at index 0");
@@ -499,15 +444,13 @@ test("54. Sparse array at index 0 & after a peak", () => {
     assertDeepEqual(r2.map((r) => r.c), [5, 5, 3], "sparse array hole after a peak");
 });
 
-/** 55. .arr.eval($df.element().cumMin()) including [] and outer null */
-test("55. .arr.eval($df.element().cumMin()) including [] and outer null", () => {
+test(".arr.eval($df.element().cumMin()) including [] and outer null", () => {
     const df = $df.dataFrame({ a: [[3, 1, 2], [], null, [5, 8, 2]] as ((number[] | null)[]) });
     const res = df.select([$df.col("a").arr.eval($df.element().cumMin()).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map((r) => r.c), [[3, 1, 1], [], null, [5, 5, 2]], "arr.eval cumMin");
 });
 
-/** 56. Empty slice(2, 2) and 0-row over("g") */
-test("56. Empty slice(2, 2) and 0-row over(\"g\")", () => {
+test("Empty slice(2, 2) and 0-row over(\"g\")", () => {
     const dfSliced = $df.dataFrame({ val: [1, 2, 3, 4] }).slice(2, 2);
     const resSliced = dfSliced.select([$df.col("val").cumMin().alias("c")]);
     assertEqual(resSliced.height, 0, "empty slice(2, 2) yields 0 rows");
@@ -517,8 +460,7 @@ test("56. Empty slice(2, 2) and 0-row over(\"g\")", () => {
     assertEqual(resOver.height, 0, "0-row over(g) yields 0 rows");
 });
 
-/** 57. Extended cross-DF reuse */
-test("57. Extended cross-DF reuse", () => {
+test("Extended cross-DF reuse", () => {
     const expr = $df.col("val").cumMin().alias("c");
     const r1 = $df.dataFrame({ val: [NaN, 5] }).select([expr]).toDicts() as any[];
     assert(Number.isNaN(r1[0].c) && Number.isNaN(r1[1].c), "cross-DF reuse step 1 [NaN, 5]");
@@ -533,12 +475,10 @@ test("57. Extended cross-DF reuse", () => {
     assertEqual(r4.height, 0, "cross-DF reuse step 4 0-row");
 });
 
-/** 58. Pre-alias preservation */
-test("58. Pre-alias preservation", () => {
+test("Pre-alias preservation", () => {
     const df = $df.dataFrame({ val: [5, 2, 3] });
     const res = df.select([$df.col("val").alias("x").cumMin()]);
     assertDeepEqual(res.columns, ["x"], "pre-alias name preserved after cumMin()");
     assertDeepEqual((res.toDicts() as any[]).map((r) => r.x), [5, 2, 2], "pre-alias values correct");
 });
 
-console.log("columnExpressions/mixins/standardExpr/cumMin.test.ts passed!");

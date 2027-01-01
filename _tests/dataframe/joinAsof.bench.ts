@@ -1,11 +1,9 @@
 import { DataFrame } from "df-script";
 import { benchCompare } from "../benchHelper";
 
-console.log("Running dataframe/joinAsof.bench.ts...");
 
 const TRADES_COUNT = 50_000;
 const QUOTES_COUNT = 50_000;
-console.log(`Generating timeseries (Trades: ${TRADES_COUNT.toLocaleString()}, Quotes: ${QUOTES_COUNT.toLocaleString()})...`);
 
 const symbols = ["AAPL", "MSFT", "GOOGL", "AMZN"];
 
@@ -37,7 +35,7 @@ const dfTrades = new DataFrame({ time: tradeTimes, symbol: tradeSymbols, price: 
 const dfQuotes = new DataFrame({ time: quoteTimes, symbol: quoteSymbols, bid: quoteBids });
 
 // Raw V8 Binary Search Helper for asof backward match
-function binarySearchBackward(arr: number[], target: number): number {
+function _binarySearchBackward(arr: number[], target: number): number {
     let low = 0;
     let high = arr.length - 1;
     let best = -1;
@@ -53,15 +51,13 @@ function binarySearchBackward(arr: number[], target: number): number {
     return best;
 }
 
-/** 1. Asof Join Backward without Partition (Global Time) */
-{
 benchCompare(
     "Asof Join Backward (Global Time, 50k rows)",
     // Raw V8 Baseline: binary search on quote times
     () => {
         const matches = new Array(TRADES_COUNT);
         for (let i = 0; i < TRADES_COUNT; i++) {
-            matches[i] = binarySearchBackward(quoteTimes, tradeTimes[i]);
+            matches[i] = _binarySearchBackward(quoteTimes, tradeTimes[i]);
         }
         return matches;
     },
@@ -70,10 +66,7 @@ benchCompare(
         return dfTrades.joinAsof(dfQuotes, { on: "time", strategy: "backward" });
     }
 );
-}
 
-/** 2. Asof Join Backward with Partition (by symbol) */
-{
 benchCompare(
     "Asof Join Backward (by symbol, 50k rows)",
     // Raw V8 Baseline: partition quotes by symbol, then binary search
@@ -92,7 +85,7 @@ benchCompare(
         const matches = new Array(TRADES_COUNT);
         for (let i = 0; i < TRADES_COUNT; i++) {
             const qTimes = symbolQuotes.get(tradeSymbols[i]);
-            matches[i] = qTimes ? binarySearchBackward(qTimes, tradeTimes[i]) : -1;
+            matches[i] = qTimes ? _binarySearchBackward(qTimes, tradeTimes[i]) : -1;
         }
         return matches;
     },
@@ -101,4 +94,3 @@ benchCompare(
         return dfTrades.joinAsof(dfQuotes, { on: "time", by: "symbol", strategy: "backward" });
     }
 );
-}

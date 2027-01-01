@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/hour.test.ts...");
 
-/** 1. hour */
-test("1. hour", () => {
+test("hour", () => {
     const df = $df.dataFrame([
         { ts: "2026-05-25T10:37:16.123Z" },
         { ts: "2026-06-01T00:00:00.000Z" },

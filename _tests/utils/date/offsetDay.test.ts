@@ -2,7 +2,6 @@ import { test } from "../../testHelper";
 import { offsetDay, createUTCDate } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
 
-console.log("Running utils/date/offsetDay.test.ts...");
 
 const mon = new Date("2026-05-18T10:00:00Z"); // Mon
 const tue = new Date("2026-05-19T10:00:00Z"); // Tue
@@ -12,8 +11,7 @@ const fri = new Date("2026-05-22T10:00:00Z"); // Fri
 const sat = new Date("2026-05-23T10:00:00Z"); // Sat
 const sun = new Date("2026-05-24T10:00:00Z"); // Sun
 
-/** 1. Parameter validation errors */
-test("1. Parameter validation errors", () => {
+test("Parameter validation errors", () => {
     const invalidOffsets: any[] = [1.5, -0.5, 3.14159, NaN, Infinity, -Infinity, null, undefined, "1", {}, [], true, false];
     for (const invN of invalidOffsets) {
         let caught = false;
@@ -26,8 +24,7 @@ test("1. Parameter validation errors", () => {
     }
 });
 
-/** 2. All 7 weekdays excluded error */
-test("2. All 7 weekdays excluded error", () => {
+test("All 7 weekdays excluded error", () => {
     let caughtAllExcluded = false;
     try {
         offsetDay(mon, 1, { excludeWeekdays: [0, 1, 2, 3, 4, 5, 6] });
@@ -37,15 +34,13 @@ test("2. All 7 weekdays excluded error", () => {
     if (!caughtAllExcluded) throw new Error("Expected all weekdays excluded to throw ComputeError");
 });
 
-/** 3. 12.2 Zero offset (n = 0) */
-test("3. 12.2 Zero offset (n = 0)", () => {
+test("12.2 Zero offset (n = 0)", () => {
     if (offsetDay(mon, 0) !== 0) throw new Error("Expected offsetDay(mon, 0) === 0");
     if (offsetDay(sat, 0) !== 0) throw new Error("Expected offsetDay(sat, 0) with no roll === 0");
     if (offsetDay(sat, 0, { excludeWeekdays: [0, 6] }) !== 0) throw new Error("Expected offsetDay(sat, 0) without roll === 0");
 });
 
-/** 4. Zero offset with roll forward on weekend */
-test("4. Zero offset with roll forward on weekend", () => {
+test("Zero offset with roll forward on weekend", () => {
     // Sat rolls forward to Mon (+2 days)
     if (offsetDay(sat, 0, { excludeWeekdays: [0, 6], roll: "forward" }) !== 2) {
         throw new Error(`Expected Sat roll forward n=0 to be 2, got ${offsetDay(sat, 0, { excludeWeekdays: [0, 6], roll: "forward" })}`);
@@ -56,8 +51,7 @@ test("4. Zero offset with roll forward on weekend", () => {
     }
 });
 
-/** 5. Zero offset with roll backward on weekend */
-test("5. Zero offset with roll backward on weekend", () => {
+test("Zero offset with roll backward on weekend", () => {
     // Sat rolls backward to Fri (-1 day)
     if (offsetDay(sat, 0, { excludeWeekdays: [0, 6], roll: "backward" }) !== -1) {
         throw new Error(`Expected Sat roll backward n=0 to be -1, got ${offsetDay(sat, 0, { excludeWeekdays: [0, 6], roll: "backward" })}`);
@@ -68,38 +62,33 @@ test("5. Zero offset with roll backward on weekend", () => {
     }
 });
 
-/** 6. Zero offset with roll forward on a midweek holiday */
-test("6. Zero offset with roll forward on a midweek holiday", () => {
+test("Zero offset with roll forward on a midweek holiday", () => {
     if (offsetDay(wed, 0, { holidays: ["2026-05-20"], roll: "forward" }) !== 1) {
         throw new Error(`Expected Wed holiday roll forward n=0 to be 1 (Thu), got ${offsetDay(wed, 0, { holidays: ["2026-05-20"], roll: "forward" })}`);
     }
 });
 
-/** 7. Zero offset with roll backward on a midweek holiday */
-test("7. Zero offset with roll backward on a midweek holiday", () => {
+test("Zero offset with roll backward on a midweek holiday", () => {
     if (offsetDay(wed, 0, { holidays: ["2026-05-20"], roll: "backward" }) !== -1) {
         throw new Error(`Expected Wed holiday roll backward n=0 to be -1 (Tue), got ${offsetDay(wed, 0, { holidays: ["2026-05-20"], roll: "backward" })}`);
     }
 });
 
-/** 8. Zero offset roll forward across holiday and weekend */
-test("8. Zero offset roll forward across holiday and weekend", () => {
+test("Zero offset roll forward across holiday and weekend", () => {
     // Roll across holiday + weekend: Friday is holiday, roll forward -> skips Sat, Sun to Mon (+3 days)
     if (offsetDay(fri, 0, { excludeWeekdays: [0, 6], holidays: ["2026-05-22"], roll: "forward" }) !== 3) {
         throw new Error(`Expected Fri holiday roll forward to be 3 (Mon), got ${offsetDay(fri, 0, { excludeWeekdays: [0, 6], holidays: ["2026-05-22"], roll: "forward" })}`);
     }
 });
 
-/** 9. Zero offset roll backward across holiday and weekend */
-test("9. Zero offset roll backward across holiday and weekend", () => {
+test("Zero offset roll backward across holiday and weekend", () => {
     // Monday is holiday, roll backward -> skips Sun, Sat to Fri (-3 days)
     if (offsetDay(mon, 0, { excludeWeekdays: [0, 6], holidays: ["2026-05-18"], roll: "backward" }) !== -3) {
         throw new Error(`Expected Mon holiday roll backward to be -3 (Fri), got ${offsetDay(mon, 0, { excludeWeekdays: [0, 6], holidays: ["2026-05-18"], roll: "backward" })}`);
     }
 });
 
-/** 10. roll: "raise" on weekend throws ComputeError */
-test("10. roll: \"raise\" on weekend throws ComputeError", () => {
+test("roll: \"raise\" on weekend throws ComputeError", () => {
     let caughtSatRaise = false;
     try {
         offsetDay(sat, 0, { excludeWeekdays: [0, 6], roll: "raise" });
@@ -109,8 +98,7 @@ test("10. roll: \"raise\" on weekend throws ComputeError", () => {
     if (!caughtSatRaise) throw new Error("Expected sat roll: raise to throw ComputeError");
 });
 
-/** 11. roll: "raise" on holiday throws ComputeError */
-test("11. roll: \"raise\" on holiday throws ComputeError", () => {
+test("roll: \"raise\" on holiday throws ComputeError", () => {
     let caughtHolidayRaise = false;
     try {
         offsetDay(wed, 1, { holidays: ["2026-05-20"], roll: "raise" });
@@ -120,15 +108,13 @@ test("11. roll: \"raise\" on holiday throws ComputeError", () => {
     if (!caughtHolidayRaise) throw new Error("Expected holiday roll: raise to throw ComputeError");
 });
 
-/** 12. roll: "raise" on a valid business day should NOT throw */
-test("12. roll: \"raise\" on a valid business day should NOT throw", () => {
+test("roll: \"raise\" on a valid business day should NOT throw", () => {
     if (offsetDay(mon, 1, { excludeWeekdays: [0, 6], roll: "raise" }) !== 1) {
         throw new Error("Expected roll: raise on Mon to succeed and return 1");
     }
 });
 
-/** 13. Default behavior (no exclusions specified) */
-test("13. Default behavior (no exclusions specified)", () => {
+test("Default behavior (no exclusions specified)", () => {
     for (let n = -10; n <= 10; n++) {
         if (offsetDay(mon, n) !== n) {
             throw new Error(`Expected default offsetDay(mon, ${n}) === ${n}, got ${offsetDay(mon, n)}`);
@@ -136,8 +122,7 @@ test("13. Default behavior (no exclusions specified)", () => {
     }
 });
 
-/** 14. Standard business week forward offsets (excludeWeekdays: [0, 6]) */
-test("14. Standard business week forward offsets (excludeWeekdays: [0, 6])", () => {
+test("Standard business week forward offsets (excludeWeekdays: [0, 6])", () => {
     // Mon -> Tue (1 bday = 1 cal day)
     if (offsetDay(mon, 1, { excludeWeekdays: [0, 6] }) !== 1) throw new Error("Mon + 1 bday !== 1");
     // Mon -> Wed (2 bday = 2 cal days)
@@ -158,8 +143,7 @@ test("14. Standard business week forward offsets (excludeWeekdays: [0, 6])", () 
     if (offsetDay(fri, 5, { excludeWeekdays: [0, 6] }) !== 7) throw new Error("Fri + 5 bday !== 7");
 });
 
-/** 15. Large forward offset (100 business days = 20 full weeks = 140 calendar days) */
-test("15. Large forward offset (100 business days = 20 full weeks = 140 calendar days)", () => {
+test("Large forward offset (100 business days = 20 full weeks = 140 calendar days)", () => {
     if (offsetDay(mon, 100, { excludeWeekdays: [0, 6] }) !== 140) {
         throw new Error(`Expected Mon + 100 bdays === 140 cal days, got ${offsetDay(mon, 100, { excludeWeekdays: [0, 6] })}`);
     }
@@ -169,8 +153,7 @@ test("15. Large forward offset (100 business days = 20 full weeks = 140 calendar
     }
 });
 
-/** 16. Standard business week backward offsets (excludeWeekdays: [0, 6]) */
-test("16. Standard business week backward offsets (excludeWeekdays: [0, 6])", () => {
+test("Standard business week backward offsets (excludeWeekdays: [0, 6])", () => {
     // Tue -> Mon (-1 bday = -1 cal day)
     if (offsetDay(tue, -1, { excludeWeekdays: [0, 6] }) !== -1) throw new Error("Tue - 1 bday !== -1");
     // Mon -> Fri prev week (-1 bday = -3 cal days)
@@ -183,15 +166,13 @@ test("16. Standard business week backward offsets (excludeWeekdays: [0, 6])", ()
     if (offsetDay(mon, -10, { excludeWeekdays: [0, 6] }) !== -14) throw new Error("Mon - 10 bday !== -14");
 });
 
-/** 17. Large backward offset (-100 business days = -140 calendar days) */
-test("17. Large backward offset (-100 business days = -140 calendar days)", () => {
+test("Large backward offset (-100 business days = -140 calendar days)", () => {
     if (offsetDay(mon, -100, { excludeWeekdays: [0, 6] }) !== -140) {
         throw new Error(`Expected Mon - 100 bdays === -140 cal days, got ${offsetDay(mon, -100, { excludeWeekdays: [0, 6] })}`);
     }
 });
 
-/** 18. Forward offsets with holidays */
-test("18. Forward offsets with holidays", () => {
+test("Forward offsets with holidays", () => {
     // Holiday on Wednesday (2026-05-20)
     const singleHolOpts = { excludeWeekdays: [0, 6], holidays: ["2026-05-20"] };
     // Mon + 1 bday = Tue (1 cal day)
@@ -204,8 +185,7 @@ test("18. Forward offsets with holidays", () => {
     if (offsetDay(mon, 4, singleHolOpts) !== 7) throw new Error("Mon + 4 bday with Wed hol !== 7");
 });
 
-/** 19. Backward offsets with holidays */
-test("19. Backward offsets with holidays", () => {
+test("Backward offsets with holidays", () => {
     const singleHolOpts = { excludeWeekdays: [0, 6], holidays: ["2026-05-20"] };
     // Thu - 1 bday = Tue (skips Wed -> -2 cal days)
     if (offsetDay(thu, -1, singleHolOpts) !== -2) throw new Error("Thu - 1 bday with Wed hol !== -2");
@@ -213,8 +193,7 @@ test("19. Backward offsets with holidays", () => {
     if (offsetDay(thu, -2, singleHolOpts) !== -3) throw new Error("Thu - 2 bday with Wed hol !== -3");
 });
 
-/** 20. Multi-day holiday block forward offset */
-test("20. Multi-day holiday block forward offset", () => {
+test("Multi-day holiday block forward offset", () => {
     const blockHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-18", "2026-05-19", "2026-05-20"]
@@ -226,8 +205,7 @@ test("20. Multi-day holiday block forward offset", () => {
     }
 });
 
-/** 21. Multi-day holiday block backward offset */
-test("21. Multi-day holiday block backward offset", () => {
+test("Multi-day holiday block backward offset", () => {
     const blockHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-18", "2026-05-19", "2026-05-20"]
@@ -238,8 +216,7 @@ test("21. Multi-day holiday block backward offset", () => {
     }
 });
 
-/** 22. Holiday specified as Set<number> */
-test("22. Holiday specified as Set<number>", () => {
+test("Holiday specified as Set<number>", () => {
     const setHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: new Set<number>([Date.UTC(2026, 4, 19), Date.UTC(2026, 4, 21)]) // Tue, Thu
@@ -250,8 +227,7 @@ test("22. Holiday specified as Set<number>", () => {
     if (offsetDay(mon, 2, setHolOpts) !== 4) throw new Error("Mon + 2 bdays with Set hol !== 4");
 });
 
-/** 23. Roll forward + Non-zero offsets starting on weekend */
-test("23. Roll forward + Non-zero offsets starting on weekend", () => {
+test("Roll forward + Non-zero offsets starting on weekend", () => {
     // roll="forward" (+2 to Mon) + 2 bdays (Tue, Wed) = 4 cal days from Sat
     if (offsetDay(sat, 2, { excludeWeekdays: [0, 6], roll: "forward" }) !== 4) {
         throw new Error(`Expected Sat roll: forward + 2 bdays === 4, got ${offsetDay(sat, 2, { excludeWeekdays: [0, 6], roll: "forward" })}`);
@@ -262,8 +238,7 @@ test("23. Roll forward + Non-zero offsets starting on weekend", () => {
     }
 });
 
-/** 24. Roll backward + Non-zero offsets starting on weekend */
-test("24. Roll backward + Non-zero offsets starting on weekend", () => {
+test("Roll backward + Non-zero offsets starting on weekend", () => {
     // roll="backward" (-1 to Fri) + 2 bdays (Mon, Tue) = 3 cal days from Sat
     if (offsetDay(sat, 2, { excludeWeekdays: [0, 6], roll: "backward" }) !== 3) {
         throw new Error(`Expected Sat roll: backward + 2 bdays === 3, got ${offsetDay(sat, 2, { excludeWeekdays: [0, 6], roll: "backward" })}`);
@@ -274,16 +249,14 @@ test("24. Roll backward + Non-zero offsets starting on weekend", () => {
     }
 });
 
-/** 25. Custom 1-day work week (only Sunday is working day: [1,2,3,4,5,6] excluded) */
-test("25. Custom 1-day work week (only Sunday is working day: [1,2,3,4,5,6] excluded)", () => {
+test("Custom 1-day work week (only Sunday is working day: [1,2,3,4,5,6] excluded)", () => {
     const oneDayWeekOpts = { excludeWeekdays: [1, 2, 3, 4, 5, 6] };
     if (offsetDay(sun, 1, oneDayWeekOpts) !== 7) throw new Error("Sun + 1 bday in 1-day work week !== 7");
     if (offsetDay(sun, 3, oneDayWeekOpts) !== 21) throw new Error("Sun + 3 bdays in 1-day work week !== 21");
     if (offsetDay(sun, -2, oneDayWeekOpts) !== -14) throw new Error("Sun - 2 bdays in 1-day work week !== -14");
 });
 
-/** 26. Middle East work week (Sun-Thu, [5, 6] excluded) */
-test("26. Middle East work week (Sun-Thu, [5, 6] excluded)", () => {
+test("Middle East work week (Sun-Thu, [5, 6] excluded)", () => {
     const meOpts = { excludeWeekdays: [5, 6] };
     // Thu + 1 bday -> skips Fri, Sat -> Sun (+3 cal days)
     if (offsetDay(thu, 1, meOpts) !== 3) throw new Error("ME Thu + 1 bday !== 3");
@@ -291,8 +264,7 @@ test("26. Middle East work week (Sun-Thu, [5, 6] excluded)", () => {
     if (offsetDay(sun, -1, meOpts) !== -3) throw new Error("ME Sun - 1 bday !== -3");
 });
 
-/** 27. Month boundary crossing */
-test("27. Month boundary crossing", () => {
+test("Month boundary crossing", () => {
     // Month boundary: Jan 30, 2026 (Fri) + 1 bday -> Feb 2, 2026 (Mon) (+3 cal days)
     const jan30 = new Date("2026-01-30T00:00:00Z");
     if (offsetDay(jan30, 1, { excludeWeekdays: [0, 6] }) !== 3) {
@@ -300,8 +272,7 @@ test("27. Month boundary crossing", () => {
     }
 });
 
-/** 28. Leap year Feb 28 boundary */
-test("28. Leap year Feb 28 boundary", () => {
+test("Leap year Feb 28 boundary", () => {
     // Leap year 2024: Feb 28, 2024 (Wed) + 1 bday -> Feb 29 (Thu) (+1 cal day)
     const feb28Leap = new Date("2024-02-28T00:00:00Z");
     if (offsetDay(feb28Leap, 1, { excludeWeekdays: [0, 6] }) !== 1) {
@@ -313,8 +284,7 @@ test("28. Leap year Feb 28 boundary", () => {
     }
 });
 
-/** 29. Non-leap year Feb 28 boundary */
-test("29. Non-leap year Feb 28 boundary", () => {
+test("Non-leap year Feb 28 boundary", () => {
     // Non-leap year 2023: Feb 28, 2023 (Tue) + 1 bday -> Mar 1 (Wed) (+1 cal day)
     const feb28NonLeap = new Date("2023-02-28T00:00:00Z");
     if (offsetDay(feb28NonLeap, 1, { excludeWeekdays: [0, 6] }) !== 1) {
@@ -322,8 +292,7 @@ test("29. Non-leap year Feb 28 boundary", () => {
     }
 });
 
-/** 30. Year boundary with New Year holiday */
-test("30. Year boundary with New Year holiday", () => {
+test("Year boundary with New Year holiday", () => {
     // Year boundary: Dec 31, 2025 (Wed) + 1 bday with Jan 1 holiday -> Jan 2 (Fri) (+2 cal days)
     const dec31 = new Date("2025-12-31T00:00:00Z");
     if (offsetDay(dec31, 1, { excludeWeekdays: [0, 6], holidays: ["2026-01-01"] }) !== 2) {
@@ -331,8 +300,7 @@ test("30. Year boundary with New Year holiday", () => {
     }
 });
 
-/** 31. Time Component Neutrality */
-test("31. Time Component Neutrality", () => {
+test("Time Component Neutrality", () => {
     const lateMon = new Date("2026-05-18T23:59:59.999Z");
     const earlyMon = new Date("2026-05-18T00:00:00.001Z");
     if (offsetDay(lateMon, 1, { excludeWeekdays: [0, 6] }) !== 1) throw new Error("lateMon + 1 bday !== 1");
@@ -341,8 +309,7 @@ test("31. Time Component Neutrality", () => {
     if (offsetDay(earlyMon, 5, { excludeWeekdays: [0, 6] }) !== 7) throw new Error("earlyMon + 5 bday !== 7");
 });
 
-/** 32. Consecutive multi-week holidays forward */
-test("32. Consecutive multi-week holidays forward", () => {
+test("Consecutive multi-week holidays forward", () => {
     const longWeekendHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-22", "2026-05-25", "2026-05-26"]
@@ -353,8 +320,7 @@ test("32. Consecutive multi-week holidays forward", () => {
     }
 });
 
-/** 33. Consecutive multi-week holidays backward */
-test("33. Consecutive multi-week holidays backward", () => {
+test("Consecutive multi-week holidays backward", () => {
     const longWeekendHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-22", "2026-05-25", "2026-05-26"]
@@ -366,8 +332,7 @@ test("33. Consecutive multi-week holidays backward", () => {
     }
 });
 
-/** 34. Roll forward over holiday cluster */
-test("34. Roll forward over holiday cluster", () => {
+test("Roll forward over holiday cluster", () => {
     const longWeekendHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-22", "2026-05-25", "2026-05-26"]
@@ -378,8 +343,7 @@ test("34. Roll forward over holiday cluster", () => {
     }
 });
 
-/** 35. Roll backward over holiday cluster */
-test("35. Roll backward over holiday cluster", () => {
+test("Roll backward over holiday cluster", () => {
     const longWeekendHolOpts = {
         excludeWeekdays: [0, 6],
         holidays: ["2026-05-22", "2026-05-25", "2026-05-26"]
@@ -390,8 +354,7 @@ test("35. Roll backward over holiday cluster", () => {
     }
 });
 
-/** 36. Year-end spanning: 2024 leap year Dec 31 to 2025 Jan 1 holiday + weekend */
-test("36. Year-end spanning: 2024 leap year Dec 31 to 2025 Jan 1 holiday + weekend", () => {
+test("Year-end spanning: 2024 leap year Dec 31 to 2025 Jan 1 holiday + weekend", () => {
     // Dec 30, 2024 (Mon) + 3 bdays with Dec 31 & Jan 1 holidays:
     // Dec 30 (Mon) -> skips Dec 31 (Tue), Jan 1 (Wed) -> Jan 2 (Thu) [1], Jan 3 (Fri) [2], skips Sat(4), Sun(5) -> Jan 6 (Mon) [3] (+7 cal days)
     const dec30_2024 = new Date("2024-12-30T00:00:00Z");
@@ -401,24 +364,21 @@ test("36. Year-end spanning: 2024 leap year Dec 31 to 2025 Jan 1 holiday + weeke
     }
 });
 
-/** 37. Daylight Saving Time (DST) Spring Forward Transition Neutrality */
-test("37. Daylight Saving Time (DST) Spring Forward Transition Neutrality", () => {
+test("Daylight Saving Time (DST) Spring Forward Transition Neutrality", () => {
     const dstSpringMon = new Date("2026-03-09T02:30:00-04:00");
     if (offsetDay(dstSpringMon, 1, { excludeWeekdays: [0, 6] }) !== 1) {
         throw new Error("Spring Forward DST offset failed");
     }
 });
 
-/** 38. Daylight Saving Time (DST) Fall Back Transition Neutrality */
-test("38. Daylight Saving Time (DST) Fall Back Transition Neutrality", () => {
+test("Daylight Saving Time (DST) Fall Back Transition Neutrality", () => {
     const dstFallFri = new Date("2026-10-30T12:00:00-04:00");
     if (offsetDay(dstFallFri, 1, { excludeWeekdays: [0, 6] }) !== 3) {
         throw new Error("Fall Back DST offset failed");
     }
 });
 
-/** 39. Two-digit historical year boundary */
-test("39. Two-digit historical year boundary", () => {
+test("Two-digit historical year boundary", () => {
     const year50Sat = createUTCDate(50, 1, 28);
     const y50Offset = offsetDay(year50Sat, 0, { excludeWeekdays: [0, 6], roll: "forward" });
     const expectedY50Offset = (8 - year50Sat.getUTCDay()) % 7 || 7;
@@ -427,8 +387,7 @@ test("39. Two-digit historical year boundary", () => {
     }
 });
 
-/** 40. Negative / BC era year boundary */
-test("40. Negative / BC era year boundary", () => {
+test("Negative / BC era year boundary", () => {
     const bcDate = new Date("0000-01-01T00:00:00Z");
     bcDate.setUTCFullYear(-1, 0, 1);
     if (offsetDay(bcDate, 5, { excludeWeekdays: [0, 6] }) !== 7) {
@@ -436,8 +395,7 @@ test("40. Negative / BC era year boundary", () => {
     }
 });
 
-/** 41. Whole Month of Holidays forward offset */
-test("41. Whole Month of Holidays forward offset", () => {
+test("Whole Month of Holidays forward offset", () => {
     const allFebHolidays: string[] = [];
     for (let d = 1; d <= 28; d++) {
         allFebHolidays.push(`2026-02-${String(d).padStart(2, "0")}`);
@@ -449,8 +407,7 @@ test("41. Whole Month of Holidays forward offset", () => {
     }
 });
 
-/** 42. Whole Month of Holidays backward offset */
-test("42. Whole Month of Holidays backward offset", () => {
+test("Whole Month of Holidays backward offset", () => {
     const allFebHolidays: string[] = [];
     for (let d = 1; d <= 28; d++) {
         allFebHolidays.push(`2026-02-${String(d).padStart(2, "0")}`);
@@ -462,8 +419,7 @@ test("42. Whole Month of Holidays backward offset", () => {
     }
 });
 
-/** 43. Corrupted & Chaotic Holiday Array Types */
-test("43. Corrupted & Chaotic Holiday Array Types", () => {
+test("Corrupted & Chaotic Holiday Array Types", () => {
     const chaoticHolidays: any[] = [
         "2026-05-19T05:00:00.000Z",      // Tuesday in UTC
         "2026-05-19",                    // Duplicate Tuesday
@@ -477,8 +433,7 @@ test("43. Corrupted & Chaotic Holiday Array Types", () => {
     }
 });
 
-/** 44. 6-Day Weekend (Only Wednesday is active) */
-test("44. 6-Day Weekend (Only Wednesday is active)", () => {
+test("6-Day Weekend (Only Wednesday is active)", () => {
     const onlyWedActive = { excludeWeekdays: [0, 1, 2, 4, 5, 6] };
     // Wed May 20 + 1 bday -> Wed May 27 (+7 cal days)
     if (offsetDay(wed, 1, onlyWedActive) !== 7) throw new Error("1-day active week +1 bday !== 7");
@@ -488,16 +443,14 @@ test("44. 6-Day Weekend (Only Wednesday is active)", () => {
     if (offsetDay(wed, -2, onlyWedActive) !== -14) throw new Error("1-day active week -2 bdays !== -14");
 });
 
-/** 45. Roll on starting dates that are simultaneously weekend + holiday */
-test("45. Roll on starting dates that are simultaneously weekend + holiday", () => {
+test("Roll on starting dates that are simultaneously weekend + holiday", () => {
     // Saturday May 23 passed as an explicit holiday
     const satHolidayOpts = { excludeWeekdays: [0, 6], holidays: ["2026-05-23"], roll: "forward" as const };
     if (offsetDay(sat, 0, satHolidayOpts) !== 2) throw new Error("Sat weekend+holiday roll forward !== 2");
     if (offsetDay(sat, 1, satHolidayOpts) !== 3) throw new Error("Sat weekend+holiday roll forward + 1 bday !== 3 (Tue)");
 });
 
-/** 46. Non-UTC Local Millisecond Timestamp Alignment */
-test("46. Non-UTC Local Millisecond Timestamp Alignment", () => {
+test("Non-UTC Local Millisecond Timestamp Alignment", () => {
     const localTzDate = new Date("2026-05-18T23:59:59.999-07:00"); // Monday evening PDT -> Tuesday UTC
     // In UTC, this is 2026-05-19 (Tuesday). +1 bday should advance from Tuesday -> Wednesday (+1 cal day in UTC)
     if (offsetDay(localTzDate, 1, { excludeWeekdays: [0, 6] }) !== 1) {
@@ -505,8 +458,7 @@ test("46. Non-UTC Local Millisecond Timestamp Alignment", () => {
     }
 });
 
-/** 47. Exact Leap Day (Feb 29, 2024) roll and step */
-test("47. Exact Leap Day (Feb 29, 2024) roll and step", () => {
+test("Exact Leap Day (Feb 29, 2024) roll and step", () => {
     const feb29_2024 = new Date("2024-02-29T12:00:00Z"); // Thursday
     // Feb 29 (Thu) + 1 bday -> Mar 1 (Fri) (+1 cal day)
     if (offsetDay(feb29_2024, 1, { excludeWeekdays: [0, 6] }) !== 1) throw new Error("Leap day + 1 bday !== 1");

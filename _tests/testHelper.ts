@@ -67,6 +67,26 @@ export function assertDeepEqual(actual: unknown, expected: unknown, label: strin
     }
 }
 
+export function assertThrows(fn: () => void, expected?: string | RegExp): void {
+    try {
+        fn();
+    } catch (err: any) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (expected === undefined) return;
+        if (expected instanceof RegExp) {
+            if (!expected.test(msg)) {
+                _recordFail(new Error(`Expected error matching ${expected}, got: "${msg}"`));
+            }
+            return;
+        }
+        if (!msg.includes(expected)) {
+            _recordFail(new Error(`Expected error containing "${expected}", got: "${msg}"`));
+        }
+        return;
+    }
+    _recordFail(new Error("Expected function to throw, but it succeeded."));
+}
+
 export function test(name: string, fn: () => void): void {
     const isDist = typeof process !== "undefined" && process.env?.DF_DIST_JSON === "1";
     try {

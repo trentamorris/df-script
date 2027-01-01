@@ -14,13 +14,14 @@ import { DataFrameError } from "../exceptions";
  */
 export function readJson<T extends RowRecord = RowRecord>(
     content: string,
-    {
+    options: ReadJSONOptions = {}
+): DataFrame<T> {
+    const {
         format = "json",
         trimBeforeParse = true,
         schema,
         ...parseOpts
-    }: ReadJSONOptions = {}
-): DataFrame<T> {
+    } = options;
     const parsed = safeJsonParse(content, { format, trimBeforeParse, ...parseOpts });
     if (parsed === content) {
         throw new DataFrameError(`Invalid JSON: expected a non-empty JSON ${format} string.`);

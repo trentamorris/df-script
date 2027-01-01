@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/millennium.test.ts...");
 
-/** 1. millennium */
-test("1. millennium", () => {
+test("millennium", () => {
     const d1000 = new Date(0); d1000.setUTCFullYear(1000, 0, 1);
     const df = $df.dataFrame({
         date: [

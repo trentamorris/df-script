@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/daysInMonth.test.ts...");
 
-/** 1. daysInMonth */
-test("1. daysInMonth", () => {
+test("daysInMonth", () => {
     const df = $df.dataFrame([
         { date: "2024-02-15" }, // Leap year Feb -> 29
         { date: "2023-02-15" }, // Non-leap Feb -> 28

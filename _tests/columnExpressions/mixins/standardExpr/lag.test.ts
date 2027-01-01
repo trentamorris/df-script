@@ -1,48 +1,40 @@
 import { $df } from "df-script";
 import { assertDeepEqual, assertEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/lag.test.ts...");
 
 const df = $df.dataFrame([{ val: 10 }, { val: 20 }, { val: 30 }]);
 
-/** 1. Basic lag(1) */
-test("1. Basic lag(1)", () => {
+test("Basic lag(1)", () => {
     const res = df.select([$df.col("val").lag(1).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [null, 10, 20], "lag(1) failed");
 });
 
-/** 2. Custom fillValue (named option) */
-test("2. Custom fillValue (named option)", () => {
+test("Custom fillValue (named option)", () => {
     const resOpt = df.select([$df.col("val").lag(1, { fillValue: -999 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resOpt.map(r => r.l), [-999, 10, 20], "lag(1, { fillValue }) failed");
 });
 
-/** 3. Negative offset (equivalent to lead) */
-test("3. Negative offset (equivalent to lead)", () => {
+test("Negative offset (equivalent to lead)", () => {
     const resNeg = df.select([$df.col("val").lag(-1, { fillValue: -999 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resNeg.map(r => r.l), [20, 30, -999], "lag(-1) failed");
 });
 
-/** 4. Zero offset (identity) */
-test("4. Zero offset (identity)", () => {
+test("Zero offset (identity)", () => {
     const resZero = df.select([$df.col("val").lag(0).alias("l")]).toDicts() as any[];
     assertDeepEqual(resZero.map(r => r.l), [10, 20, 30], "lag(0) failed");
 });
 
-/** 5. Offset >= length */
-test("5. Offset >= length", () => {
+test("Offset >= length", () => {
     const resBeyondPos = df.select([$df.col("val").lag(5, { fillValue: "N/A" }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resBeyondPos.map(r => r.l), ["N/A", "N/A", "N/A"], "lag(5) beyond positive failed");
 });
 
-/** 6. Negative offset <= -length */
-test("6. Negative offset <= -length", () => {
+test("Negative offset <= -length", () => {
     const resBeyondNeg = df.select([$df.col("val").lag(-5, { fillValue: "N/A" }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resBeyondNeg.map(r => r.l), ["N/A", "N/A", "N/A"], "lag(-5) beyond negative failed");
 });
 
-/** 7. Partitioning with .over("group") */
-test("7. Partitioning with .over(\"group\")", () => {
+test("Partitioning with .over(\"group\")", () => {
     const dfGrouped = $df.dataFrame([
         { group: "A", val: 1 },
         { group: "A", val: 2 },
@@ -53,21 +45,18 @@ test("7. Partitioning with .over(\"group\")", () => {
     assertDeepEqual(resOver.map(r => r.l), [-1, 1, -1, 3], "lag with .over() failed");
 });
 
-/** 8. Empty DataFrame */
-test("8. Empty DataFrame", () => {
+test("Empty DataFrame", () => {
     const emptyDf = $df.dataFrame([] as { val: number }[]);
     const resEmpty = emptyDf.select([$df.col("val").lag(1).alias("l")]).toDicts() as any[];
     assertEqual(resEmpty.length, 0, "lag empty DataFrame failed");
 });
 
-/** 9. Default arguments lag() */
-test("9. Default arguments lag()", () => {
+test("Default arguments lag()", () => {
     const res = df.select([$df.col("val").lag().alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [null, 10, 20], "lag() default args failed");
 });
 
-/** 10. Single-row DataFrame */
-test("10. Single-row DataFrame", () => {
+test("Single-row DataFrame", () => {
     const single = $df.dataFrame([{ val: 42 }]);
     const res0 = single.select([$df.col("val").lag(0).alias("l")]).toDicts() as any[];
     const res1 = single.select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
@@ -77,24 +66,21 @@ test("10. Single-row DataFrame", () => {
     assertEqual(resNeg1[0].l, -1, "lag single-row DataFrame (-1) failed");
 });
 
-/** 11. Exact offset === length and offset === -length */
-test("11. Exact offset === length and offset === -length", () => {
+test("Exact offset === length and offset === -length", () => {
     const resPos = df.select([$df.col("val").lag(3, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const resNeg = df.select([$df.col("val").lag(-3, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resPos.map(r => r.l), [-1, -1, -1], "lag exact length offset (+) failed");
     assertDeepEqual(resNeg.map(r => r.l), [-1, -1, -1], "lag exact length offset (-) failed");
 });
 
-/** 12. Non-finite and non-integer offsets (NaN, Infinity, -Infinity, 1.5) */
-test("12. Non-finite and non-integer offsets (NaN, Infinity, -Infinity, 1.5)", () => {
+test("Non-finite and non-integer offsets (NaN, Infinity, -Infinity, 1.5)", () => {
     for (const off of [NaN, Infinity, -Infinity, 1.5]) {
         const res = df.select([$df.col("val").lag(off, { fillValue: -1 }).alias("l")]).toDicts() as any[];
         assertDeepEqual(res.map(r => r.l), [-1, -1, -1], `lag(${off}) should fill all with fillValue`);
     }
 });
 
-/** 13. Falsy fillValues (0, false, "") are preserved and not coalesced to null */
-test("13. Falsy fillValues (0, false, \"\") are preserved and not coalesced to null", () => {
+test("Falsy fillValues (0, false, \"\") are preserved and not coalesced to null", () => {
     const res0 = df.select([$df.col("val").lag(1, { fillValue: 0 }).alias("l")]).toDicts() as any[];
     const resFalse = $df.dataFrame([{ b: true }, { b: true }])
         .select([$df.col("b").lag(1, { fillValue: false }).alias("l")]).toDicts() as any[];
@@ -105,16 +91,14 @@ test("13. Falsy fillValues (0, false, \"\") are preserved and not coalesced to n
     assertEqual(resEmpty[0].l, "", "lag falsy fillValue ('') failed");
 });
 
-/** 14. Null vs undefined fillValue options */
-test("14. Null vs undefined fillValue options", () => {
+test("Null vs undefined fillValue options", () => {
     const resNull = df.select([$df.col("val").lag(1, { fillValue: null }).alias("l")]).toDicts() as any[];
     const resUndef = df.select([$df.col("val").lag(1, { fillValue: undefined }).alias("l")]).toDicts() as any[];
     assertEqual(resNull[0].l, null, "lag null fillValue option failed");
     assertEqual(resUndef[0].l, null, "lag undefined fillValue option failed");
 });
 
-/** 15. Values containing null and undefined (normalized to null by DataFrame) are preserved */
-test("15. Values containing null and undefined (normalized to null by DataFrame) are preserved", () => {
+test("Values containing null and undefined (normalized to null by DataFrame) are preserved", () => {
     const dfNulls = $df.dataFrame([
         { val: 1 },
         { val: null },
@@ -125,8 +109,7 @@ test("15. Values containing null and undefined (normalized to null by DataFrame)
     assertDeepEqual(res.map(r => r.l), [-99, 1, null, null], "lag null/undefined values failed");
 });
 
-/** 16. Special numeric values (NaN, Infinity, -Infinity, 0) preserved */
-test("16. Special numeric values (NaN, Infinity, -Infinity, 0) preserved", () => {
+test("Special numeric values (NaN, Infinity, -Infinity, 0) preserved", () => {
     const dfSpec = $df.dataFrame([
         { val: 0 },
         { val: NaN },
@@ -137,8 +120,7 @@ test("16. Special numeric values (NaN, Infinity, -Infinity, 0) preserved", () =>
     assertDeepEqual(res.map(r => r.l), [-1, 0, NaN, Infinity], "lag special numeric values failed");
 });
 
-/** 17. Non-numeric types (string, boolean, Date, object) and object/Date fillValue */
-test("17. Non-numeric types (string, boolean, Date, object) and object/Date fillValue", () => {
+test("Non-numeric types (string, boolean, Date, object) and object/Date fillValue", () => {
     const d1 = new Date("2025-01-01T00:00:00Z");
     const dFill = new Date("2020-01-01T00:00:00Z");
     const dfTypes = $df.dataFrame([
@@ -158,8 +140,7 @@ test("17. Non-numeric types (string, boolean, Date, object) and object/Date fill
     assertDeepEqual(res.map(r => r.lo.k), [0, 1], "lag object failed");
 });
 
-/** 18. Partitioned .over() with interleaved groups and single-row group */
-test("18. Partitioned .over() with interleaved groups and single-row group", () => {
+test("Partitioned .over() with interleaved groups and single-row group", () => {
     const dfPart = $df.dataFrame([
         { g: "A", val: 10 },
         { g: "B", val: 100 },
@@ -171,72 +152,61 @@ test("18. Partitioned .over() with interleaved groups and single-row group", () 
     assertDeepEqual(res.map(r => r.l), [0, 0, 10, 0, 20], "lag interleaved .over() failed");
 });
 
-/** 19. Chaining: diff expression with lag */
-test("19. Chaining: diff expression with lag", () => {
+test("Chaining: diff expression with lag", () => {
     const res = df.select([
         $df.col("val").sub($df.col("val").lag(1, { fillValue: 0 })).alias("diff")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.diff), [10, 10, 10], "lag diff expression failed");
 });
 
-/** 20. -0 offset behaves like +0 (identity) */
-test("20. -0 offset behaves like +0 (identity)", () => {
+test("-0 offset behaves like +0 (identity)", () => {
     const res = df.select([$df.col("val").lag(-0, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [10, 20, 30], "lag(-0) should be identity");
 });
 
-/** 21. -0 column value preserved */
-test("21. -0 column value preserved", () => {
+test("-0 column value preserved", () => {
     const dfNegZero = $df.dataFrame([{ val: -0 }, { val: 1 }]);
     const res = dfNegZero.select([$df.col("val").lag(1, { fillValue: 99 }).alias("l")]).toDicts() as any[];
     assertEqual(Object.is(res[1].l, -0), true, "lag should preserve -0 column value");
 });
 
-/** 22. Negative non-integer offset (-1.5) fills all with fillValue */
-test("22. Negative non-integer offset (-1.5) fills all with fillValue", () => {
+test("Negative non-integer offset (-1.5) fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(-1.5, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(-1.5) should fill all with fillValue");
 });
 
-/** 23. offset = -Infinity fills all with fillValue */
-test("23. offset = -Infinity fills all with fillValue", () => {
+test("offset = -Infinity fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(-Infinity, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(-Infinity) should fill all with fillValue");
 });
 
-/** 24. offset = Number.MAX_SAFE_INTEGER fills all with fillValue */
-test("24. offset = Number.MAX_SAFE_INTEGER fills all with fillValue", () => {
+test("offset = Number.MAX_SAFE_INTEGER fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(Number.MAX_SAFE_INTEGER, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(MAX_SAFE_INTEGER) should fill all with fillValue");
 });
 
-/** 25. offset = Number.MIN_SAFE_INTEGER fills all with fillValue */
-test("25. offset = Number.MIN_SAFE_INTEGER fills all with fillValue", () => {
+test("offset = Number.MIN_SAFE_INTEGER fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(Number.MIN_SAFE_INTEGER, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(MIN_SAFE_INTEGER) should fill all with fillValue");
 });
 
-/** 26. offset > length fills all with fillValue */
-test("26. offset > length fills all with fillValue", () => {
+test("offset > length fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(100, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(100) with length 3 should fill all");
 });
 
-/** 27. offset < -length fills all with fillValue */
-test("27. offset < -length fills all with fillValue", () => {
+test("offset < -length fills all with fillValue", () => {
     const res = df.select([$df.col("val").lag(-100, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag(-100) with length 3 should fill all");
 });
 
-/** 28. Empty DataFrame with non-null fillValue returns 0 rows */
-test("28. Empty DataFrame with non-null fillValue returns 0 rows", () => {
+test("Empty DataFrame with non-null fillValue returns 0 rows", () => {
     const emptyDf = $df.dataFrame([] as { val: number }[]);
     const res = emptyDf.select([$df.col("val").lag(1, { fillValue: -99 }).alias("l")]).toDicts() as any[];
     assertEqual(res.length, 0, "lag empty DataFrame with fillValue should return 0 rows");
 });
 
-/** 29. All-null column with fillValue */
-test("29. All-null column with fillValue", () => {
+test("All-null column with fillValue", () => {
     const dfAllNull = $df.dataFrame([
         { val: null },
         { val: null },
@@ -246,8 +216,7 @@ test("29. All-null column with fillValue", () => {
     assertDeepEqual(res.map(r => r.l), [-1, null, null], "lag all-null column with fillValue failed");
 });
 
-/** 30. All-NaN column with fillValue */
-test("30. All-NaN column with fillValue", () => {
+test("All-NaN column with fillValue", () => {
     const dfAllNaN = $df.dataFrame([{ val: NaN }, { val: NaN }, { val: NaN }]);
     const res = dfAllNaN.select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertEqual(res[0].l, -1, "lag all-NaN fillValue position failed");
@@ -255,8 +224,7 @@ test("30. All-NaN column with fillValue", () => {
     assertEqual(Number.isNaN(res[2].l), true, "lag all-NaN index 2 should be NaN");
 });
 
-/** 31. withColumns immutability (original DataFrame unchanged) */
-test("31. withColumns immutability (original DataFrame unchanged)", () => {
+test("withColumns immutability (original DataFrame unchanged)", () => {
     const orig = $df.dataFrame([{ val: 1 }, { val: 2 }, { val: 3 }]);
     const origCols = [...orig.columns];
     const origVals = orig.toDicts().map((r: any) => r.val);
@@ -265,8 +233,7 @@ test("31. withColumns immutability (original DataFrame unchanged)", () => {
     assertDeepEqual(orig.toDicts().map((r: any) => r.val), origVals, "original values mutated by withColumns(lag)");
 });
 
-/** 32. Multiple .lag() calls in the same select() */
-test("32. Multiple .lag() calls in the same select()", () => {
+test("Multiple .lag() calls in the same select()", () => {
     const res = df.select([
         $df.col("val").lag(1, { fillValue: -1 }).alias("l1"),
         $df.col("val").lag(2, { fillValue: -2 }).alias("l2"),
@@ -277,8 +244,7 @@ test("32. Multiple .lag() calls in the same select()", () => {
     assertDeepEqual(res.map(r => r.lead1), [20, 30, -3], "multiple lag lead1 failed");
 });
 
-/** 33. .over() with single-element groups */
-test("33. .over() with single-element groups", () => {
+test(".over() with single-element groups", () => {
     const dfSingle = $df.dataFrame([
         { g: "A", val: 1 },
         { g: "B", val: 2 },
@@ -288,8 +254,7 @@ test("33. .over() with single-element groups", () => {
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1], "lag .over() single-element groups failed");
 });
 
-/** 34. .over() with an all-null group */
-test("34. .over() with an all-null group", () => {
+test(".over() with an all-null group", () => {
     const dfNullGroup = $df.dataFrame([
         { g: "A", val: null },
         { g: "A", val: null },
@@ -300,8 +265,7 @@ test("34. .over() with an all-null group", () => {
     assertDeepEqual(res.map(r => r.l), [-1, null, -1, 10], "lag .over() all-null group failed");
 });
 
-/** 35. .over() with offset > groupSize */
-test("35. .over() with offset > groupSize", () => {
+test(".over() with offset > groupSize", () => {
     const dfGroup = $df.dataFrame([
         { g: "A", val: 1 },
         { g: "A", val: 2 },
@@ -312,8 +276,7 @@ test("35. .over() with offset > groupSize", () => {
     assertDeepEqual(res.map(r => r.l), [-9, -9, -9, -9], "lag .over() offset > groupSize failed");
 });
 
-/** 36. .over() with negative offset */
-test("36. .over() with negative offset", () => {
+test(".over() with negative offset", () => {
     const dfGroup = $df.dataFrame([
         { g: "A", val: 1 },
         { g: "A", val: 2 },
@@ -324,15 +287,13 @@ test("36. .over() with negative offset", () => {
     assertDeepEqual(res.map(r => r.l), [2, -1, 4, -1], "lag .over() negative offset failed");
 });
 
-/** 37. fillValue = NaN is preserved */
-test("37. fillValue = NaN is preserved", () => {
+test("fillValue = NaN is preserved", () => {
     const res = df.select([$df.col("val").lag(1, { fillValue: NaN }).alias("l")]).toDicts() as any[];
     assertEqual(Number.isNaN(res[0].l), true, "lag fillValue=NaN should be preserved");
     assertEqual(res[1].l, 10, "lag fillValue=NaN index 1 failed");
 });
 
-/** 38. Large dataset (10,000 rows) with lag(5000) boundary check */
-test("38. Large dataset (10,000 rows) with lag(5000) boundary check", () => {
+test("Large dataset (10,000 rows) with lag(5000) boundary check", () => {
     const rows: { val: number }[] = [];
     for (let i = 0; i < 10000; i++) rows.push({ val: i });
     const bigDf = $df.dataFrame(rows);
@@ -344,8 +305,7 @@ test("38. Large dataset (10,000 rows) with lag(5000) boundary check", () => {
     assertEqual(res[9999].l, 4999, "large dataset lag(5000) index 9999 should be 4999");
 });
 
-/** 39. Large dataset (10,000 rows) with lag(1) first/middle/last spot checks */
-test("39. Large dataset (10,000 rows) with lag(1) first/middle/last spot checks", () => {
+test("Large dataset (10,000 rows) with lag(1) first/middle/last spot checks", () => {
     const rows: { val: number }[] = [];
     for (let i = 0; i < 10000; i++) rows.push({ val: i * 2 });
     const bigDf = $df.dataFrame(rows);
@@ -357,8 +317,7 @@ test("39. Large dataset (10,000 rows) with lag(1) first/middle/last spot checks"
     assertEqual(res[9999].l, 19996, "large dataset lag(1) last row should be 19996");
 });
 
-/** 40. Inverse symmetry with lead: lag(k) vs lead(-k) */
-test("40. Inverse symmetry with lead: lag(k) vs lead(-k)", () => {
+test("Inverse symmetry with lead: lag(k) vs lead(-k)", () => {
     const resLag1 = df.select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const resLeadNeg1 = df.select([$df.col("val").lead(-1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertDeepEqual(resLag1.map(r => r.l), resLeadNeg1.map(r => r.l), "lag(1) should equal lead(-1)");
@@ -368,16 +327,14 @@ test("40. Inverse symmetry with lead: lag(k) vs lead(-k)", () => {
     assertDeepEqual(resLagNeg1.map(r => r.l), resLead1.map(r => r.l), "lag(-1) should equal lead(1)");
 });
 
-/** 41. Idempotency: re-evaluating the exact same lag expression twice yields identical results */
-test("41. Idempotency: re-evaluating the exact same lag expression twice yields identical results", () => {
+test("Idempotency: re-evaluating the exact same lag expression twice yields identical results", () => {
     const expr = $df.col("val").lag(1, { fillValue: -1 }).alias("l");
     const res1 = df.select([expr]).toDicts() as any[];
     const res2 = df.select([expr]).toDicts() as any[];
     assertDeepEqual(res1.map(r => r.l), res2.map(r => r.l), "re-evaluating lag expr should be idempotent");
 });
 
-/** 42. Multi-column .over(["g1", "g2"]) with interleaved keys */
-test("42. Multi-column .over([\"g1\", \"g2\"]) with interleaved keys", () => {
+test("Multi-column .over([\"g1\", \"g2\"]) with interleaved keys", () => {
     const dfMulti = $df.dataFrame([
         { g1: "A", g2: 1, val: 10 },
         { g1: "A", g2: 2, val: 100 },
@@ -390,8 +347,7 @@ test("42. Multi-column .over([\"g1\", \"g2\"]) with interleaved keys", () => {
     assertDeepEqual(res.map(r => r.l), [-1, -1, -1, 10, 100, 1000], "lag multi-column .over() failed");
 });
 
-/** 43. .over("g") where group key is null */
-test("43. .over(\"g\") where group key is null", () => {
+test(".over(\"g\") where group key is null", () => {
     const dfNullKey = $df.dataFrame([
         { g: null, val: 1 },
         { g: "A", val: 10 },
@@ -402,8 +358,7 @@ test("43. .over(\"g\") where group key is null", () => {
     assertDeepEqual(res.map(r => r.l), [-1, -1, 1, 10], "lag .over() with null group key failed");
 });
 
-/** 44. .over("g") where group key is "__proto__" */
-test("44. .over(\"g\") where group key is \"__proto__\"", () => {
+test(".over(\"g\") where group key is \"__proto__\"", () => {
     const dfProtoKey = $df.dataFrame([
         { g: "__proto__", val: 1 },
         { g: "normal", val: 10 },
@@ -414,8 +369,7 @@ test("44. .over(\"g\") where group key is \"__proto__\"", () => {
     assertDeepEqual(res.map(r => r.l), [-1, -1, 1, 10], "lag .over() with __proto__ group key failed");
 });
 
-/** 45. .over("g") where group key is "" (empty string) */
-test("45. .over(\"g\") where group key is \"\" (empty string)", () => {
+test(".over(\"g\") where group key is \"\" (empty string)", () => {
     const dfEmptyKey = $df.dataFrame([
         { g: "", val: 1 },
         { g: "A", val: 10 },
@@ -426,8 +380,7 @@ test("45. .over(\"g\") where group key is \"\" (empty string)", () => {
     assertDeepEqual(res.map(r => r.l), [-1, -1, 1, 10], "lag .over() with empty string group key failed");
 });
 
-/** 46. lag(1) with filter() applied before select() */
-test("46. lag(1) with filter() applied before select()", () => {
+test("lag(1) with filter() applied before select()", () => {
     const dfFilter = $df.dataFrame([
         { val: 1, keep: true },
         { val: 2, keep: false },
@@ -439,8 +392,7 @@ test("46. lag(1) with filter() applied before select()", () => {
     assertDeepEqual(res.map(r => r.l), [-1, 1, 3], "lag(1) after filter() failed");
 });
 
-/** 47. lag(1) on a sorted/reversed DataFrame respects current row order */
-test("47. lag(1) on a sorted/reversed DataFrame respects current row order", () => {
+test("lag(1) on a sorted/reversed DataFrame respects current row order", () => {
     const dfUnsorted = $df.dataFrame([{ val: 30 }, { val: 10 }, { val: 20 }]);
     const resSorted = dfUnsorted.sort({ by: "val" }).select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     const resDesc = dfUnsorted.sort({ by: "val", descending: true }).select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
@@ -448,8 +400,7 @@ test("47. lag(1) on a sorted/reversed DataFrame respects current row order", () 
     assertDeepEqual(resDesc.map(r => r.l), [-1, 30, 20], "lag(1) on sorted desc failed");
 });
 
-/** 48. lag(1) on a DataFrame with sparse-like undefined gaps */
-test("48. lag(1) on a DataFrame with sparse-like undefined gaps", () => {
+test("lag(1) on a DataFrame with sparse-like undefined gaps", () => {
     const dfSparse = $df.dataFrame([
         { val: 1 },
         { val: undefined },
@@ -460,8 +411,7 @@ test("48. lag(1) on a DataFrame with sparse-like undefined gaps", () => {
     assertDeepEqual(res.map(r => r.l), [-1, 1, null, null], "lag(1) with undefined gaps failed");
 });
 
-/** 49. lag(1) preserving BigInt values */
-test("49. lag(1) preserving BigInt values", () => {
+test("lag(1) preserving BigInt values", () => {
     const dfBigInt = $df.dataFrame([
         { val: 10n },
         { val: 20n },
@@ -471,23 +421,20 @@ test("49. lag(1) preserving BigInt values", () => {
     assertDeepEqual(res.map(r => r.l), [0n, 10n, 20n], "lag(1) BigInt values failed");
 });
 
-/** 50. lag(1) with alias() keeping original column name intact when using withColumns */
-test("50. lag(1) with alias() keeping original column name intact when using withColumns", () => {
+test("lag(1) with alias() keeping original column name intact when using withColumns", () => {
     const res = df.withColumns($df.col("val").lag(1, { fillValue: -1 }).alias("prev_val")).toDicts() as any[];
     assertDeepEqual(res.map(r => r.val), [10, 20, 30], "withColumns(lag().alias()) should keep original column intact");
     assertDeepEqual(res.map(r => r.prev_val), [-1, 10, 20], "withColumns(lag().alias()) should populate aliased column");
 });
 
-/** 51. lag(2) with fillValue = -0 preserving -0 (Object.is) */
-test("51. lag(2) with fillValue = -0 preserving -0 (Object.is)", () => {
+test("lag(2) with fillValue = -0 preserving -0 (Object.is)", () => {
     const res = df.select([$df.col("val").lag(2, { fillValue: -0 }).alias("l")]).toDicts() as any[];
     assertEqual(Object.is(res[0].l, -0), true, "lag(2) fillValue=-0 index 0 should preserve -0");
     assertEqual(Object.is(res[1].l, -0), true, "lag(2) fillValue=-0 index 1 should preserve -0");
     assertEqual(res[2].l, 10, "lag(2) fillValue=-0 index 2 should be 10");
 });
 
-/** 52. -Infinity survives in output when shifted by lag(1) */
-test("52. -Infinity survives in output when shifted by lag(1)", () => {
+test("-Infinity survives in output when shifted by lag(1)", () => {
     const dfInf = $df.dataFrame({ val: [0, -Infinity, Infinity, 5] });
     const res = dfInf.select([$df.col("val").lag(1, { fillValue: -1 }).alias("l")]).toDicts() as any[];
     assertEqual(res[0].l, -1, "lag(1) -Infinity fixture index 0");
@@ -496,8 +443,7 @@ test("52. -Infinity survives in output when shifted by lag(1)", () => {
     assertEqual(res[3].l, Infinity, "lag(1) must preserve Infinity");
 });
 
-/** 53. Predicate pushdown: filter() AFTER withColumns(lag()) must not alter lag values */
-test("53. Predicate pushdown: filter() AFTER withColumns(lag()) must not alter lag values", () => {
+test("Predicate pushdown: filter() AFTER withColumns(lag()) must not alter lag values", () => {
     const dfPost = $df.dataFrame([
         { val: 10, keep: false },
         { val: 20, keep: true },
@@ -510,26 +456,22 @@ test("53. Predicate pushdown: filter() AFTER withColumns(lag()) must not alter l
     assertDeepEqual(res.map(r => r.l), [10, 20], "filter after lag altered shifted values");
 });
 
-/** 54. Chained lag(1).lag(1) shifts twice */
-test("54. Chained lag(1).lag(1) shifts twice", () => {
+test("Chained lag(1).lag(1) shifts twice", () => {
     const res = df.select([$df.col("val").lag(1).lag(1).alias("l2")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.l2), [null, null, 10], "chained lag(1).lag(1)");
 });
 
-/** 55. Chained lag(1).lead(1) does not resurrect shifted-out value */
-test("55. Chained lag(1).lead(1) does not resurrect shifted-out value", () => {
+test("Chained lag(1).lead(1) does not resurrect shifted-out value", () => {
     const res = df.select([$df.col("val").lag(1).lead(1).alias("rt")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.rt), [10, 20, null], "lag(1).lead(1) should drop row 0");
 });
 
-/** 56. lag() called on computed expression .mul(2) */
-test("56. lag() called on computed expression .mul(2)", () => {
+test("lag() called on computed expression .mul(2)", () => {
     const res = df.select([$df.col("val").mul(2).lag(1, { fillValue: 0 }).alias("exprLag")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.exprLag), [0, 20, 40], "lag on computed expression");
 });
 
-/** 57. Uneven group sizes hit exact offset === group.length (with default null fill) */
-test("57. Uneven group sizes hit exact offset === group.length (with default null fill)", () => {
+test("Uneven group sizes hit exact offset === group.length (with default null fill)", () => {
     const dfUneven = $df.dataFrame([
         { g: "A", val: 1 },
         { g: "B", val: 10 },
@@ -547,8 +489,7 @@ test("57. Uneven group sizes hit exact offset === group.length (with default nul
     );
 });
 
-/** 58. Multiple .over() partitions with different keys + unpartitioned lag in same select */
-test("58. Multiple .over() partitions with different keys + unpartitioned lag in same select", () => {
+test("Multiple .over() partitions with different keys + unpartitioned lag in same select", () => {
     const dfMultiOver = $df.dataFrame([
         { g1: "A", g2: "X", val: 1 },
         { g1: "B", g2: "X", val: 2 },
@@ -565,16 +506,14 @@ test("58. Multiple .over() partitions with different keys + unpartitioned lag in
     assertDeepEqual(res.map(r => r.byG2), [-1, 1, -1, 3], "over(g2)");
 });
 
-/** 59. Fractional (<1) and 32-bit wrap offsets fill all with fillValue */
-test("59. Fractional (<1) and 32-bit wrap offsets fill all with fillValue", () => {
+test("Fractional (<1) and 32-bit wrap offsets fill all with fillValue", () => {
     for (const off of [0.5, -0.5, 2 ** 32, -(2 ** 32), 1e20]) {
         const res = df.select([$df.col("val").lag(off, { fillValue: -1 }).alias("l")]).toDicts() as any[];
         assertDeepEqual(res.map(r => r.l), [-1, -1, -1], `lag(${off}) should fill all`);
     }
 });
 
-/** 60. Composite .over() key delimiter collision + null vs "null" collision */
-test("60. Composite .over() key delimiter collision + null vs \"null\" collision", () => {
+test("Composite .over() key delimiter collision + null vs \"null\" collision", () => {
     const dfCollide = $df.dataFrame([
         { a: "x|y", b: "z", val: 1 },
         { a: "x", b: "y|z", val: 2 },
@@ -588,8 +527,7 @@ test("60. Composite .over() key delimiter collision + null vs \"null\" collision
     assertDeepEqual(res.map(r => r.l), [-1, -1, 1, -1, -1], "composite key collision");
 });
 
-/** 61. Nulls inside a partitioned .over() group shift properly (not skipped/replaced) */
-test("61. Nulls inside a partitioned .over() group shift properly (not skipped/replaced)", () => {
+test("Nulls inside a partitioned .over() group shift properly (not skipped/replaced)", () => {
     const dfGroupNulls = $df.dataFrame([
         { g: "A", val: 1 as number | null },
         { g: "A", val: null },
@@ -602,8 +540,7 @@ test("61. Nulls inside a partitioned .over() group shift properly (not skipped/r
     assertDeepEqual(res.map(r => r.l), [-99, 1, null, -99], "nulls inside over() group");
 });
 
-/** 62. Idempotency with .over("g") */
-test("62. Idempotency with .over(\"g\")", () => {
+test("Idempotency with .over(\"g\")", () => {
     const dfIdem = $df.dataFrame([
         { g: "A", val: 1 },
         { g: "A", val: 2 },

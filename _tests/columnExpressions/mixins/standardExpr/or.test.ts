@@ -1,7 +1,6 @@
 import { $df, DataTypeRegistry } from "df-script";
-import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/or.test.ts...");
 
 const dfCol = $df.dataFrame([
     { a: true, b: false },
@@ -10,120 +9,104 @@ const dfCol = $df.dataFrame([
     { a: false, b: true }
 ]);
 
-// 1. Column vs Column boolean logic
-{
+test("Column vs Column boolean logic", () => {
     const res = dfCol.select([
         $df.col("a").or($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, false, true, true], "col vs col or");
-}
+});
 
-// 2. Boolean scalar true
-{
+test("Boolean scalar true", () => {
     const res = dfCol.select([
         $df.col("a").or(true).alias("or_true")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.or_true), [true, true, true, true], "or with scalar true");
-}
+});
 
-// 3. Boolean scalar false
-{
+test("Boolean scalar false", () => {
     const res = dfCol.select([
         $df.col("a").or(false).alias("or_false")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.or_false), [true, false, true, false], "or with scalar false");
-}
+});
 
-// 4. lit(true) and lit(false)
-{
+test("lit(true) and lit(false)", () => {
     const res = dfCol.select([
         $df.col("a").or($df.lit(true)).alias("or_lit_true"),
         $df.col("a").or($df.lit(false)).alias("or_lit_false")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.or_lit_true), [true, true, true, true], "or with lit(true)");
     assertDeepEqual(res.map(r => r.or_lit_false), [true, false, true, false], "or with lit(false)");
-}
+});
 
-// 5. Vector / Array boolean argument
-{
+test("Vector / Array boolean argument", () => {
     const res = dfCol.select([
         $df.col("a").or([false, true, false, false]).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, true, true, false], "vector array or");
-}
+});
 
-// 6. Kleene truth table: true | true -> true
-{
+test("Kleene truth table: true | true -> true", () => {
     const df = $df.dataFrame([{ a: true, b: true }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "true | true === true");
-}
+});
 
-// 7. Kleene truth table: true | false -> true
-{
+test("Kleene truth table: true | false -> true", () => {
     const df = $df.dataFrame([{ a: true, b: false }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "true | false === true");
-}
+});
 
-// 8. Kleene truth table: true | null -> true
-{
+test("Kleene truth table: true | null -> true", () => {
     const df = $df.dataFrame([{ a: true, b: null }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "true | null === true");
-}
+});
 
-// 9. Kleene truth table: false | true -> true
-{
+test("Kleene truth table: false | true -> true", () => {
     const df = $df.dataFrame([{ a: false, b: true }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "false | true === true");
-}
+});
 
-// 10. Kleene truth table: false | false -> false
-{
+test("Kleene truth table: false | false -> false", () => {
     const df = $df.dataFrame([{ a: false, b: false }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, false, "false | false === false");
-}
+});
 
-// 11. Kleene truth table: false | null -> null
-{
+test("Kleene truth table: false | null -> null", () => {
     const df = $df.dataFrame([{ a: false, b: null }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, null, "false | null === null");
-}
+});
 
-// 12. Kleene truth table: null | true -> true
-{
+test("Kleene truth table: null | true -> true", () => {
     const df = $df.dataFrame([{ a: null, b: true }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "null | true === true");
-}
+});
 
-// 13. Kleene truth table: null | false -> null
-{
+test("Kleene truth table: null | false -> null", () => {
     const df = $df.dataFrame([{ a: null, b: false }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, null, "null | false === null");
-}
+});
 
-// 14. Kleene truth table: null | null -> null
-{
+test("Kleene truth table: null | null -> null", () => {
     const df = $df.dataFrame([{ a: null, b: null }]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, null, "null | null === null");
-}
+});
 
-// 15. Scalar null with true / false / null column
-{
+test("Scalar null with true / false / null column", () => {
     const df = $df.dataFrame([{ a: true }, { a: false }, { a: null }]);
     const res = df.select([$df.col("a").or(null).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, null, null], "col or scalar null");
-}
+});
 
-// 16. undefined propagation
-{
+test("undefined propagation", () => {
     const df = $df.dataFrame([
         { a: true, b: undefined },
         { a: false, b: undefined },
@@ -133,10 +116,9 @@ const dfCol = $df.dataFrame([
     ]);
     const res = df.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, null, true, null, null], "undefined propagation");
-}
+});
 
-// 17. Strict boolean evaluation (non-boolean truthy values)
-{
+test("Strict boolean evaluation (non-boolean truthy values)", () => {
     const dfNonBool = $df.dataFrame([
         { a: 0, b: 0 },
         { a: 1, b: false },
@@ -146,10 +128,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").or($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [false, false, false], "non-boolean strict evaluation");
-}
+});
 
-// 18. Multi-column projection
-{
+test("Multi-column projection", () => {
     const dfMulti = $df.dataFrame([
         { a: true, b: false },
         { a: false, b: true }
@@ -161,18 +142,16 @@ const dfCol = $df.dataFrame([
     assertEqual(res[0].b, false, "multi-col row 0 b");
     assertEqual(res[1].a, false, "multi-col row 1 a");
     assertEqual(res[1].b, true, "multi-col row 1 b");
-}
+});
 
-// 19. Expression chaining after or (with not)
-{
+test("Expression chaining after or (with not)", () => {
     const res = dfCol.select([
         $df.col("a").or($df.col("b")).not().alias("c_not")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c_not), [false, true, false, false], "chaining or().not()");
-}
+});
 
-// 20. De Morgan's law: not(a or b) === not(a) and not(b)
-{
+test("De Morgan's law: not(a or b) === not(a) and not(b)", () => {
     const dfAll = $df.dataFrame([
         { a: true, b: true },
         { a: true, b: false },
@@ -189,31 +168,27 @@ const dfCol = $df.dataFrame([
         $df.col("a").not().and($df.col("b").not()).alias("rhs")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.lhs), res.map(r => r.rhs), "De Morgan law: !(a|b) === !a & !b");
-}
+});
 
-// 21. Single-row DataFrame
-{
+test("Single-row DataFrame", () => {
     const dfSingle = $df.dataFrame([{ a: false, b: true }]);
     const res = dfSingle.select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertEqual(res[0].c, true, "single row or");
-}
+});
 
-// 22. Empty DataFrame preserves schema
-{
+test("Empty DataFrame preserves schema", () => {
     const dfEmpty = $df.dataFrame([{ a: true, b: false }]).filter($df.col("a").eq(false));
     const res = dfEmpty.select([$df.col("a").or($df.col("b")).alias("c")]);
     assertEqual(res.height, 0, "empty DataFrame height");
-}
+});
 
-// 23. Output dtype is Boolean
-{
+test("Output dtype is Boolean", () => {
     const res = dfCol.select([$df.col("a").or($df.col("b")).alias("c")]);
     const dtype = (res.schema as Record<string, any>)["c"];
     assertEqual(dtype?.name ?? String(dtype), "Boolean", "output dtype is Boolean");
-}
+});
 
-// 24. Triple chained OR: a.or(b).or(c)
-{
+test("Triple chained OR: a.or(b).or(c)", () => {
     const dfTriple = $df.dataFrame([
         { a: false, b: false, c: false },
         { a: false, b: false, c: true },
@@ -224,17 +199,15 @@ const dfCol = $df.dataFrame([
         $df.col("a").or($df.col("b")).or($df.col("c")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [false, true, true, true], "triple chained or");
-}
+});
 
-// 25. Idempotency: a.or(a) === a
-{
+test("Idempotency: a.or(a) === a", () => {
     const df = $df.dataFrame([{ a: true }, { a: false }, { a: null }]);
     const res = df.select([$df.col("a").or($df.col("a")).alias("c")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, false, null], "idempotency a|a === a");
-}
+});
 
-// 26. Used inside filter()
-{
+test("Used inside filter()", () => {
     const df = $df.dataFrame([
         { id: 1, a: true, b: false },
         { id: 2, a: false, b: false },
@@ -243,10 +216,9 @@ const dfCol = $df.dataFrame([
     ]);
     const res = df.filter($df.col("a").or($df.col("b"))).sort({ by: "id" }).toDicts() as any[];
     assertDeepEqual(res.map(r => r.id), [1, 3], "filter with or()");
-}
+});
 
-// 27. Used inside .over() window context
-{
+test("Used inside .over() window context", () => {
     const df = $df.dataFrame([
         { g: "A", a: true, b: false },
         { g: "A", a: false, b: false },
@@ -262,10 +234,9 @@ const dfCol = $df.dataFrame([
         [true, false, true, false],
         "or().over() preserves row-level result"
     );
-}
+});
 
-// 28. Expression reuse across DataFrames of different sizes
-{
+test("Expression reuse across DataFrames of different sizes", () => {
     const expr = $df.col("a").or($df.col("b")).alias("c");
     const dfSmall = $df.dataFrame([{ a: false, b: true }]);
     const dfLarge = $df.dataFrame([
@@ -277,16 +248,14 @@ const dfCol = $df.dataFrame([
     const rLarge = dfLarge.select([expr]).toDicts() as any[];
     assertDeepEqual(rSmall.map(r => r.c), [true], "reused expr on small df");
     assertDeepEqual(rLarge.map(r => r.c), [false, true, true], "reused expr on large df");
-}
+});
 
-// 29. Unaliased or() retains left column name
-{
+test("Unaliased or() retains left column name", () => {
     const res = dfCol.select([$df.col("a").or($df.col("b"))]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.a), [true, false, true, true], "unaliased or() keeps column name 'a'");
-}
+});
 
-// 30. Missing column throws error
-{
+test("Missing column throws error", () => {
     let errMsg = "";
     try {
         dfCol.select([$df.col("a").or($df.col("missing_col")).alias("c")]);
@@ -294,10 +263,9 @@ const dfCol = $df.dataFrame([
         errMsg = e?.message ?? String(e);
     }
     assert(errMsg.length > 0 && /missing_col|not found/i.test(errMsg), `missing column should throw descriptive error, got: ${errMsg}`);
-}
+});
 
-// 31. Special column names
-{
+test("Special column names", () => {
     const dfSpecial = $df.dataFrame([
         { "col with spaces": true, "col.with.dots": false },
         { "col with spaces": false, "col.with.dots": false }
@@ -306,10 +274,9 @@ const dfCol = $df.dataFrame([
         $df.col("col with spaces").or($df.col("col.with.dots")).alias("res-1")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r["res-1"]), [true, false], "special column names");
-}
+});
 
-// 32. 10,000-row dataset
-{
+test("10,000-row dataset", () => {
     const n = 10_000;
     const a: (boolean | null)[] = new Array(n);
     const b: (boolean | null)[] = new Array(n);
@@ -324,10 +291,9 @@ const dfCol = $df.dataFrame([
         const expected = a[i] === true || b[i] === true ? true : a[i] == null || b[i] == null ? null : false;
         assertEqual(res[i].c, expected, `10k row ${i}`);
     }
-}
+});
 
-// 33. Strict non-coercion guards for "", "false", NaN, 0n, 1n, {}
-{
+test("Strict non-coercion guards for \"\", \"false\", NaN, 0n, 1n, {}", () => {
     const dfNonBool = $df.dataFrame([
         { a: "", b: false },
         { a: "false", b: false },
@@ -340,10 +306,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").or($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [false, false, false, false, false, false], "non-boolean values are not coerced to true");
-}
+});
 
-// 34. null vs undefined asymmetry with boolean and literal null
-{
+test("null vs undefined asymmetry with boolean and literal null", () => {
     const df = $df.dataFrame([
         { a: null, b: false },
         { a: undefined, b: false },
@@ -356,10 +321,9 @@ const dfCol = $df.dataFrame([
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.col_or), [null, null, true, true], "null and undefined both behave as unknown");
     assertDeepEqual(res.map(r => r.null_or), [null, null, null, null], "null/undefined or literal null is null");
-}
+});
 
-// 35. withColumns(or().over()).filter() combined pipeline
-{
+test("withColumns(or().over()).filter() combined pipeline", () => {
     const df = $df.dataFrame([
         { g: "A", id: 1, a: true, b: false },
         { g: "A", id: 2, a: false, b: false },
@@ -372,10 +336,9 @@ const dfCol = $df.dataFrame([
         .sort({ by: "id" })
         .toDicts() as any[];
     assertDeepEqual(res.map(r => r.id), [1, 3], "withColumns(or().over()).filter()");
-}
+});
 
-// 36. arr.eval() with or() on arrays containing nulls and booleans
-{
+test("arr.eval() with or() on arrays containing nulls and booleans", () => {
     const df = $df.dataFrame([
         { arr: [true, false, null] },
         { arr: [false, null, true] }
@@ -385,10 +348,9 @@ const dfCol = $df.dataFrame([
     ]).toDicts() as any[];
     assertDeepEqual(res[0].out, [true, false, null], "arr.eval row 0");
     assertDeepEqual(res[1].out, [false, null, true], "arr.eval row 1");
-}
+});
 
-// 37. Uint8Array typed-array column input with or()
-{
+test("Uint8Array typed-array column input with or()", () => {
     const df = $df.dataFrame({
         a: new Uint8Array([0, 1, 0, 1]),
         b: [false, false, true, true]
@@ -397,10 +359,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").or($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [false, false, true, true], "Uint8Array strict boolean evaluation");
-}
+});
 
-// 38. Double negation not().not() and chained not().or().not()
-{
+test("Double negation not().not() and chained not().or().not()", () => {
     const df = $df.dataFrame([
         { a: true, b: false },
         { a: false, b: false },
@@ -413,10 +374,9 @@ const dfCol = $df.dataFrame([
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.dbl_not), [true, false, null, true], "double negation preserves Kleene values");
     assertDeepEqual(res.map(r => r.nor_lhs), [true, false, null, false], "not(not(a) or b)");
-}
+});
 
-// 39. Leading null row across multiple rows
-{
+test("Leading null row across multiple rows", () => {
     const df = $df.dataFrame([
         { a: null, b: null },
         { a: true, b: false },
@@ -427,10 +387,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").or($df.col("b")).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [null, true, false, true], "leading null row");
-}
+});
 
-// 40. Computed LHS & RHS expressions
-{
+test("Computed LHS & RHS expressions", () => {
     const df = $df.dataFrame([
         { x: 1, y: 10 },
         { x: 5, y: 2 },
@@ -440,10 +399,9 @@ const dfCol = $df.dataFrame([
         $df.col("x").gt(3).or($df.col("y").eq(10)).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, true, false], "computed LHS & RHS");
-}
+});
 
-// 41. or() with eq(), gt(), and isNull() on nullable numeric column
-{
+test("or() with eq(), gt(), and isNull() on nullable numeric column", () => {
     const df = $df.dataFrame([
         { x: null },
         { x: 0 },
@@ -454,10 +412,9 @@ const dfCol = $df.dataFrame([
         $df.col("x").isNull().or($df.col("x").gt(8)).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, false, false, true], "isNull() or gt()");
-}
+});
 
-// 42. Vector / array argument containing null values
-{
+test("Vector / array argument containing null values", () => {
     const df = $df.dataFrame([
         { a: true },
         { a: false },
@@ -467,10 +424,9 @@ const dfCol = $df.dataFrame([
         $df.col("a").or([null, null, true] as any).alias("c")
     ]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.c), [true, null, true], "vector array with nulls");
-}
+});
 
-// 43. Empty DataFrame schema (direct & filtered), all-null column, and Boolean dtype check
-{
+test("Empty DataFrame schema (direct & filtered), all-null column, and Boolean dtype check", () => {
     const dfEmptyDirect = $df.dataFrame(
         { a: [] as boolean[], b: [] as boolean[] },
         { a: DataTypeRegistry.Boolean, b: DataTypeRegistry.Boolean }
@@ -493,10 +449,9 @@ const dfCol = $df.dataFrame([
     assertEqual(allNullOut.schema.c, DataTypeRegistry.Boolean, "all-null schema is Boolean");
     const nullRows = allNullOut.toDicts() as any[];
     assert(Object.is(nullRows[0].c, null) && Object.is(nullRows[1].c, null), "all-null rows strictly null");
-}
+});
 
-// 44. Missing LHS column throws descriptive error
-{
+test("Missing LHS column throws descriptive error", () => {
     let errMsg = "";
     try {
         dfCol.select([$df.col("missing_lhs").or($df.col("b")).alias("c")]);
@@ -504,10 +459,9 @@ const dfCol = $df.dataFrame([
         errMsg = e?.message ?? String(e);
     }
     assert(errMsg.length > 0 && /missing_lhs|not found/i.test(errMsg), `missing LHS error, got: ${errMsg}`);
-}
+});
 
-// 45. Non-boolean values on RHS, paired with true, and paired with null
-{
+test("Non-boolean values on RHS, paired with true, and paired with null", () => {
     const dfNonBool = $df.dataFrame([
         { a: true as any, b: 1 as any },
         { a: false as any, b: 1 as any },
@@ -527,10 +481,9 @@ const dfCol = $df.dataFrame([
     for (let i = 0; i < expected.length; i++) {
         assert(Object.is(res[i].c, expected[i]), `non-boolean RHS/mixed row ${i}: expected ${expected[i]}, got ${res[i].c}`);
     }
-}
+});
 
-// 46. Kleene algebraic laws: commutativity, 27-triple associativity, absorption, and distributivity
-{
+test("Kleene algebraic laws: commutativity, 27-triple associativity, absorption, and distributivity", () => {
     const vals: (boolean | null)[] = [true, false, null];
 
     const pairs: { a: boolean | null; b: boolean | null }[] = [];
@@ -564,10 +517,9 @@ const dfCol = $df.dataFrame([
         assert(Object.is(tripleRes[i].assoc_l, tripleRes[i].assoc_r), `associativity triple ${i}`);
         assert(Object.is(tripleRes[i].dist_l, tripleRes[i].dist_r), `distributivity triple ${i}`);
     }
-}
+});
 
-// 47. $df.lit(null) and undefined inside vector/array argument
-{
+test("$df.lit(null) and undefined inside vector/array argument", () => {
     const df = $df.dataFrame([
         { a: true as boolean | null | undefined },
         { a: false as boolean | null | undefined },
@@ -584,10 +536,9 @@ const dfCol = $df.dataFrame([
         assert(Object.is(res[i].lit_null, expLitNull[i]), `lit(null) row ${i}`);
         assert(Object.is(res[i].vec_undef, expVecUndef[i]), `vec undefined row ${i}`);
     }
-}
+});
 
-// 48. Sparse array columns (LHS, RHS, both, all-holes) and sparse RHS vector argument
-{
+test("Sparse array columns (LHS, RHS, both, all-holes) and sparse RHS vector argument", () => {
     const a: (boolean | null)[] = new Array(4);
     a[1] = true;
     a[2] = false;
@@ -615,10 +566,9 @@ const dfCol = $df.dataFrame([
     assert(Object.is(vecRes[0].c, true), "sparse vec row 0");
     assert(Object.is(vecRes[1].c, true), "sparse vec row 1");
     assert(Object.is(vecRes[2].c, null), "sparse vec row 2");
-}
+});
 
-// 49. TypedArray subarrays (non-zero byteOffset), RHS Uint8Array, Int32/Float64 non-coercion, and immutability
-{
+test("TypedArray subarrays (non-zero byteOffset), RHS Uint8Array, Int32/Float64 non-coercion, and immutability", () => {
     const backA = new Uint8Array([1, 0, 1, 0]);
     const backB = new Uint8Array([1, 1, 0, 1]);
     const subA = backA.subarray(1, 3);
@@ -645,10 +595,9 @@ const dfCol = $df.dataFrame([
         b: new Float64Array([0, 1, NaN])
     }).select([$df.col("a").or($df.col("b")).alias("c")]).toDicts() as any[];
     assertDeepEqual(numTyped.map(r => r.c), [false, false, false], "Int32Array / Float64Array strict non-coercion");
-}
+});
 
-// 50. slice() (non-empty, vector sized to slice, empty) and sort() before or()
-{
+test("slice() (non-empty, vector sized to slice, empty) and sort() before or()", () => {
     const df = $df.dataFrame({
         k: [3, 1, 2, 4],
         a: [true, false, null, false],
@@ -672,10 +621,9 @@ const dfCol = $df.dataFrame([
     assert(Object.is(sorted[1].c, true), "sorted k=2: null | true");
     assert(Object.is(sorted[2].c, true), "sorted k=3: true | false");
     assert(Object.is(sorted[3].c, true), "sorted k=4: false | true");
-}
+});
 
-// 51. filter() with Kleene true/null pairs and reversed gt().or(isNull())
-{
+test("filter() with Kleene true/null pairs and reversed gt().or(isNull())", () => {
     const df = $df.dataFrame([
         { id: 1, a: null, b: true },
         { id: 2, a: true, b: null },
@@ -690,10 +638,9 @@ const dfCol = $df.dataFrame([
     const rev = $df.dataFrame([{ x: null }, { x: 0 }, { x: 5 }, { x: 10 }])
         .select([$df.col("x").gt(8).or($df.col("x").isNull()).alias("c")]).toDicts() as any[];
     assertDeepEqual(rev.map(r => r.c), [true, false, false, true], "gt() or isNull() (null | true -> true)");
-}
+});
 
-// 52. Interleaved/null-key single-col & multi-col .over(), slice + .over(), and 0-row .over() schema
-{
+test("Interleaved/null-key single-col & multi-col .over(), slice + .over(), and 0-row .over() schema", () => {
     const df = $df.dataFrame({
         g: ["A", null, "B", "A", null, "B"],
         a: [false, false, null, true, null, false],
@@ -731,10 +678,9 @@ const dfCol = $df.dataFrame([
     ).select([$df.col("a").or($df.col("b")).over("g").alias("c")]);
     assertEqual(emptyOver.height, 0, "0-row over height");
     assertEqual(emptyOver.schema.c, DataTypeRegistry.Boolean, "0-row over schema is Boolean");
-}
+});
 
-// 53. arr.eval() with or(true), or(null), or(false), empty array, outer null, and row isolation
-{
+test("arr.eval() with or(true), or(null), or(false), empty array, outer null, and row isolation", () => {
     const df = $df.dataFrame({
         arr: [[true, false, null, undefined], [], null, [false, null]]
     });
@@ -752,10 +698,9 @@ const dfCol = $df.dataFrame([
     assertDeepEqual(res[3].or_t, [true, true], "arr.eval row 3 or(true)");
     assertDeepEqual(res[3].or_n, [null, null], "arr.eval row 3 or(null)");
     assertDeepEqual(res[3].or_f, [false, null], "arr.eval row 3 or(false)");
-}
+});
 
-// 54. withColumns() schema/preservation, cross-DF reuse across empty/all-null, and source immutability
-{
+test("withColumns() schema/preservation, cross-DF reuse across empty/all-null, and source immutability", () => {
     const srcA: (boolean | null)[] = [true, false, null];
     const srcB: (boolean | null)[] = [false, false, true];
     const df = $df.dataFrame({ a: srcA, b: srcB });
@@ -789,10 +734,9 @@ const dfCol = $df.dataFrame([
         [true],
         "reuse recovers after empty/all-null"
     );
-}
+});
 
-// 55. 10,000-row full 9-case Kleene cycle + undefined at 32/64-bit word boundaries (Object.is)
-{
+test("10,000-row full 9-case Kleene cycle + undefined at 32/64-bit word boundaries (Object.is)", () => {
     const n = 10_000;
     const vals: (boolean | null)[] = [true, false, null];
     const a: (boolean | null)[] = new Array(n);
@@ -813,6 +757,5 @@ const dfCol = $df.dataFrame([
         const expected = a[i] === true || b[i] === true ? true : a[i] == null || b[i] == null ? null : false;
         assert(Object.is(res[i].c, expected), `10k Kleene row ${i}: expected ${expected}, got ${res[i].c}`);
     }
-}
+});
 
-console.log("All or.test.ts tests passed!");

@@ -3,14 +3,12 @@ import { DataFrame } from "df-script";
 import { DataTypeRegistry } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running dataframe/equals.test.ts...");
 
 const df1 = $df.dataFrame([
     { a: 1, b: "x" },
     { a: 2, b: "y" }
 ]);
-/** 1. Identity check: df.equals(df) is true */
-test("1. Identity check: df.equals(df) is true", () => {
+test("Identity check: df.equals(df) is true", () => {
         const df1 = $df.dataFrame([
             { a: 1, b: "x" },
             { a: 2, b: "y" }
@@ -20,8 +18,7 @@ test("1. Identity check: df.equals(df) is true", () => {
         }
 });
 
-/** 2. Non-DataFrame guards return false */
-test("2. Non-DataFrame guards return false", () => {
+test("Non-DataFrame guards return false", () => {
         const df1 = $df.dataFrame([
             { a: 1, b: "x" },
             { a: 2, b: "y" }
@@ -43,8 +40,7 @@ test("2. Non-DataFrame guards return false", () => {
         }
 });
 
-/** 3. Clones & Symmetry */
-test("3. Clones & Symmetry", () => {
+test("Clones & Symmetry", () => {
         // ------------------------------------------------------------------------
         const df1 = $df.dataFrame([
             { a: 1, b: "x" },
@@ -58,16 +54,14 @@ test("3. Clones & Symmetry", () => {
         // ------------------------------------------------------------------------
 });
 
-/** 4. Shape Mismatch: Height mismatch returns false */
-test("4. Shape Mismatch: Height mismatch returns false", () => {
+test("Shape Mismatch: Height mismatch returns false", () => {
         const dfShorter = $df.dataFrame([{ a: 1, b: "x" }]);
         if (df1.equals(dfShorter) || dfShorter.equals(df1)) {
             throw new Error("3.1 Height mismatch must return false");
         }
 });
 
-/** 5. Shape Mismatch: Column count mismatch returns false */
-test("5. Shape Mismatch: Column count mismatch returns false", () => {
+test("Shape Mismatch: Column count mismatch returns false", () => {
         const dfWider = $df.dataFrame([
             { a: 1, b: "x", c: 100 },
             { a: 2, b: "y", c: 200 }
@@ -77,8 +71,7 @@ test("5. Shape Mismatch: Column count mismatch returns false", () => {
         }
 });
 
-/** 6. Shape Mismatch: Zero-column height-only DataFrames */
-test("6. Shape Mismatch: Zero-column height-only DataFrames", () => {
+test("Shape Mismatch: Zero-column height-only DataFrames", () => {
         const dfZeroColsH3A = DataFrame._createDirect({}, {}, 3);
         const dfZeroColsH3B = DataFrame._createDirect({}, {}, 3);
         const dfZeroColsH4 = DataFrame._createDirect({}, {}, 4);
@@ -90,8 +83,7 @@ test("6. Shape Mismatch: Zero-column height-only DataFrames", () => {
         }
 });
 
-/** 7. Column Names: Different column names return false */
-test("7. Column Names: Different column names return false", () => {
+test("Column Names: Different column names return false", () => {
         const dfDifferentCol = $df.dataFrame([
             { a: 1, c: "x" },
             { a: 2, c: "y" }
@@ -101,8 +93,7 @@ test("7. Column Names: Different column names return false", () => {
         }
 });
 
-/** 8. Column Ordering: Reordered columns return false */
-test("8. Column Ordering: Reordered columns return false", () => {
+test("Column Ordering: Reordered columns return false", () => {
         const dfReordered = $df.dataFrame({
             b: ["x", "y"],
             a: [1, 2]
@@ -112,8 +103,7 @@ test("8. Column Ordering: Reordered columns return false", () => {
         }
 });
 
-/** 9. Column Names: Case sensitivity returns false */
-test("9. Column Names: Case sensitivity returns false", () => {
+test("Column Names: Case sensitivity returns false", () => {
         const dfColCase = $df.dataFrame({
             A: [1, 2],
             b: ["x", "y"]
@@ -123,8 +113,7 @@ test("9. Column Names: Case sensitivity returns false", () => {
         }
 });
 
-/** 10. Value Mismatch: Differing row values return false */
-test("10. Value Mismatch: Differing row values return false", () => {
+test("Value Mismatch: Differing row values return false", () => {
         const dfDifferentVal = $df.dataFrame([
             { a: 1, b: "x" },
             { a: 999, b: "y" }
@@ -134,8 +123,7 @@ test("10. Value Mismatch: Differing row values return false", () => {
         }
 });
 
-/** 11. Position Sensitivity: Swapped row order returns false */
-test("11. Position Sensitivity: Swapped row order returns false", () => {
+test("Position Sensitivity: Swapped row order returns false", () => {
         const dfSwappedRows = $df.dataFrame([
             { a: 2, b: "y" },
             { a: 1, b: "x" }
@@ -145,8 +133,7 @@ test("11. Position Sensitivity: Swapped row order returns false", () => {
         }
 });
 
-/** 12. Strict Schema Type Checking: Int32 vs Float64 returns false */
-test("12. Strict Schema Type Checking: Int32 vs Float64 returns false", () => {
+test("Strict Schema Type Checking: Int32 vs Float64 returns false", () => {
         const dfInt32 = DataFrame._createDirect({ x: [1, 2] }, { x: DataTypeRegistry.Int32 }, 2);
         const dfFloat64 = DataFrame._createDirect({ x: [1, 2] }, { x: DataTypeRegistry.Float64 }, 2);
         if (dfInt32.equals(dfFloat64)) {
@@ -154,8 +141,7 @@ test("12. Strict Schema Type Checking: Int32 vs Float64 returns false", () => {
         }
 });
 
-/** 13. Strict Schema Type Checking: Int32 vs Int64 returns false */
-test("13. Strict Schema Type Checking: Int32 vs Int64 returns false", () => {
+test("Strict Schema Type Checking: Int32 vs Int64 returns false", () => {
         const dfInt32 = DataFrame._createDirect({ x: [1, 2] }, { x: DataTypeRegistry.Int32 }, 2);
         const dfInt64 = DataFrame._createDirect({ x: [1, 2] }, { x: DataTypeRegistry.Int64 }, 2);
         if (dfInt32.equals(dfInt64)) {
@@ -163,8 +149,7 @@ test("13. Strict Schema Type Checking: Int32 vs Int64 returns false", () => {
         }
 });
 
-/** 14. Strict Schema Type Checking: Float64 vs Utf8 returns false */
-test("14. Strict Schema Type Checking: Float64 vs Utf8 returns false", () => {
+test("Strict Schema Type Checking: Float64 vs Utf8 returns false", () => {
         const dfFloat64 = DataFrame._createDirect({ x: [1, 2] }, { x: DataTypeRegistry.Float64 }, 2);
         const dfUtf8 = DataFrame._createDirect({ x: ["1", "2"] }, { x: DataTypeRegistry.Utf8 }, 2);
         if (dfFloat64.equals(dfUtf8)) {
@@ -172,8 +157,7 @@ test("14. Strict Schema Type Checking: Float64 vs Utf8 returns false", () => {
         }
 });
 
-/** 15. Null & NaN Semantics: nullsEqual true (default and explicit) */
-test("15. Null & NaN Semantics: nullsEqual true (default and explicit)", () => {
+test("Null & NaN Semantics: nullsEqual true (default and explicit)", () => {
         const dfNulls1 = $df.dataFrame({
             n: [null, NaN, 1],
             s: ["hello", null, "world"]
@@ -190,8 +174,7 @@ test("15. Null & NaN Semantics: nullsEqual true (default and explicit)", () => {
         }
 });
 
-/** 16. Null & NaN Semantics: nullsEqual false rejects frames with nulls or NaNs */
-test("16. Null & NaN Semantics: nullsEqual false rejects frames with nulls or NaNs", () => {
+test("Null & NaN Semantics: nullsEqual false rejects frames with nulls or NaNs", () => {
         const dfNulls1 = $df.dataFrame({
             n: [null, NaN, 1],
             s: ["hello", null, "world"]
@@ -205,8 +188,7 @@ test("16. Null & NaN Semantics: nullsEqual false rejects frames with nulls or Na
         }
 });
 
-/** 17. Null & NaN Semantics: clean frame with nullsEqual false returns true */
-test("17. Null & NaN Semantics: clean frame with nullsEqual false returns true", () => {
+test("Null & NaN Semantics: clean frame with nullsEqual false returns true", () => {
         const dfClean1 = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
         const dfClean2 = $df.dataFrame({ a: [1, 2], b: ["x", "y"] });
         if (!dfClean1.equals(dfClean2, { nullsEqual: false })) {
@@ -214,8 +196,7 @@ test("17. Null & NaN Semantics: clean frame with nullsEqual false returns true",
         }
 });
 
-/** 18. Null vs Undefined distinction returns false */
-test("18. Null vs Undefined distinction returns false", () => {
+test("Null vs Undefined distinction returns false", () => {
         const dfNullVal = DataFrame._createDirect({ a: [null] }, { a: DataTypeRegistry.Float64 }, 1);
         const dfUndefVal = DataFrame._createDirect({ a: [undefined] }, { a: DataTypeRegistry.Float64 }, 1);
         if (dfNullVal.equals(dfUndefVal)) {
@@ -223,8 +204,7 @@ test("18. Null vs Undefined distinction returns false", () => {
         }
 });
 
-/** 19. Null vs NaN distinction returns false */
-test("19. Null vs NaN distinction returns false", () => {
+test("Null vs NaN distinction returns false", () => {
         const dfNullVal = DataFrame._createDirect({ a: [null] }, { a: DataTypeRegistry.Float64 }, 1);
         const dfNaNVal = DataFrame._createDirect({ a: [NaN] }, { a: DataTypeRegistry.Float64 }, 1);
         if (dfNullVal.equals(dfNaNVal)) {
@@ -232,8 +212,7 @@ test("19. Null vs NaN distinction returns false", () => {
         }
 });
 
-/** 20. Null vs 0 distinction returns false */
-test("20. Null vs 0 distinction returns false", () => {
+test("Null vs 0 distinction returns false", () => {
         const dfZero = $df.dataFrame({ a: [0] });
         const dfNull0 = $df.dataFrame({ a: [null] });
         if (dfZero.equals(dfNull0)) {
@@ -241,8 +220,7 @@ test("20. Null vs 0 distinction returns false", () => {
         }
 });
 
-/** 21. Null vs false distinction returns false */
-test("21. Null vs false distinction returns false", () => {
+test("Null vs false distinction returns false", () => {
         const dfFalse = $df.dataFrame({ a: [false] });
         const dfNullBool = $df.dataFrame({ a: [null] });
         if (dfFalse.equals(dfNullBool)) {
@@ -250,8 +228,7 @@ test("21. Null vs false distinction returns false", () => {
         }
 });
 
-/** 22. Null vs empty string distinction returns false */
-test("22. Null vs empty string distinction returns false", () => {
+test("Null vs empty string distinction returns false", () => {
         const dfEmptyStr = $df.dataFrame({ a: [""] });
         const dfNullStr = $df.dataFrame({ a: [null] });
         if (dfEmptyStr.equals(dfNullStr)) {
@@ -259,8 +236,7 @@ test("22. Null vs empty string distinction returns false", () => {
         }
 });
 
-/** 23. Special IEEE 754 Floats: +0 vs -0 and -0 vs -0 */
-test("23. Special IEEE 754 Floats: +0 vs -0 and -0 vs -0", () => {
+test("Special IEEE 754 Floats: +0 vs -0 and -0 vs -0", () => {
         const dfPosZero = DataFrame._createDirect({ v: [0] }, { v: DataTypeRegistry.Float64 }, 1);
         const dfNegZero = DataFrame._createDirect({ v: [-0] }, { v: DataTypeRegistry.Float64 }, 1);
         // Object.is(+0, -0) is false in JavaScript!
@@ -272,8 +248,7 @@ test("23. Special IEEE 754 Floats: +0 vs -0 and -0 vs -0", () => {
         }
 });
 
-/** 24. Special IEEE 754 Floats: Infinity and -Infinity */
-test("24. Special IEEE 754 Floats: Infinity and -Infinity", () => {
+test("Special IEEE 754 Floats: Infinity and -Infinity", () => {
         const dfInf1 = $df.dataFrame({ v: [Infinity, -Infinity] });
         const dfInf2 = $df.dataFrame({ v: [Infinity, -Infinity] });
         const dfInfDiff = $df.dataFrame({ v: [-Infinity, Infinity] });
@@ -285,8 +260,7 @@ test("24. Special IEEE 754 Floats: Infinity and -Infinity", () => {
         }
 });
 
-/** 25. BigInt Columns: equal and differing boundary values */
-test("25. BigInt Columns: equal and differing boundary values", () => {
+test("BigInt Columns: equal and differing boundary values", () => {
         const dfBigInt1 = $df.dataFrame({ b: [9007199254740993n, -9007199254740993n, 0n] });
         const dfBigInt2 = $df.dataFrame({ b: [9007199254740993n, -9007199254740993n, 0n] });
         const dfBigIntDiff = $df.dataFrame({ b: [9007199254740993n, -9007199254740994n, 0n] });
@@ -299,8 +273,7 @@ test("25. BigInt Columns: equal and differing boundary values", () => {
         }
 });
 
-/** 26. BigInt 0n vs Number 0 returns false */
-test("26. BigInt 0n vs Number 0 returns false", () => {
+test("BigInt 0n vs Number 0 returns false", () => {
         const dfNumZero = $df.dataFrame({ b: [0] });
         const dfBigZero = $df.dataFrame({ b: [0n] });
         if (dfNumZero.equals(dfBigZero)) {
@@ -308,8 +281,7 @@ test("26. BigInt 0n vs Number 0 returns false", () => {
         }
 });
 
-/** 27. TypedArray Buffers: Int32Array equal and differing values */
-test("27. TypedArray Buffers: Int32Array equal and differing values", () => {
+test("TypedArray Buffers: Int32Array equal and differing values", () => {
         const dfTyped1 = DataFrame._createDirect({
             nums: new Int32Array([10, 20, 30])
         }, {
@@ -336,8 +308,7 @@ test("27. TypedArray Buffers: Int32Array equal and differing values", () => {
         }
 });
 
-/** 28. TypedArray Buffers: Int32Array vs Uint32Array schema mismatch */
-test("28. TypedArray Buffers: Int32Array vs Uint32Array schema mismatch", () => {
+test("TypedArray Buffers: Int32Array vs Uint32Array schema mismatch", () => {
         const dfTyped1 = DataFrame._createDirect({
             nums: new Int32Array([10, 20, 30])
         }, {
@@ -353,8 +324,7 @@ test("28. TypedArray Buffers: Int32Array vs Uint32Array schema mismatch", () => 
         }
 });
 
-/** 29. TypedArray Buffers: Float64Array with NaNs (nullsEqual default vs false) */
-test("29. TypedArray Buffers: Float64Array with NaNs (nullsEqual default vs false)", () => {
+test("TypedArray Buffers: Float64Array with NaNs (nullsEqual default vs false)", () => {
         const dfFloatTyped1 = DataFrame._createDirect({
             f: new Float64Array([1.5, NaN, 3.5])
         }, {
@@ -373,8 +343,7 @@ test("29. TypedArray Buffers: Float64Array with NaNs (nullsEqual default vs fals
         }
 });
 
-/** 30. Empty DataFrames: Two completely empty DataFrames */
-test("30. Empty DataFrames: Two completely empty DataFrames", () => {
+test("Empty DataFrames: Two completely empty DataFrames", () => {
         const empty1 = $df.dataFrame([]);
         const empty2 = $df.dataFrame([]);
         if (!empty1.equals(empty2)) {
@@ -382,8 +351,7 @@ test("30. Empty DataFrames: Two completely empty DataFrames", () => {
         }
 });
 
-/** 31. Empty DataFrames: Same, different, and reordered column schemas */
-test("31. Empty DataFrames: Same, different, and reordered column schemas", () => {
+test("Empty DataFrames: Same, different, and reordered column schemas", () => {
         const emptyWithCols1 = $df.dataFrame({ a: [], b: [] });
         const emptyWithCols2 = $df.dataFrame({ a: [], b: [] });
         const emptyWithColsDiff = $df.dataFrame({ a: [], c: [] });
@@ -400,8 +368,7 @@ test("31. Empty DataFrames: Same, different, and reordered column schemas", () =
         }
 });
 
-/** 32. Empty vs non-empty DataFrame returns false */
-test("32. Empty vs non-empty DataFrame returns false", () => {
+test("Empty vs non-empty DataFrame returns false", () => {
         const singleRow = $df.dataFrame([{ a: 1 }]);
         const emptyA = $df.dataFrame({ a: [] });
         if (singleRow.equals(emptyA) || emptyA.equals(singleRow)) {
@@ -409,8 +376,7 @@ test("32. Empty vs non-empty DataFrame returns false", () => {
         }
 });
 
-/** 33. Object Reference Equality: Plain object references */
-test("33. Object Reference Equality: Plain object references", () => {
+test("Object Reference Equality: Plain object references", () => {
         const sharedObj = { id: 42 };
         const dfRef1 = $df.dataFrame({ o: [sharedObj] });
         const dfRef2 = $df.dataFrame({ o: [sharedObj] });
@@ -424,8 +390,7 @@ test("33. Object Reference Equality: Plain object references", () => {
         }
 });
 
-/** 34. Object Reference Equality: Date references */
-test("34. Object Reference Equality: Date references", () => {
+test("Object Reference Equality: Date references", () => {
         const sharedDate = new Date("2026-01-01T00:00:00Z");
         const dfDateRef1 = $df.dataFrame({ d: [sharedDate] });
         const dfDateRef2 = $df.dataFrame({ d: [sharedDate] });
@@ -439,8 +404,7 @@ test("34. Object Reference Equality: Date references", () => {
         }
 });
 
-/** 35. Single Element DataFrames */
-test("35. Single Element DataFrames", () => {
+test("Single Element DataFrames", () => {
         // ------------------------------------------------------------------------
         const single1 = $df.dataFrame({ x: [42] });
         const single2 = $df.dataFrame({ x: [42] });

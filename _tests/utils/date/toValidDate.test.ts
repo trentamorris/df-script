@@ -2,10 +2,8 @@ import { toValidDate } from "../../../src/utils/date";
 import { ComputeError } from "../../../src/exceptions";
 import { assertEqual, test } from "../../testHelper";
 
-console.log("Running utils/date/toValidDate.test.ts...");
 
-/** 1. Exhaustive toValidDate edge cases */
-test("1. Exhaustive toValidDate edge cases", () => {
+test("Exhaustive toValidDate edge cases", () => {
     assertEqual(toValidDate(null), null, "toValidDate(null) should be null");
     assertEqual(toValidDate(undefined), null, "toValidDate(undefined) should be null");
     assertEqual(toValidDate(NaN), null, "toValidDate(NaN) should be null");
@@ -23,14 +21,12 @@ test("1. Exhaustive toValidDate edge cases", () => {
     assertEqual(toValidDate(new Date(NaN)), null, "toValidDate(InvalidDate) should be null");
 });
 
-/** 2. Boxed objects */
-test("2. Boxed objects", () => {
+test("Boxed objects", () => {
     assertEqual(toValidDate(Object(1700000000000))?.getTime(), 1700000000000, "toValidDate boxed number failed");
     assertEqual(toValidDate(Object("2026-01-01T00:00:00Z"))?.getTime(), new Date("2026-01-01T00:00:00Z").getTime(), "toValidDate boxed string failed");
 });
 
-/** 3. Numeric & bigint multi-scale epoch auto-detection (positive and negative) */
-test("3. Numeric & bigint multi-scale epoch auto-detection (positive and negative)", () => {
+test("Numeric & bigint multi-scale epoch auto-detection (positive and negative)", () => {
     const baseSec = 1716200000;
     const baseMs = 1716200000000;
     assertEqual(toValidDate(baseSec)?.getTime(), baseSec, "toValidDate numeric value treated strictly as ms");
@@ -39,14 +35,12 @@ test("3. Numeric & bigint multi-scale epoch auto-detection (positive and negativ
     assertEqual(toValidDate(-baseMs)?.getTime(), -baseMs, "toValidDate negative numeric milliseconds failed");
 });
 
-/** 4. BigInt negative epoch treated strictly as ms */
-test("4. BigInt negative epoch treated strictly as ms", () => {
+test("BigInt negative epoch treated strictly as ms", () => {
     const negBigIntDate = toValidDate(-1000n);
     assertEqual(negBigIntDate?.getTime(), -1000, "Negative bigint epoch ms failed");
 });
 
-/** 5. toValidDate dateOnly: true option */
-test("5. toValidDate dateOnly: true option", () => {
+test("toValidDate dateOnly: true option", () => {
     const fullDateSample = new Date("2026-05-20T14:30:45.999Z");
     const strippedDate = toValidDate(fullDateSample, { dateOnly: true });
     assertEqual(strippedDate?.toISOString(), "2026-05-20T00:00:00.000Z", "toValidDate dateOnly Date failed");

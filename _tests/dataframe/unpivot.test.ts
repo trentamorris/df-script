@@ -1,10 +1,8 @@
 import { test } from "../testHelper";
 import { $df, DataFrame } from "df-script";
 
-console.log("Running dataframe/unpivot.test.ts...");
 
-/** 1. Basic unpivot */
-test("1. Basic unpivot", () => {
+test("Basic unpivot", () => {
     const df = new DataFrame([
         { id: 1, math: 90, science: 85 },
         { id: 2, math: 80, science: 95 }
@@ -36,8 +34,7 @@ test("1. Basic unpivot", () => {
     }
 });
 
-/** 2. varName / valueName colliding with an idVars column */
-test("2. varName / valueName colliding with an idVars column", () => {
+test("varName / valueName colliding with an idVars column", () => {
     const df = $df.dataFrame([
         { variable: "id1", a: 1, b: 2 },
         { variable: "id2", a: 3, b: 4 },
@@ -51,8 +48,7 @@ test("2. varName / valueName colliding with an idVars column", () => {
     if (!threw) throw new Error("Expected error when varName collides with idVars");
 });
 
-/** 3. Overlapping idVars & valueVars, and duplicate valueVars */
-test("3. Overlapping idVars & valueVars, and duplicate valueVars", () => {
+test("Overlapping idVars & valueVars, and duplicate valueVars", () => {
     const df = $df.dataFrame([{ id: 1, a: 10, b: 20 }]);
     const resOverlap = df.unpivot({ idVars: ["id", "a"], valueVars: ["a", "b"] }).toDicts() as any[];
     if (resOverlap.length !== 2) throw new Error(`Expected 2 rows on overlap, got ${resOverlap.length}`);
@@ -61,8 +57,7 @@ test("3. Overlapping idVars & valueVars, and duplicate valueVars", () => {
     if (resDup.length !== 2 && resDup.length !== 1) throw new Error("Unexpected row count for duplicate valueVars");
 });
 
-/** 4. Heterogeneous valueVars dtypes throw under strict inference */
-test("4. Heterogeneous valueVars dtypes throw under strict inference", () => {
+test("Heterogeneous valueVars dtypes throw under strict inference", () => {
     const dt = new Date("2026-01-01T00:00:00Z");
     const df = $df.dataFrame([
         { id: 1, num: 42, str: "hi", big: 9007199254740993n, flag: true, dt },
@@ -79,8 +74,7 @@ test("4. Heterogeneous valueVars dtypes throw under strict inference", () => {
     if (!threw) throw new Error("Expected heterogeneous unpivot() to throw TypeError under strict inference");
 });
 
-/** 5. Explicit empty valueVars: [] */
-test("5. Explicit empty valueVars: []", () => {
+test("Explicit empty valueVars: []", () => {
     const df = $df.dataFrame([{ id: 1, a: 10, b: 20 }]);
     const explicitEmpty = df.unpivot({ idVars: ["id"], valueVars: [] });
     if (explicitEmpty.toDicts().length !== 0) {
@@ -91,8 +85,7 @@ test("5. Explicit empty valueVars: []", () => {
     }
 });
 
-/** 6. Empty idVars: [] (melt entire DataFrame) */
-test("6. Empty idVars: [] (melt entire DataFrame)", () => {
+test("Empty idVars: [] (melt entire DataFrame)", () => {
     const df = $df.dataFrame([
         { a: 1, b: 2 },
         { a: 3, b: 4 },
@@ -102,8 +95,7 @@ test("6. Empty idVars: [] (melt entire DataFrame)", () => {
     if (Object.keys(res[0]).length !== 2) throw new Error("Expected only variable and value columns");
 });
 
-/** 7. Empty 0-row DataFrame preserves output schema */
-test("7. Empty 0-row DataFrame preserves output schema", () => {
+test("Empty 0-row DataFrame preserves output schema", () => {
     const df = $df.dataFrame({ id: [] as number[], a: [] as number[], b: [] as number[] });
     const out = df.unpivot({
         idVars: ["id"],
@@ -117,8 +109,7 @@ test("7. Empty 0-row DataFrame preserves output schema", () => {
     }
 });
 
-/** 8. Null & undefined propagation in both idVars and valueVars */
-test("8. Null & undefined propagation in both idVars and valueVars", () => {
+test("Null & undefined propagation in both idVars and valueVars", () => {
     const df = $df.dataFrame([
         { id: null, a: null, b: 5 },
         { id: "x", a: undefined, b: null },
@@ -129,8 +120,7 @@ test("8. Null & undefined propagation in both idVars and valueVars", () => {
     if (nullIdRows.length !== 2) throw new Error("Null idVar was not repeated across melted rows");
 });
 
-/** 9. Nested arrays and objects in valueVars throw under strict inference */
-test("9. Nested arrays and objects in valueVars throw under strict inference", () => {
+test("Nested arrays and objects in valueVars throw under strict inference", () => {
     const df = $df.dataFrame([
         { id: 1, tags: ["x", "y"], meta: { k: 1 } },
     ]);
@@ -143,8 +133,7 @@ test("9. Nested arrays and objects in valueVars throw under strict inference", (
     if (!threw) throw new Error("Expected mixed array/object unpivot() to throw TypeError under strict inference");
 });
 
-/** 10. Non-existent column names in idVars or valueVars throw */
-test("10. Non-existent column names in idVars or valueVars throw", () => {
+test("Non-existent column names in idVars or valueVars throw", () => {
     const df = $df.dataFrame([{ id: 1, a: 10 }]);
     let threwId = false;
     let threwVal = false;
@@ -161,8 +150,7 @@ test("10. Non-existent column names in idVars or valueVars throw", () => {
     if (!threwId || !threwVal) throw new Error("Missing column in idVars or valueVars must throw");
 });
 
-/** 11. Reserved JS property names and empty string column names */
-test("11. Reserved JS property names and empty string column names", () => {
+test("Reserved JS property names and empty string column names", () => {
     const df = $df.dataFrame({ "constructor": [1], "a.b": [10], "": [20] });
     const res = df.unpivot({
         idVars: ["constructor"],
@@ -175,8 +163,7 @@ test("11. Reserved JS property names and empty string column names", () => {
     }
 });
 
-/** 12. Row-major ordering (all valueVars for row 0 before row 1) */
-test("12. Row-major ordering (all valueVars for row 0 before row 1)", () => {
+test("Row-major ordering (all valueVars for row 0 before row 1)", () => {
     const df = $df.dataFrame([
         { id: 1, a: "a1", b: "b1" },
         { id: 2, a: "a2", b: "b2" },
@@ -188,8 +175,7 @@ test("12. Row-major ordering (all valueVars for row 0 before row 1)", () => {
     }
 });
 
-/** 13. TypedArray columns and output dtypes */
-test("13. TypedArray columns and output dtypes", () => {
+test("TypedArray columns and output dtypes", () => {
     const df = $df.dataFrame({
         id: new Int32Array([1, 2]),
         x: new Float64Array([1.5, 2.5]),

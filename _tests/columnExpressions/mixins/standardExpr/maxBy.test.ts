@@ -1,8 +1,7 @@
 declare const process: any;
 import { $df } from "df-script";
-import { assert, assertEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/maxBy.test.ts...");
 
 const dfBasic = $df.dataFrame([
     { name: "Alice", score: 80 },
@@ -10,24 +9,21 @@ const dfBasic = $df.dataFrame([
     { name: "Charlie", score: 70 }
 ]);
 
-// 1. Basic maxBy with column expression
-{
+test("Basic maxBy with column expression", () => {
     const res = dfBasic.select([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Bob", "Case 1: basic maxBy with column expression");
-}
+});
 
-// 2. maxBy with an array of values (literal series)
-{
+test("maxBy with an array of values (literal series)", () => {
     const res = dfBasic.select([
         $df.col("name").maxBy([10, 20, 5]).alias("top_arr")
     ]).toDicts() as any[];
     assertEqual(res[0].top_arr, "Bob", "Case 2: maxBy with array literal");
-}
+});
 
-// 3. GroupBy aggregation with maxBy
-{
+test("GroupBy aggregation with maxBy", () => {
     const dfGrouped = $df.dataFrame([
         { dept: "Engineering", emp: "Alice", salary: 120 },
         { dept: "Engineering", emp: "Bob", salary: 150 },
@@ -40,10 +36,9 @@ const dfBasic = $df.dataFrame([
     assertEqual(res.length, 2, "Case 3: grouped row count");
     assertEqual(res[0].highest_paid, "Bob", "Case 3: Engineering highest paid");
     assertEqual(res[1].highest_paid, "Charlie", "Case 3: Sales highest paid");
-}
+});
 
-// 4. Tie-breaking behavior (first maximum occurrence wins)
-{
+test("Tie-breaking behavior (first maximum occurrence wins)", () => {
     const dfTies = $df.dataFrame([
         { item: "first_max", score: 100 },
         { item: "second_max", score: 100 },
@@ -53,10 +48,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("winner")
     ]).toDicts() as any[];
     assertEqual(res[0].winner, "first_max", "Case 4: tie-breaking picks first maximum");
-}
+});
 
-// 5. Null handling in `by` column (non-null key with non-null value wins over null key)
-{
+test("Null handling in `by` column (non-null key with non-null value wins over null key)", () => {
     const dfNullsInBy = $df.dataFrame([
         { name: "Alice", score: 10 },
         { name: "Bob", score: null },
@@ -67,10 +61,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Charlie", "Case 5: ignores nulls in by column");
-}
+});
 
-// 6. Null handling in target column (non-null key with null value)
-{
+test("Null handling in target column (non-null key with null value)", () => {
     const dfNullTarget = $df.dataFrame([
         { name: "Alice", score: 10 },
         { name: null, score: 99 },
@@ -80,10 +73,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Charlie", "Case 6: skips null target pair");
-}
+});
 
-// 7. All `by` values are null (returns null)
-{
+test("All `by` values are null (returns null)", () => {
     const dfAllNullBy = $df.dataFrame([
         { name: "Alice", score: null },
         { name: "Bob", score: null }
@@ -92,10 +84,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, null, "Case 7: all null by column returns null");
-}
+});
 
-// 8. Lexicographical string ordering in `by` column
-{
+test("Lexicographical string ordering in `by` column", () => {
     const dfStrBy = $df.dataFrame([
         { id: 1, code: "bravo" },
         { id: 2, code: "zulu" },
@@ -105,10 +96,9 @@ const dfBasic = $df.dataFrame([
         $df.col("id").maxBy($df.col("code")).alias("max_str_id")
     ]).toDicts() as any[];
     assertEqual(res[0].max_str_id, 2, "Case 8: string ordering in by column");
-}
+});
 
-// 9. Date ordering in `by` column
-{
+test("Date ordering in `by` column", () => {
     const d1 = new Date("2024-01-01");
     const d2 = new Date("2025-06-15");
     const d3 = new Date("2023-12-31");
@@ -121,10 +111,9 @@ const dfBasic = $df.dataFrame([
         $df.col("event").maxBy($df.col("date")).alias("latest")
     ]).toDicts() as any[];
     assertEqual(res[0].latest, "v2", "Case 9: date ordering in by column");
-}
+});
 
-// 10. Negative numeric values in `by` column
-{
+test("Negative numeric values in `by` column", () => {
     const dfNeg = $df.dataFrame([
         { tag: "neg_twenty", temp: -20 },
         { tag: "neg_five", temp: -5 },
@@ -134,29 +123,26 @@ const dfBasic = $df.dataFrame([
         $df.col("tag").maxBy($df.col("temp")).alias("warmest")
     ]).toDicts() as any[];
     assertEqual(res[0].warmest, "neg_five", "Case 10: negative values in by column");
-}
+});
 
-// 11. Single-row DataFrame
-{
+test("Single-row DataFrame", () => {
     const dfSingle = $df.dataFrame([{ label: "only", score: 42 }]);
     const res = dfSingle.select([
         $df.col("label").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "only", "Case 11: single-row DataFrame");
-}
+});
 
-// 12. Empty DataFrame returns null
-{
+test("Empty DataFrame returns null", () => {
     const dfEmpty = $df.dataFrame({ name: [] as string[], score: [] as number[] });
     const res = dfEmpty.select([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res.length, 1, "Case 12: empty df agg produces 1 row");
     assertEqual(res[0].top, null, "Case 12: empty df returns null");
-}
+});
 
-// 13. All target values are null with non-null keys
-{
+test("All target values are null with non-null keys", () => {
     const dfAllNullVal = $df.dataFrame([
         { name: null as string | null, score: 10 },
         { name: null as string | null, score: 20 }
@@ -165,10 +151,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, null, "Case 13: all-null target returns null");
-}
+});
 
-// 14. All target and key values are null
-{
+test("All target and key values are null", () => {
     const dfAllNullBoth = $df.dataFrame([
         { name: null as string | null, score: null as number | null },
         { name: null as string | null, score: null as number | null }
@@ -177,10 +162,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, null, "Case 14: all-null both returns null");
-}
+});
 
-// 15. All keys tied (picks first row)
-{
+test("All keys tied (picks first row)", () => {
     const dfAllTied = $df.dataFrame([
         { item: "a", score: 7 },
         { item: "b", score: 7 },
@@ -190,10 +174,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "a", "Case 15: all keys tied picks first");
-}
+});
 
-// 16. NaN key mixed with valid numeric keys
-{
+test("NaN key mixed with valid numeric keys", () => {
     const dfNaN = $df.dataFrame([
         { item: "nan_row", score: NaN },
         { item: "valid_low", score: 5 },
@@ -203,10 +186,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "valid_high", "Case 16: NaN key ignored in favor of valid max");
-}
+});
 
-// 17. All NaN keys return null
-{
+test("All NaN keys return null", () => {
     const dfAllNaN = $df.dataFrame([
         { item: "a", score: NaN },
         { item: "b", score: NaN }
@@ -215,10 +197,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, null, "Case 17: all NaN keys return null");
-}
+});
 
-// 18. +Infinity key wins over finite numbers
-{
+test("+Infinity key wins over finite numbers", () => {
     const dfPosInf = $df.dataFrame([
         { item: "finite", score: 1e308 },
         { item: "inf", score: Infinity },
@@ -228,10 +209,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "inf", "Case 18: +Infinity wins");
-}
+});
 
-// 19. -Infinity key as only finite/infinite value wins over nothing else
-{
+test("-Infinity key as only finite/infinite value wins over nothing else", () => {
     const dfNegInf = $df.dataFrame([
         { item: "neg_inf_a", score: -Infinity },
         { item: "neg_inf_b", score: -Infinity }
@@ -240,10 +220,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "neg_inf_a", "Case 19: -Infinity first tie wins");
-}
+});
 
-// 20. -0 and +0 tie-breaking (first occurrence wins)
-{
+test("-0 and +0 tie-breaking (first occurrence wins)", () => {
     const dfSignedZero = $df.dataFrame([
         { item: "neg_zero", score: -0 },
         { item: "pos_zero", score: +0 },
@@ -253,10 +232,9 @@ const dfBasic = $df.dataFrame([
         $df.col("item").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "neg_zero", "Case 20: -0 and +0 tie picks first");
-}
+});
 
-// 21. BigInt ordering in `by` column
-{
+test("BigInt ordering in `by` column", () => {
     const dfBigInt = $df.dataFrame([
         { id: "small", big: 10n },
         { id: "huge", big: 9007199254740995n },
@@ -266,10 +244,9 @@ const dfBasic = $df.dataFrame([
         $df.col("id").maxBy($df.col("big")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "huge", "Case 21: BigInt ordering in by column");
-}
+});
 
-// 22. Computed `by` expression
-{
+test("Computed `by` expression", () => {
     const dfComputed = $df.dataFrame([
         { name: "Alice", base: 10, bonus: 5 },
         { name: "Bob", base: 8, bonus: 20 },
@@ -279,10 +256,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("base").add($df.col("bonus"))).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Bob", "Case 22: computed by expression");
-}
+});
 
-// 23. groupBy().agg() with an all-null key group
-{
+test("groupBy().agg() with an all-null key group", () => {
     const dfGrpNull = $df.dataFrame([
         { grp: "A", name: "x", score: null as number | null },
         { grp: "A", name: "y", score: null as number | null },
@@ -293,10 +269,9 @@ const dfBasic = $df.dataFrame([
     ]).sort({ by: "grp" }).toDicts() as any[];
     assertEqual(res[0].top, null, "Case 23: all-null group returns null");
     assertEqual(res[1].top, "z", "Case 23: non-null group unaffected");
-}
+});
 
-// 24. groupBy().agg() with interleaved groups
-{
+test("groupBy().agg() with interleaved groups", () => {
     const dfInterleaved = $df.dataFrame([
         { grp: "A", name: "a1", score: 10 },
         { grp: "B", name: "b1", score: 50 },
@@ -312,10 +287,9 @@ const dfBasic = $df.dataFrame([
         ["a2", "b1"],
         "Case 24: interleaved groupBy maxBy"
     );
-}
+});
 
-// 25. groupBy().agg() on empty DataFrame
-{
+test("groupBy().agg() on empty DataFrame", () => {
     const dfEmptyGrp = $df.dataFrame({
         grp: [] as string[],
         name: [] as string[],
@@ -325,10 +299,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res.length, 0, "Case 25: empty groupBy returns 0 rows");
-}
+});
 
-// 26. groupBy().agg() with `__proto__` group key
-{
+test("groupBy().agg() with `__proto__` group key", () => {
     const dfProto = $df.dataFrame([
         { grp: "__proto__", name: "p1", score: 1 },
         { grp: "__proto__", name: "p2", score: 9 },
@@ -340,10 +313,9 @@ const dfBasic = $df.dataFrame([
     assertEqual(res.length, 2, "Case 26: __proto__ group count");
     const protoRow = res.find(r => r.grp === "__proto__");
     assertEqual(protoRow.top, "p2", "Case 26: __proto__ group maxBy");
-}
+});
 
-// 27. Window `.over()` with interleaved groups
-{
+test("Window `.over()` with interleaved groups", () => {
     const dfOver = $df.dataFrame([
         { grp: "A", name: "a1", score: 10 },
         { grp: "B", name: "b1", score: 50 },
@@ -358,10 +330,9 @@ const dfBasic = $df.dataFrame([
         ["a2", "b1", "a2", "b1"],
         "Case 27: .over() interleaved groups"
     );
-}
+});
 
-// 28. Window `.over()` with null key inside a group
-{
+test("Window `.over()` with null key inside a group", () => {
     const dfOverNull = $df.dataFrame([
         { grp: "A", name: "a1", score: null as number | null },
         { grp: "A", name: "a2", score: 15 },
@@ -375,10 +346,9 @@ const dfBasic = $df.dataFrame([
         ["a2", "a2", null],
         "Case 28: .over() with null keys"
     );
-}
+});
 
-// 29. Window `.over()` with multi-column partition
-{
+test("Window `.over()` with multi-column partition", () => {
     const dfOverMulti = $df.dataFrame([
         { dept: "E", loc: "NY", name: "a", score: 10 },
         { dept: "E", loc: "NY", name: "b", score: 25 },
@@ -393,10 +363,9 @@ const dfBasic = $df.dataFrame([
         ["b", "b", "c", "c"],
         "Case 29: .over() multi-column partition"
     );
-}
+});
 
-// 30. Predicate pushdown (filter before select maxBy)
-{
+test("Predicate pushdown (filter before select maxBy)", () => {
     const dfFilter = $df.dataFrame([
         { name: "Alice", score: 100, active: false },
         { name: "Bob", score: 80, active: true },
@@ -406,10 +375,9 @@ const dfBasic = $df.dataFrame([
         $df.col("name").maxBy($df.col("score")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Charlie", "Case 30: filter + maxBy");
-}
+});
 
-// 31. Expr reuse across DataFrames of different sizes
-{
+test("Expr reuse across DataFrames of different sizes", () => {
     const expr = $df.col("name").maxBy($df.col("score")).alias("top");
     const dfSmall = $df.dataFrame([{ name: "solo", score: 1 }]);
     const dfLarger = $df.dataFrame([
@@ -421,18 +389,16 @@ const dfBasic = $df.dataFrame([
     const r2 = dfLarger.select([expr]).toDicts() as any[];
     assertEqual(r1[0].top, "solo", "Case 31: reused expr on small df");
     assertEqual(r2[0].top, "y", "Case 31: reused expr on larger df");
-}
+});
 
-// 32. Idempotency (repeated evaluation returns identical result)
-{
+test("Idempotency (repeated evaluation returns identical result)", () => {
     const expr = $df.col("name").maxBy($df.col("score")).alias("top");
     const r1 = dfBasic.select([expr]).toDicts() as any[];
     const r2 = dfBasic.select([expr]).toDicts() as any[];
     assertDeepEqual(r1, r2, "Case 32: idempotent evaluation");
-}
+});
 
-// 33. Missing column throws (missing target column)
-{
+test("Missing column throws (missing target column)", () => {
     let threw = false;
     try {
         dfBasic.select([$df.col("missing_target").maxBy($df.col("score")).alias("top")]);
@@ -440,10 +406,9 @@ const dfBasic = $df.dataFrame([
         threw = true;
     }
     assert(threw, "Case 33: missing target column should throw");
-}
+});
 
-// 34. Missing column throws (missing `by` column)
-{
+test("Missing column throws (missing `by` column)", () => {
     let threw = false;
     try {
         dfBasic.select([$df.col("name").maxBy($df.col("missing_by")).alias("top")]);
@@ -451,10 +416,9 @@ const dfBasic = $df.dataFrame([
         threw = true;
     }
     assert(threw, "Case 34: missing by column should throw");
-}
+});
 
-// 35. Special column names (spaces, dots, unicode)
-{
+test("Special column names (spaces, dots, unicode)", () => {
     const dfSpecial = $df.dataFrame([
         { "full name": "Alpha", "user.score 🚀": 10 },
         { "full name": "Beta", "user.score 🚀": 99 },
@@ -464,10 +428,9 @@ const dfBasic = $df.dataFrame([
         $df.col("full name").maxBy($df.col("user.score 🚀")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "Beta", "Case 35: special column names");
-}
+});
 
-// 36. Large dataset (10,000 rows)
-{
+test("Large dataset (10,000 rows)", () => {
     const n = 10000;
     const ids = new Array<number>(n);
     const vals = new Array<number>(n);
@@ -480,10 +443,9 @@ const dfBasic = $df.dataFrame([
         $df.col("id").maxBy($df.col("val")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, 7777, "Case 36: 10k row dataset maxBy");
-}
+});
 
-// 37. Boolean ordering in `by` column (true > false)
-{
+test("Boolean ordering in `by` column (true > false)", () => {
     const dfBool = $df.dataFrame([
         { label: "first_false", flag: false },
         { label: "first_true", flag: true },
@@ -493,10 +455,9 @@ const dfBasic = $df.dataFrame([
         $df.col("label").maxBy($df.col("flag")).alias("top")
     ]).toDicts() as any[];
     assertEqual(res[0].top, "first_true", "Case 37: boolean ordering picks first true");
-}
+});
 
-// 38. withColumns() broadcasts maxBy result across all rows
-{
+test("withColumns() broadcasts maxBy result across all rows", () => {
     const res = dfBasic.withColumns([
         $df.col("name").maxBy($df.col("score")).alias("top_overall")
     ]).toDicts() as any[];
@@ -505,6 +466,5 @@ const dfBasic = $df.dataFrame([
         ["Bob", "Bob", "Bob"],
         "Case 38: withColumns broadcasts maxBy"
     );
-}
+});
 
-console.log("columnExpressions/mixins/standardExpr/maxBy.test.ts passed!");

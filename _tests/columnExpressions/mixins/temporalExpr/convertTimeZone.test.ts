@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df, DatetimeType, InvalidArgumentError } from "df-script";
 
-console.log("Running columnExpressions/mixins/temporalExpr/convertTimeZone.test.ts...");
 
-/** 1. convertTimeZone */
-test("1. convertTimeZone", () => {
+test("convertTimeZone", () => {
     const df = $df.dataFrame({
         ts: [
             "2024-02-29T23:45:15.123Z",
@@ -26,8 +24,7 @@ test("1. convertTimeZone", () => {
     if (res[1].converted_london !== null) throw new Error("convertTimeZone null failed");
 });
 
-/** 2. null, undefined, and Invalid Date */
-test("2. null, undefined, and Invalid Date", () => {
+test("null, undefined, and Invalid Date", () => {
     const df = $df.dataFrame({
         ts: [null, undefined, new Date("invalid")]
     });
@@ -40,8 +37,7 @@ test("2. null, undefined, and Invalid Date", () => {
     if (res[2].out !== null) throw new Error(`Expected null for Invalid Date, got ${res[2].out}`);
 });
 
-/** 3. UTC to UTC identity conversion */
-test("3. UTC to UTC identity conversion", () => {
+test("UTC to UTC identity conversion", () => {
     const iso = "2024-06-15T12:30:45.678Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -53,8 +49,7 @@ test("3. UTC to UTC identity conversion", () => {
     if (res[0].hr !== 12) throw new Error(`Expected hour 12, got ${res[0].hr}`);
 });
 
-/** 4. UTC to positive offsets (Asia/Tokyo, Pacific/Auckland) and back */
-test("4. UTC to positive offsets (Asia/Tokyo, Pacific/Auckland) and back", () => {
+test("UTC to positive offsets (Asia/Tokyo, Pacific/Auckland) and back", () => {
     const iso = "2024-01-15T00:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -70,8 +65,7 @@ test("4. UTC to positive offsets (Asia/Tokyo, Pacific/Auckland) and back", () =>
     if (res[0].akl_hr !== 13) throw new Error(`Expected Auckland NZDT hour 13, got ${res[0].akl_hr}`);
 });
 
-/** 5. UTC to negative offsets (America/New_York, America/Los_Angeles, America/Chicago) */
-test("5. UTC to negative offsets (NY, LA, Chicago)", () => {
+test("UTC to negative offsets (NY, LA, Chicago)", () => {
     const iso = "2024-01-15T18:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -85,8 +79,7 @@ test("5. UTC to negative offsets (NY, LA, Chicago)", () => {
     if (res[0].la_hr !== 10) throw new Error(`Expected LA PST hour 10, got ${res[0].la_hr}`);
 });
 
-/** 6. Half-hour and 45-min offset zones (Asia/Kolkata, Asia/Kathmandu) */
-test("6. Half-hour and 45-min offset zones (Asia/Kolkata, Asia/Kathmandu)", () => {
+test("Half-hour and 45-min offset zones (Asia/Kolkata, Asia/Kathmandu)", () => {
     const iso = "2024-06-15T12:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -98,8 +91,7 @@ test("6. Half-hour and 45-min offset zones (Asia/Kolkata, Asia/Kathmandu)", () =
     if (res[0].npt !== "17:45") throw new Error(`Expected Kathmandu 17:45, got ${res[0].npt}`);
 });
 
-/** 7. DST spring-forward transition (America/New_York March 2024) */
-test("7. DST spring-forward transition (America/New_York March 2024)", () => {
+test("DST spring-forward transition (America/New_York March 2024)", () => {
     const df = $df.dataFrame({
         ts: [
             "2024-03-10T06:59:59.000Z", // 01:59:59 EST
@@ -114,8 +106,7 @@ test("7. DST spring-forward transition (America/New_York March 2024)", () => {
     if (res[1].ny_time !== "03:00:00") throw new Error(`Expected 03:00:00 after spring-forward, got ${res[1].ny_time}`);
 });
 
-/** 8. DST fall-back transition (America/New_York November 2024) */
-test("8. DST fall-back transition (America/New_York November 2024)", () => {
+test("DST fall-back transition (America/New_York November 2024)", () => {
     const df = $df.dataFrame({
         ts: [
             "2024-11-03T05:59:59.000Z", // 01:59:59 EDT
@@ -130,8 +121,7 @@ test("8. DST fall-back transition (America/New_York November 2024)", () => {
     if (res[1].ny_time !== "01:00:00") throw new Error(`Expected 01:00:00 after fall-back, got ${res[1].ny_time}`);
 });
 
-/** 9. Unix epoch (1970-01-01T00:00:00Z) */
-test("9. Unix epoch", () => {
+test("Unix epoch", () => {
     const df = $df.dataFrame({ ts: ["1970-01-01T00:00:00.000Z"] });
     const res = df.withColumns(
         $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone("America/New_York").alias("ny"),
@@ -142,8 +132,7 @@ test("9. Unix epoch", () => {
     if (res[0].ny_str !== "1969-12-31 19:00") throw new Error(`Expected 1969-12-31 19:00, got ${res[0].ny_str}`);
 });
 
-/** 10. Pre-1970 date */
-test("10. Pre-1970 date", () => {
+test("Pre-1970 date", () => {
     const iso = "1960-07-04T02:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -155,8 +144,7 @@ test("10. Pre-1970 date", () => {
     if (res[0].ny_str !== "1960-07-03 22:00") throw new Error(`Expected 1960-07-03 22:00, got ${res[0].ny_str}`);
 });
 
-/** 11. Leap day (2024-02-29) */
-test("11. Leap day", () => {
+test("Leap day", () => {
     const iso = "2024-02-29T20:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -166,8 +154,7 @@ test("11. Leap day", () => {
     if (res[0].tokyo_str !== "2024-03-01 05:00") throw new Error(`Expected 2024-03-01 05:00, got ${res[0].tokyo_str}`);
 });
 
-/** 12. Year-boundary rollover (2023-12-31T23:30:00Z in Asia/Tokyo) */
-test("12. Year-boundary rollover", () => {
+test("Year-boundary rollover", () => {
     const iso = "2023-12-31T23:30:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -177,8 +164,7 @@ test("12. Year-boundary rollover", () => {
     if (res[0].tokyo_str !== "2024-01-01 08:30") throw new Error(`Expected 2024-01-01 08:30, got ${res[0].tokyo_str}`);
 });
 
-/** 13. Empty 0-row DataFrame */
-test("13. Empty 0-row DataFrame", () => {
+test("Empty 0-row DataFrame", () => {
     const df = $df.dataFrame({ ts: [] as string[] });
     const res = df.withColumns(
         $df.col("ts").dt.convertTimeZone("Asia/Tokyo").alias("out")
@@ -187,8 +173,7 @@ test("13. Empty 0-row DataFrame", () => {
     if (res.height !== 0) throw new Error(`Expected 0 rows, got ${res.height}`);
 });
 
-/** 14. All-null column */
-test("14. All-null column", () => {
+test("All-null column", () => {
     const df = $df.dataFrame({ ts: [null, null, null] });
     const res = df.withColumns(
         $df.col("ts").dt.convertTimeZone("UTC").alias("out")
@@ -199,8 +184,7 @@ test("14. All-null column", () => {
     }
 });
 
-/** 15. Invalid timezone string falls back safely to UTC */
-test("15. Invalid timezone string", () => {
+test("Invalid timezone string", () => {
     const iso = "2024-06-15T12:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     let threw = false;
@@ -219,8 +203,7 @@ test("15. Invalid timezone string", () => {
     if (sch.timeZone !== "Not/A_Real_Zone" && sch.timeZone !== "UTC") throw new Error(`Unexpected schema tz ${sch.timeZone}`);
 });
 
-/** 16. Chaining with alias and withColumns */
-test("16. Chaining with alias and withColumns", () => {
+test("Chaining with alias and withColumns", () => {
     const iso = "2024-08-01T14:00:00.000Z";
     const df = $df.dataFrame({ ts: [iso] });
     const res = df.withColumns(
@@ -232,22 +215,18 @@ test("16. Chaining with alias and withColumns", () => {
     if (res[0].ny.getTime() !== new Date(iso).getTime()) throw new Error("ny instant mismatch");
 });
 
-const _D = (ts: any[]) => $df.dataFrame({ ts });
-const _S = (ts: any[], ...e: any[]) => _D(ts).select(...e).toDicts() as any[];
-const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
-const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => _S([iso], _T(tz).dt.strftime({ format: fmt }).alias("o"))[0].o;
-const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
-
-/** 17. Naive DatetimeType throws InvalidArgumentError */
-test("17. Naive DatetimeType throws InvalidArgumentError", () => {
+test("Naive DatetimeType throws InvalidArgumentError", () => {
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     let err: any = null;
     try { $df.col("ts").cast(new DatetimeType("ms")).dt.convertTimeZone("UTC"); } catch (e) { err = e; }
     if (!(err instanceof InvalidArgumentError)) throw new Error(`Expected InvalidArgumentError, got ${err}`);
     _eq(err.message, "Missing timezone. Call .dt.replace({ timeZone }) first.", "message");
 });
 
-/** 18. timeUnit preservation for us, ns and ms default */
-test("18. timeUnit preservation", () => {
+test("timeUnit preservation", () => {
+    const _D = (ts: any[]) => $df.dataFrame({ ts });
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const df = _D(["2024-06-15T12:00:00.000Z"]);
     const sch = (e: any) => (df.select(e.alias("o")).schema as any).o;
     _eq(sch($df.col("ts").cast(new DatetimeType("us", "UTC")).dt.convertTimeZone("Asia/Tokyo")).timeUnit, "us", "us");
@@ -255,28 +234,35 @@ test("18. timeUnit preservation", () => {
     _eq(sch(_T("Asia/Tokyo")).timeUnit, "ms", "ms default");
 });
 
-/** 19. Resulting schema timeZone metadata */
-test("19. Schema timeZone metadata", () => {
+test("Schema timeZone metadata", () => {
+    const _D = (ts: any[]) => $df.dataFrame({ ts });
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const sch = (_D(["2024-06-15T12:00:00.000Z"]).select(_T("America/New_York").alias("o")).schema as any).o;
     _eq(sch.timeZone, "America/New_York", "tz");
     if (!(sch instanceof DatetimeType)) throw new Error("Expected DatetimeType");
 });
 
-/** 20. Raw un-cast string column bypasses the naive guard */
-test("20. Raw string column bypasses guard", () => {
+test("Raw string column bypasses guard", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["2024-06-15T12:00:00.000Z"], $df.col("ts").dt.convertTimeZone("Asia/Tokyo").dt.hour().alias("h"));
     _eq(r[0].h, 21, "hour");
 });
 
-/** 21. Empty and whitespace timezone strings do not throw and keep UTC */
-test("21. Empty and whitespace timezone strings", () => {
+test("Empty and whitespace timezone strings", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     for (const tz of ["", "   "]) {
         _eq(_S(["2024-06-15T12:00:00.000Z"], _T(tz).dt.hour().alias("h"))[0].h, 12, `tz '${tz}'`);
     }
 });
 
-/** 22. Multi-hop chains */
-test("22. Multi-hop chains", () => {
+test("Multi-hop chains", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const iso = "2024-06-15T12:00:00.000Z";
     const r = _S([iso], _T("Asia/Tokyo").dt.convertTimeZone("America/New_York").dt.convertTimeZone("Asia/Kolkata").dt.hour().alias("h"),
         _T("Asia/Tokyo").dt.convertTimeZone("America/New_York").dt.convertTimeZone("Asia/Kolkata").alias("d"));
@@ -284,24 +270,27 @@ test("22. Multi-hop chains", () => {
     _eq(r[0].d.getTime(), new Date(iso).getTime(), "instant");
 });
 
-/** 23. Multi-hop chain with non-default timeUnit */
-test("23. Multi-hop chain with ns timeUnit", () => {
+test("Multi-hop chain with ns timeUnit", () => {
+    const _D = (ts: any[]) => $df.dataFrame({ ts });
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const e = $df.col("ts").cast(new DatetimeType("ns", "UTC")).dt.convertTimeZone("Asia/Tokyo").dt.convertTimeZone("Europe/Berlin");
     const sch = (_D(["2024-06-15T12:00:00.000Z"]).select(e.alias("o")).schema as any).o;
     _eq(sch.timeUnit, "ns", "unit");
     _eq(sch.timeZone, "Europe/Berlin", "tz");
 });
 
-/** 24. Southern hemisphere DST */
-test("24. Southern hemisphere DST", () => {
+test("Southern hemisphere DST", () => {
+    const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => ($df.dataFrame({ ts: [iso] }).select($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz).dt.strftime({ format: fmt }).alias("o")).toDicts() as any[])[0].o;
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     _eq(_wall("2024-01-15T12:00:00Z", "Australia/Sydney", "%H"), "23", "Sydney AEDT");
     _eq(_wall("2024-07-15T12:00:00Z", "Australia/Sydney", "%H"), "22", "Sydney AEST");
     _eq(_wall("2018-01-15T12:00:00Z", "America/Sao_Paulo", "%H"), "10", "Sao Paulo summer 2018");
     _eq(_wall("2018-07-15T12:00:00Z", "America/Sao_Paulo", "%H"), "09", "Sao Paulo winter");
 });
 
-/** 25. Europe/London BST and Europe/Berlin transitions */
-test("25. London and Berlin DST transitions", () => {
+test("London and Berlin DST transitions", () => {
+    const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => ($df.dataFrame({ ts: [iso] }).select($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz).dt.strftime({ format: fmt }).alias("o")).toDicts() as any[])[0].o;
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     _eq(_wall("2024-03-31T00:59:59Z", "Europe/London"), "2024-03-31 00:59", "London pre");
     _eq(_wall("2024-03-31T01:00:00Z", "Europe/London"), "2024-03-31 02:00", "London post");
     _eq(_wall("2024-03-31T00:59:59Z", "Europe/Berlin"), "2024-03-31 01:59", "Berlin pre");
@@ -310,8 +299,9 @@ test("25. London and Berlin DST transitions", () => {
     _eq(_wall("2024-10-27T01:00:00Z", "Europe/Berlin"), "2024-10-27 02:00", "Berlin fall post");
 });
 
-/** 26. Unusual offsets: Lord_Howe, Chatham, Kiritimati, Pago_Pago */
-test("26. Unusual offsets", () => {
+test("Unusual offsets", () => {
+    const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => ($df.dataFrame({ ts: [iso] }).select($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz).dt.strftime({ format: fmt }).alias("o")).toDicts() as any[])[0].o;
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     _eq(_wall("2024-01-15T12:00:00Z", "Australia/Lord_Howe"), "2024-01-15 23:00", "Lord Howe summer +11");
     _eq(_wall("2024-07-15T12:00:00Z", "Australia/Lord_Howe"), "2024-07-15 22:30", "Lord Howe winter +10:30");
     _eq(_wall("2024-01-15T12:00:00Z", "Pacific/Chatham"), "2024-01-16 01:45", "Chatham +13:45");
@@ -320,14 +310,16 @@ test("26. Unusual offsets", () => {
     _eq(_wall("2024-01-15T05:00:00Z", "Pacific/Pago_Pago"), "2024-01-14 18:00", "Pago_Pago -11");
 });
 
-/** 27. Pre-1970 LMT zone */
-test("27. Pre-1970 Amsterdam", () => {
+test("Pre-1970 Amsterdam", () => {
+    const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => ($df.dataFrame({ ts: [iso] }).select($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz).dt.strftime({ format: fmt }).alias("o")).toDicts() as any[])[0].o;
     const w = _wall("1930-06-15T12:00:00Z", "Europe/Amsterdam", "%H");
     if (w !== "13" && w !== "14") throw new Error(`Unexpected Amsterdam 1930 hour ${w}`);
 });
 
-/** 28. Extreme dates and sub-ms precision */
-test("28. Extreme dates and sub-ms precision", () => {
+test("Extreme dates and sub-ms precision", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["0001-01-01T00:00:00.000Z", "9999-12-31T23:59:59.999Z", new Date(8.64e15)], _T("UTC").alias("o"));
     _eq(r[0].o.getTime(), Date.UTC(1, 0, 1) - (Date.UTC(1, 0, 1) - new Date("0001-01-01T00:00:00.000Z").getTime()), "year 1");
     _eq(r[1].o.getTime(), new Date("9999-12-31T23:59:59.999Z").getTime(), "year 9999");
@@ -336,15 +328,19 @@ test("28. Extreme dates and sub-ms precision", () => {
     _eq(s.getTime(), new Date("2024-06-15T12:00:00.123Z").getTime(), "sub-ms");
 });
 
-/** 29. Wall-clock day/hour after conversion and tz override */
-test("29. Wall-clock day/hour and explicit tz override", () => {
+test("Wall-clock day/hour and explicit tz override", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["2024-03-01T02:30:00Z"], _T("America/New_York").dt.hour().alias("h"), _T("America/New_York").dt.day().alias("d"),
         _T("America/New_York").dt.hour("Asia/Tokyo").alias("ho"), _T("America/New_York").dt.strftime({ format: "%H", timeZone: "Asia/Tokyo" }).alias("so"));
     _eq(r[0].h, 21, "hour"); _eq(r[0].d, 29, "day"); _eq(r[0].ho, 11, "override hour"); _eq(r[0].so, "11", "override strftime");
 });
 
-/** 30. replace then convertTimeZone, and convertTimeZone then monthEnd / replace */
-test("30. Composition with replace and monthEnd", () => {
+test("Composition with replace and monthEnd", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["2024-01-31T20:00:00Z"],
         $df.col("ts").dt.replace({ timeZone: "Asia/Tokyo" }).dt.convertTimeZone("UTC").dt.hour().alias("h"),
         _T("Asia/Tokyo").dt.monthEnd().alias("me"),
@@ -354,8 +350,9 @@ test("30. Composition with replace and monthEnd", () => {
     _eq(r[0].rp, "2024-01-31 03", "replace hour in UTC");
 });
 
-/** 31. Non-string timeZone inputs */
-test("31. Non-string timeZone inputs", () => {
+test("Non-string timeZone inputs", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
     for (const tz of [null, undefined, 5, {}] as any[]) {
         let out: any;
         try { out = _S(["2024-06-15T12:00:00Z"], _T(tz).dt.hour().alias("h"))[0].h; } catch (e: any) { out = "ERR:" + e.constructor.name; }
@@ -363,8 +360,9 @@ test("31. Non-string timeZone inputs", () => {
     }
 });
 
-/** 32. Timezone string variants */
-test("32. Timezone string variants", () => {
+test("Timezone string variants", () => {
+    const _wall = (iso: string, tz: string, fmt = "%Y-%m-%d %H:%M") => ($df.dataFrame({ ts: [iso] }).select($df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz).dt.strftime({ format: fmt }).alias("o")).toDicts() as any[])[0].o;
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const iso = "2024-01-15T12:00:00Z";
     _eq(_wall(iso, "US/Eastern", "%H"), "07", "US/Eastern");
     _eq(_wall(iso, "Asia/Calcutta", "%H:%M"), "17:30", "Asia/Calcutta");
@@ -379,28 +377,36 @@ test("32. Timezone string variants", () => {
     }
 });
 
-/** 33. Invalid timezone fallback happens at evaluation, not construction */
-test("33. Invalid tz does not throw at construction or schema", () => {
+test("Invalid tz does not throw at construction or schema", () => {
+    const _D = (ts: any[]) => $df.dataFrame({ ts });
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const e = _T("Not/A_Zone");
     const df = _D(["2024-06-15T12:00:00Z"]);
     const sel = df.select(e.alias("o"));
     _eq((sel.toDicts() as any[])[0].o.getTime(), new Date("2024-06-15T12:00:00Z").getTime(), "instant");
 });
 
-/** 34. Nulls interleaved with values */
-test("34. Nulls interleaved", () => {
+test("Nulls interleaved", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["2024-06-15T12:00:00Z", null, "2024-06-15T13:00:00Z", null], _T("Asia/Tokyo").dt.hour().alias("h"));
     _eq(JSON.stringify(r.map((x) => x.h)), "[21,null,22,null]", "hours");
 });
 
-/** 35. Same source to two zones in one select */
-test("35. Two zones in one select", () => {
+test("Two zones in one select", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const r = _S(["2024-06-15T12:00:00Z"], _T("Asia/Tokyo").dt.hour().alias("a"), _T("America/New_York").dt.hour().alias("b"));
     _eq(r[0].a, 21, "a"); _eq(r[0].b, 8, "b");
 });
 
-/** 36. filter, sort, groupBy, when/then, equality across zones */
-test("36. filter, sort, groupBy, when/then, equality", () => {
+test("filter, sort, groupBy, when/then, equality", () => {
+    const _D = (ts: any[]) => $df.dataFrame({ ts });
+    const _T = (tz: string) => $df.col("ts").dt.replace({ timeZone: "UTC" }).dt.convertTimeZone(tz);
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const df = _D(["2024-06-15T23:00:00Z", "2024-06-15T01:00:00Z", "2024-06-15T12:00:00Z"]);
     const hr = _T("Asia/Tokyo").dt.hour();
     const f = df.filter(hr.ge(10)).toDicts() as any[];
@@ -417,8 +423,9 @@ test("36. filter, sort, groupBy, when/then, equality", () => {
     _eq(q[0].q, true, "equality across zones");
 });
 
-/** 37. Date objects, numeric epoch, Date-only columns, ISO strings cast to Datetime */
-test("37. Input kinds", () => {
+test("Input kinds", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const ms = Date.UTC(2024, 5, 15, 12);
     const d = _S([new Date(ms)], $df.col("ts").dt.convertTimeZone("Asia/Tokyo").dt.hour().alias("h"))[0].h;
     _eq(d, 21, "Date objects");
@@ -430,8 +437,9 @@ test("37. Input kinds", () => {
     _eq(dd, "2024-06-14 20", "date-only");
 });
 
-/** 38. 5k-row column */
-test("38. 5k-row column", () => {
+test("5k-row column", () => {
+    const _S = (ts: any[], ...e: any[]) => $df.dataFrame({ ts }).select(...e).toDicts() as any[];
+    const _eq = (a: any, b: any, m: string) => { if (a !== b) throw new Error(`${m}: expected ${b}, got ${a}`); };
     const base = Date.UTC(2024, 0, 1);
     const ts: Date[] = [];
     for (let i = 0; i < 5000; i++) ts.push(new Date(base + i * 3600000));

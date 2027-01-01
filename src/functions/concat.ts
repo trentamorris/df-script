@@ -85,8 +85,9 @@ function _blitStackedColumns<U extends RowRecord>(
  */
 export function concat<U extends RowRecord = RowRecord>(
     rawItems: DataFrame | DataFrame[],
-    { how = 'vertical', horizontal }: ConcatOptions = {}
+    options: ConcatOptions = {}
 ): DataFrame<U> {
+    const { how = 'vertical', horizontal } = options;
     if (rawItems == null) {
         throw new DataFrameError("Invalid input: rawItems cannot be null or undefined.");
     }

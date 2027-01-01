@@ -1,27 +1,13 @@
-import { test } from "../testHelper";
+import { assertThrows, test } from "../testHelper";
 import { DataFrame } from "df-script";
 
-console.log("Running dataframe/transpose.test.ts...");
-
-// Helper for checking exceptions
-function assertThrows(fn: () => void, expectedPhrase: string) {
-    try {
-        fn();
-        throw new Error("Expected function to throw, but it succeeded.");
-    } catch (e: any) {
-        if (!e.message.includes(expectedPhrase)) {
-            throw new Error(`Expected error containing "${expectedPhrase}", but got: "${e.message}"`);
-        }
-    }
-}
 
 const df = new DataFrame({
     a: [1, 2, 3],
     b: [4, 5, 6]
 });
 
-/** 1. Basic Transpose (Sequential Column Names) */
-test("1. Basic Transpose (Sequential Column Names)", () => {
+test("Basic Transpose (Sequential Column Names)", () => {
     const t = df.transpose();
     if (t.height !== 2) throw new Error("Expected height 2");
     if (t.columns.length !== 3) throw new Error("Expected 3 columns");
@@ -36,8 +22,7 @@ test("1. Basic Transpose (Sequential Column Names)", () => {
     if (t.item(1, "column_2") !== 6) throw new Error("Expected 6");
 });
 
-/** 2. Transpose with includeHeader & headerName */
-test("2. Transpose with includeHeader & headerName", () => {
+test("Transpose with includeHeader & headerName", () => {
     const t2 = df.transpose({ includeHeader: true, headerName: "original_names" });
     if (t2.height !== 2) throw new Error("Expected height 2");
     if (t2.columns.length !== 4) throw new Error("Expected 4 columns");
@@ -54,8 +39,7 @@ const df2 = new DataFrame({
     b: [4, 5, 6]
 });
 
-/** 3. Transpose with columnNames pointing to existing column */
-test("3. Transpose with columnNames pointing to existing column", () => {
+test("Transpose with columnNames pointing to existing column", () => {
     const t3 = df2.transpose({ columnNames: "id" });
     if (t3.height !== 2) throw new Error("Expected height 2");
     if (t3.columns.length !== 3) throw new Error("Expected 3 columns");
@@ -68,8 +52,7 @@ test("3. Transpose with columnNames pointing to existing column", () => {
     if (t3.item(1, "k") !== 6) throw new Error("Expected 6");
 });
 
-/** 4. Transpose with columnNames pointing to existing column and includeHeader: true */
-test("4. Transpose with columnNames pointing to existing column and includeHeader: true", () => {
+test("Transpose with columnNames pointing to existing column and includeHeader: true", () => {
     const t4 = df2.transpose({ columnNames: "id", includeHeader: true, headerName: "my_header" });
     if (t4.height !== 2) throw new Error("Expected height 2");
     if (t4.columns.length !== 4) throw new Error("Expected 4 columns");
@@ -79,8 +62,7 @@ test("4. Transpose with columnNames pointing to existing column and includeHeade
     if (t4.item(0, "i") !== 1) throw new Error("Expected 1");
 });
 
-/** 5. Transpose with columnNames as explicit array */
-test("5. Transpose with columnNames as explicit array", () => {
+test("Transpose with columnNames as explicit array", () => {
     const t5 = df.transpose({ columnNames: ["rowA", "rowB", "rowC"] });
     if (t5.columns.length !== 3) throw new Error("Expected 3 columns");
     if (t5.columns[0] !== "rowA" || t5.columns[1] !== "rowB" || t5.columns[2] !== "rowC") {
@@ -90,8 +72,7 @@ test("5. Transpose with columnNames as explicit array", () => {
     if (t5.item(1, "rowC") !== 6) throw new Error("Expected 6");
 });
 
-/** 6. Duplicate column names checks */
-test("6. Duplicate column names checks", () => {
+test("Duplicate column names checks", () => {
     assertThrows(() => {
         df.transpose({ columnNames: ["colA", "colA", "colB"] });
     }, "Duplicate column name in transposed DataFrame");
@@ -101,8 +82,7 @@ test("6. Duplicate column names checks", () => {
     }, "Duplicate column name in transposed DataFrame");
 });
 
-/** 7. Error boundaries & parameter validation */
-test("7. Error boundaries & parameter validation", () => {
+test("Error boundaries & parameter validation", () => {
     assertThrows(() => {
         df2.transpose({ columnNames: "non_existent" });
     }, "does not exist");
@@ -112,8 +92,7 @@ test("7. Error boundaries & parameter validation", () => {
     }, "columnNames length (1) must match the height of the DataFrame (3)");
 });
 
-/** 8. Null validation in key column */
-test("8. Null validation in key column", () => {
+test("Null validation in key column", () => {
     const dfWithNull = new DataFrame({
         id: ["i", null, "k"],
         a: [1, 2, 3]
@@ -123,8 +102,7 @@ test("8. Null validation in key column", () => {
     }, "contains null/undefined");
 });
 
-/** 9. Empty DataFrame transposing */
-test("9. Empty DataFrame transposing", () => {
+test("Empty DataFrame transposing", () => {
     const emptyDf = new DataFrame({
         a: []
     });
@@ -139,8 +117,7 @@ test("9. Empty DataFrame transposing", () => {
     if (emptyT2.columns.length !== 0) throw new Error("Expected empty transpose to have 0 columns");
 });
 
-/** 10. Mixed-type transpose throws under strict inference */
-test("10. Mixed-type transpose throws under strict inference", () => {
+test("Mixed-type transpose throws under strict inference", () => {
     const mixDf = new DataFrame({
         a: [1, 2],
         b: ["three", "four"]
@@ -156,8 +133,7 @@ test("10. Mixed-type transpose throws under strict inference", () => {
 
 // Custom iterables for columnNames (Set and Generator) are tested below.
 
-/** 11. Edge Case: 10/10 BigInt64Array & TypedArrays transposition */
-test("11. Edge Case: 10/10 BigInt64Array & TypedArrays transposition", () => {
+test("Edge Case: 10/10 BigInt64Array & TypedArrays transposition", () => {
     const dfBigInt = new DataFrame({
         a: new BigInt64Array([100n, 200n]),
         b: new BigInt64Array([300n, 400n])
@@ -174,8 +150,7 @@ test("11. Edge Case: 10/10 BigInt64Array & TypedArrays transposition", () => {
     }
 });
 
-/** 12. Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infinity) */
-test("12. Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infinity)", () => {
+test("Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infinity)", () => {
     const dfFloats = new DataFrame({
         a: [NaN, -Infinity],
         b: [-0, Infinity]
@@ -187,8 +162,7 @@ test("12. Edge Case: IEEE 754 Floating point specials (NaN, -0, Infinity, -Infin
     if (tFloats.item(1, "column_1") !== Infinity) throw new Error("Expected Infinity at (1, 1)");
 });
 
-/** 13. Edge Case: Homogeneous nested arrays transposition */
-test("13. Edge Case: Homogeneous nested arrays transposition", () => {
+test("Edge Case: Homogeneous nested arrays transposition", () => {
     const dfArrays = new DataFrame({
         a: [["x", "y"], ["z"]],
         b: [["1", "2"], ["3"]]
@@ -205,8 +179,7 @@ test("13. Edge Case: Homogeneous nested arrays transposition", () => {
     }
 });
 
-/** 14. Edge Case: Homogeneous structs transposition */
-test("14. Edge Case: Homogeneous structs transposition", () => {
+test("Edge Case: Homogeneous structs transposition", () => {
     const dfStructs = new DataFrame({
         row1: [{ x: 10, y: 20 }, { x: 30, y: 40 }],
         row2: [{ x: 50, y: 60 }, { x: 70, y: 80 }]
@@ -220,8 +193,7 @@ test("14. Edge Case: Homogeneous structs transposition", () => {
     }
 });
 
-/** 15. Edge Case: Transposing single 1x1 DataFrame */
-test("15. Edge Case: Transposing single 1x1 DataFrame", () => {
+test("Edge Case: Transposing single 1x1 DataFrame", () => {
     const dfSingle = new DataFrame({ x: [42] });
     const tSingle = dfSingle.transpose({ includeHeader: true, headerName: "orig" });
     if (tSingle.height !== 1 || tSingle.columns.length !== 2) {
@@ -232,15 +204,13 @@ test("15. Edge Case: Transposing single 1x1 DataFrame", () => {
     }
 });
 
-/** 16. Edge Case: Collision between headerName and generated columnNames */
-test("16. Edge Case: Collision between headerName and generated columnNames", () => {
+test("Edge Case: Collision between headerName and generated columnNames", () => {
     assertThrows(() => {
         df.transpose({ includeHeader: true, headerName: "column_0" });
     }, "Duplicate column name in transposed DataFrame");
 });
 
-/** 17. Edge Case: All-Null / Heterogeneous Null sparse matrix */
-test("17. Edge Case: All-Null / Heterogeneous Null sparse matrix", () => {
+test("Edge Case: All-Null / Heterogeneous Null sparse matrix", () => {
     const dfAllNull = new DataFrame({
         col_a: [null, null, null],
         col_b: [null, null, null]
@@ -257,33 +227,7 @@ test("17. Edge Case: All-Null / Heterogeneous Null sparse matrix", () => {
     }
 });
 
-/** 18. Edge Case: Binary (Uint8Array) Column Transposition */
-test("18. Edge Case: Binary (Uint8Array) Column Transposition", () => {
-    const b1 = new Uint8Array([1, 2, 3]);
-    const b2 = new Uint8Array([4, 5]);
-    const b3 = new Uint8Array([6]);
-    const b4 = new Uint8Array([7, 8, 9, 10]);
-    const dfBinary = new DataFrame({
-        row1: [b1, b2],
-        row2: [b3, b4]
-    });
-    const tBinary = dfBinary.transpose({ includeHeader: true, headerName: "bin_field" });
-    if (tBinary.height !== 2 || tBinary.columns.length !== 3) {
-        throw new Error("Binary transpose shape mismatch");
-    }
-    if (tBinary.schema.column_0.name !== "Binary" || tBinary.schema.column_1.name !== "Binary") {
-        throw new Error("Binary column schema mismatch");
-    }
-    if (tBinary.item(0, "column_0")[0] !== 1 || tBinary.item(1, "column_0")[0] !== 6) {
-        throw new Error("Binary column 0 item values mismatch");
-    }
-    if (tBinary.item(0, "column_1")[0] !== 4 || tBinary.item(1, "column_1")[3] !== 10) {
-        throw new Error("Binary column 1 item values mismatch");
-    }
-});
-
-/** 19. Edge Case: Pure Temporal (Date & Datetime) Transposition */
-test("19. Edge Case: Pure Temporal (Date & Datetime) Transposition", () => {
+test("Edge Case: Pure Temporal (Date & Datetime) Transposition", () => {
     const d1 = new Date("2026-01-01T00:00:00.000Z");
     const d2 = new Date("2026-06-01T00:00:00.000Z");
     const d3 = new Date("2027-01-01T00:00:00.000Z");
@@ -301,8 +245,7 @@ test("19. Edge Case: Pure Temporal (Date & Datetime) Transposition", () => {
     }
 });
 
-/** 20. Edge Case: Boolean Falsy & Truthy boundary matrix */
-test("20. Edge Case: Boolean Falsy & Truthy boundary matrix", () => {
+test("Edge Case: Boolean Falsy & Truthy boundary matrix", () => {
     const dfBool = new DataFrame({
         b1: [false, false],
         b2: [true, false]
@@ -319,8 +262,7 @@ test("20. Edge Case: Boolean Falsy & Truthy boundary matrix", () => {
     }
 });
 
-/** 21. Edge Case: Degenerate Transpose - Only columnNames column (0 data columns left) */
-test("21. Edge Case: Degenerate Transpose - Only columnNames column (0 data columns left)", () => {
+test("Edge Case: Degenerate Transpose - Only columnNames column (0 data columns left)", () => {
     const dfNamesOnly = new DataFrame({
         col_names_only: ["A", "B", "C"]
     });
@@ -331,8 +273,7 @@ test("21. Edge Case: Degenerate Transpose - Only columnNames column (0 data colu
     }
 });
 
-/** 22. Edge Case: Transposition Inversion Property (Double Transpose) */
-test("22. Edge Case: Transposition Inversion Property (Double Transpose)", () => {
+test("Edge Case: Transposition Inversion Property (Double Transpose)", () => {
     // (df.transpose().transpose() should preserve values and shape)
     const origMatrix = new DataFrame({
         a: [10, 20, 30],
@@ -347,8 +288,7 @@ test("22. Edge Case: Transposition Inversion Property (Double Transpose)", () =>
     }
 });
 
-/** 23. Edge Case: Column names containing special characters, whitespace, and numbers */
-test("23. Edge Case: Column names containing special characters, whitespace, and numbers", () => {
+test("Edge Case: Column names containing special characters, whitespace, and numbers", () => {
     const dfSpecial = new DataFrame({
         x: [1, 2],
         y: [3, 4]
@@ -362,8 +302,7 @@ test("23. Edge Case: Column names containing special characters, whitespace, and
     }
 });
 
-/** 24. Edge Case: Transposing with Generator / Custom Set Iterable columnNames */
-test("24. Edge Case: Transposing with Generator / Custom Set Iterable columnNames", () => {
+test("Edge Case: Transposing with Generator / Custom Set Iterable columnNames", () => {
     function* nameGen() {
         yield "alpha";
         yield "beta";
@@ -383,8 +322,7 @@ test("24. Edge Case: Transposing with Generator / Custom Set Iterable columnName
     }
 });
 
-/** 25. Edge Case: Transposing with numeric keys in columnNames column */
-test("25. Edge Case: Transposing with numeric keys in columnNames column", () => {
+test("Edge Case: Transposing with numeric keys in columnNames column", () => {
     const dfNumericKeys = new DataFrame({
         year: [2024, 2025, 2026],
         revenue: [1000, 1500, 2200],
@@ -406,8 +344,7 @@ test("25. Edge Case: Transposing with numeric keys in columnNames column", () =>
     }
 });
 
-/** 26. Edge Case: Duplicate check with numeric-to-string keys in columnNames column */
-test("26. Edge Case: Duplicate check with numeric-to-string keys in columnNames column", () => {
+test("Edge Case: Duplicate check with numeric-to-string keys in columnNames column", () => {
     const dfDupNumeric = new DataFrame({
         k: [100, 100],
         v: [1, 2]
@@ -417,8 +354,7 @@ test("26. Edge Case: Duplicate check with numeric-to-string keys in columnNames 
     }, "Duplicate column name in transposed DataFrame");
 });
 
-/** 27. Edge Case: Type promotion across heterogeneous numeric columns (Int -> Float) */
-test("27. Edge Case: Type promotion across heterogeneous numeric columns (Int -> Float)", () => {
+test("Edge Case: Type promotion across heterogeneous numeric columns (Int -> Float)", () => {
     const dfMixedNumbers = new DataFrame({
         ints: [10, 20],
         floats: [1.5, 2.5]
@@ -432,8 +368,7 @@ test("27. Edge Case: Type promotion across heterogeneous numeric columns (Int ->
     }
 });
 
-/** 28. Edge Case: Transposing high-cardinality wide to tall DataFrame (1 row, 500 columns) */
-test("28. Edge Case: Transposing high-cardinality wide to tall DataFrame (1 row, 500 columns)", () => {
+test("Edge Case: Transposing high-cardinality wide to tall DataFrame (1 row, 500 columns)", () => {
     const wideObj: Record<string, number[]> = {};
     for (let i = 0; i < 500; i++) {
         wideObj[`col_${i}`] = [i * 2];
@@ -451,8 +386,7 @@ test("28. Edge Case: Transposing high-cardinality wide to tall DataFrame (1 row,
     }
 });
 
-/** 29. Edge Case: Transposing mixed objects, dates, and booleans throws under strict inference */
-test("29. Edge Case: Transposing mixed objects, dates, and booleans throws under strict inference", () => {
+test("Edge Case: Transposing mixed objects, dates, and booleans throws under strict inference", () => {
     const dfComplexTypes = new DataFrame({
         flag: [true, false],
         date: [new Date("2020-01-01"), new Date("2021-01-01")],
@@ -467,8 +401,7 @@ test("29. Edge Case: Transposing mixed objects, dates, and booleans throws under
     if (!threw) throw new Error("29. Expected mixed-type transpose() to throw TypeError under strict inference");
 });
 
-/** 30. Edge Case: Transpose columnNames from a boolean / number key column coerced to strings */
-test("30. Edge Case: Transpose columnNames from a boolean / number key column coerced to strings", () => {
+test("Edge Case: Transpose columnNames from a boolean / number key column coerced to strings", () => {
     const dfKeyTypes = new DataFrame({
         key: [true, false],
         v1: [10, 20],
@@ -483,8 +416,7 @@ test("30. Edge Case: Transpose columnNames from a boolean / number key column co
     }
 });
 
-/** 31. Edge Case: Transpose single column DataFrame to single row with includeHeader */
-test("31. Edge Case: Transpose single column DataFrame to single row with includeHeader", () => {
+test("Edge Case: Transpose single column DataFrame to single row with includeHeader", () => {
     const dfSingleCol = new DataFrame({
         single_metric: [42, 84, 126]
     });
@@ -497,8 +429,7 @@ test("31. Edge Case: Transpose single column DataFrame to single row with includ
     }
 });
 
-/** 32. Edge Case: Transpose with Generator/Iterable providing column names */
-test("32. Edge Case: Transpose with Generator/Iterable providing column names", () => {
+test("Edge Case: Transpose with Generator/Iterable providing column names", () => {
     function* nameGen32() {
         yield "alpha";
         yield "beta";
@@ -514,5 +445,66 @@ test("32. Edge Case: Transpose with Generator/Iterable providing column names", 
     }
     if (tGenNames.item(0, "alpha") !== 1 || tGenNames.item(1, "gamma") !== 6) {
         throw new Error("32. Generator columnNames cell values mismatch");
+    }
+});
+
+test("Edge Case: columnNames as null or undefined defaults to generated sequential names", () => {
+    const tNull = df.transpose({ columnNames: null as any });
+    if (tNull.columns.length !== 3 || tNull.columns[0] !== "column_0" || tNull.columns[1] !== "column_1" || tNull.columns[2] !== "column_2") {
+        throw new Error("33. Expected columnNames: null to default to sequential column names");
+    }
+    if (tNull.item(0, "column_0") !== 1 || tNull.item(1, "column_2") !== 6) {
+        throw new Error("33. columnNames: null values mismatch");
+    }
+
+    const tUndef = df.transpose({ columnNames: undefined });
+    if (tUndef.columns.length !== 3 || tUndef.columns[0] !== "column_0" || tUndef.columns[1] !== "column_1" || tUndef.columns[2] !== "column_2") {
+        throw new Error("33. Expected columnNames: undefined to default to sequential column names");
+    }
+    if (tUndef.item(0, "column_0") !== 1 || tUndef.item(1, "column_2") !== 6) {
+        throw new Error("33. columnNames: undefined values mismatch");
+    }
+});
+
+test("Edge Case: columnNames as Set / generator length mismatch error", () => {
+    assertThrows(() => {
+        df.transpose({ columnNames: new Set(["only_one", "only_two"]) });
+    }, "columnNames length (2) must match the height of the DataFrame (3)");
+
+    function* shortGen() {
+        yield "only_one";
+    }
+    assertThrows(() => {
+        df.transpose({ columnNames: shortGen() });
+    }, "columnNames length (1) must match the height of the DataFrame (3)");
+});
+
+test("Edge Case: Undefined validation in key column", () => {
+    const dfWithUndef = new DataFrame({
+        id: ["i", undefined, "k"],
+        a: [1, 2, 3]
+    });
+    assertThrows(() => {
+        dfWithUndef.transpose({ columnNames: "id" });
+    }, "contains null/undefined");
+});
+
+test("Edge Case: Non-mutation of the original DataFrame", () => {
+    const orig = new DataFrame({
+        a: [10, 20, 30],
+        b: [40, 50, 60]
+    });
+    const t = orig.transpose({ includeHeader: true, headerName: "orig_col" });
+    if (t.height !== 2 || t.width !== 4) {
+        throw new Error("36. Transposed shape mismatch");
+    }
+    if (orig.height !== 3 || orig.width !== 2) {
+        throw new Error("36. Original DataFrame shape was mutated");
+    }
+    if (orig.columns[0] !== "a" || orig.columns[1] !== "b") {
+        throw new Error("36. Original DataFrame columns were mutated");
+    }
+    if (orig.item(0, "a") !== 10 || orig.item(2, "b") !== 60) {
+        throw new Error("36. Original DataFrame values were mutated");
     }
 });

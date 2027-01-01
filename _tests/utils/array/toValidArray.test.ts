@@ -1,45 +1,45 @@
+import { test } from "../../testHelper";
 import { toValidArray } from "../../../src/utils/array";
 
-console.log("Running utils/array/toValidArray.test.ts...");
 
-/** 1. Null and undefined handling */ {
+test("Null and undefined handling", () => {
     const arrNull = toValidArray(null);
     if (!Array.isArray(arrNull) || arrNull.length !== 0) throw new Error("null failed");
     const arrUndef = toValidArray(undefined);
     if (!Array.isArray(arrUndef) || arrUndef.length !== 0) throw new Error("undefined failed");
-}
+});
 
-/** 2. Shallow copy of array */ {
+test("Shallow copy of array", () => {
     const inputArr = [1, 2, 3];
     const arrCopied = toValidArray(inputArr);
     if (arrCopied === inputArr) throw new Error("shallow copy failed");
     if (arrCopied.length !== 3 || arrCopied[0] !== 1 || arrCopied[1] !== 2 || arrCopied[2] !== 3) {
         throw new Error("copied elements mismatch");
     }
-}
+});
 
-/** 3. Typed array conversion to standard array */ {
+test("Typed array conversion to standard array", () => {
     const typedArr = new Int32Array([10, 20]);
     const arrFromTyped = toValidArray(typedArr as any);
     if (!Array.isArray(arrFromTyped) || arrFromTyped[0] !== 10 || arrFromTyped[1] !== 20) {
         throw new Error("typed array conversion failed");
     }
-}
+});
 
-/** 4. Scalar wrapping */ {
+test("Scalar wrapping", () => {
     const arrScalar = toValidArray(42);
     if (!Array.isArray(arrScalar) || arrScalar.length !== 1 || arrScalar[0] !== 42) {
         throw new Error("scalar wrapping failed");
     }
-}
+});
 
-/** 5. clone: false returns original array reference */ {
+test("clone: false returns original array reference", () => {
     const inputArr = [1, 2, 3];
     const arrZeroCopy = toValidArray(inputArr, { clone: false });
     if (arrZeroCopy !== inputArr) throw new Error("clone: false failed");
-}
+});
 
-/** 6. wrapNull: true wraps null and undefined */ {
+test("wrapNull: true wraps null and undefined", () => {
     const arrWrapNull = toValidArray(null, { wrapNull: true });
     if (!Array.isArray(arrWrapNull) || arrWrapNull.length !== 1 || arrWrapNull[0] !== null) {
         throw new Error("wrapNull with null failed");
@@ -48,33 +48,33 @@ console.log("Running utils/array/toValidArray.test.ts...");
     if (!Array.isArray(arrWrapUndef) || arrWrapUndef.length !== 1 || arrWrapUndef[0] !== undefined) {
         throw new Error("wrapNull with undefined failed");
     }
-}
+});
 
-/** 7. Sparse Arrays shallow copy */ {
+test("Sparse Arrays shallow copy", () => {
     const sparseArr = new Array(3);
     sparseArr[1] = "present";
     const arrSparseCopied = toValidArray(sparseArr);
     if (arrSparseCopied.length !== 3 || arrSparseCopied[0] !== undefined || arrSparseCopied[1] !== "present") {
         throw new Error("sparse array clone failed");
     }
-}
+});
 
-/** 8. Sparse Arrays with clone: false */ {
+test("Sparse Arrays with clone: false", () => {
     const sparseArr = new Array(3);
     sparseArr[1] = "present";
     const arrSparseNoClone = toValidArray(sparseArr, { clone: false });
     if (arrSparseNoClone !== sparseArr) throw new Error("sparse array zero-copy failed");
-}
+});
 
-/** 9. BigInt Typed Arrays (BigInt64Array / BigUint64Array) */ {
+test("BigInt Typed Arrays (BigInt64Array / BigUint64Array)", () => {
     const bigIntArr = new BigInt64Array([100n, -200n]);
     const arrFromBigIntTyped = toValidArray(bigIntArr as any);
     if (!Array.isArray(arrFromBigIntTyped) || arrFromBigIntTyped.length !== 2 || arrFromBigIntTyped[0] !== 100n || arrFromBigIntTyped[1] !== -200n) {
         throw new Error("BigInt typed array conversion failed");
     }
-}
+});
 
-/** 10. Subarray / Offset-backed Typed Arrays (byteOffset > 0, partial view) */ {
+test("Subarray / Offset-backed Typed Arrays (byteOffset > 0, partial view)", () => {
     const buffer = new ArrayBuffer(16);
     const fullIntView = new Int32Array(buffer);
     fullIntView.set([11, 22, 33, 44]);
@@ -83,35 +83,35 @@ console.log("Running utils/array/toValidArray.test.ts...");
     if (arrFromSubTyped.length !== 2 || arrFromSubTyped[0] !== 33 || arrFromSubTyped[1] !== 44) {
         throw new Error("offset-backed typed array conversion failed");
     }
-}
+});
 
-/** 11. Zero-length Typed Arrays */ {
+test("Zero-length Typed Arrays", () => {
     const emptyTyped = new Float64Array(0);
     const arrEmptyTyped = toValidArray(emptyTyped as any);
     if (!Array.isArray(arrEmptyTyped) || arrEmptyTyped.length !== 0) {
         throw new Error("empty typed array conversion failed");
     }
-}
+});
 
-/** 12. Array-like Objects (arguments, NodeList mockup, custom object with length) */ {
+test("Array-like Objects (arguments, NodeList mockup, custom object with length)", () => {
     // Non-array array-likes without Array.isArray or typed array should be treated as scalar values
     const arrayLike = { 0: "a", 1: "b", length: 2 };
     const arrFromArrayLike = toValidArray(arrayLike);
     if (arrFromArrayLike.length !== 1 || arrFromArrayLike[0] !== arrayLike) {
         throw new Error("plain array-like object should be wrapped as a single element scalar");
     }
-}
+});
 
-/** 13. DataView (ArrayBuffer view, but NOT a TypedArray) */ {
+test("DataView (ArrayBuffer view, but NOT a TypedArray)", () => {
     const buffer = new ArrayBuffer(16);
     const dataView = new DataView(buffer);
     const arrFromDataView = toValidArray(dataView as any);
     if (arrFromDataView.length !== 1 || arrFromDataView[0] !== dataView) {
         throw new Error("DataView should be wrapped as scalar, not converted via Array.from");
     }
-}
+});
 
-/** 14. Falsy and Special Scalars */ {
+test("Falsy and Special Scalars", () => {
     const falsyValues: any[] = [0, -0, false, "", NaN, 0n, Symbol.for("test")];
     for (let i = 0; i < falsyValues.length; i++) {
         const val = falsyValues[i];
@@ -127,70 +127,70 @@ console.log("Running utils/array/toValidArray.test.ts...");
             throw new Error(`falsy value ${String(val)} mismatch`);
         }
     }
-}
+});
 
-/** 15. Function wrapped as scalar */ {
+test("Function wrapped as scalar", () => {
     const fn = () => 42;
     if (toValidArray(fn)[0] !== fn) throw new Error("function wrap failed");
-}
+});
 
-/** 16. RegExp wrapped as scalar */ {
+test("RegExp wrapped as scalar", () => {
     const regex = /pattern/gi;
     if (toValidArray(regex)[0] !== regex) throw new Error("regex wrap failed");
-}
+});
 
-/** 17. Date wrapped as scalar */ {
+test("Date wrapped as scalar", () => {
     const date = new Date(1700000000000);
     if (toValidArray(date)[0] !== date) throw new Error("date wrap failed");
-}
+});
 
-/** 18. Class instance wrapped as scalar */ {
+test("Class instance wrapped as scalar", () => {
     class DummyClass { x = 1; }
     const classInst = new DummyClass();
     if (toValidArray(classInst)[0] !== classInst) throw new Error("class instance wrap failed");
-}
+});
 
-/** 19. Nested Arrays shallow clone */ {
+test("Nested Arrays shallow clone", () => {
     const nested = [[1, 2], [3, 4]];
     const arrNested = toValidArray(nested);
     if (arrNested === nested) throw new Error("nested array outer shallow clone failed");
     if (arrNested[0] !== nested[0] || arrNested[1] !== nested[1]) {
         throw new Error("nested array should retain inner array references (shallow)");
     }
-}
+});
 
-/** 20. Nested Arrays with clone: false */ {
+test("Nested Arrays with clone: false", () => {
     const nested = [[1, 2], [3, 4]];
     const arrNestedNoClone = toValidArray(nested, { clone: false });
     if (arrNestedNoClone !== nested) throw new Error("nested array clone: false failed");
-}
+});
 
-/** 21. Frozen Array shallow clone produces mutable array */ {
+test("Frozen Array shallow clone produces mutable array", () => {
     const frozenArr = Object.freeze(["x", "y"]);
     const arrFromFrozen = toValidArray(frozenArr);
     if (Object.isFrozen(arrFromFrozen)) {
         throw new Error("shallow copy of frozen array should produce a mutable new array");
     }
     arrFromFrozen.push("z"); // Should not throw
-}
+});
 
-/** 22. Frozen Array with clone: false preserves reference */ {
+test("Frozen Array with clone: false preserves reference", () => {
     const frozenArr = Object.freeze(["x", "y"]);
     const arrFromFrozenNoClone = toValidArray(frozenArr, { clone: false });
     if (arrFromFrozenNoClone !== frozenArr || !Object.isFrozen(arrFromFrozenNoClone)) {
         throw new Error("clone: false on frozen array should preserve original frozen reference");
     }
-}
+});
 
-/** 23. Empty Array shallow clone */ {
+test("Empty Array shallow clone", () => {
     const emptyArr: any[] = [];
     const arrEmptyCopied = toValidArray(emptyArr);
     if (arrEmptyCopied === emptyArr) throw new Error("empty array shallow clone failed");
     if (arrEmptyCopied.length !== 0) throw new Error("empty array length mismatch");
-}
+});
 
-/** 24. Empty Array with clone: false */ {
+test("Empty Array with clone: false", () => {
     const emptyArr: any[] = [];
     const arrEmptyNoClone = toValidArray(emptyArr, { clone: false });
     if (arrEmptyNoClone !== emptyArr) throw new Error("empty array clone: false failed");
-}
+});

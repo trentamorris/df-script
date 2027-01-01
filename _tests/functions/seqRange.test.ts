@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df, ShapeError } from "df-script";
 
-console.log("Running functions/seqRange.test.ts...");
 
 const df = $df.dataFrame([
     { id: 1 },
@@ -10,8 +9,7 @@ const df = $df.dataFrame([
     { id: 4 }
 ]);
 
-/** 1. Cumulative Mode: Default step (1) */
-test("1. Cumulative Mode: Default step (1)", () => {
+test("Cumulative Mode: Default step (1)", () => {
     const r1 = df.select([
         $df.seqRange(10).alias("seq")
     ]).toDicts() as any[];
@@ -21,8 +19,7 @@ test("1. Cumulative Mode: Default step (1)", () => {
     }
 });
 
-/** 2. Cumulative Mode: Numeric step (3) */
-test("2. Cumulative Mode: Numeric step (3)", () => {
+test("Cumulative Mode: Numeric step (3)", () => {
     const r2 = df.select([
         $df.seqRange(3, { step: 3 }).alias("seq")
     ]).toDicts() as any[];
@@ -31,38 +28,7 @@ test("2. Cumulative Mode: Numeric step (3)", () => {
     }
 });
 
-/** 3. Cumulative Mode: Callback step (prev * 3) -> Geometric sequence */
-{
-    const r3 = df.select([
-        $df.seqRange(3, { step: ({ prev }: { prev: number }) => prev * 3 }).alias("seq")
-    ]).toDicts() as any[];
-    if (r3[0].seq !== 3 || r3[1].seq !== 9 || r3[2].seq !== 27 || r3[3].seq !== 81) {
-        throw new Error("r3 callback step failed: " + JSON.stringify(r3));
-    }
-}
-
-/** 4. Independent Mode: Numeric step (3) -> start + i * 3 */
-{
-    const r4 = df.select([
-        $df.seqRange(10, { step: 3, mode: "independent" }).alias("seq")
-    ]).toDicts() as any[];
-    if (r4[0].seq !== 10 || r4[1].seq !== 13 || r4[2].seq !== 16 || r4[3].seq !== 19) {
-        throw new Error("r4 independent numeric step failed: " + JSON.stringify(r4));
-    }
-}
-
-/** 5. Independent Mode: Callback step (i * 3) -> step(i) */
-{
-    const r5 = df.select([
-        $df.seqRange(0, { step: ({ index }: { index: number }) => index * 3, mode: "independent" }).alias("seq")
-    ]).toDicts() as any[];
-    if (r5[0].seq !== 0 || r5[1].seq !== 3 || r5[2].seq !== 6 || r5[3].seq !== 9) {
-        throw new Error("r5 independent callback step failed: " + JSON.stringify(r5));
-    }
-}
-
-/** 6. Non-strict Mode: startIndex, endIndex, and padding (n = 2, pad = true) */
-test("6. Non-strict Mode: startIndex, endIndex, and padding (n = 2, pad = true)", () => {
+test("Non-strict Mode: startIndex, endIndex, and padding (n = 2, pad = true)", () => {
     const r6 = df.select([
         $df.seqRange(10, {
             strict: false,
@@ -78,8 +44,7 @@ test("6. Non-strict Mode: startIndex, endIndex, and padding (n = 2, pad = true)"
     }
 });
 
-/** 7. Non-strict Mode: startIndex, endIndex, and truncation (n = 4, truncate = true) */
-test("7. Non-strict Mode: startIndex, endIndex, and truncation (n = 4, truncate = true)", () => {
+test("Non-strict Mode: startIndex, endIndex, and truncation (n = 4, truncate = true)", () => {
     const r7 = df.select([
         $df.seqRange(5, {
             strict: false,
@@ -95,8 +60,7 @@ test("7. Non-strict Mode: startIndex, endIndex, and truncation (n = 4, truncate 
     }
 });
 
-/** 8. Strict Mode Mismatch Error */
-test("8. Strict Mode Mismatch Error", () => {
+test("Strict Mode Mismatch Error", () => {
     let strictThrew = false;
     try {
         df.select([$df.seqRange(1, { n: 2 })]);
@@ -110,8 +74,7 @@ test("8. Strict Mode Mismatch Error", () => {
     }
 });
 
-/** 9. Dtype Coercion and Rename options */
-test("9. Dtype Coercion and Rename options", () => {
+test("Dtype Coercion and Rename options", () => {
     const r9 = df.select([
         $df.seqRange(10.5, { step: 1.5, dtype: $df.Int32, name: "coerced" })
     ]).toDicts() as any[];
@@ -120,8 +83,7 @@ test("9. Dtype Coercion and Rename options", () => {
     }
 });
 
-/** 10. Negative Indexing Slice with Floating Steps and Float64 Typed Allocation */
-test("10. Negative Indexing Slice with Floating Steps and Float64 Typed Allocation", () => {
+test("Negative Indexing Slice with Floating Steps and Float64 Typed Allocation", () => {
     const df6 = $df.dataFrame([{ a: 1 }, { a: 2 }, { a: 3 }, { a: 4 }, { a: 5 }, { a: 6 }]);
     const r10 = df6.select([
         $df.seqRange(0.25, {
@@ -140,8 +102,7 @@ test("10. Negative Indexing Slice with Floating Steps and Float64 Typed Allocati
     }
 });
 
-/** 11. State-Accumulator Function with Geometric Decay and Int32 Cast */
-test("11. State-Accumulator Function with Geometric Decay and Int32 Cast", () => {
+test("State-Accumulator Function with Geometric Decay and Int32 Cast", () => {
     const r11 = df.select([
         $df.seqRange(1000, {
             step: ({ prev }: { prev: number }) => Math.floor(prev / 2),
@@ -154,8 +115,7 @@ test("11. State-Accumulator Function with Geometric Decay and Int32 Cast", () =>
     }
 });
 
-/** 12. Empty / Out-of-Bounds Slices (startIndex >= endIndex) */
-test("12. Empty / Out-of-Bounds Slices (startIndex >= endIndex)", () => {
+test("Empty / Out-of-Bounds Slices (startIndex >= endIndex)", () => {
     const r12 = df.select([
         $df.seqRange(100, {
             strict: false,
@@ -170,8 +130,7 @@ test("12. Empty / Out-of-Bounds Slices (startIndex >= endIndex)", () => {
     }
 });
 
-/** 13. String Sequences with Cumulative Concatenation */
-test("13. String Sequences with Cumulative Concatenation", () => {
+test("String Sequences with Cumulative Concatenation", () => {
     const r13 = df.select([
         $df.seqRange("A", {
             step: ({ prev }: { prev: string }) => prev + "A",

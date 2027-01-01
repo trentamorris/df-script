@@ -2,10 +2,8 @@ import { test } from "../testHelper";
 import { DataFrame } from "df-script";
 import { $df } from "df-script";
 
-console.log("Running reverse tests...");
 
-/** 1. Basic reverse test */
-test("1. Basic reverse test", () => {
+test("Basic reverse test", () => {
     const df = new DataFrame([
         { id: 1, name: "Alice" },
         { id: 2, name: "Bob" },
@@ -36,8 +34,7 @@ test("1. Basic reverse test", () => {
     }
 });
 
-/** 2. Empty DataFrame reverse test */
-test("2. Empty DataFrame reverse test", () => {
+test("Empty DataFrame reverse test", () => {
     const emptyDf = new DataFrame<any>([], {});
     const reversedEmpty = emptyDf.reverse();
     if (reversedEmpty !== emptyDf) {
@@ -45,8 +42,7 @@ test("2. Empty DataFrame reverse test", () => {
     }
 });
 
-/** 3. Reverse using column expressions (reverse only column "name" inside withColumns) */
-test("3. Reverse using column expressions (reverse only column \"name\" inside withColumns)", () => {
+test("Reverse using column expressions (reverse only column \"name\" inside withColumns)", () => {
     const df = new DataFrame([{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }, { id: 3, name: "Charlie" }]);
     const dfExprReversed = df.withColumns(
         $df.col("name").reverse().alias("reversed_name")
@@ -63,4 +59,3 @@ test("3. Reverse using column expressions (reverse only column \"name\" inside w
     }
 });
 
-console.log("✓ reverse tests passed!");

@@ -13,6 +13,7 @@ import {
     lit,
     readCsv,
     readJson,
+    readLines,
     seqRange,
     struct,
     when
@@ -32,6 +33,7 @@ export const $df = {
     lit,
     readCsv,
     readJson,
+    readLines,
     seqRange,
     struct,
     when,

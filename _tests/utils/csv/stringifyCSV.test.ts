@@ -1,7 +1,6 @@
 import { test } from "../../testHelper";
 import { stringifyCSV } from "../../../src/utils/csv";
 
-console.log("Running utils/csv/stringifyCSV.test.ts...");
 
 const columns = {
     id: [1, 2, 3],
@@ -11,8 +10,7 @@ const columns = {
     extra: [null, "yes", null]
 };
 
-/** 1. Standard stringifyCSV */
-test("1. Standard stringifyCSV", () => {
+test("Standard stringifyCSV", () => {
     const csvStr = stringifyCSV(columns, 3);
     if (!csvStr.includes("id,name,note,score,extra")) throw new Error("Header line mismatch");
     if (!csvStr.includes('1,Alice,"Hello, world!",95.1234,')) throw new Error("Quoting of comma failed");
@@ -20,72 +18,61 @@ test("1. Standard stringifyCSV", () => {
     if (!csvStr.includes('"Line 1\nLine 2"')) throw new Error("Embedded newline failed");
 });
 
-/** 2. includeHeader: false */
-test("2. includeHeader: false", () => {
+test("includeHeader: false", () => {
     const noHeaderCSV = stringifyCSV(columns, 3, { includeHeader: false });
     if (noHeaderCSV.includes("id,name,note")) throw new Error("Headers found when includeHeader: false");
 });
 
-/** 3. quoteStyle: "always" */
-test("3. quoteStyle: \"always\"", () => {
+test("quoteStyle: \"always\"", () => {
     const alwaysQuoted = stringifyCSV(columns, 3, { quoteStyle: "always" });
     if (!alwaysQuoted.startsWith('"id","name","note","score","extra"')) throw new Error("quoteStyle: always failed for headers");
     if (!alwaysQuoted.includes('"1","Alice","Hello, world!","95.1234",""')) throw new Error("quoteStyle: always failed for row");
 });
 
-/** 4. quoteStyle: "never" */
-test("4. quoteStyle: \"never\"", () => {
+test("quoteStyle: \"never\"", () => {
     const neverQuoted = stringifyCSV(columns, 3, { quoteStyle: "never" });
     if (!neverQuoted.includes('2,Bob,He said "hello!",88,yes')) throw new Error("quoteStyle: never failed");
 });
 
-/** 5. quoteStyle: "non_numeric" */
-test("5. quoteStyle: \"non_numeric\"", () => {
+test("quoteStyle: \"non_numeric\"", () => {
     const nonNumericQuoted = stringifyCSV(columns, 3, { quoteStyle: "non_numeric" });
     if (!nonNumericQuoted.includes('1,"Alice","Hello, world!",95.1234,')) throw new Error("quoteStyle: non_numeric failed");
 });
 
-/** 6. nullValue */
-test("6. nullValue", () => {
+test("nullValue", () => {
     const customNulls = stringifyCSV(columns, 3, { nullValue: "N/A" });
     if (!customNulls.includes(",N/A") || !customNulls.includes(",N/A,N/A")) throw new Error("nullValue failed");
 });
 
-/** 7. includeBom */
-test("7. includeBom", () => {
+test("includeBom", () => {
     const bomStr = stringifyCSV(columns, 3, { includeBom: true });
     if (!bomStr.startsWith("\ufeff")) throw new Error("includeBom failed");
 });
 
-/** 8. lineTerminator */
-test("8. lineTerminator", () => {
+test("lineTerminator", () => {
     const crlfStr = stringifyCSV(columns, 3, { lineTerminator: "\r\n" });
     if (!crlfStr.includes("\r\n")) throw new Error("lineTerminator failed");
 });
 
-/** 9. onRow streaming callback */
-test("9. onRow streaming callback", () => {
+test("onRow streaming callback", () => {
     const streamed: string[] = [];
     stringifyCSV(columns, 3, { onRow: (row) => streamed.push(row) });
     if (streamed.length !== 4) throw new Error("onRow streaming failed, count=" + streamed.length);
 });
 
-/** 10. 0 rows header-only */
-test("10. 0 rows header-only", () => {
+test("0 rows header-only", () => {
     const emptyCols = { a: [], b: [] };
     const emptyCsv = stringifyCSV(emptyCols, 0);
     if (emptyCsv !== "a,b") throw new Error("Empty rows header-only failed: " + emptyCsv);
 });
 
-/** 11. 0 rows without header returns empty string */
-test("11. 0 rows without header returns empty string", () => {
+test("0 rows without header returns empty string", () => {
     const emptyCols = { a: [], b: [] };
     const emptyNoHeader = stringifyCSV(emptyCols, 0, { includeHeader: false });
     if (emptyNoHeader !== "") throw new Error("Empty rows no header failed");
 });
 
-/** 12. Single column with quotes, commas, and newlines in values */
-test("12. Single column with quotes, commas, and newlines in values", () => {
+test("Single column with quotes, commas, and newlines in values", () => {
     const singleCol = { text: ['"leading quote', "comma,here", "new\nline", "normal"] };
     const singleRes = stringifyCSV(singleCol, 4);
     if (!singleRes.includes('"""leading quote"') || !singleRes.includes('"comma,here"') || !singleRes.includes('"new\nline"')) {
@@ -93,8 +80,7 @@ test("12. Single column with quotes, commas, and newlines in values", () => {
     }
 });
 
-/** 13. Semicolon separator with quoteChar single quote */
-test("13. Semicolon separator with quoteChar single quote", () => {
+test("Semicolon separator with quoteChar single quote", () => {
     const semiCols = { x: [10, 20], y: ["a;b", "c'd"] };
     const semiRes = stringifyCSV(semiCols, 2, { separator: ";", quoteChar: "'" });
     if (!semiRes.startsWith("x;y") || !semiRes.includes("10;'a;b'") || !semiRes.includes("20;'c''d'")) {
@@ -102,8 +88,7 @@ test("13. Semicolon separator with quoteChar single quote", () => {
     }
 });
 
-/** 14. quoteStyle: "non_numeric" with booleans, dates, bigints, and nulls */
-test("14. quoteStyle: \"non_numeric\" with booleans, dates, bigints, and nulls", () => {
+test("quoteStyle: \"non_numeric\" with booleans, dates, bigints, and nulls", () => {
     const mixedTypesCol = {
         bool: [true, false],
         bi: [100n, 200n],
@@ -115,8 +100,7 @@ test("14. quoteStyle: \"non_numeric\" with booleans, dates, bigints, and nulls",
     }
 });
 
-/** 15. Streaming with BOM */
-test("15. Streaming with BOM", () => {
+test("Streaming with BOM", () => {
     const streamedBom: string[] = [];
     stringifyCSV({ col: [1] }, 1, { includeBom: true, onRow: (row) => streamedBom.push(row) });
     if (!streamedBom[0].startsWith("\ufeff")) {
@@ -124,8 +108,7 @@ test("15. Streaming with BOM", () => {
     }
 });
 
-/** 16. Nested JSON objects and arrays serialized inside CSV fields */
-test("16. Nested JSON objects and arrays serialized inside CSV fields", () => {
+test("Nested JSON objects and arrays serialized inside CSV fields", () => {
     const nestedData = {
         meta: [{ id: 1, tags: ["a", "b"] }, [1, 2, 3]]
     };
@@ -135,8 +118,7 @@ test("16. Nested JSON objects and arrays serialized inside CSV fields", () => {
     }
 });
 
-/** 17. Sets, Maps, RegExps, and nested BigInts in CSV cells */
-test("17. Sets, Maps, RegExps, and nested BigInts in CSV cells", () => {
+test("Sets, Maps, RegExps, and nested BigInts in CSV cells", () => {
     const specialObjs = {
         s: [new Set([1, 2])],
         m: [new Map([["a", 1]])],
@@ -149,8 +131,7 @@ test("17. Sets, Maps, RegExps, and nested BigInts in CSV cells", () => {
     }
 });
 
-/** 18. Custom onBigInt replacer override */
-test("18. Custom onBigInt replacer override", () => {
+test("Custom onBigInt replacer override", () => {
     const customBiData = { val: [123n] };
     const customBiRes = stringifyCSV(customBiData, 1, { replacerOptions: { onBigInt: (bi: bigint) => `BIG_${bi}` } });
     if (!customBiRes.includes("BIG_123")) {
@@ -158,8 +139,7 @@ test("18. Custom onBigInt replacer override", () => {
     }
 });
 
-/** 19. Circular object handling */
-test("19. Circular object handling", () => {
+test("Circular object handling", () => {
     const circularObj: any = { a: 1 };
     circularObj.self = circularObj;
     const circRes = stringifyCSV({ circ: [circularObj] }, 1, { replacerOptions: { handleCircular: true } });
@@ -168,8 +148,7 @@ test("19. Circular object handling", () => {
     }
 });
 
-/** 20. Invalid Date and non-finite numbers */
-test("20. Invalid Date and non-finite numbers", () => {
+test("Invalid Date and non-finite numbers", () => {
     const edgePrimitives = {
         d: [new Date(NaN)],
         inf: [Infinity],
@@ -182,8 +161,7 @@ test("20. Invalid Date and non-finite numbers", () => {
     }
 });
 
-/** 21. Boxed primitive objects (Number, String, Boolean) */
-test("21. Boxed primitive objects (Number, String, Boolean)", () => {
+test("Boxed primitive objects (Number, String, Boolean)", () => {
     const boxedData = {
         bNum: [new Number(1.5)],
         bStr: [new String("wrapped")],
@@ -195,8 +173,7 @@ test("21. Boxed primitive objects (Number, String, Boolean)", () => {
     }
 });
 
-/** 22. Custom accounting negatives and localized numbers */
-test("22. Custom accounting negatives and localized numbers", () => {
+test("Custom accounting negatives and localized numbers", () => {
     const accountingData = { negBi: [-500n], floatVal: [123.456] };
     const accountingRes = stringifyCSV(accountingData, 1, {
         numericFormatOptions: { locale: "de-DE", accountingNegatives: true, useGrouping: true }
@@ -206,8 +183,7 @@ test("22. Custom accounting negatives and localized numbers", () => {
     }
 });
 
-/** 23. onRow + includeBom return value and per-row BOM */
-test("23. onRow + includeBom return value and per-row BOM", () => {
+test("onRow + includeBom return value and per-row BOM", () => {
     const streamedRows: string[] = [];
     const bomRet = stringifyCSV({ a: [1] }, 1, {
         includeBom: true,

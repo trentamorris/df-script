@@ -2,38 +2,32 @@ declare const process: any;
 import { $df, DataTypeRegistry } from "df-script";
 import { assert, assertEqual, assertDeepEqual, assertApproxEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/cumSum.test.ts...");
 
-/** 1. Basic cumulative sum */
-test("1. Basic cumulative sum", () => {
+test("Basic cumulative sum", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [10, 30, 60], "basic cumSum");
 });
 
-/** 2. Reverse cumulative sum (reverse: true) */
-test("2. Reverse cumulative sum (reverse: true)", () => {
+test("Reverse cumulative sum (reverse: true)", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").cumSum(true).alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [60, 50, 30], "reverse cumSum");
 });
 
-/** 3. Explicit reverse: false */
-test("3. Explicit reverse: false", () => {
+test("Explicit reverse: false", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").cumSum(false).alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [10, 30, 60], "explicit reverse false cumSum");
 });
 
-/** 4. Negative numbers */
-test("4. Negative numbers", () => {
+test("Negative numbers", () => {
     const df = $df.dataFrame({ val: [10, -15, 5, -2] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [10, -5, 0, -2], "negative numbers");
 });
 
-/** 5. Negative zero (-0) vs positive zero (0) */
-test("5. Negative zero (-0) vs positive zero (0)", () => {
+test("Negative zero (-0) vs positive zero (0)", () => {
     const df = $df.dataFrame({ val: [-0, -0, 0] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assert(Object.is(res[0].c, 0), "0 + -0 is +0");
@@ -41,8 +35,7 @@ test("5. Negative zero (-0) vs positive zero (0)", () => {
     assert(Object.is(res[2].c, 0), "stays +0");
 });
 
-/** 6. NaN propagation */
-test("6. NaN propagation", () => {
+test("NaN propagation", () => {
     const df = $df.dataFrame({ val: [1, NaN, 3] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertEqual(res[0].c, 1, "before NaN");
@@ -50,8 +43,7 @@ test("6. NaN propagation", () => {
     assert(Number.isNaN(res[2].c), "after NaN");
 });
 
-/** 7. Infinity and -Infinity */
-test("7. Infinity and -Infinity", () => {
+test("Infinity and -Infinity", () => {
     const df = $df.dataFrame({ val: [1, Infinity, 5] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertEqual(res[0].c, 1, "before Infinity");
@@ -59,8 +51,7 @@ test("7. Infinity and -Infinity", () => {
     assertEqual(res[2].c, Infinity, "after Infinity");
 });
 
-/** 8. Infinity + (-Infinity) produces NaN */
-test("8. Infinity + (-Infinity) produces NaN", () => {
+test("Infinity + (-Infinity) produces NaN", () => {
     const df = $df.dataFrame({ val: [Infinity, -Infinity, 1] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertEqual(res[0].c, Infinity, "first Infinity");
@@ -68,36 +59,31 @@ test("8. Infinity + (-Infinity) produces NaN", () => {
     assert(Number.isNaN(res[2].c), "NaN propagates");
 });
 
-/** 9. Leading null and undefined */
-test("9. Leading null and undefined", () => {
+test("Leading null and undefined", () => {
     const df = $df.dataFrame({ val: [null, undefined, 10, 20] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [0, 0, 10, 30], "leading nulls");
 });
 
-/** 10. Internal null and undefined */
-test("10. Internal null and undefined", () => {
+test("Internal null and undefined", () => {
     const df = $df.dataFrame({ val: [10, null, 20, undefined, 30] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [10, 10, 30, 30, 60], "internal nulls");
 });
 
-/** 11. Trailing null and undefined */
-test("11. Trailing null and undefined", () => {
+test("Trailing null and undefined", () => {
     const df = $df.dataFrame({ val: [10, 20, null, undefined] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [10, 30, 30, 30], "trailing nulls");
 });
 
-/** 12. All-null column */
-test("12. All-null column", () => {
+test("All-null column", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [0, 0, 0], "all null");
 });
 
-/** 13. BigInt column throws TypeError (cannot mix BigInt and number accumulator) */
-test("13. BigInt column throws TypeError (cannot mix BigInt and number accumulator)", () => {
+test("BigInt column throws TypeError (cannot mix BigInt and number accumulator)", () => {
     const df = $df.dataFrame({ val: [10n, 20n, 30n] });
     let isTypeError = false;
     let caught = "";
@@ -111,8 +97,7 @@ test("13. BigInt column throws TypeError (cannot mix BigInt and number accumulat
     assert(caught.includes("BigInt"), `expected BigInt TypeError, got: ${caught}`);
 });
 
-/** 14. Non-numeric coercion (current behavior: raw JS addition concatenates strings) */
-test("14. Non-numeric coercion (current behavior: raw JS addition concatenates strings)", () => {
+test("Non-numeric coercion (current behavior: raw JS addition concatenates strings)", () => {
     const df = $df.dataFrame({ val: ["", false, "5", true, new Date("invalid"), 10] as any[] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: string }[];
     assertDeepEqual(
@@ -122,23 +107,20 @@ test("14. Non-numeric coercion (current behavior: raw JS addition concatenates s
     );
 });
 
-/** 15. Sparse array with null and undefined */
-test("15. Sparse array with null and undefined", () => {
+test("Sparse array with null and undefined", () => {
     const arr: (number | null | undefined)[] = [10, , 20, null, 30];
     const df = $df.dataFrame({ val: arr });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [10, 10, 30, 30, 60], "sparse array");
 });
 
-/** 16. TypedArray Int32Array */
-test("16. TypedArray Int32Array", () => {
+test("TypedArray Int32Array", () => {
     const df = $df.dataFrame({ val: new Int32Array([10, 20, 30]) });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [10, 30, 60], "Int32Array");
 });
 
-/** 17. TypedArray Float64Array */
-test("17. TypedArray Float64Array", () => {
+test("TypedArray Float64Array", () => {
     const df = $df.dataFrame({ val: new Float64Array([0.1, 0.2, 0.3]) });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertApproxEqual(res[0].c, 0.1, 1e-12, "Float64Array[0]");
@@ -146,15 +128,13 @@ test("17. TypedArray Float64Array", () => {
     assertApproxEqual(res[2].c, 0.6, 1e-12, "Float64Array[2]");
 });
 
-/** 18. TypedArray Float32Array */
-test("18. TypedArray Float32Array", () => {
+test("TypedArray Float32Array", () => {
     const df = $df.dataFrame({ val: new Float32Array([1.5, 2.5, 4.0]) });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [1.5, 4, 8], "Float32Array");
 });
 
-/** 19. TypedArray subarray with non-zero byteOffset and backing buffer immutability */
-test("19. TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
+test("TypedArray subarray with non-zero byteOffset and backing buffer immutability", () => {
     const backing = new Float64Array([99, 10, 20, 30, 99]);
     const sub = backing.subarray(1, 4);
     assert(sub.byteOffset > 0, "subarray should have non-zero byteOffset");
@@ -164,8 +144,7 @@ test("19. TypedArray subarray with non-zero byteOffset and backing buffer immuta
     assertDeepEqual(Array.from(backing), [99, 10, 20, 30, 99], "backing buffer immutable");
 });
 
-/** 20. Empty 0-row DataFrame preserves schema */
-test("20. Empty 0-row DataFrame preserves schema", () => {
+test("Empty 0-row DataFrame preserves schema", () => {
     const df = $df.dataFrame({ val: [] as number[] }, { val: DataTypeRegistry.Float64 });
     const res = df.select([$df.col("val").cumSum().alias("c")]);
     assertEqual(res.height, 0, "0-row height");
@@ -174,29 +153,25 @@ test("20. Empty 0-row DataFrame preserves schema", () => {
     assertEqual(res.schema.c, DataTypeRegistry.Float64, "0-row schema dtype");
 });
 
-/** 21. Single 1-row DataFrame */
-test("21. Single 1-row DataFrame", () => {
+test("Single 1-row DataFrame", () => {
     const df = $df.dataFrame({ val: [42] });
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [42], "1-row cumSum");
 });
 
-/** 22. slice() before cumSum */
-test("22. slice() before cumSum", () => {
+test("slice() before cumSum", () => {
     const df = $df.dataFrame({ val: [100, 10, 20, 30, 100] }).slice(1, 4);
     const res = df.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [10, 30, 60], "slice before cumSum");
 });
 
-/** 23. Empty filter() before cumSum */
-test("23. Empty filter() before cumSum", () => {
+test("Empty filter() before cumSum", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] }).filter($df.col("val").gt(100));
     const res = df.select([$df.col("val").cumSum().alias("c")]);
     assertEqual(res.height, 0, "empty filter height");
 });
 
-/** 24. Interleaved and null-key over("g") */
-test("24. Interleaved and null-key over(\"g\")", () => {
+test("Interleaved and null-key over(\"g\")", () => {
     const df = $df.dataFrame({
         g: ["a", "b", null, "a", "b", null],
         val: [1, 10, 100, 2, 20, 200],
@@ -205,8 +180,7 @@ test("24. Interleaved and null-key over(\"g\")", () => {
     assertDeepEqual(res.map((r) => r.c), [1, 10, 100, 3, 30, 300], "interleaved and null-key over");
 });
 
-/** 25. Multi-column over(["g1", "g2"]) */
-test("25. Multi-column over([\"g1\", \"g2\"])", () => {
+test("Multi-column over([\"g1\", \"g2\"])", () => {
     const df = $df.dataFrame({
         g1: ["a", "a", "a", "b"],
         g2: [1, 2, 1, 1],
@@ -216,29 +190,25 @@ test("25. Multi-column over([\"g1\", \"g2\"])", () => {
     assertDeepEqual(res.map((r) => r.c), [10, 20, 40, 40], "multi-column over");
 });
 
-/** 26. $df.lit() with cumSum (current behavior: evaluates to length 1 in select) */
-test("26. $df.lit() with cumSum (current behavior: evaluates to length 1 in select)", () => {
+test("$df.lit() with cumSum (current behavior: evaluates to length 1 in select)", () => {
     const df = $df.dataFrame({ id: [1, 2, 3] });
     const res = df.select([$df.lit(5).cumSum().alias("c")]).toDicts() as { c: number }[];
     assertDeepEqual(res.map((r) => r.c), [5], "lit cumSum");
 });
 
-/** 27. withColumns() overwrite existing column */
-test("27. withColumns() overwrite existing column", () => {
+test("withColumns() overwrite existing column", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.withColumns($df.col("val").cumSum().alias("val")).toDicts() as { val: number }[];
     assertDeepEqual(res.map((r) => r.val), [10, 30, 60], "withColumns overwrite");
 });
 
-/** 28. Default unaliased column name */
-test("28. Default unaliased column name", () => {
+test("Default unaliased column name", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const res = df.select([$df.col("val").cumSum()]);
     assertDeepEqual(res.columns, ["val"], "default unaliased name");
 });
 
-/** 29. Missing column throws error citing "missing" */
-test("29. Missing column throws error citing \"missing\"", () => {
+test("Missing column throws error citing \"missing\"", () => {
     const df = $df.dataFrame({ val: [1, 2] });
     let caught = "";
     try {
@@ -249,8 +219,7 @@ test("29. Missing column throws error citing \"missing\"", () => {
     assert(caught.includes("missing"), `error should cite "missing", got: ${caught}`);
 });
 
-/** 30. Cross-DataFrame expression reuse */
-test("30. Cross-DataFrame expression reuse", () => {
+test("Cross-DataFrame expression reuse", () => {
     const expr = $df.col("val").cumSum().alias("c");
     const df1 = $df.dataFrame({ val: [1, 2] });
     const df2 = $df.dataFrame({ val: [10, 20] });
@@ -258,8 +227,7 @@ test("30. Cross-DataFrame expression reuse", () => {
     assertDeepEqual(df2.select([expr]).toDicts().map((r: any) => r.c), [10, 30], "reuse df2");
 });
 
-/** 31. Source DataFrame immutability */
-test("31. Source DataFrame immutability", () => {
+test("Source DataFrame immutability", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     const before = df.toDicts();
     df.withColumns($df.col("val").cumSum().alias("c")).toDicts();
@@ -267,8 +235,7 @@ test("31. Source DataFrame immutability", () => {
     assertDeepEqual(after, before, "source immutability");
 });
 
-/** 32. Large 10,000-row DataFrame check */
-test("32. Large 10,000-row DataFrame check", () => {
+test("Large 10,000-row DataFrame check", () => {
     const n = 10000;
     const vals = new Array<number>(n).fill(1);
     const df = $df.dataFrame({ val: vals });
@@ -279,8 +246,7 @@ test("32. Large 10,000-row DataFrame check", () => {
     assertEqual(res[9999].c, 10000, "10k last row");
 });
 
-/** 33. reverse: true with nulls and all-null */
-test("33. reverse: true with nulls and all-null", () => {
+test("reverse: true with nulls and all-null", () => {
     const df = $df.dataFrame({ val: [null, 10, null, 20, null] });
     const res = df.select([$df.col("val").cumSum(true).alias("c")]).toDicts() as { c: number | null }[];
     assertDeepEqual(res.map((r) => r.c), [30, 30, 20, 20, 0], "reverse with nulls");
@@ -290,8 +256,7 @@ test("33. reverse: true with nulls and all-null", () => {
     assertDeepEqual(resAllNull.map((r) => r.c), [0, 0, 0], "reverse all-null");
 });
 
-/** 34. reverse: true with NaN, ±Infinity, and -0 */
-test("34. reverse: true with NaN, ±Infinity, and -0", () => {
+test("reverse: true with NaN, ±Infinity, and -0", () => {
     const dfNan = $df.dataFrame({ val: [1, NaN, 3] });
     const resNan = dfNan.select([$df.col("val").cumSum(true).alias("c")]).toDicts() as { c: number }[];
     assert(Number.isNaN(resNan[0].c), "reverse NaN propagates to 0");
@@ -311,8 +276,7 @@ test("34. reverse: true with NaN, ±Infinity, and -0", () => {
     assert(Object.is(resNegZero[2].c, 0), "reverse +0 at 2");
 });
 
-/** 35. reverse: true with subarray, over("g"), 0-row, 1-row, and slice() */
-test("35. reverse: true with subarray, over(\"g\"), 0-row, 1-row, and slice()", () => {
+test("reverse: true with subarray, over(\"g\"), 0-row, 1-row, and slice()", () => {
     const backing = new Float64Array([99, 10, 20, 30, 99]);
     const dfSub = $df.dataFrame({ val: backing.subarray(1, 4) });
     assertDeepEqual(
@@ -346,8 +310,7 @@ test("35. reverse: true with subarray, over(\"g\"), 0-row, 1-row, and slice()", 
     );
 });
 
-/** 36. Overflow (1e308) and floating-point cancellation ([1e16, 1, -1e16]) */
-test("36. Overflow (1e308) and floating-point cancellation ([1e16, 1, -1e16])", () => {
+test("Overflow (1e308) and floating-point cancellation ([1e16, 1, -1e16])", () => {
     const dfOver = $df.dataFrame({ val: [1e308, 1e308, 1] });
     const resOver = dfOver.select([$df.col("val").cumSum().alias("c")]).toDicts() as { c: number }[];
     assertEqual(resOver[0].c, 1e308, "1e308");
@@ -359,8 +322,7 @@ test("36. Overflow (1e308) and floating-point cancellation ([1e16, 1, -1e16])", 
     assertDeepEqual(resCancel.map((r) => r.c), [1e16, 1e16, 0], "cancellation loses +1");
 });
 
-/** 37. TypedArray Uint8Array and Int16Array */
-test("37. TypedArray Uint8Array and Int16Array", () => {
+test("TypedArray Uint8Array and Int16Array", () => {
     const dfU8 = $df.dataFrame({ val: new Uint8Array([10, 20, 30]) });
     assertDeepEqual(
         dfU8.select([$df.col("val").cumSum().alias("c")]).toDicts().map((r: any) => r.c),
@@ -376,8 +338,7 @@ test("37. TypedArray Uint8Array and Int16Array", () => {
     );
 });
 
-/** 38. Chaining cumSum with add */
-test("38. Chaining cumSum with add", () => {
+test("Chaining cumSum with add", () => {
     const df = $df.dataFrame({ val: [10, 20, 30] });
     assertDeepEqual(
         df.select([$df.col("val").add(1).cumSum().alias("c")]).toDicts().map((r: any) => r.c),
@@ -391,8 +352,7 @@ test("38. Chaining cumSum with add", () => {
     );
 });
 
-/** 39. Single 1-row DataFrame with null and NaN */
-test("39. Single 1-row DataFrame with null and NaN", () => {
+test("Single 1-row DataFrame with null and NaN", () => {
     const dfNull = $df.dataFrame({ val: [null] as (number | null)[] });
     assertDeepEqual(
         dfNull.select([$df.col("val").cumSum().alias("c")]).toDicts().map((r: any) => r.c),
@@ -405,4 +365,3 @@ test("39. Single 1-row DataFrame with null and NaN", () => {
     assert(Number.isNaN(resNan[0].c), "1-row NaN");
 });
 
-console.log("PASS: columnExpressions/mixins/standardExpr/cumSum.test.ts (39 tests)");

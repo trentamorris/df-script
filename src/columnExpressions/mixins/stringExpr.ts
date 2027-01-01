@@ -224,7 +224,7 @@ export class StringExprNamespace {
      * const df = $df.dataFrame({ email: ["user@example.com", "admin@test.org", "info@site.io"] });
      * df.withColumns($df.col("email").str.extract(/@(\w+)/).alias("domain"));
      */
-    extract(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string | null> {
+    extract(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}): ColumnExpr<string | null> {
         return this._derivePattern(pattern, (str) => extractRegex(str, pattern, options), { outputType: DataTypeRegistry.Utf8 });
     }
 
@@ -236,7 +236,7 @@ export class StringExprNamespace {
      * const df = $df.dataFrame({ s: ["apple", "banana", "cherry"] });
      * df.withColumns($df.col("s").str.extractAll(/([aeiou])/).alias("vowels"));
      */
-    extractAll(pattern: RegexPatternArg, options?: ExtractRegexEngineOptions): ColumnExpr<string[]> {
+    extractAll(pattern: RegexPatternArg, options: ExtractRegexEngineOptions = {}): ColumnExpr<string[]> {
         return this._derivePattern(pattern, (str) => extractRegexAll(str, pattern, options) ?? [], { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
@@ -404,7 +404,7 @@ export class StringExprNamespace {
     replace(
         pattern: RegexPatternArg,
         replacement: StringReplacementArg,
-        options?: ReplaceOptions
+        options: ReplaceOptions = {}
     ): ColumnExpr<string> {
         return this._derivePattern(pattern, (str) => replaceString(str, pattern, replacement, { n: 1, ...options }) ?? str, { outputType: DataTypeRegistry.Utf8 });
     }
@@ -439,7 +439,7 @@ export class StringExprNamespace {
     replaceMany(
         patterns: RegexPatternSeriesArg | Record<string, string>,
         replacements?: StringReplacementSeriesArg,
-        options?: ReplaceManyOptions
+        options: ReplaceManyOptions = {}
     ): ColumnExpr<string> {
         return this._derivePattern(patterns, (str) => replaceManyString(str, patterns, replacements, options) ?? str, { outputType: DataTypeRegistry.Utf8 });
     }
@@ -487,7 +487,7 @@ export class StringExprNamespace {
      * const df = $df.dataFrame({ s: ["a, b; c"] });
      * df.withColumns($df.col("s").str.split("[,;]\\s*", { literal: false, inclusive: true }).alias("parts"));
      */
-    split(delimiter: string, options?: SplitOptions): ColumnExpr<string[]> {
+    split(delimiter: string, options: SplitOptions = {}): ColumnExpr<string[]> {
         return this._deriveString((str) => splitString(str, delimiter, options), { outputType: DataTypeRegistry.Array(DataTypeRegistry.Utf8) });
     }
 
@@ -718,7 +718,7 @@ export class StringExprNamespace {
      * const df = $df.dataFrame({ s: ["  apple  ", "  banana  ", "  cherry  "] });
      * df.withColumns($df.col("s").str.trim().alias("clean"));
      */
-    trim(characters?: RegexPatternArg, options?: TrimOptions): ColumnExpr<string> {
+    trim(characters?: RegexPatternArg, options: TrimOptions = {}): ColumnExpr<string> {
         return this._deriveString((str) => stripChars(str, characters, { mode: "both", ...options }), { outputType: DataTypeRegistry.Utf8 });
     }
 }

@@ -1,30 +1,27 @@
 import { $df } from "df-script";
 import type { ColumnExpr, DataFrame, RowRecord } from "df-script";
 import type { Expect, Equal } from "../../../testTypeHelper";
+import { testType } from "../../../testTypeHelper";
 
 const df = $df.dataFrame({ d: [new Date()] });
 const colExpr = $df.col<Date>("d");
 
-/** 1. Namespace method exists on dt */
-{
+testType("Namespace method exists on dt", () => {
     const fn = colExpr.dt.strftime;
     type _Test1_Exists = Expect<Equal<typeof fn, typeof colExpr.dt.strftime>>;
-}
+});
 
-/** 2. Namespace property is accessible on ColumnExpr */
-{
+testType("Namespace property is accessible on ColumnExpr", () => {
     const ns = colExpr.dt;
     type _Test2_Namespace = Expect<Equal<typeof ns, typeof colExpr.dt>>;
-}
+});
 
-/** 3. DataFrame select accepts ColumnExpr */
-{
+testType("DataFrame select accepts ColumnExpr", () => {
     const selected = df.select(colExpr.alias("out"));
     type _Test3_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 4. Positive: strftime with format, timeZone, locale, chaining .alias(), df.select() */
-{
+testType("Positive: strftime with format, timeZone, locale, chaining .alias(), df.select()", () => {
     const expr1 = colExpr.dt.strftime({ format: "%Y-%m-%d" });
     type _Test4_Format = Expect<Equal<typeof expr1, ColumnExpr<string>>>;
 
@@ -36,10 +33,9 @@ const colExpr = $df.col<Date>("d");
 
     const selected = df.select(aliased);
     type _Test7_Select = Expect<Equal<typeof selected, DataFrame<RowRecord>>>;
-}
+});
 
-/** 5. Negative: invalid arguments */
-{
+testType("Negative: invalid arguments", () => {
     // @ts-expect-error - alias() requires a string
     colExpr.alias(123);
 
@@ -57,4 +53,4 @@ const colExpr = $df.col<Date>("d");
 
     // @ts-expect-error - locale must be a string
     colExpr.dt.strftime({ format: "%Y", locale: 123 });
-}
+});

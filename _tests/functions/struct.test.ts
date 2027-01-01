@@ -1,7 +1,6 @@
 import { test } from "../testHelper";
 import { $df } from "df-script";
 
-console.log("Running functions/struct.test.ts...");
 
 const df = $df.dataFrame({
     user_id: [1, 2],
@@ -9,8 +8,7 @@ const df = $df.dataFrame({
     score: [95, 80]
 });
 
-/** 1. Struct creation from column expression array */
-test("1. Struct creation from column expression array", () => {
+test("Struct creation from column expression array", () => {
     const res = df.select([
         $df.struct([$df.col("user_id"), $df.col("user_name")]).alias("user_info")
     ]).toDicts();
@@ -21,8 +19,7 @@ test("1. Struct creation from column expression array", () => {
     }
 });
 
-/** 2. Struct creation from named field record */
-test("2. Struct creation from named field record", () => {
+test("Struct creation from named field record", () => {
     const res = df.select([
         $df.struct({ id: $df.col("user_id"), pts: $df.col("score") }).alias("score_info")
     ]).toDicts();
@@ -33,8 +30,7 @@ test("2. Struct creation from named field record", () => {
     }
 });
 
-/** 3. Struct creation with variadic IntoExpr arguments via StructArg */
-test("3. Struct creation with variadic IntoExpr arguments via StructArg", () => {
+test("Struct creation with variadic IntoExpr arguments via StructArg", () => {
     const resVar = df.select([
         $df.struct("user_id", "user_name", $df.col("score")).alias("var_struct")
     ]).toDicts();

@@ -1,10 +1,8 @@
 import { $df } from "df-script";
-import { assert, assertEqual, assertApproxEqual, assertDeepEqual } from "../../../testHelper";
+import { assert, assertEqual, assertApproxEqual, assertDeepEqual, test } from "../../../testHelper";
 
-console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
 
-// 1. Perfect squares, non-perfect squares, floats, 0, and 1
-{
+test("Perfect squares, non-perfect squares, floats, 0, and 1", () => {
     const df = $df.dataFrame({ val: [0, 1, 4, 9, 144, 2, 0.25, 2.25, 0.0001] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assertEqual(res[0].s, 0, "sqrt(0) should be 0");
@@ -16,19 +14,17 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assertEqual(res[6].s, 0.5, "sqrt(0.25) should be 0.5");
     assertEqual(res[7].s, 1.5, "sqrt(2.25) should be 1.5");
     assertApproxEqual(res[8].s, 0.01, 1e-15, "sqrt(0.0001) should be 0.01");
-}
+});
 
-// 2. Negative domain edge cases -> NaN
-{
+test("Negative domain edge cases -> NaN", () => {
     const df = $df.dataFrame({ val: [-1, -100, -1e-10, -Number.MIN_VALUE, -Number.MAX_VALUE, -Infinity] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     for (let i = 0; i < res.length; i++) {
         assert(Number.isNaN(res[i].s), `sqrt(<0) at ${i} should be NaN, got ${res[i].s}`);
     }
-}
+});
 
-// 3. IEEE-754 special floats: NaN, +Infinity, -Infinity, -0, +0, null, undefined
-{
+test("IEEE-754 special floats: NaN, +Infinity, -Infinity, -0, +0, null, undefined", () => {
     const df = $df.dataFrame({ val: [NaN, Infinity, -Infinity, -0, +0, null, undefined] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assert(res[0].s === null || Number.isNaN(res[0].s), `sqrt(NaN) unexpected: ${res[0].s}`);
@@ -38,10 +34,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assert(Object.is(res[4].s, 0), `sqrt(+0) should be +0, got ${res[4].s}`);
     assertEqual(res[5].s, null, "sqrt(null) should be null");
     assertEqual(res[6].s, null, "sqrt(undefined) should be null");
-}
+});
 
-// 4. Extreme magnitudes & subnormals
-{
+test("Extreme magnitudes & subnormals", () => {
     const df = $df.dataFrame({
         val: [
             Number.MAX_VALUE,
@@ -61,10 +56,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assertApproxEqual(res[4].s, 1e150, 1e135, "sqrt(1e300)");
     assertApproxEqual(res[5].s, 1e-150, 1e-160, "sqrt(1e-300)");
     assertEqual(res[6].s, Math.sqrt(1e-323), "sqrt(1e-323)");
-}
+});
 
-// 5. Round-trip precision: sqrt(x)^2 ≈ x and sqrt(x^2) === |x|
-{
+test("Round-trip precision: sqrt(x)^2 ≈ x and sqrt(x^2) === |x|", () => {
     const xs = [0, 0.5, 2, 3, 7, 13.37, 1000, 1e6];
     const df = $df.dataFrame({
         x: xs,
@@ -78,10 +72,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
         assertApproxEqual(res[i].rt1, xs[i], Math.max(1e-12, xs[i] * 1e-12), `sqrt(x)^2 ≈ x for ${xs[i]}`);
         assertEqual(res[i].rt2, Math.abs(xs[i]), `sqrt(x^2) === |x| for ${xs[i]}`);
     }
-}
+});
 
-// 6. Non-numeric coercion guards
-{
+test("Non-numeric coercion guards", () => {
     const sym = Symbol("s");
     const df = $df.dataFrame({
         val: ["", "9", "-42", "abc", false, true, new Date("2020-01-01"), new Date("invalid"), {}, [], sym, null, undefined]
@@ -90,10 +83,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     for (let i = 0; i < res.length; i++) {
         assertEqual(res[i].s, null, `sqrt coercion guard at ${i} should be null, got ${res[i].s}`);
     }
-}
+});
 
-// 7. All TypedArray types & source buffer immutability
-{
+test("All TypedArray types & source buffer immutability", () => {
     const i8 = new Int8Array([0, 4, 16, 81]);
     const u8 = new Uint8Array([0, 4, 16, 225]);
     const i16 = new Int16Array([0, 9, 144, 1024]);
@@ -136,31 +128,27 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     // Verify immutability of source buffers
     assert(i8[3] === 81 && u8[3] === 225 && i16[3] === 1024 && u16[3] === 1024, "integer typed arrays unchanged");
     assert(i32[1] === 144 && u32[3] === 1000000 && f32[2] === 144 && f64[2] === 144, "wide typed arrays unchanged");
-}
+});
 
-// 8. Empty DataFrame
-{
+test("Empty DataFrame", () => {
     const df = $df.dataFrame({ val: [] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assertEqual(res.length, 0, "sqrt on empty DataFrame should return empty array");
-}
+});
 
-// 9. Single row DataFrame
-{
+test("Single row DataFrame", () => {
     const df = $df.dataFrame({ val: [25] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [5], "sqrt single row");
-}
+});
 
-// 10. All-null column
-{
+test("All-null column", () => {
     const df = $df.dataFrame({ val: [null, null, null] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assertDeepEqual(res.map(r => r.s), [null, null, null], "sqrt all nulls");
-}
+});
 
-// 11. Mixed null / undefined / NaN / valid
-{
+test("Mixed null / undefined / NaN / valid", () => {
     const df = $df.dataFrame({ val: [null, 16, undefined, NaN, 49] });
     const res = df.select([$df.col("val").sqrt().alias("s")]).toDicts() as any[];
     assertEqual(res[0].s, null, "mixed[0] null");
@@ -168,10 +156,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assertEqual(res[2].s, null, "mixed[2] undefined");
     assert(res[3].s === null || Number.isNaN(res[3].s), "mixed[3] NaN");
     assertEqual(res[4].s, 7, "mixed[4] 49 -> 7");
-}
+});
 
-// 12. df.select(), df.withColumns(), alias(), and unaliased column name preservation
-{
+test("df.select(), df.withColumns(), alias(), and unaliased column name preservation", () => {
     const df = $df.dataFrame({ val: [4, 16, 64] });
 
     const unaliased = df.select([$df.col("val").sqrt()]).toDicts() as any[];
@@ -185,10 +172,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     const withCols = df.withColumns({ root: $df.col("val").sqrt() }).toDicts() as any[];
     assertDeepEqual(withCols.map(r => r.val), [4, 16, 64], "withColumns keeps original column");
     assertDeepEqual(withCols.map(r => r.root), [2, 4, 8], "withColumns adds sqrt column");
-}
+});
 
-// 13. Windowing with .over(), groupBy().agg(), and filter()
-{
+test("Windowing with .over(), groupBy().agg(), and filter()", () => {
     const df = $df.dataFrame({
         g: ["a", "a", "b", "b"],
         val: [9, 16, 25, 36]
@@ -209,19 +195,17 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
 
     const filtered = df.filter($df.col("val").sqrt().gt(4)).toDicts() as any[];
     assertDeepEqual(filtered.map(r => r.val), [25, 36], "filter() with sqrt() > 4");
-}
+});
 
-// 14. Nested array evaluation with arr.eval()
-{
+test("Nested array evaluation with arr.eval()", () => {
     const df = $df.dataFrame({ arr: [[0, 144, 9], [], null] });
     const res = df.select([$df.col("arr").arr.eval($df.element().sqrt()).alias("s")]).toDicts() as any[];
     assertDeepEqual(res[0].s, [0, 12, 3], "sqrt arr.eval values");
     assertDeepEqual(res[1].s, [], "sqrt arr.eval empty array");
     assertEqual(res[2].s, null, "sqrt arr.eval null");
-}
+});
 
-// 15. Chaining before and after sqrt()
-{
+test("Chaining before and after sqrt()", () => {
     const df = $df.dataFrame({ val: [16, 81, 256], neg: [-4, -9, -16] });
     const res = df.select([
         $df.col("val").sqrt().sqrt().alias("fourth"),
@@ -233,10 +217,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assertDeepEqual(res.map(r => r.abs_sqrt), [2, 3, 4], "abs().sqrt()");
     assertDeepEqual(res.map(r => r.doubled), [8, 18, 32], "sqrt().mul(2)");
     assertDeepEqual(res.map(r => r.rounded), [4, 9, 16], "sqrt().round(0)");
-}
+});
 
-// 16. Large column stress test (10,000 rows)
-{
+test("Large column stress test (10,000 rows)", () => {
     const n = 10000;
     const vals = new Float64Array(n);
     for (let i = 0; i < n; i++) vals[i] = i * i;
@@ -246,10 +229,9 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
     assertEqual(res[0].s, 0, "large column first");
     assertEqual(res[1234].s, 1234, "large column middle");
     assertEqual(res[n - 1].s, n - 1, "large column last");
-}
+});
 
-// 17. Missing column throws
-{
+test("Missing column throws", () => {
     const df = $df.dataFrame({ val: [0] });
     let threw = false;
     try {
@@ -258,4 +240,4 @@ console.log("Running columnExpressions/mixins/standardExpr/sqrt.test.ts...");
         threw = true;
     }
     assert(threw, "sqrt on missing column should throw");
-}
+});

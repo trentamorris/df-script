@@ -1,10 +1,8 @@
 import { test } from "../../../testHelper";
 import { $df, ObjectDataType } from "df-script";
 
-console.log("Running columnExpressions/mixins/arrayExpr/containsAll.test.ts...");
 
-/** 1. Literal target arrays on string arrays */
-test("1. Literal target arrays on string arrays", () => {
+test("Literal target arrays on string arrays", () => {
     const df = $df.dataFrame([
         { tags: ["apple", "banana", "cherry"] },
         { tags: null }
@@ -20,8 +18,7 @@ test("1. Literal target arrays on string arrays", () => {
     if (res[1].has_both !== null) throw new Error("Expected null");
 });
 
-/** 2. TypedArray support (Int32Array) */
-test("2. TypedArray support (Int32Array)", () => {
+test("TypedArray support (Int32Array)", () => {
     const dfTyped = $df.dataFrame([
         { typed_array: new Int32Array([10, 20, 30]) }
     ]);
@@ -33,8 +30,7 @@ test("2. TypedArray support (Int32Array)", () => {
     if (resTyped[0].typed_all !== true) throw new Error("Expected typed_all true");
 });
 
-/** 3. Dynamic column expression target */
-test("3. Dynamic column expression target", () => {
+test("Dynamic column expression target", () => {
     const dfDyn = $df.dataFrame([
         { list: ["a", "b", "c"], targets: ["a", "c"] },
         { list: ["a", "b"], targets: ["a", "c"] }
@@ -48,8 +44,7 @@ test("3. Dynamic column expression target", () => {
     if (resDyn[1].dyn_all !== false) throw new Error("Expected dyn_all false for missing");
 });
 
-/** 4. Empty arrays and empty targets */
-test("4. Empty arrays and empty targets", () => {
+test("Empty arrays and empty targets", () => {
     const dfEmpty = $df.dataFrame([
         { list: [], targets: [] },
         { list: ["a"], targets: [] }
@@ -63,8 +58,7 @@ test("4. Empty arrays and empty targets", () => {
     if (resEmpty[1].dyn_all !== true) throw new Error("Expected dyn_all true for empty targets");
 });
 
-/** 5. Null list or null target column (Kleene logic) */
-test("5. Null list or null target column (Kleene logic)", () => {
+test("Null list or null target column (Kleene logic)", () => {
     const dfNulls = $df.dataFrame([
         { list: ["a"], targets: null },
         { list: null, targets: ["a"] }
@@ -78,8 +72,7 @@ test("5. Null list or null target column (Kleene logic)", () => {
     if (resNulls[1].dyn_all !== null) throw new Error("Expected dyn_all null for null list column (Kleene logic)");
 });
 
-/** 6. Dynamic Float64Array targets */
-test("6. Dynamic Float64Array targets", () => {
+test("Dynamic Float64Array targets", () => {
     const dfF64 = $df.dataFrame([
         { list: new Float64Array([1.5, 2.5]), targets: new Float64Array([1.5]) }
     ], { list: ObjectDataType, targets: ObjectDataType });
@@ -91,8 +84,7 @@ test("6. Dynamic Float64Array targets", () => {
     if (resF64[0].dyn_all !== true) throw new Error("Expected dyn_all true for Float64Array");
 });
 
-/** 7. Special numeric equality: NaN, -0/+0, Infinity/-Infinity */
-test("7. Special numeric equality: NaN, -0/+0, Infinity/-Infinity", () => {
+test("Special numeric equality: NaN, -0/+0, Infinity/-Infinity", () => {
     const df = $df.dataFrame({ a: [[0, NaN, Infinity, -Infinity]] });
     const res = df.select(
         $df.col("a").arr.containsAll([-0, NaN, Infinity, -Infinity]).alias("all_special")
@@ -100,8 +92,7 @@ test("7. Special numeric equality: NaN, -0/+0, Infinity/-Infinity", () => {
     if (res[0].all_special !== true) throw new Error("Expected all_special true");
 });
 
-/** 8. Duplicate elements in target list */
-test("8. Duplicate elements in target list", () => {
+test("Duplicate elements in target list", () => {
     const df = $df.dataFrame({ a: [[1, 2]] });
     const res = df.select(
         $df.col("a").arr.containsAll([1, 1, 2, 2]).alias("dup_all")
@@ -109,8 +100,7 @@ test("8. Duplicate elements in target list", () => {
     if (res[0].dup_all !== true) throw new Error("Expected subset match with duplicate targets");
 });
 
-/** 9. null and undefined inside target array */
-test("9. null and undefined inside target array", () => {
+test("null and undefined inside target array", () => {
     const df = $df.dataFrame({ a: [[null, 1]], b: [[undefined, 1]], c: [[1, 2]] });
     const res = df.select(
         $df.col("a").arr.containsAll([null]).alias("has_null"),
@@ -122,8 +112,7 @@ test("9. null and undefined inside target array", () => {
     if (res[0].no_null !== false) throw new Error("Expected no_null false");
 });
 
-/** 10. Empty row array with non-empty target */
-test("10. Empty row array with non-empty target", () => {
+test("Empty row array with non-empty target", () => {
     const df = $df.dataFrame({ a: [[]] as string[][] });
     const res = df.select(
         $df.col("a").arr.containsAll(["a"]).alias("out")
@@ -131,8 +120,7 @@ test("10. Empty row array with non-empty target", () => {
     if (res[0].out !== false) throw new Error("Expected false for empty row with non-empty target");
 });
 
-/** 11. TypedArray subarray with non-zero byteOffset */
-test("11. TypedArray subarray with non-zero byteOffset", () => {
+test("TypedArray subarray with non-zero byteOffset", () => {
     const backing = new Int32Array([99, 1, 2, 3, 88]);
     const view = backing.subarray(1, 4); // [1, 2, 3]
     const df = $df.dataFrame({ a: [view] });
@@ -144,8 +132,7 @@ test("11. TypedArray subarray with non-zero byteOffset", () => {
     if (res[0].outside_view !== false) throw new Error("Expected 99 outside view");
 });
 
-/** 12. BigInt64Array and empty DataFrame */
-test("12. BigInt64Array and empty DataFrame", () => {
+test("BigInt64Array and empty DataFrame", () => {
     const df = $df.dataFrame({ a: [new BigInt64Array([1n, 2n, 3n])] });
     const res = df.select(
         $df.col("a").arr.containsAll([1n, 3n]).alias("ok"),
@@ -160,8 +147,7 @@ test("12. BigInt64Array and empty DataFrame", () => {
     }
 });
 
-/** 13. Strict type equality (no coercion) */
-test("13. Strict type equality (no coercion)", () => {
+test("Strict type equality (no coercion)", () => {
     const df = $df.dataFrame({ n: [[1]], z: [[0]], b: [[1n]] });
     const res = df.select(
         $df.col("n").arr.containsAll(["1"]).alias("str_num"),
@@ -175,8 +161,7 @@ test("13. Strict type equality (no coercion)", () => {
     if (res[0].num_bigint !== false) throw new Error("Expected false for [1n] vs [1]");
 });
 
-/** 14. NaN and -0 inside Float64Array / Float32Array */
-test("14. NaN and -0 inside Float64Array / Float32Array", () => {
+test("NaN and -0 inside Float64Array / Float32Array", () => {
     const df = $df.dataFrame({
         f64: [new Float64Array([0, NaN, Infinity])],
         f32: [new Float32Array([1.5, NaN])]
@@ -189,8 +174,7 @@ test("14. NaN and -0 inside Float64Array / Float32Array", () => {
     if (res[0].f32_ok !== true) throw new Error("Expected f32_ok true");
 });
 
-/** 15. Cross-type JS array / TypedArray matching */
-test("15. Cross-type JS array / TypedArray matching", () => {
+test("Cross-type JS array / TypedArray matching", () => {
     const df = $df.dataFrame({
         js: [[1, 2, 3]],
         i32: [new Int32Array([1, 2, 3])]
@@ -203,8 +187,7 @@ test("15. Cross-type JS array / TypedArray matching", () => {
     if (res[0].i32_f64 !== true) throw new Error("Expected i32_f64 true");
 });
 
-/** 16. null row with empty target [] returns null (Kleene logic) */
-test("16. null row with empty target [] returns null (Kleene logic)", () => {
+test("null row with empty target [] returns null (Kleene logic)", () => {
     const df = $df.dataFrame({ list: [null], targets: [[]] }, { list: ObjectDataType, targets: ObjectDataType });
     const res = df.select(
         $df.col("list").arr.containsAll([]).alias("lit_empty"),
@@ -214,8 +197,7 @@ test("16. null row with empty target [] returns null (Kleene logic)", () => {
     if (res[0].dyn_empty !== null) throw new Error("Expected null for null list with dynamic []");
 });
 
-/** 17. Large array (50+ elements) with NaN, -0, null */
-test("17. Large array (50+ elements) with NaN, -0, null", () => {
+test("Large array (50+ elements) with NaN, -0, null", () => {
     const big: any[] = new Array(60).fill(1);
     big[10] = 0; big[30] = NaN; big[50] = null;
     const df = $df.dataFrame({ a: [big] });
@@ -223,8 +205,7 @@ test("17. Large array (50+ elements) with NaN, -0, null", () => {
     if (res[0].ok !== true) throw new Error("Expected ok true for large array");
 });
 
-/** 18. Subarray with non-zero byteOffset as target */
-test("18. Subarray with non-zero byteOffset as target", () => {
+test("Subarray with non-zero byteOffset as target", () => {
     const backing = new Int32Array([99, 1, 3, 88]);
     const targetView = backing.subarray(1, 3); // [1, 3]
     const df = $df.dataFrame({ a: [[1, 2, 3]] });

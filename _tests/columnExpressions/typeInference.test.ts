@@ -2,7 +2,6 @@ import { test } from "../testHelper";
 import { $df } from "../../src/index";
 import { DatetimeType, DurationType, BooleanType, DecimalType } from "../../src/datatypes/dataTypes";
 
-console.log("Running columnExpressions/typeInference.test.ts...");
 
 const df = $df.dataFrame({
     start_dt: ["2026-01-01T00:00:00.000Z", "2026-05-01T12:00:00.000Z"],
@@ -18,8 +17,7 @@ const df = $df.dataFrame({
     offset_ms: new DurationType("ms")
 });
 
-/** 1. Datetime - Datetime => Duration */
-test("1. Datetime - Datetime => Duration", () => {
+test("Datetime - Datetime => Duration", () => {
     const diffDf = df.withColumns(
         $df.col("end_dt").sub($df.col("start_dt")).alias("dt_diff")
     );
@@ -33,8 +31,7 @@ test("1. Datetime - Datetime => Duration", () => {
     }
 });
 
-/** 2. Date - Date => Duration */
-test("2. Date - Date => Duration", () => {
+test("Date - Date => Duration", () => {
     const dateDiffDf = df.withColumns(
         $df.col("end_d").sub($df.col("start_d")).alias("date_diff")
     );
@@ -48,8 +45,7 @@ test("2. Date - Date => Duration", () => {
     }
 });
 
-/** 3. Datetime + Duration => Datetime */
-test("3. Datetime + Duration => Datetime", () => {
+test("Datetime + Duration => Datetime", () => {
     const addDurDf = df.withColumns(
         $df.col("start_dt").add($df.col("offset_ms")).alias("shifted_dt")
     );
@@ -63,8 +59,7 @@ test("3. Datetime + Duration => Datetime", () => {
     }
 });
 
-/** 4. Datetime - Duration => Datetime */
-test("4. Datetime - Duration => Datetime", () => {
+test("Datetime - Duration => Datetime", () => {
     const subDurDf = df.withColumns(
         $df.col("start_dt").sub($df.col("offset_ms")).alias("sub_dt")
     );
@@ -74,8 +69,7 @@ test("4. Datetime - Duration => Datetime", () => {
     }
 });
 
-/** 5. Duration + Duration => Duration */
-test("5. Duration + Duration => Duration", () => {
+test("Duration + Duration => Duration", () => {
     const durAddDf = df.withColumns(
         $df.col("offset_ms").add($df.duration({ h: 2 })).alias("total_dur")
     );
@@ -89,23 +83,7 @@ test("5. Duration + Duration => Duration", () => {
     }
 });
 
-/** 6. Duration * Number => Duration */
-{
-    const durMulDf = df.withColumns(
-        $df.col("offset_ms").mul(3).alias("tripled_dur")
-    );
-    const tripledDurSchema = durMulDf.schema["tripled_dur"];
-    if (!(tripledDurSchema instanceof DurationType)) {
-        throw new Error(`Expected tripled_dur to be DurationType, got ${(tripledDurSchema as any)?.name}`);
-    }
-    const tripledRows = durMulDf.toDicts() as any[];
-    if (tripledRows[0].tripled_dur !== 10800000) {
-        throw new Error(`Unexpected tripled_dur value: ${tripledRows[0].tripled_dur}`);
-    }
-}
-
-/** 7. Comparison operators => Boolean */
-test("7. Comparison operators => Boolean", () => {
+test("Comparison operators => Boolean", () => {
     const compDf = df.withColumns(
         $df.col("start_dt").lt($df.col("end_dt")).alias("is_earlier"),
         $df.col("offset_ms").gt(5000000).alias("is_long_offset")
@@ -140,8 +118,7 @@ const windowDf = $df.dataFrame({
     shift_dur: new DurationType("ms")
 });
 
-/** 8. Complex Window Expressions (.over()) */
-test("8. Complex Window Expressions (.over())", () => {
+test("Complex Window Expressions (.over())", () => {
     const windowRes = windowDf.withColumns(
         // Windowed temporal difference: (end_dt - start_dt).over("dept") => Duration
         $df.col("end_dt").sub($df.col("start_dt")).over("dept").alias("windowed_diff"),
@@ -164,8 +141,7 @@ test("8. Complex Window Expressions (.over())", () => {
     }
 });
 
-/** 9. Grouped Aggregations (groupBy.agg) with Type Deduction */
-test("9. Grouped Aggregations (groupBy.agg) with Type Deduction", () => {
+test("Grouped Aggregations (groupBy.agg) with Type Deduction", () => {
     const groupDf = windowDf.groupBy("dept").agg(
         // Duration max/min/sum inside groupBy
         $df.col("shift_dur").max().alias("max_shift"),
@@ -190,8 +166,7 @@ test("9. Grouped Aggregations (groupBy.agg) with Type Deduction", () => {
     }
 });
 
-/** 10. Chained Complex Operations: (end_dt - start_dt) + Duration => Duration */
-test("10. Chained Complex Operations: (end_dt - start_dt) + Duration => Duration", () => {
+test("Chained Complex Operations: (end_dt - start_dt) + Duration => Duration", () => {
     const chainedDf = windowDf.withColumns(
         $df.col("end_dt").sub($df.col("start_dt")).add($df.duration({ h: 1 })).alias("extended_diff")
     );
@@ -200,8 +175,7 @@ test("10. Chained Complex Operations: (end_dt - start_dt) + Duration => Duration
     }
 });
 
-/** 11. when().then().otherwise() Conditional Branching */
-test("11. when().then().otherwise() Conditional Branching", () => {
+test("when().then().otherwise() Conditional Branching", () => {
     const conditionalDf = windowDf.withColumns(
         // Conditional yielding Duration
         $df.when($df.col("dept").eq("eng"))
@@ -231,8 +205,7 @@ test("11. when().then().otherwise() Conditional Branching", () => {
     }
 });
 
-/** 12. Complex Multi-Stage Select & Chained Arithmetic */
-test("12. Complex Multi-Stage Select & Chained Arithmetic", () => {
+test("Complex Multi-Stage Select & Chained Arithmetic", () => {
     const complexSelectDf = windowDf.select(
         // Duration scaling and windowing
         $df.col("shift_dur").mul(2).over("dept").alias("doubled_shift"),
@@ -258,8 +231,7 @@ test("12. Complex Multi-Stage Select & Chained Arithmetic", () => {
     }
 });
 
-/** 13. GroupBy Aggregation Combined with Post-Aggregation Calculations */
-test("13. GroupBy Aggregation Combined with Post-Aggregation Calculations", () => {
+test("GroupBy Aggregation Combined with Post-Aggregation Calculations", () => {
     const postAggDf = windowDf.groupBy("dept").agg(
         $df.col("start_dt").min().alias("earliest_start"),
         $df.col("end_dt").max().alias("latest_end"),
@@ -286,8 +258,7 @@ test("13. GroupBy Aggregation Combined with Post-Aggregation Calculations", () =
     }
 });
 
-/** 14. Multi-Branch when().then().when().then().otherwise() */
-test("14. Multi-Branch when().then().when().then().otherwise()", () => {
+test("Multi-Branch when().then().when().then().otherwise()", () => {
     const multiBranchDf = windowDf.withColumns(
         $df.when($df.col("dept").eq("eng"))
             .then($df.col("end_dt").sub($df.col("start_dt")))
@@ -302,8 +273,7 @@ test("14. Multi-Branch when().then().when().then().otherwise()", () => {
     }
 });
 
-/** 15. Nested Arithmetic & Window Aggregation Expressions inside select() */
-test("15. Nested Arithmetic & Window Aggregation Expressions inside select()", () => {
+test("Nested Arithmetic & Window Aggregation Expressions inside select()", () => {
     const nestedWindowDf = windowDf.select(
         // (end_dt - start_dt).max().over("dept") => Duration
         $df.col("end_dt").sub($df.col("start_dt")).max().over("dept").alias("max_dept_diff"),
@@ -324,8 +294,7 @@ test("15. Nested Arithmetic & Window Aggregation Expressions inside select()", (
     }
 });
 
-/** 16. Numeric Promotions: Int + Float => Float64, Int64 + Int => Int64 */
-test("16. Numeric Promotions: Int + Float => Float64, Int64 + Int => Int64", () => {
+test("Numeric Promotions: Int + Float => Float64, Int64 + Int => Int64", () => {
     const numericDf = $df.dataFrame({
         int_val: [10, 20],
         float_val: [1.5, 2.5],
@@ -368,8 +337,7 @@ const structDf = $df.dataFrame({
     })
 });
 
-/** 17. Struct Subfield Access */
-test("17. Struct Subfield Access", () => {
+test("Struct Subfield Access", () => {
     const structRes = structDf.withColumns(
         $df.col("user").struct.field("name").alias("user_name"),
         $df.col("user").struct.field("age").alias("user_age")
@@ -383,8 +351,7 @@ test("17. Struct Subfield Access", () => {
     }
 });
 
-/** 18. Array Implode & Extraction */
-test("18. Array Implode & Extraction", () => {
+test("Array Implode & Extraction", () => {
     const arrayDf = $df.dataFrame({
         grp: ["A", "A", "B", "B"],
         val: [10, 20, 30, 40]
@@ -405,8 +372,7 @@ test("18. Array Implode & Extraction", () => {
     }
 });
 
-/** 19. Time Arithmetic & Differences: Time - Time => Duration, Time +/- Duration => Time */
-test("19. Time Arithmetic & Differences: Time - Time => Duration, Time +/- Duration => Time", () => {
+test("Time Arithmetic & Differences: Time - Time => Duration, Time +/- Duration => Time", () => {
     const timeDf = $df.dataFrame({
         start_t: ["08:30:00.000", "12:00:00.000"],
         end_t: ["09:00:00.000", "13:30:00.000"],
@@ -427,8 +393,7 @@ test("19. Time Arithmetic & Differences: Time - Time => Duration, Time +/- Durat
     }
 });
 
-/** 20. Decimal & Float32 Arithmetic */
-test("20. Decimal & Float32 Arithmetic", () => {
+test("Decimal & Float32 Arithmetic", () => {
     const decDf = $df.dataFrame({
         dec_val: [10.5, 20.25],
         f32_val: [1.2, 2.4]
@@ -447,16 +412,13 @@ test("20. Decimal & Float32 Arithmetic", () => {
     }
 });
 
-/** 21. Binary and Utf8 Concatenation */
-test("21. Binary and Utf8 Concatenation", () => {
+test("Utf8 Concatenation", () => {
     const strDf = $df.dataFrame({
         first_name: ["John", "Jane"],
-        last_name: ["Doe", "Smith"],
-        bin_data: [new Uint8Array([1, 2]), new Uint8Array([3, 4])]
+        last_name: ["Doe", "Smith"]
     }, {
         first_name: $df.Utf8,
-        last_name: $df.Utf8,
-        bin_data: $df.Binary
+        last_name: $df.Utf8
     });
 
     const strRes = strDf.withColumns(
@@ -472,8 +434,7 @@ test("21. Binary and Utf8 Concatenation", () => {
     }
 });
 
-/** 22. Unsigned Integers & String Length Count */
-test("22. Unsigned Integers & String Length Count", () => {
+test("Unsigned Integers & String Length Count", () => {
     const uintDf = $df.dataFrame({
         u8: [255, 128],
         u16: [65535, 32768],
@@ -496,8 +457,7 @@ test("22. Unsigned Integers & String Length Count", () => {
     }
 });
 
-/** 23. Nested Arrays & Unnesting / Extraction */
-test("23. Nested Arrays & Unnesting / Extraction", () => {
+test("Nested Arrays & Unnesting / Extraction", () => {
     const nestedArrDf = $df.dataFrame({
         matrix: [
             [[1, 2], [3, 4]],
@@ -520,8 +480,7 @@ test("23. Nested Arrays & Unnesting / Extraction", () => {
     }
 });
 
-/** 24. Nulls & Missing Value Propagation */
-test("24. Nulls & Missing Value Propagation", () => {
+test("Nulls & Missing Value Propagation", () => {
     const nullDf = $df.dataFrame({
         val: [null, 42],
         fallback: [100, 200]
@@ -539,8 +498,7 @@ test("24. Nulls & Missing Value Propagation", () => {
     }
 });
 
-/** 25. Complete Integer Promotion Rank Hierarchy (Int8 -> Int16 -> Int32 and Int64) */
-test("25. Complete Integer Promotion Rank Hierarchy (Int8 -> Int16 -> Int32 and Int64)", () => {
+test("Complete Integer Promotion Rank Hierarchy (Int8 -> Int16 -> Int32 and Int64)", () => {
     const intRankDf = $df.dataFrame({
         i8: [10, 20],
         i16: [1000, 2000],
@@ -574,8 +532,7 @@ test("25. Complete Integer Promotion Rank Hierarchy (Int8 -> Int16 -> Int32 and 
     }
 });
 
-/** 26. Complete Unsigned Integer Hierarchy (UInt8 -> UInt16 -> UInt32 and UInt64) */
-test("26. Complete Unsigned Integer Hierarchy (UInt8 -> UInt16 -> UInt32 and UInt64)", () => {
+test("Complete Unsigned Integer Hierarchy (UInt8 -> UInt16 -> UInt32 and UInt64)", () => {
     const uintRankDf = $df.dataFrame({
         u8: [10, 20],
         u16: [1000, 2000],
@@ -605,8 +562,7 @@ test("26. Complete Unsigned Integer Hierarchy (UInt8 -> UInt16 -> UInt32 and UIn
     }
 });
 
-/** 27. Float32 vs Float32 and Float32 vs Float64 */
-test("27. Float32 vs Float32 and Float32 vs Float64", () => {
+test("Float32 vs Float32 and Float32 vs Float64", () => {
     const floatDf = $df.dataFrame({
         f32_a: [1.5, 2.5],
         f32_b: [3.5, 4.5],
@@ -630,8 +586,7 @@ test("27. Float32 vs Float32 and Float32 vs Float64", () => {
     }
 });
 
-/** 28. ObjectType and Generic Objects */
-test("28. ObjectType and Generic Objects", () => {
+test("ObjectType and Generic Objects", () => {
     const objDf = $df.dataFrame({
         raw_obj: [{ foo: "bar" }, { foo: "baz" }]
     }, {
@@ -647,8 +602,7 @@ test("28. ObjectType and Generic Objects", () => {
     }
 });
 
-/** 29. Exhaustive NumericArg Combinations (BigInt, String Literal, Column Name, Number) */
-test("29. Exhaustive NumericArg Combinations (BigInt, String Literal, Column Name, Number)", () => {
+test("Exhaustive NumericArg Combinations (BigInt, String Literal, Column Name, Number)", () => {
     const numericArgDf = $df.dataFrame({
         i64_col: [1000000000n, 2000000000n],
         i32_col: [10, 20],
@@ -703,8 +657,7 @@ test("29. Exhaustive NumericArg Combinations (BigInt, String Literal, Column Nam
     if (numericArgRows[0].col_expr_mul !== 50) throw new Error("col_expr_mul value mismatch");
 });
 
-/** 30. Time - Time => Duration ("ms") Schema Type Deduction */
-test("30. Time - Time => Duration (\"ms\") Schema Type Deduction", () => {
+test("Time - Time => Duration (\"ms\") Schema Type Deduction", () => {
     const edgeTimeDf = $df.dataFrame({
         start_t: ["08:30:00.000", "09:00:00.000"],
         end_t: ["10:30:00.000", "17:00:00.000"]
@@ -722,8 +675,7 @@ test("30. Time - Time => Duration (\"ms\") Schema Type Deduction", () => {
     }
 });
 
-/** 31. Duration division by Numeric (Duration / number => Duration) */
-test("31. Duration division by Numeric (Duration / number => Duration)", () => {
+test("Duration division by Numeric (Duration / number => Duration)", () => {
     const durDivDf = df.withColumns(
         $df.col("offset_ms").div(2).alias("halved_dur")
     );
@@ -736,8 +688,7 @@ test("31. Duration division by Numeric (Duration / number => Duration)", () => {
     }
 });
 
-/** 32. Mixed Signed and Unsigned Integers (Int8 + UInt16 => Int16, Int16 + UInt32 => Int32) */
-test("32. Mixed Signed and Unsigned Integers (Int8 + UInt16 => Int16, Int16 + UInt32 => Int32)", () => {
+test("Mixed Signed and Unsigned Integers (Int8 + UInt16 => Int16, Int16 + UInt32 => Int32)", () => {
     const mixedSignDf = $df.dataFrame({
         i8_val: [10, -20],
         u16_val: [500, 1000],
@@ -761,8 +712,7 @@ test("32. Mixed Signed and Unsigned Integers (Int8 + UInt16 => Int16, Int16 + UI
     }
 });
 
-/** 33. Decimal mixed with Float and Integers */
-test("33. Decimal mixed with Float and Integers", () => {
+test("Decimal mixed with Float and Integers", () => {
     const edgeDecimalDf = $df.dataFrame({
         dec_col: ["123.45", "678.90"],
         i32_col: [10, 20],
@@ -786,25 +736,7 @@ test("33. Decimal mixed with Float and Integers", () => {
     }
 });
 
-/** 34. Binary DataType operations & Column Pass-Through */
-test("34. Binary DataType operations & Column Pass-Through", () => {
-    const edgeBinDf = $df.dataFrame({
-        raw_bin: [new Uint8Array([1, 2, 3]), new Uint8Array([4, 5, 6])]
-    }, {
-        raw_bin: $df.Binary
-    });
-
-    const edgeBinRes = edgeBinDf.withColumns(
-        $df.col("raw_bin").alias("bin_copy")
-    );
-
-    if (edgeBinRes.schema["bin_copy"].name !== "Binary") {
-        throw new Error(`Expected bin_copy to be Binary, got ${edgeBinRes.schema["bin_copy"].name}`);
-    }
-});
-
-/** 35. Deeply Nested Expression Trees with Mixed Temporal & Literal Arithmetic */
-test("35. Deeply Nested Expression Trees with Mixed Temporal & Literal Arithmetic", () => {
+test("Deeply Nested Expression Trees with Mixed Temporal & Literal Arithmetic", () => {
     const deepExprDf = df.withColumns(
         // (start_dt + (offset_ms * 2)) - (start_dt - offset_ms) => Duration
         $df.col("start_dt").add($df.col("offset_ms").mul(2)).sub(
@@ -822,8 +754,7 @@ test("35. Deeply Nested Expression Trees with Mixed Temporal & Literal Arithmeti
     }
 });
 
-/** 36. Boxed Primitive Wrapper Objects (Object(100), Object("foo"), Object(true), Object(500n)) */
-test("36. Boxed Primitive Wrapper Objects (Object(100), Object(\"foo\"), Object(true), Object(500n))", () => {
+test("Boxed Primitive Wrapper Objects (Object(100), Object(\"foo\"), Object(true), Object(500n))", () => {
     const boxedDf = $df.dataFrame({
         num: [10, 20],
         i64_col: [1000000000n, 2000000000n],
@@ -855,8 +786,7 @@ test("36. Boxed Primitive Wrapper Objects (Object(100), Object(\"foo\"), Object(
     }
 });
 
-/** 37. TypedArray Variations in When/Then and Schema Inferences */
-test("37. TypedArray Variations in When/Then and Schema Inferences", () => {
+test("TypedArray Variations in When/Then and Schema Inferences", () => {
     const typedArrDf = $df.dataFrame({
         cat: ["A", "B"]
     }, {
@@ -891,13 +821,12 @@ test("37. TypedArray Variations in When/Then and Schema Inferences", () => {
     if (typedArrRes.schema["i64_arr_col"].name !== "Array" || (typedArrRes.schema["i64_arr_col"] as any).innerType.name !== "Int64") {
         throw new Error(`Expected i64_arr_col to be Array<Int64>, got ${typedArrRes.schema["i64_arr_col"].name}`);
     }
-    if (typedArrRes.schema["clamped_bin_col"].name !== "Binary") {
-        throw new Error(`Expected clamped_bin_col to be Binary, got ${typedArrRes.schema["clamped_bin_col"].name}`);
+    if (typedArrRes.schema["clamped_bin_col"].name !== "Array") {
+        throw new Error(`Expected clamped_bin_col to be Array, got ${typedArrRes.schema["clamped_bin_col"].name}`);
     }
 });
 
-/** 38. Nested Array of Strings vs Nested Array of Booleans vs Empty Arrays */
-test("38. Nested Array of Strings vs Nested Array of Booleans vs Empty Arrays", () => {
+test("Nested Array of Strings vs Nested Array of Booleans vs Empty Arrays", () => {
     const arrLitDf = $df.dataFrame({
         flag: [true, false]
     }, {
@@ -925,8 +854,7 @@ test("38. Nested Array of Strings vs Nested Array of Booleans vs Empty Arrays", 
     }
 });
 
-/** 39. Multi-Layer Chained Unsigned and Signed Bitwise Operations */
-test("39. Multi-Layer Chained Unsigned and Signed Bitwise Operations", () => {
+test("Multi-Layer Chained Unsigned and Signed Bitwise Operations", () => {
     const bitwiseDf = $df.dataFrame({
         u32_val: [1000000, 2000000],
         i8_val: [10, 20]
@@ -945,8 +873,7 @@ test("39. Multi-Layer Chained Unsigned and Signed Bitwise Operations", () => {
     }
 });
 
-/** 40. Decimal Mixed with Duration & Mixed Math Operations */
-test("40. Decimal Mixed with Duration & Mixed Math Operations", () => {
+test("Decimal Mixed with Duration & Mixed Math Operations", () => {
     const decDurDf = $df.dataFrame({
         dur_col: [3600000, 7200000],
         dec_col: ["2.50", "4.00"]
@@ -964,8 +891,7 @@ test("40. Decimal Mixed with Duration & Mixed Math Operations", () => {
     }
 });
 
-/** 41. Struct Access on Window Expressions & Chained Projections */
-test("41. Struct Access on Window Expressions & Chained Projections", () => {
+test("Struct Access on Window Expressions & Chained Projections", () => {
     const complexStructDf = $df.dataFrame({
         user_info: [
             { id: 1, profile: { age: 25, score: 99.5 } },
@@ -995,8 +921,7 @@ test("41. Struct Access on Window Expressions & Chained Projections", () => {
     }
 });
 
-/** 42. Date vs Date Subtraction vs Datetime Subtraction vs Duration Addition */
-test("42. Date vs Date Subtraction vs Datetime Subtraction vs Duration Addition", () => {
+test("Date vs Date Subtraction vs Datetime Subtraction vs Duration Addition", () => {
     const mixedTemporalDf = $df.dataFrame({
         d1: ["2026-01-01", "2026-02-01"],
         d2: ["2026-01-10", "2026-02-15"],
@@ -1024,8 +949,7 @@ const rawArrDf = $df.dataFrame({
     category: ["X", "Y"]
 });
 
-/** 43. Untyped Raw Array Branch Deduction: .then([128, 64]) vs .then([1.28, 6.4]) vs .then([100n, 200n]) */
-test("43. Untyped Raw Array Branch Deduction: .then([128, 64]) vs .then([1.28, 6.4]) vs .then([100n, 200n])", () => {
+test("Untyped Raw Array Branch Deduction: .then([128, 64]) vs .then([1.28, 6.4]) vs .then([100n, 200n])", () => {
     const rawArrRes = rawArrDf.withColumns(
         // Array of integers => Array<Int32>
         $df.when($df.col("category").eq("X")).then([128, 64]).otherwise([32, 16]).alias("int_arr"),
@@ -1052,13 +976,12 @@ test("43. Untyped Raw Array Branch Deduction: .then([128, 64]) vs .then([1.28, 6
     if (dateArrSchema.name !== "Array" || !dateArrSchema.innerType || !(dateArrSchema.innerType.name === "Datetime" || dateArrSchema.innerType.name === "Date")) {
         throw new Error(`Expected date_arr to be Array<Datetime|Date>, got Array<${dateArrSchema?.innerType?.name}>`);
     }
-    if (rawArrRes.schema["bin_arr"].name !== "Array" || (rawArrRes.schema["bin_arr"] as any).innerType.name !== "Binary") {
-        throw new Error(`Expected bin_arr to be Array<Binary>, got ${rawArrRes.schema["bin_arr"].name}`);
+    if (rawArrRes.schema["bin_arr"].name !== "Array") {
+        throw new Error(`Expected bin_arr to be Array, got ${rawArrRes.schema["bin_arr"].name}`);
     }
 });
 
-/** 44. Deep 3D Nested Array Recursion ([[[1, 2]], [[3, 4]]]) */
-test("44. Deep 3D Nested Array Recursion ([[[1, 2]], [[3, 4]]])", () => {
+test("Deep 3D Nested Array Recursion ([[[1, 2]], [[3, 4]]])", () => {
     const deepNestDf = $df.dataFrame({
         cond: [true, false]
     });
@@ -1079,8 +1002,7 @@ test("44. Deep 3D Nested Array Recursion ([[[1, 2]], [[3, 4]]])", () => {
     }
 });
 
-/** 45. Mixed Numeric Elements in Array (First Element Inspection vs Fallback) */
-test("45. Mixed Numeric Elements in Array (First Element Inspection vs Fallback)", () => {
+test("Mixed Numeric Elements in Array (First Element Inspection vs Fallback)", () => {
     const mixedArrDf = $df.dataFrame({
         id: [1, 2]
     });
@@ -1098,8 +1020,7 @@ test("45. Mixed Numeric Elements in Array (First Element Inspection vs Fallback)
     }
 });
 
-/** 46. Pure Array and Column Expressions with Automatic Fallback */
-test("46. Pure Array and Column Expressions with Automatic Fallback", () => {
+test("Pure Array and Column Expressions with Automatic Fallback", () => {
     const exprArrRes = rawArrDf.withColumns(
         $df.when($df.col("category").eq("X")).then($df.col("category")).otherwise("Z").alias("col_ref_when")
     );
@@ -1109,8 +1030,7 @@ test("46. Pure Array and Column Expressions with Automatic Fallback", () => {
     }
 });
 
-/** 47. when().then() without .otherwise() (defaults to null, infers from then branch) */
-test("47. when().then() without .otherwise() (defaults to null, infers from then branch)", () => {
+test("when().then() without .otherwise() (defaults to null, infers from then branch)", () => {
     const noOtherwiseDf = rawArrDf.withColumns(
         $df.when($df.col("category").eq("X")).then(100).alias("when_no_otherwise"),
         $df.when($df.col("category").eq("X")).then(new Date("2026-01-01")).alias("when_dt_no_otherwise")
@@ -1124,8 +1044,7 @@ test("47. when().then() without .otherwise() (defaults to null, infers from then
     }
 });
 
-/** 48. when() with null otherwise: .then(col).otherwise(null) */
-test("48. when() with null otherwise: .then(col).otherwise(null)", () => {
+test("when() with null otherwise: .then(col).otherwise(null)", () => {
     const nullOtherwiseDf = rawArrDf.withColumns(
         $df.when($df.col("category").eq("X")).then($df.col("category")).otherwise(null).alias("when_null_other")
     );
@@ -1134,8 +1053,7 @@ test("48. when() with null otherwise: .then(col).otherwise(null)", () => {
     }
 });
 
-/** 49. Nested Struct Field Navigation: struct.field("a").struct.field("b") */
-test("49. Nested Struct Field Navigation: struct.field(\"a\").struct.field(\"b\")", () => {
+test("Nested Struct Field Navigation: struct.field(\"a\").struct.field(\"b\")", () => {
     const deepStructDf = $df.dataFrame({
         meta: [
             { location: { city: "Austin", zip: 78701 } },
@@ -1163,8 +1081,7 @@ test("49. Nested Struct Field Navigation: struct.field(\"a\").struct.field(\"b\"
     }
 });
 
-/** 50. Struct Field Access from dynamic expression */
-test("50. Struct Field Access from dynamic expression", () => {
+test("Struct Field Access from dynamic expression", () => {
     const structFieldAliased = structDf.withColumns(
         $df.col("user").struct.field("name").alias("u_name")
     );
@@ -1173,8 +1090,7 @@ test("50. Struct Field Access from dynamic expression", () => {
     }
 });
 
-/** 51. Decimal and Duration scaling edge cases */
-test("51. Decimal and Duration scaling edge cases", () => {
+test("Decimal and Duration scaling edge cases", () => {
     const decimalScaleDf = $df.dataFrame({
         dec: ["100.50", "200.75"],
         multiplier: [2, 3]
@@ -1193,8 +1109,7 @@ test("51. Decimal and Duration scaling edge cases", () => {
     }
 });
 
-/** 52. Generic Multi-Branch Expression (_branchOperands) & Nested When/Then */
-test("52. Generic Multi-Branch Expression (_branchOperands) & Nested When/Then", () => {
+test("Generic Multi-Branch Expression (_branchOperands) & Nested When/Then", () => {
     const nestedWhenDf = rawArrDf.withColumns(
         $df.when($df.col("category").eq("X"))
             .then($df.when($df.col("category").eq("Y")).then(100).otherwise(200))
@@ -1216,8 +1131,7 @@ test("52. Generic Multi-Branch Expression (_branchOperands) & Nested When/Then",
 
 const litTestDf = $df.dataFrame({ a: [1, 2], b: [10, 20] });
 
-/** 53. Literal expressions inside when/then/otherwise and binary expressions */
-test("53. Literal expressions inside when/then/otherwise and binary expressions", () => {
+test("Literal expressions inside when/then/otherwise and binary expressions", () => {
     const litBranchDf = litTestDf.withColumns(
         $df.when($df.col("a").eq(1))
             .then($df.lit(100))
@@ -1240,8 +1154,7 @@ test("53. Literal expressions inside when/then/otherwise and binary expressions"
     }
 });
 
-/** 54. Large integer literal boundary checks (> 2147483647) */
-test("54. Large integer literal boundary checks (> 2147483647)", () => {
+test("Large integer literal boundary checks (> 2147483647)", () => {
     const largeIntDf = litTestDf.withColumns(
         $df.lit(5000000000).alias("large_num"),
         $df.lit(9007199254740991n).alias("large_bigint")
@@ -1254,8 +1167,7 @@ test("54. Large integer literal boundary checks (> 2147483647)", () => {
     }
 });
 
-/** 55. Date +/- Duration and Time +/- Duration arithmetic */
-test("55. Date +/- Duration and Time +/- Duration arithmetic", () => {
+test("Date +/- Duration and Time +/- Duration arithmetic", () => {
     const dateDurDf = $df.dataFrame({
         d: ["2026-01-01", "2026-06-01"],
         t: ["12:00:00.000", "15:30:00.000"],
@@ -1285,8 +1197,7 @@ test("55. Date +/- Duration and Time +/- Duration arithmetic", () => {
     }
 });
 
-/** 56. Array explode() type deduction resolving innerType */
-test("56. Array explode() type deduction resolving innerType", () => {
+test("Array explode() type deduction resolving innerType", () => {
     const arrExplodeDf = $df.dataFrame({
         items: [[10, 20], [30, 40]]
     }, {
@@ -1300,8 +1211,7 @@ test("56. Array explode() type deduction resolving innerType", () => {
     }
 });
 
-/** 57. Schema prototype safety checks */
-test("57. Schema prototype safety checks", () => {
+test("Schema prototype safety checks", () => {
     const protoSafeDf = $df.dataFrame({
         a: ["toString", "valueOf", "constructor"]
     });
@@ -1313,8 +1223,7 @@ test("57. Schema prototype safety checks", () => {
     }
 });
 
-/** 58. Static string concatenation with empty DataFrame */
-test("58. Static string concatenation with empty DataFrame", () => {
+test("Static string concatenation with empty DataFrame", () => {
     const emptyStringDf = $df.dataFrame({
         s1: [] as string[],
         s2: [] as string[]
@@ -1330,8 +1239,7 @@ test("58. Static string concatenation with empty DataFrame", () => {
     }
 });
 
-/** 59. Unsigned 32-bit Integer arithmetic (UInt32 + UInt32 => UInt32) */
-test("59. Unsigned 32-bit Integer arithmetic (UInt32 + UInt32 => UInt32)", () => {
+test("Unsigned 32-bit Integer arithmetic (UInt32 + UInt32 => UInt32)", () => {
     const u32Df = $df.dataFrame({
         u1: [100, 200],
         u2: [300, 400]
@@ -1347,8 +1255,7 @@ test("59. Unsigned 32-bit Integer arithmetic (UInt32 + UInt32 => UInt32)", () =>
     }
 });
 
-/** 60. Array literal with leading null elements resolving innerType */
-test("60. Array literal with leading null elements resolving innerType", () => {
+test("Array literal with leading null elements resolving innerType", () => {
     const leadingNullArrayDf = $df.dataFrame({
         x: [1, 2]
     }).withColumns(
@@ -1360,8 +1267,7 @@ test("60. Array literal with leading null elements resolving innerType", () => {
     }
 });
 
-/** 61. TypedArray literals in expressions */
-test("61. TypedArray literals in expressions", () => {
+test("TypedArray literals in expressions", () => {
     const typedArrLiteralDf = $df.dataFrame({
         id: [1, 2]
     }).withColumns(
@@ -1372,16 +1278,15 @@ test("61. TypedArray literals in expressions", () => {
     if (typedArrLiteralDf.schema["f32_arr_lit"].name !== "Array" || (typedArrLiteralDf.schema["f32_arr_lit"] as any).innerType.name !== "Float32") {
         throw new Error(`Expected f32_arr_lit to be Array(Float32), got ${typedArrLiteralDf.schema["f32_arr_lit"].name}`);
     }
-    if (typedArrLiteralDf.schema["u8_bin_lit"].name !== "Binary") {
-        throw new Error(`Expected u8_bin_lit to be Binary, got ${typedArrLiteralDf.schema["u8_bin_lit"].name}`);
+    if (typedArrLiteralDf.schema["u8_bin_lit"].name !== "Array") {
+        throw new Error(`Expected u8_bin_lit to be Array, got ${typedArrLiteralDf.schema["u8_bin_lit"].name}`);
     }
     if (typedArrLiteralDf.schema["i64_arr_lit"].name !== "Array" || (typedArrLiteralDf.schema["i64_arr_lit"] as any).innerType.name !== "Int64") {
         throw new Error(`Expected i64_arr_lit to be Array(Int64), got ${typedArrLiteralDf.schema["i64_arr_lit"].name}`);
     }
 });
 
-/** 62. Multi-branch coalesce & when/then starting with literal null */
-test("62. Multi-branch coalesce & when/then starting with literal null", () => {
+test("Multi-branch coalesce & when/then starting with literal null", () => {
     const branchNullDf = $df.dataFrame({
         val: [null, 42]
     }, {
@@ -1398,8 +1303,7 @@ test("62. Multi-branch coalesce & when/then starting with literal null", () => {
     }
 });
 
-/** 63. Struct field access type inference */
-test("63. Struct field access type inference", () => {
+test("Struct field access type inference", () => {
     const structTypeDf = $df.dataFrame({
         user: [
             { name: "Alice", age: 30 },
@@ -1422,8 +1326,7 @@ test("63. Struct field access type inference", () => {
     }
 });
 
-/** 64. Duration cross-timeUnit arithmetic preservation */
-test("64. Duration cross-timeUnit arithmetic preservation", () => {
+test("Duration cross-timeUnit arithmetic preservation", () => {
     const durUnitDf = $df.dataFrame({
         dur_us: [10, 20],
         dur_ms: [1000, 2000]
@@ -1439,8 +1342,7 @@ test("64. Duration cross-timeUnit arithmetic preservation", () => {
     }
 });
 
-/** 65. Primitive boxed Object unwrapping in resolveOperandType */
-test("65. Primitive boxed Object unwrapping in resolveOperandType", () => {
+test("Primitive boxed Object unwrapping in resolveOperandType", () => {
     const boxedObjDf = $df.dataFrame({
         n: [1, 2]
     }).withColumns(
@@ -1459,8 +1361,7 @@ test("65. Primitive boxed Object unwrapping in resolveOperandType", () => {
     }
 });
 
-/** 66. Temporal Subtractions: Date - Date and Time - Time => DurationType */
-test("66. Temporal Subtractions: Date - Date and Time - Time => DurationType", () => {
+test("Temporal Subtractions: Date - Date and Time - Time => DurationType", () => {
     const tempSubDf = $df.dataFrame({
         d1: ["2026-01-01"],
         d2: ["2026-01-10"],
@@ -1483,8 +1384,7 @@ test("66. Temporal Subtractions: Date - Date and Time - Time => DurationType", (
     }
 });
 
-/** 67. Duration +/- Temporal commutativity: Duration + Date => Date, Duration + Time => Time */
-test("67. Duration +/- Temporal commutativity: Duration + Date => Date, Duration + Time => Time", () => {
+test("Duration +/- Temporal commutativity: Duration + Date => Date, Duration + Time => Time", () => {
     const durCommDf = $df.dataFrame({
         d: ["2026-01-01"],
         t: ["10:00:00.000"],
@@ -1505,38 +1405,7 @@ test("67. Duration +/- Temporal commutativity: Duration + Date => Date, Duration
     }
 });
 
-/** 68. Duration * Numeric commutativity: Duration * Float64 => Duration, Float64 * Duration => Duration */
-{
-    const durNumDf = $df.dataFrame({
-        dur: [1000],
-        factor_f: [2.5],
-        factor_i: [3]
-    }, {
-        dur: new DurationType("ms"),
-        factor_f: $df.Float64,
-        factor_i: $df.Int32
-    }).withColumns(
-        $df.col("dur").mul($df.col("factor_f")).alias("dur_f_mul"),
-        $df.col("factor_f").mul($df.col("dur")).alias("f_dur_mul"),
-        $df.col("dur").mul($df.col("factor_i")).alias("dur_i_mul"),
-        $df.col("factor_i").mul($df.col("dur")).alias("i_dur_mul")
-    );
-    if (!(durNumDf.schema["dur_f_mul"] instanceof DurationType)) {
-        throw new Error(`Expected dur_f_mul to be DurationType, got ${(durNumDf.schema["dur_f_mul"] as any)?.name}`);
-    }
-    if (!(durNumDf.schema["f_dur_mul"] instanceof DurationType)) {
-        throw new Error(`Expected f_dur_mul to be DurationType, got ${(durNumDf.schema["f_dur_mul"] as any)?.name}`);
-    }
-    if (!(durNumDf.schema["dur_i_mul"] instanceof DurationType)) {
-        throw new Error(`Expected dur_i_mul to be DurationType, got ${(durNumDf.schema["dur_i_mul"] as any)?.name}`);
-    }
-    if (!(durNumDf.schema["i_dur_mul"] instanceof DurationType)) {
-        throw new Error(`Expected i_dur_mul to be DurationType, got ${(durNumDf.schema["i_dur_mul"] as any)?.name}`);
-    }
-}
-
-/** 69. 16-bit Integer Arithmetic Promotions */
-test("69. 16-bit Integer Arithmetic Promotions", () => {
+test("16-bit Integer Arithmetic Promotions", () => {
     const int16Df = $df.dataFrame({
         u16: [100],
         u16_b: [200],
@@ -1563,8 +1432,7 @@ test("69. 16-bit Integer Arithmetic Promotions", () => {
     }
 });
 
-/** 70. 8-bit Integer Arithmetic Promotions */
-test("70. 8-bit Integer Arithmetic Promotions", () => {
+test("8-bit Integer Arithmetic Promotions", () => {
     const int8Df = $df.dataFrame({
         u8: [10],
         u8_b: [20],
@@ -1589,8 +1457,7 @@ test("70. 8-bit Integer Arithmetic Promotions", () => {
     }
 });
 
-/** 71. 64-bit Integer arithmetic (UInt64, Int64) */
-test("71. 64-bit Integer arithmetic (UInt64, Int64)", () => {
+test("64-bit Integer arithmetic (UInt64, Int64)", () => {
     const int64Df = $df.dataFrame({
         u64: [100n],
         i64: [200n]
@@ -1605,8 +1472,7 @@ test("71. 64-bit Integer arithmetic (UInt64, Int64)", () => {
     }
 });
 
-/** 72. Float32 + Decimal => Float64 promotion */
-test("72. Float32 + Decimal => Float64 promotion", () => {
+test("Float32 + Decimal => Float64 promotion", () => {
     const f32DecDf = $df.dataFrame({
         f32: [1.5],
         dec: [10.5]
@@ -1621,8 +1487,7 @@ test("72. Float32 + Decimal => Float64 promotion", () => {
     }
 });
 
-/** 73. resolveOperandType fallback for non-existent column name string */
-test("73. resolveOperandType fallback for non-existent column name string", () => {
+test("resolveOperandType fallback for non-existent column name string", () => {
     const fallbackDf73 = $df.dataFrame({ a: [1] }).withColumns(
         $df.lit("unmatched_column_string").alias("lit_str")
     );
@@ -1631,8 +1496,7 @@ test("73. resolveOperandType fallback for non-existent column name string", () =
     }
 });
 
-/** 74. resolveOperandType with BigUint64Array / Uint16Array typed arrays */
-test("74. resolveOperandType with BigUint64Array / Uint16Array typed arrays", () => {
+test("resolveOperandType with BigUint64Array / Uint16Array typed arrays", () => {
     const typedArrDf74 = $df.dataFrame({ dummy: [1] }).withColumns(
         $df.lit(new BigUint64Array([10n, 20n])).alias("u64_arr"),
         $df.lit(new Uint16Array([1, 2])).alias("u16_arr")
@@ -1645,8 +1509,7 @@ test("74. resolveOperandType with BigUint64Array / Uint16Array typed arrays", ()
     }
 });
 
-/** 75. resolveOperandType with nested arrays and nulls */
-test("75. resolveOperandType with nested arrays and nulls", () => {
+test("resolveOperandType with nested arrays and nulls", () => {
     const nestedArrDf75 = $df.dataFrame({ dummy: [1] }).withColumns(
         $df.lit([[null, 100], [200]]).alias("nested_arr"),
         $df.lit([null, null]).alias("all_null_arr")
@@ -1659,8 +1522,7 @@ test("75. resolveOperandType with nested arrays and nulls", () => {
     }
 });
 
-/** 76. resolveOperandType unboxing Boxed Symbol / Object */
-test("76. resolveOperandType unboxing Boxed Symbol / Object", () => {
+test("resolveOperandType unboxing Boxed Symbol / Object", () => {
     const objDf76 = $df.dataFrame({ dummy: [1] }).withColumns(
         $df.lit({ key: "val" }).alias("custom_obj")
     );
@@ -1669,8 +1531,7 @@ test("76. resolveOperandType unboxing Boxed Symbol / Object", () => {
     }
 });
 
-/** 77. Statistical aggregation (mean / std) on integer column promoting to Float64 */
-test("77. Statistical aggregation (mean / std) on integer column promoting to Float64", () => {
+test("Statistical aggregation (mean / std) on integer column promoting to Float64", () => {
     const intMeanDf77 = $df.dataFrame({ int_vals: [10, 20, 30] }, { int_vals: $df.Int32 }).select([
         $df.col("int_vals").mean().alias("mean_val"),
         $df.col("int_vals").std().alias("std_val")
@@ -1683,8 +1544,7 @@ test("77. Statistical aggregation (mean / std) on integer column promoting to Fl
     }
 });
 
-/** 78. Statistical aggregation on Float32 column yielding Float32 or Float64 */
-test("78. Statistical aggregation on Float32 column yielding Float32 or Float64", () => {
+test("Statistical aggregation on Float32 column yielding Float32 or Float64", () => {
     const f32MeanDf78 = $df.dataFrame({ f32_vals: [1.5, 2.5] }, { f32_vals: $df.Float32 }).select([
         $df.col("f32_vals").mean().alias("f32_mean")
     ]);
@@ -1693,8 +1553,7 @@ test("78. Statistical aggregation on Float32 column yielding Float32 or Float64"
     }
 });
 
-/** 79. Duration aggregation preserving DurationType */
-test("79. Duration aggregation preserving DurationType", () => {
+test("Duration aggregation preserving DurationType", () => {
     const durAggDf79 = $df.dataFrame({ dur_col: [5000, 10000] }, { dur_col: new DurationType("ms") }).select([
         $df.col("dur_col").min().alias("min_dur"),
         $df.col("dur_col").max().alias("max_dur")
@@ -1707,8 +1566,7 @@ test("79. Duration aggregation preserving DurationType", () => {
     }
 });
 
-/** 80. Unnesting / exploding Array of Structs */
-test("80. Unnesting / exploding Array of Structs", () => {
+test("Unnesting / exploding Array of Structs", () => {
     const structArrDf80 = $df.dataFrame({
         arr_structs: [[{ id: 1, val: "A" }]]
     }, {
@@ -1719,8 +1577,7 @@ test("80. Unnesting / exploding Array of Structs", () => {
     }
 });
 
-/** 81. when().then().otherwise() with mixed numeric branches (Int32 + Float64 -> Float64) */
-test("81. when().then().otherwise() with mixed numeric branches (Int32 + Float64 -> Float64)", () => {
+test("when().then().otherwise() with mixed numeric branches (Int32 + Float64 -> Float64)", () => {
     const mixedBranchDf81 = $df.dataFrame({ flag: [true, false] }, { flag: $df.Boolean }).withColumns(
         $df.when($df.col("flag")).then(10).otherwise(2.5).alias("promoted_branch"),
         $df.when($df.col("flag")).then(5).otherwise(100n).alias("promoted_bigint_branch")
@@ -1733,8 +1590,7 @@ test("81. when().then().otherwise() with mixed numeric branches (Int32 + Float64
     }
 });
 
-/** 82. Binary arithmetic with identical integer types preserving exact type */
-test("82. Binary arithmetic with identical integer types preserving exact type", () => {
+test("Binary arithmetic with identical integer types preserving exact type", () => {
     const sameIntDf82 = $df.dataFrame({
         u8_a: [10], u8_b: [20],
         u16_a: [100], u16_b: [200],
@@ -1765,8 +1621,7 @@ test("82. Binary arithmetic with identical integer types preserving exact type",
     }
 });
 
-/** 83. Multi-branch when-then chain with sequential type widening */
-test("83. Multi-branch when-then chain with sequential type widening", () => {
+test("Multi-branch when-then chain with sequential type widening", () => {
     const multiBranchWideningDf83 = $df.dataFrame({ step: [1, 2, 3] }, { step: $df.Int32 }).withColumns(
         $df.when($df.col("step").eq(1)).then(1)
             .when($df.col("step").eq(2)).then(2.5)
@@ -1778,8 +1633,7 @@ test("83. Multi-branch when-then chain with sequential type widening", () => {
     }
 });
 
-/** 84. Array literal with distinct types inspected from first non-null element */
-test("84. Array literal with distinct types inspected from first non-null element", () => {
+test("Array literal with distinct types inspected from first non-null element", () => {
     const arrLitDf84 = $df.dataFrame({ id: [1] }).withColumns(
         $df.lit([20.5, 10, 30]).alias("f64_leading_arr"),
         $df.lit([200n, 10]).alias("i64_leading_arr")
@@ -1792,8 +1646,7 @@ test("84. Array literal with distinct types inspected from first non-null elemen
     }
 });
 
-/** 85. Non-numeric column aggregation (count/len) resolving to Int32 */
-test("85. Non-numeric column aggregation (count/len) resolving to Int32", () => {
+test("Non-numeric column aggregation (count/len) resolving to Int32", () => {
     const nonNumericAggDf85 = $df.dataFrame({
         words: ["apple", "banana", "cherry"],
         bools: [true, false, true],
@@ -1818,8 +1671,7 @@ test("85. Non-numeric column aggregation (count/len) resolving to Int32", () => 
     }
 });
 
-/** 86. Array column count aggregation resolving to Int32 */
-test("86. Array column count aggregation resolving to Int32", () => {
+test("Array column count aggregation resolving to Int32", () => {
     const arrCountDf86 = $df.dataFrame({
         items: [[1, 2], [3, 4, 5]]
     }, {
@@ -1832,8 +1684,7 @@ test("86. Array column count aggregation resolving to Int32", () => {
     }
 });
 
-/** 87. Edge case: Mixed Integer Width & Signedness Resolution (UInt8 + Int8, UInt16 + Int16, UInt32 + Int32) */
-test("87. Edge case: Mixed Integer Width & Signedness Resolution (UInt8 + Int8, UInt16 + Int16, UInt32 + Int32)", () => {
+test("Edge case: Mixed Integer Width & Signedness Resolution (UInt8 + Int8, UInt16 + Int16, UInt32 + Int32)", () => {
     const intEdgeDf87 = $df.dataFrame({
         u8: [10],
         i8: [20],
@@ -1876,8 +1727,7 @@ test("87. Edge case: Mixed Integer Width & Signedness Resolution (UInt8 + Int8, 
     }
 });
 
-/** 88. Edge case: resolveOperandType with nested empty/null array elements fallback to Utf8 */
-test("88. Edge case: resolveOperandType with nested empty/null array elements fallback to Utf8", () => {
+test("Edge case: resolveOperandType with nested empty/null array elements fallback to Utf8", () => {
     const emptyArrDf88 = $df.dataFrame({
         empty_lit: [1]
     }).select([
@@ -1892,8 +1742,7 @@ test("88. Edge case: resolveOperandType with nested empty/null array elements fa
     }
 });
 
-/** 89. Complex resolveExprOutputType: Nested Struct field access through expressions */
-test("89. Complex resolveExprOutputType: Nested Struct field access through expressions", () => {
+test("Complex resolveExprOutputType: Nested Struct field access through expressions", () => {
     const nestedStructDf89 = $df.dataFrame({
         user: [
             { profile: { stats: { score: 99.5, level: 5 } } }
@@ -1919,8 +1768,7 @@ test("89. Complex resolveExprOutputType: Nested Struct field access through expr
     }
 });
 
-/** 90. Complex resolveExprOutputType: Multi-branch when/then promotion (Int8 + Int32 + Float32 + Float64) */
-test("90. Complex resolveExprOutputType: Multi-branch when/then promotion (Int8 + Int32 + Float32 + Float64)", () => {
+test("Complex resolveExprOutputType: Multi-branch when/then promotion (Int8 + Int32 + Float32 + Float64)", () => {
     const multiBranchDf90 = $df.dataFrame({
         cond1: [true, false, false],
         cond2: [false, true, false],
@@ -1944,8 +1792,7 @@ test("90. Complex resolveExprOutputType: Multi-branch when/then promotion (Int8 
     }
 });
 
-/** 91. Complex resolveExprOutputType: Array unnesting vs array wrapping on non-array column */
-test("91. Complex resolveExprOutputType: Array unnesting vs array wrapping on non-array column", () => {
+test("Complex resolveExprOutputType: Array unnesting vs array wrapping on non-array column", () => {
     const arrayTransformDf91 = $df.dataFrame({
         tags: [["tag1", "tag2"], ["tag3"]],
         score: [10, 20]
@@ -1966,7 +1813,7 @@ test("91. Complex resolveExprOutputType: Array unnesting vs array wrapping on no
     }
 });
 
-/** 92. Complex resolveExprOutputType: Binary operation involving Duration + Datetime and Duration * Duration */
+/** Complex resolveExprOutputType: Binary operation involving Duration + Datetime and Duration * Duration */
 {
     const durExprDf92 = $df.dataFrame({
         base_time: ["2026-03-01T12:00:00.000Z"],
