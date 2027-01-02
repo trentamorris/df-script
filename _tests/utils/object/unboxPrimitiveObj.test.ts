@@ -1,12 +1,5 @@
 import { unboxPrimitiveObj } from "../../../src/utils/object";
-import { assert, assertEqual, test } from "../../testHelper";
-
-declare const require: any;
-declare const process: any;
-
-const _vm = typeof process !== "undefined" && typeof require === "function"
-    ? require("vm")
-    : null;
+import { assert, assertEqual, nodeVm as _vm, test } from "../../testHelper";
 
 
 test("unboxes boxed number", () => {
@@ -205,6 +198,40 @@ test("cross-realm boxed BigInt unboxes", () => {
     if (_vm) assertEqual(unboxPrimitiveObj(_vm.runInNewContext("Object(7n)")), 7n, "unboxes cross-realm BigInt");
 });
 
-test("cross-realm boxed Symbol unboxes", () => {
-    if (_vm) assert(typeof unboxPrimitiveObj(_vm.runInNewContext("Object(Symbol('x'))")) === "symbol", "unboxes cross-realm Symbol");
+test("cross-realm boxed Symbol unboxes with exact identity", () => {
+    if (_vm) {
+        const [boxed, sym] = _vm.runInNewContext("(() => { const s = Symbol('x'); return [Object(s), s]; })()");
+        assert(unboxPrimitiveObj(boxed) === sym, "unboxes cross-realm Symbol with exact identity");
+    }
+});
+
+test("Number.prototype is returned as-is", () => {
+    assert(unboxPrimitiveObj(Number.prototype) === Number.prototype, "Number.prototype returned as-is");
+});
+
+test("String.prototype is returned as-is", () => {
+    assert(unboxPrimitiveObj(String.prototype) === String.prototype, "String.prototype returned as-is");
+});
+
+test("Boolean.prototype is returned as-is", () => {
+    assert(unboxPrimitiveObj(Boolean.prototype) === Boolean.prototype, "Boolean.prototype returned as-is");
+});
+
+test("revoked Proxy is returned as-is without throwing", () => {
+    const { proxy, revoke } = Proxy.revocable(new Number(1), {});
+    revoke();
+    assert(unboxPrimitiveObj(proxy) === proxy, "revoked Proxy returned as-is");
+});
+
+test("BigInt.prototype is returned as-is", () => {
+    assert(unboxPrimitiveObj(BigInt.prototype) === BigInt.prototype, "BigInt.prototype returned as-is");
+});
+
+test("Symbol.prototype is returned as-is", () => {
+    assert(unboxPrimitiveObj(Symbol.prototype) === Symbol.prototype, "Symbol.prototype returned as-is");
+});
+
+test("Object.create(Number.prototype) without internal slot is returned as-is", () => {
+    const fake = Object.create(Number.prototype);
+    assert(unboxPrimitiveObj(fake) === fake, "Object.create(Number.prototype) returned as-is");
 });

@@ -11,26 +11,6 @@ import type {
     DecimalOptions
 } from "./types";
 import {
-    INT8_MIN,
-    INT8_MAX,
-    UINT8_MIN,
-    UINT8_MAX,
-    INT16_MIN,
-    INT16_MAX,
-    UINT16_MIN,
-    UINT16_MAX,
-    INT32_MIN,
-    INT32_MAX,
-    UINT32_MIN,
-    UINT32_MAX,
-    INT64_MIN,
-    INT64_MAX,
-    UINT64_MIN,
-    UINT64_MAX,
-    SAFE_BIGINT_MIN,
-    SAFE_BIGINT_MAX
-} from "../constants";
-import {
     STRICT_SCIENTIFIC_REGEX,
     NON_BASE10_INJECTION_REGEX,
     WHITESPACE_UNDERSCORE_REGEX,
@@ -241,12 +221,12 @@ export function toValidFloat(
 }
 
 export const INT_RANGES = {
-    Int8: { min: INT8_MIN, max: INT8_MAX },
-    Int16: { min: INT16_MIN, max: INT16_MAX },
-    Int32: { min: INT32_MIN, max: INT32_MAX },
-    UInt8: { min: UINT8_MIN, max: UINT8_MAX },
-    UInt16: { min: UINT16_MIN, max: UINT16_MAX },
-    UInt32: { min: UINT32_MIN, max: UINT32_MAX }
+    Int8: { min: -128, max: 127 },
+    Int16: { min: -32_768, max: 32_767 },
+    Int32: { min: -2_147_483_648, max: 2_147_483_647 },
+    UInt8: { min: 0, max: 255 },
+    UInt16: { min: 0, max: 65_535 },
+    UInt32: { min: 0, max: 4_294_967_295 }
 } as const;
 
 function _resolveRangeLimits<T extends number | bigint>(
@@ -292,14 +272,14 @@ export function toValidInt(
 }
 
 export const BIGINT_RANGES = {
-    Int64: { min: INT64_MIN, max: INT64_MAX },
-    UInt64: { min: UINT64_MIN, max: UINT64_MAX }
+    Int64: { min: -9_223_372_036_854_775_808n, max: 9_223_372_036_854_775_807n },
+    UInt64: { min: 0n, max: 18_446_744_073_709_551_615n }
 } as const;
 
 export const SAFE_BIGINT_RANGE = {
     range: {
-        min: SAFE_BIGINT_MIN,
-        max: SAFE_BIGINT_MAX
+        min: -9_007_199_254_740_991n,
+        max: 9_007_199_254_740_991n
     }
 } as const;
 
@@ -333,35 +313,27 @@ export function toValidBigInt(
         const exp = expStr !== undefined ? parseInt(expStr, 10) : 0;
         if (Number.isNaN(exp) || Math.abs(exp) > 100_000) return null;
 
-        let mantissaStr = mantissaRaw;
-        const isNegative = mantissaStr.startsWith("-");
-        if (isNegative || mantissaStr.startsWith("+")) {
-            mantissaStr = mantissaStr.slice(1);
-        }
-
-        const dotIdx = mantissaStr.indexOf(".");
-        const decPlaces = dotIdx !== -1 ? mantissaStr.length - dotIdx - 1 : 0;
-        const baseIntStr = (dotIdx !== -1
-            ? mantissaStr.slice(0, dotIdx) + mantissaStr.slice(dotIdx + 1)
-            : mantissaStr) || "0";
+        const isNeg = mantissaRaw.startsWith("-");
+        const unsigned = isNeg || mantissaRaw.startsWith("+") ? mantissaRaw.slice(1) : mantissaRaw;
+        const [intPart, fracPart = ""] = unsigned.split(".");
+        const decPlaces = fracPart.length;
+        const digits = (intPart + fracPart) || "0";
 
         let baseBI: bigint;
-        try {
-            baseBI = BigInt(baseIntStr);
-        } catch {
-            return null;
-        }
+        try { baseBI = BigInt(digits); } catch { return null; }
 
-        const shift = exp - decPlaces;
-        const signed = isNegative ? -baseBI : baseBI;
         if (baseBI === 0n) {
             bigintVal = 0n;
-        } else if (shift >= 0) {
-            bigintVal = signed * (10n ** BigInt(shift));
         } else {
-            const divisor = 10n ** BigInt(-shift);
-            if (!truncate && baseBI % divisor !== 0n) return null;
-            bigintVal = signed / divisor;
+            const shift = exp - decPlaces;
+            const signed = isNeg ? -baseBI : baseBI;
+            const scale = 10n ** BigInt(Math.abs(shift));
+            if (shift >= 0) {
+                bigintVal = signed * scale;
+            } else {
+                if (!truncate && baseBI % scale !== 0n) return null;
+                bigintVal = signed / scale;
+            }
         }
     } else {
         const num = toValidNumber(v);

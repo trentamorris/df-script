@@ -84,8 +84,8 @@ test("Regex Patterns with Captures and Replacement Functions", () => {
             "user: john_doe, age: 30, score: 95",
             [/user:\s+(\w+)/, /score:\s+(\d+)/],
             [
-                (m, name) => `USER[${name.toUpperCase()}]`,
-                (m, score) => `POINTS[${Number(score) * 10}]`
+                (m: string, name: string) => `USER[${name.toUpperCase()}]`,
+                (m: string, score: string) => `POINTS[${Number(score) * 10}]`
             ]
         ),
         "USER[JOHN_DOE], age: 30, POINTS[950]",

@@ -2,29 +2,16 @@ import { isObj, isPlainObj, isRegExp, isValidDateObj, isSet, isMap, isSafeObjPro
 import { isTypedArray, toValidArray } from "./array";
 import { isValidNumber } from "./number";
 import {
-    ASCII_NON_ALNUM_PATTERN,
-    STRICT_B64_REGEX,
-    HEX_REGEX,
-    UNICODE_UPPER_PATTERN,
-    UNICODE_LOWER_PATTERN,
-    UNICODE_LETTER_PATTERN
-} from "../constants";
-import {
     KEY_SEPARATOR,
-    KEY_PAIR_SEPARATOR,
     TEXT_ENCODER,
     TEXT_DECODER,
-    TEXT_DECODER_FATAL,
-    MAX_C0_CONTROL_CODE,
-    ASCII_DEL_CODE,
-    SURROGATE_HIGH_MIN_CODE,
-    SURROGATE_LOW_MAX_CODE,
-    NAMED_CONTROL_ESCAPES,
+    NAMED_CONTROL_ESCAPES
 } from "../constants";
 import { InvalidArgumentError } from "../exceptions";
 import type { StringEncoding, EscapeRegexOptions, ExtractManyOptions, ExtractRegexEngineOptions, RegexEngineOptions, FindOptions, FindManyOptions, SplitOptions, ReplaceOptions, ReplaceManyOptions } from "../types";
 import type { StripMode, TrimOptions, ChangeCaseOptions, CandidateMatch } from "./types";
 
+const _KEY_PAIR_SEPARATOR = "\x01";
 
 export function isBlankString(v: unknown): v is string {
     const unwrapped = unboxPrimitiveObj(v);
@@ -149,7 +136,7 @@ function _canonicalizeKeyed(
         }
         parts[i] = `${toCanonicalString(k, nextOpt)}${KEY_SEPARATOR}${toCanonicalString(v, nextOpt)}`;
     }
-    return `${prefix}{${parts.sort().join(KEY_PAIR_SEPARATOR)}}`;
+    return `${prefix}{${parts.sort().join(_KEY_PAIR_SEPARATOR)}}`;
 }
 
 function _canonicalizeList(items: unknown[], nextOpt: { depth: number; maxDepth: number }): string[] {
@@ -208,8 +195,8 @@ export function toCanonicalString(
 
     const nextOpt = { depth: depth + 1, maxDepth };
 
-    if (Array.isArray(val)) return `a:[${_canonicalizeList(val, nextOpt).join(KEY_PAIR_SEPARATOR)}]`;
-    if (isSet(val)) return `set:[${_canonicalizeList(Array.from(val), nextOpt).sort().join(KEY_PAIR_SEPARATOR)}]`;
+    if (Array.isArray(val)) return `a:[${_canonicalizeList(val, nextOpt).join(_KEY_PAIR_SEPARATOR)}]`;
+    if (isSet(val)) return `set:[${_canonicalizeList(Array.from(val), nextOpt).sort().join(_KEY_PAIR_SEPARATOR)}]`;
     if (isMap(val)) return _canonicalizeKeyed(Array.from(val.keys()), (k) => val.get(k), nextOpt, "map:");
 
     const objWithToJson = val as { toJSON?: () => unknown };
@@ -228,28 +215,31 @@ export function toCanonicalString(
     }
 
     if (isPlainObj(val)) {
-        return _canonicalizeKeyed(Object.keys(val).sort(), (k) => val[k as string], nextOpt, "o:");
+        return _canonicalizeKeyed(Object.keys(val), (k) => val[k as string], nextOpt, "o:");
     }
 
     const s = String(val);
     return `${type}:${s.length}:${s}`;
 }
 
+const _UNICODE_LETTER_PATTERN = "[\\p{L}\\p{M}]";
+const _UNICODE_LOWER_PATTERN = "[\\p{Ll}\\p{M}]";
+const _UNICODE_UPPER_PATTERN = "[\\p{Lu}\\p{M}]";
 const _CONTRACTION_REGEX = /(\p{L})['’]+(?=\p{L})/gu;
 const _WORDS_REGEX = /* @__PURE__ */ new RegExp(
     [
         // Rule A: Acronym Plurals (e.g., 'KPIs', 'APIs')
-        `${UNICODE_UPPER_PATTERN}+s(?!${UNICODE_LOWER_PATTERN})`,
+        `${_UNICODE_UPPER_PATTERN}+s(?!${_UNICODE_LOWER_PATTERN})`,
         // Rule B: Acronym Transitions (e.g., 'HTTP' in 'HTTPClient')
-        `${UNICODE_UPPER_PATTERN}+(?=${UNICODE_UPPER_PATTERN}${UNICODE_LOWER_PATTERN})`,
+        `${_UNICODE_UPPER_PATTERN}+(?=${_UNICODE_UPPER_PATTERN}${_UNICODE_LOWER_PATTERN})`,
         // Rule C: TitleCase / PascalCase words (e.g., 'Client')
-        `${UNICODE_UPPER_PATTERN}+${UNICODE_LOWER_PATTERN}*`,
+        `${_UNICODE_UPPER_PATTERN}+${_UNICODE_LOWER_PATTERN}*`,
         // Rule D: Pure lowercase words
-        `${UNICODE_LOWER_PATTERN}+`,
+        `${_UNICODE_LOWER_PATTERN}+`,
         // Rule E: Numeric digit groups
         `\\p{N}+`,
         // Rule F: Non-cased global scripts (e.g., Devanagari, Thai, Arabic, Kanji, CJK)
-        `${UNICODE_LETTER_PATTERN}+`
+        `${_UNICODE_LETTER_PATTERN}+`
     ].join("|"),
     "gu"
 );
@@ -342,6 +332,10 @@ export function encodeString(str: string | null | undefined, encoding: StringEnc
 /**
  * Decodes hex or base64 encoded string back to standard UTF-8 string.
  */
+const _TEXT_DECODER_FATAL = new TextDecoder("utf-8", { fatal: true });
+const _HEX_REGEX = /^[0-9a-fA-F]*$/;
+const _STRICT_B64_REGEX = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
 export function decodeString(
     str: string | null | undefined,
     encoding: StringEncoding,
@@ -349,25 +343,23 @@ export function decodeString(
 ): string | null {
     if (str == null) return null;
     const strict = options.strict ?? true;
-    const decoder = strict ? TEXT_DECODER_FATAL : TEXT_DECODER;
+    const decoder = strict ? _TEXT_DECODER_FATAL : TEXT_DECODER;
     const s = String(str).trim();
 
     try {
         if (encoding === "hex") {
-            if (s.length % 2 !== 0 || !HEX_REGEX.test(s)) {
+            if (s.length % 2 !== 0 || !_HEX_REGEX.test(s)) {
                 throw new Error("Invalid hex format");
             }
             const bytes = new Uint8Array(s.length / 2);
             for (let i = 0; i < bytes.length; i++) {
-                const byte = parseInt(s.substring(i * 2, i * 2 + 2), 16);
-                if (Number.isNaN(byte)) throw new Error("Invalid hex format");
-                bytes[i] = byte;
+                bytes[i] = parseInt(s.substring(i * 2, i * 2 + 2), 16);
             }
             return decoder.decode(bytes);
         }
 
         if (encoding === "base64") {
-            if (s !== "" && (s.length % 4 !== 0 || !STRICT_B64_REGEX.test(s))) {
+            if (!_STRICT_B64_REGEX.test(s)) {
                 throw new Error("Invalid base64 format");
             }
             const bin = atob(s);
@@ -392,12 +384,18 @@ const _BASE_CONTROL_PATTERN = "\\x00-\\x1F\\x7F\\u{D800}-\\u{DFFF}";
 // TC39 mode: Syntax characters + C0 controls + DEL + lone/unpaired surrogates
 const _TC39_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}\\\\^$*+?.()|[\\]{}/#,=<>&!%:;@~'"\`-]`, "gu");
 
-const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}${ASCII_NON_ALNUM_PATTERN}]`, "gu");
+const _ASCII_NON_ALNUM_PATTERN = "\\x20-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E";
+const _NON_ALPHANUMERIC_ASCII_REGEX = /* @__PURE__ */ new RegExp(`[${_BASE_CONTROL_PATTERN}${_ASCII_NON_ALNUM_PATTERN}]`, "gu");
+
+const _MAX_C0_CONTROL_CODE = 0x1f;
+const _ASCII_DEL_CODE = 0x7f;
+const _SURROGATE_HIGH_MIN_CODE = 0xd800;
+const _SURROGATE_LOW_MAX_CODE = 0xdfff;
 
 function _replaceRegexChar(ch: string): string {
     const code = ch.codePointAt(0)!;
-    const isControl = code <= MAX_C0_CONTROL_CODE || code === ASCII_DEL_CODE;
-    const isSurrogateChar = ch.length === 1 && code >= SURROGATE_HIGH_MIN_CODE && code <= SURROGATE_LOW_MAX_CODE;
+    const isControl = code <= _MAX_C0_CONTROL_CODE || code === _ASCII_DEL_CODE;
+    const isSurrogateChar = ch.length === 1 && code >= _SURROGATE_HIGH_MIN_CODE && code <= _SURROGATE_LOW_MAX_CODE;
 
     if (isControl || isSurrogateChar) {
         const named = NAMED_CONTROL_ESCAPES[code];
@@ -476,7 +474,10 @@ function _resolveGroupRecord(
     record: Record<string, string | null>,
     groupIndex: number | string
 ): string | null {
-    if (typeof groupIndex === "string") return record[groupIndex] ?? null;
+    if (typeof groupIndex === "string") {
+        if (groupIndex === "_index" || groupIndex === "_length") return null;
+        return record[groupIndex] ?? null;
+    }
 
     const num = Number(groupIndex);
     if (Number.isNaN(num)) return null;
@@ -785,15 +786,21 @@ export function splitString(
 }
 
 function _expandReplacementString(
-    template: string,
+    replacement: string | Function,
+    literal: boolean,
     match: string,
     offset: number,
     fullStr: string,
     captures: (string | undefined)[],
     groups?: Record<string, string>
 ): string {
-    if (!template.includes("$")) return template;
-    return template.replace(/\$\$|\$([$'`&]|\d{1,2}|<[^>]+>)/g, (m, token?: string) => {
+    if (typeof replacement === "function") {
+        const fnArgs: unknown[] = [match, ...captures, offset, fullStr];
+        if (groups !== undefined) fnArgs.push(groups);
+        return String(replacement(...fnArgs));
+    }
+    if (literal || !replacement.includes("$")) return replacement;
+    return replacement.replace(/\$\$|\$([$'`&]|\d{1,2}|<[^>]+>)/g, (m, token?: string) => {
         if (m === "$$" || token === "$") return "$";
         if (!token) return m;
         if (token === "&") return match;
@@ -831,23 +838,12 @@ export function replaceString(
     const cleanObj = toCleanRegExp(input, pat, { ...engineOpts, global: engineOpts?.global ?? (effectiveN !== 1) });
     if (!cleanObj) return input;
 
-    const isFn = typeof replacement === "function";
-    const repStr = isFn ? "" : String(replacement);
-
-    if (literal && !isFn) {
-        if (effectiveN === 1 || effectiveN < 0 || effectiveN === Infinity) {
-            return input.replace(cleanObj.reg, () => repStr);
-        }
-        let count = 0;
-        return input.replace(cleanObj.reg, (m) => (count++ < effectiveN ? repStr : m));
-    }
-
+    const repVal = typeof replacement === "function" ? replacement : String(replacement);
     let count = 0;
     const isLimited = effectiveN > 0 && effectiveN !== Infinity;
 
     return input.replace(cleanObj.reg, (...args: unknown[]): string => {
         if (isLimited && count++ >= effectiveN) return args[0] as string;
-        if (isFn) return String((replacement as Function)(...args));
 
         const len = args.length;
         const hasGroups = typeof args[len - 1] === "object" && args[len - 1] !== null;
@@ -855,7 +851,7 @@ export function replaceString(
         const offset = (hasGroups ? args[len - 3] : args[len - 2]) as number;
         const captures = args.slice(1, hasGroups ? len - 3 : len - 2);
 
-        return _expandReplacementString(repStr, args[0] as string, offset, input, captures as (string | undefined)[], groups as Record<string, string> | undefined);
+        return _expandReplacementString(repVal, literal, args[0] as string, offset, input, captures as (string | undefined)[], groups as Record<string, string> | undefined);
     });
 }
 
@@ -892,18 +888,11 @@ export function replaceManyString(
         const rawRep = isList ? repList[i] : replaceWith;
         if (pat == null || rawRep == null) continue;
 
-        const isFn = typeof rawRep === "function";
-        const repStr = isFn ? "" : String(rawRep);
+        const repVal = typeof rawRep === "function" ? rawRep : String(rawRep);
 
         const items = _collectPatternCandidates(input, pat, i, options, (match, start) => () => {
-            if (options?.literal && !isFn) return repStr;
             const captures = Array.prototype.slice.call(match, 1);
-            if (isFn) {
-                const fnArgs = [match[0], ...captures, start, input];
-                if (match.groups !== undefined) fnArgs.push(match.groups);
-                return String((rawRep as Function)(...fnArgs));
-            }
-            return _expandReplacementString(repStr, match[0], start, input, captures, match.groups);
+            return _expandReplacementString(repVal, Boolean(options?.literal), match[0], start, input, captures, match.groups);
         });
 
         for (let j = 0; j < items.length; j++) candidates.push(items[j]);

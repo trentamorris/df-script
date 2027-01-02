@@ -1,12 +1,5 @@
 import { isPlainObj } from "../../../src/utils/object";
-import { assert, test } from "../../testHelper";
-
-declare const require: any;
-declare const process: any;
-
-const _vm = typeof process !== "undefined" && typeof require === "function"
-    ? require("vm")
-    : null;
+import { assert, nodeVm as _vm, test } from "../../testHelper";
 
 test("Literal {} is a plain object", () => {
     assert(isPlainObj({}), "literal {} is plain obj");
@@ -126,6 +119,14 @@ test("Boxed Number is not a plain object", () => {
 
 test("Boxed Boolean is not a plain object", () => {
     assert(!isPlainObj(new Boolean(true)), "boxed Boolean is not plain obj");
+});
+
+test("Boxed BigInt is not a plain object", () => {
+    assert(!isPlainObj(Object(1n)), "boxed BigInt is not plain obj");
+});
+
+test("Boxed Symbol is not a plain object", () => {
+    assert(!isPlainObj(Object(Symbol("s"))), "boxed Symbol is not plain obj");
 });
 
 test("Class instance is not a plain object", () => {

@@ -1,12 +1,5 @@
 import { isClass } from "../../../src/utils/object";
-import { assert, test } from "../../testHelper";
-
-declare const require: any;
-declare const process: any;
-
-const _vm = typeof process !== "undefined" && typeof require === "function"
-    ? require("vm")
-    : null;
+import { assert, nodeVm as _vm, test } from "../../testHelper";
 
 
 test("ES6 class declaration is recognized as a class", () => {
@@ -309,4 +302,21 @@ test("Arrow function with non-writable own prototype is not a class", () => {
     const arrow = () => {};
     Object.defineProperty(arrow, "prototype", { value: {}, writable: false });
     assert(!isClass(arrow), "non-constructible arrow function with non-writable prototype is not class");
+});
+
+test("Abstract %TypedArray% base constructor is not a class", () => {
+    assert(!isClass(Object.getPrototypeOf(Uint8Array)), "%TypedArray% is not class");
+});
+
+test("Constructible bound function with accessor getter on prototype is not a class", () => {
+    const bound = (function () {}).bind(null);
+    Object.defineProperty(bound, "prototype", { get: () => ({}), configurable: true });
+    assert(!isClass(bound), "constructible function with getter prototype descriptor is not class");
+});
+
+test("Class whose constructor always throws is still recognized without invoking constructor", () => {
+    class AlwaysThrows {
+        constructor() { throw new Error("should never run"); }
+    }
+    assert(isClass(AlwaysThrows), "isClass must not invoke constructor");
 });

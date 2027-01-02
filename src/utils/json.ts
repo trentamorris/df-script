@@ -154,11 +154,8 @@ export function createSafeJsonReplacer(options: SafeJsonReplacerOptions = {}) {
 
 
 
-function _unescapeQuotes(str: string): string {
-    return str.replace(/\\(.)/g, (_, c) => CONTROL_UNESCAPE_MAP[c] ?? c);
-}
+const _TOKEN_REGEX = /(\.\.?)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(\*)|(-?\d*(?::-?\d*){0,2}))\s*\]|([^.\[]+))/g;
 
-const _TOKEN_REGEX = /(\.\.|\.)?(?:\[\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"|(\*)|(-?\d*(?::-?\d*){0,2}))\s*\]|([^\.\[]+))/g;
 function _tokenizeJsonPath(path: string): JsonToken[] | null {
     if (typeof path !== "string") return null;
     const cleanPath = path.trim().replace(/^\$/, "");
@@ -176,7 +173,7 @@ function _tokenizeJsonPath(path: string): JsonToken[] | null {
         const [, dot, sq, dq, star, numOrSlice, key] = match;
         const isRec = dot === "..";
         const str = sq ?? dq;
-        const prop = str !== undefined ? _unescapeQuotes(str) : (star ?? key);
+        const prop = str !== undefined ? str.replace(/\\(.)/g, (_, c) => CONTROL_UNESCAPE_MAP[c] ?? c) : (star ?? key);
 
         if (prop !== undefined) {
             tokens.push(prop === _WILDCARD && !isRec ? { type: "wildcard" } : { type: isRec ? "rec" : "prop", key: prop });

@@ -10,3 +10,9 @@ test("valid Date is valid date obj", () => {
     assert(!isValidDateObj(null), "null is not valid date obj");
     assert(!isValidDateObj("2026-01-01"), "string date is not valid date obj");
 });
+
+test("revoked Proxy returns false without throwing in isValidDateObj", () => {
+    const { proxy, revoke } = Proxy.revocable(new Date(), {});
+    revoke();
+    assert(!isValidDateObj(proxy), "revoked Proxy is not valid date obj");
+});

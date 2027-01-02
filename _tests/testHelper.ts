@@ -191,3 +191,9 @@ export function test(name: string, fn: () => void): void {
             if (failures) failures.push(`  [${num}] ${name}: ${msg}`);
         }
     }
+
+declare const require: any;
+const _vmMod = "vm";
+export const nodeVm: any = typeof process !== "undefined" && typeof require === "function"
+    ? require(_vmMod)
+    : null;

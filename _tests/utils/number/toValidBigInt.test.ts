@@ -1,13 +1,5 @@
-declare const process: any;
-let vm: any = null;
-try {
-    const nodeReq = (0, eval)("require");
-    if (typeof process !== "undefined" && process.versions?.node && typeof nodeReq === "function") {
-        vm = nodeReq("node:vm");
-    }
-} catch {}
-import { toValidBigInt } from "../../../src/utils/number";
-import { assertEqual, test } from "../../testHelper";
+import { SAFE_BIGINT_RANGE, toValidBigInt } from "../../../src/utils/number";
+import { assertEqual, nodeVm as vm, test } from "../../testHelper";
 
 
 test("native bigint failed", () => {
@@ -515,4 +507,172 @@ test("Arbitrary-precision 10^50 accepted with custom BigInt range", () => {
 test("Arbitrary-precision 10^50 + 1 rejected by custom BigInt range", () => {
     const huge = 10n ** 50n;
     assertEqual(toValidBigInt("100000000000000000000000000000000000000000000000001", { range: { min: 0n, max: huge } }), null, "Arbitrary-precision 10^50 + 1 rejected by custom BigInt range");
+});
+
+test("null returns null", () => {
+    assertEqual(toValidBigInt(null), null, "BigInt: null returns null");
+});
+
+test("undefined returns null", () => {
+    assertEqual(toValidBigInt(undefined), null, "BigInt: undefined returns null");
+});
+
+test("empty string returns null", () => {
+    assertEqual(toValidBigInt(""), null, "BigInt: empty string returns null");
+});
+
+test("whitespace-only string returns null", () => {
+    assertEqual(toValidBigInt("   \t\n  "), null, "BigInt: whitespace-only string returns null");
+});
+
+test("underscores-only string returns null", () => {
+    assertEqual(toValidBigInt("___"), null, "BigInt: underscores-only string returns null");
+});
+
+test("lone minus returns null", () => {
+    assertEqual(toValidBigInt("-"), null, "BigInt: lone minus returns null");
+});
+
+test("lone plus returns null", () => {
+    assertEqual(toValidBigInt("+"), null, "BigInt: lone plus returns null");
+});
+
+test("lone dot returns null", () => {
+    assertEqual(toValidBigInt("."), null, "BigInt: lone dot returns null");
+});
+
+test("native bigint Int64 overflow returns null", () => {
+    assertEqual(toValidBigInt(9223372036854775808n), null, "BigInt: native Int64 overflow returns null");
+});
+
+test("native bigint Int64 underflow returns null", () => {
+    assertEqual(toValidBigInt(-9223372036854775809n), null, "BigInt: native Int64 underflow returns null");
+});
+
+test("native bigint UInt64 max accepted", () => {
+    assertEqual(toValidBigInt(18446744073709551615n, { range: "UInt64" }), 18446744073709551615n, "BigInt: native UInt64 max accepted");
+});
+
+test("native negative bigint rejected by UInt64", () => {
+    assertEqual(toValidBigInt(-1n, { range: "UInt64" }), null, "BigInt: native negative bigint rejected by UInt64");
+});
+
+test("SAFE_BIGINT_RANGE accepts max safe integer", () => {
+    assertEqual(toValidBigInt(9007199254740991n, SAFE_BIGINT_RANGE), 9007199254740991n, "BigInt: SAFE_BIGINT_RANGE accepts max safe integer");
+});
+
+test("SAFE_BIGINT_RANGE rejects max safe integer + 1", () => {
+    assertEqual(toValidBigInt(9007199254740992n, SAFE_BIGINT_RANGE), null, "BigInt: SAFE_BIGINT_RANGE rejects max safe integer + 1");
+});
+
+test("trailing minus sign parses as negative", () => {
+    assertEqual(toValidBigInt("123-"), -123n, "BigInt: trailing minus sign parses as negative");
+});
+
+test("trailing plus sign parses as positive", () => {
+    assertEqual(toValidBigInt("123+"), 123n, "BigInt: trailing plus sign parses as positive");
+});
+
+test("trailing minus with space parses as negative", () => {
+    assertEqual(toValidBigInt("123 -"), -123n, "BigInt: trailing minus with space parses as negative");
+});
+
+test("both leading and trailing minus rejected", () => {
+    assertEqual(toValidBigInt("-123-"), null, "BigInt: both leading and trailing minus rejected");
+});
+
+test("accounting parens with trailing minus rejected", () => {
+    assertEqual(toValidBigInt("(123-)"), null, "BigInt: accounting parens with trailing minus rejected");
+});
+
+test("trailing minus on scientific notation", () => {
+    assertEqual(toValidBigInt("1e2-"), -100n, "BigInt: trailing minus on scientific notation");
+});
+
+test("invalid Date returns null", () => {
+    assertEqual(toValidBigInt(new Date(NaN)), null, "BigInt: invalid Date returns null");
+});
+
+test("pre-epoch Date coerces to negative timestamp", () => {
+    assertEqual(toValidBigInt(new Date(-1000)), -1000n, "BigInt: pre-epoch Date coerces to negative timestamp");
+});
+
+test("pre-epoch Date rejected by UInt64", () => {
+    assertEqual(toValidBigInt(new Date(-1000), { range: "UInt64" }), null, "BigInt: pre-epoch Date rejected by UInt64");
+});
+
+test("irregular thousands grouping rejected", () => {
+    assertEqual(toValidBigInt("1,23,456"), null, "BigInt: irregular thousands grouping rejected");
+});
+
+test("leading comma rejected", () => {
+    assertEqual(toValidBigInt(",123"), null, "BigInt: leading comma rejected");
+});
+
+test("short trailing thousands group rejected", () => {
+    assertEqual(toValidBigInt("1,234,56"), null, "BigInt: short trailing thousands group rejected");
+});
+
+test("4 leading digits before comma-thousands rejected", () => {
+    assertEqual(toValidBigInt("1234,567"), null, "BigInt: 4 leading digits before comma-thousands rejected");
+});
+
+test("malformed mixed European thousands rejected", () => {
+    assertEqual(toValidBigInt("1.23,45"), null, "BigInt: malformed mixed European thousands rejected");
+});
+
+test("malformed mixed US thousands rejected", () => {
+    assertEqual(toValidBigInt("1,23.45"), null, "BigInt: malformed mixed US thousands rejected");
+});
+
+test("uppercase E scientific notation", () => {
+    assertEqual(toValidBigInt("1.5E2"), 150n, "BigInt: uppercase E scientific notation");
+});
+
+test("uppercase E negative exponent with truncate", () => {
+    assertEqual(toValidBigInt("1E-2", { truncate: true }), 0n, "BigInt: uppercase E negative exponent with truncate");
+});
+
+test("uppercase E negative exponent strict fails", () => {
+    assertEqual(toValidBigInt("1E-2", { truncate: false }), null, "BigInt: uppercase E negative exponent strict fails");
+});
+
+test("huge negative exponent at cap truncates to 0n cleanly", () => {
+    assertEqual(toValidBigInt("1e-100000", { truncate: true }), 0n, "BigInt: huge negative exponent at cap truncates to 0n");
+});
+
+test("negative huge negative exponent at cap truncates to 0n cleanly", () => {
+    assertEqual(toValidBigInt("-1e-100000", { truncate: true }), 0n, "BigInt: negative huge negative exponent at cap truncates to 0n");
+});
+
+test("null range rejected", () => {
+    assertEqual(toValidBigInt(1n, { range: null as any }), null, "BigInt: null range rejected");
+});
+
+test("number range name rejected by toValidBigInt", () => {
+    assertEqual(toValidBigInt(1n, { range: "Int32" as any }), null, "BigInt: number range name rejected");
+});
+
+test("unknown range name rejected", () => {
+    assertEqual(toValidBigInt(1n, { range: "Int128" as any }), null, "BigInt: unknown range name rejected");
+});
+
+test("cross-realm boxed Number", () => {
+    if (vm) assertEqual(toValidBigInt(vm.runInNewContext("new Number(42)")), 42n, "BigInt: cross-realm boxed Number");
+});
+
+test("cross-realm boxed String", () => {
+    if (vm) assertEqual(toValidBigInt(vm.runInNewContext("new String('12345')")), 12345n, "BigInt: cross-realm boxed String");
+});
+
+test("cross-realm boxed Boolean", () => {
+    if (vm) assertEqual(toValidBigInt(vm.runInNewContext("new Boolean(true)")), 1n, "BigInt: cross-realm boxed Boolean");
+});
+
+test("cross-realm boxed BigInt", () => {
+    if (vm) assertEqual(toValidBigInt(vm.runInNewContext("Object(99n)")), 99n, "BigInt: cross-realm boxed BigInt");
+});
+
+test("cross-realm Date", () => {
+    if (vm) assertEqual(toValidBigInt(vm.runInNewContext("new Date(1000)")), 1000n, "BigInt: cross-realm Date");
 });

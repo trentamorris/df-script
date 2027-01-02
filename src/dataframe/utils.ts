@@ -780,8 +780,7 @@ function _resolveOperandType(
     }
 
     if (isTypedArray(unboxed)) {
-        const tag = typedArrayTagGetter ? typedArrayTagGetter.call(unboxed) : (unboxed as { constructor: { name: string } }).constructor.name;
-        const inner = _TYPED_ARRAY_MAP[tag];
+        const inner = typedArrayTagGetter ? _TYPED_ARRAY_MAP[typedArrayTagGetter.call(unboxed)] : undefined;
         return inner ? DataTypeRegistry.Array(inner) : DataTypeRegistry.Object;
     }
 
